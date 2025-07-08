@@ -4,13 +4,13 @@
 
 ### Setup
 
-Add to your `app/build.gradle` file:
+Add to your `app/build.gradle.kts (:app)` file:
 
 ```gradle
 dependencies {
-  implementation 'com.github.bumptech.glide:glide:4.12.0'
+  implementation("com.github.bumptech.glide:glide:4.16.0")
   // Glide v4 uses this new annotation processor -- see https://bumptech.github.io/glide/doc/generatedapi.html
-  annotationProcessor 'com.github.bumptech.glide:compiler:4.12.0'
+  annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
 }
 ```
 
@@ -377,8 +377,8 @@ There is a way to use Glide to use OkHttp instead, which may be useful if you ne
 
 ```gradle
 dependencies {
-  implementation 'com.squareup.okhttp3:okhttp:X.X.X'
-  implementation "com.github.bumptech.glide:okhttp3-integration:4.7.1"
+  implementation("com.squareup.okhttp3:okhttp:4.12.0")
+  implementation("com.github.bumptech.glide:okhttp3-integration:4.16.0")
 }
 ```
 
