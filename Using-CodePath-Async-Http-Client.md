@@ -11,11 +11,11 @@ This client tries to follow a similar API inspired by this [older now deprecated
 
 ### Setup
 
-To use this library, add the following dependency into our `app/build.gradle` file:
+To use this library, add the following dependency into our `app/build.gradle.kts` file:
 
 ```gradle
 dependencies {
-  implementation 'com.codepath.libraries:asynchttpclient:2.2.0'
+  implementation("com.codepath.libraries:asynchttpclient:2.2.0")
 }
 ```
 
