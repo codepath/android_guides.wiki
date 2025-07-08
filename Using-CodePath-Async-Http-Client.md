@@ -44,6 +44,11 @@ client.get("https://api.thecatapi.com/v1/images/search", params, new TextHttpRes
 );
 ```
 ```kotlin
+import com.codepath.asynchttpclient.AsyncHttpClient
+import com.codepath.asynchttpclient.RequestParams
+import com.codepath.asynchttpclient.callback.TextHttpResponseHandler
+import okhttp3.Headers
+
 val client = AsyncHttpClient()
 val params = RequestParams()
 params["limit"] = "5"
