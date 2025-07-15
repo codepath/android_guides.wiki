@@ -12,7 +12,7 @@ Add to your `app/build.gradle`:
 
 ```gradle
 dependencies {
-  implementation "com.google.android.material:material:1.1.0"
+  implementation "com.google.android.material:material:1.12.0"
 }
 ```
 
