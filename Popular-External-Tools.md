@@ -24,7 +24,7 @@ These are the best crash reporting tools:
 
 ### Feedback and Bug Reporting
 
-* [Luciq (formerly Instabug)](https://luciq.ai/) - In-App Feedback and Bug Reporting
+* [Luciq](https://luciq.ai/) (formerly Instabug) - In-App Feedback and Bug Reporting
 
 ### OTA Builds
 
