@@ -37,10 +37,10 @@ Make sure to [[upgrade|Getting-Started-with-Gradle#upgrading-gradle]] to the lat
 
 ```gradle
 dependencies {
-  implementation 'com.google.dagger:dagger-android:2.20'
-  implementation 'com.google.dagger:dagger-android-support:2.20' // if you use the support libraries
-  annotationProcessor 'com.google.dagger:dagger-android-processor:2.20'
-  annotationProcessor 'com.google.dagger:dagger-compiler:2.20'
+  implementation 'com.google.dagger:dagger-android:2.59.2'
+  implementation 'com.google.dagger:dagger-android-support:2.59.2' // if you use the support libraries
+  annotationProcessor 'com.google.dagger:dagger-android-processor:2.59.2'
+  annotationProcessor 'com.google.dagger:dagger-compiler:2.59.2'
 }
 ```
 
@@ -51,10 +51,10 @@ If you are using Kotlin, then you should use the following setup:
 apply plugin: 'kotlin-kapt'
 
 dependencies {
-  implementation 'com.google.dagger:dagger-android:2.20'
-  implementation 'com.google.dagger:dagger-android-support:2.20' // if you use the support libraries
-  kapt 'com.google.dagger:dagger-android-processor:2.20'
-  kapt 'com.google.dagger:dagger-compiler:2.20'
+  implementation 'com.google.dagger:dagger-android:2.59.2'
+  implementation 'com.google.dagger:dagger-android-support:2.59.2' // if you use the support libraries
+  kapt 'com.google.dagger:dagger-android-processor:2.59.2'
+  kapt 'com.google.dagger:dagger-compiler:2.59.2'
 }
 ```
 
