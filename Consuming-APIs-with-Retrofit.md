@@ -18,9 +18,9 @@ Add the following to your `app/build.gradle` file:
 
 ```gradle
 dependencies {
-    implementation 'com.google.code.gson:gson:2.8.7'
-    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
-    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'  
+    implementation 'com.google.code.gson:gson:2.14.0'
+    implementation 'com.squareup.retrofit2:retrofit:2.12.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.12.0'  
 
 }
 ```
@@ -47,12 +47,12 @@ In the past, Retrofit relied on the [Gson](https://github.com/google/gson) libra
 
 |Converter  | Library             
 |-----------|------------------------------------------------
-|Gson       | com.squareup.retrofit2:converter-gson:2.9.0          
-|Jackson    | com.squareup.retrofit2:converter-jackson:2.9.0         
-|Moshi      | com.squareup.retrofit2:converter-moshi:2.9.0           
-|Protobuf   | com.squareup.retrofit2:converter-protobuf:2.9.0       
-|Wire       | com.squareup.retrofit2:converter-wire:2.9.0           
-|Simple XML | com.squareup.retrofit2:converter-simplexml:2.9.0      
+|Gson       | com.squareup.retrofit2:converter-gson:2.12.0          
+|Jackson    | com.squareup.retrofit2:converter-jackson:2.12.0         
+|Moshi      | com.squareup.retrofit2:converter-moshi:2.12.0           
+|Protobuf   | com.squareup.retrofit2:converter-protobuf:2.12.0       
+|Wire       | com.squareup.retrofit2:converter-wire:2.12.0           
+|Simple XML | com.squareup.retrofit2:converter-simplexml:2.12.0      
 
 ### Create Java Classes for Resources
 
@@ -515,7 +515,7 @@ Retrofit and OkHttp can be hard to troubleshoot when trying to step through the 
 To use `HttpLogInterceptor`, add this dependency to your Gradle configuration:
 
 ```gradle
-implementation 'com.squareup.okhttp3:logging-interceptor:3.3.0'
+implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
 ```
 
 You will need to add a network interceptor for HttpLogInterceptor.  See [this doc](http://square.github.io/okhttp/3.x/logging-interceptor/) for the different options that can be used.
