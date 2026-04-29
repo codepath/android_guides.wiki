@@ -8,9 +8,9 @@ Add to your `app/build.gradle.kts (:app)` file:
 
 ```gradle
 dependencies {
-  implementation("com.github.bumptech.glide:glide:4.16.0")
-  // Glide v4 uses this new annotation processor -- see https://bumptech.github.io/glide/doc/generatedapi.html
-  annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
+  implementation("com.github.bumptech.glide:glide:5.0.7")
+  // Glide uses this annotation processor for the generated API -- see https://bumptech.github.io/glide/doc/generatedapi.html
+  annotationProcessor("com.github.bumptech.glide:compiler:5.0.7")
 }
 ```
 
@@ -270,7 +270,7 @@ Glide.with(context)
                 override fun onResourceReady(
                     resource: Drawable,
                     model: Any,
-                    target: Target<Drawabl?>,
+                    target: Target<Drawable?>,
                     dataSource: DataSource?,
                     isFirstResource: Boolean
                 ): Boolean {
@@ -288,10 +288,10 @@ Transformations are supported by an additional third-party library, [glide-trans
 
 ```gradle
 dependencies {
-    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    implementation 'com.github.bumptech.glide:glide:5.0.7'
     
-    // Glide v4 uses this new annotation processor -- see https://bumptech.github.io/glide/doc/generatedapi.html
-    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
+    // Glide uses this annotation processor for the generated API -- see https://bumptech.github.io/glide/doc/generatedapi.html
+    annotationProcessor 'com.github.bumptech.glide:compiler:5.0.7'
 }
 ```
 ### Rounded Corners
@@ -378,7 +378,7 @@ There is a way to use Glide to use OkHttp instead, which may be useful if you ne
 ```gradle
 dependencies {
   implementation("com.squareup.okhttp3:okhttp:4.12.0")
-  implementation("com.github.bumptech.glide:okhttp3-integration:4.16.0")
+  implementation("com.github.bumptech.glide:okhttp3-integration:5.0.7")
 }
 ```
 

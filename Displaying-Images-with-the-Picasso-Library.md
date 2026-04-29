@@ -20,23 +20,8 @@ It will allow your app to use internet for downloading images.
 Adding Picasso to our `app/build.gradle` file:
 
 ```gradle
-dependencies 
-    implementation 'com.squareup.picasso:picasso:2.5.2'
-}
-```
-
-**Note**: there is a bug with the current version of Picasso that prevents large images (i.e. 10MB) from being loaded, especially with newer camera phones that have larger resolutions.   If you are experiencing [this issue](https://github.com/square/picasso/issues/364), you may need to upgrade to the Picasso 2.6.0 snapshot.  See the [[troubleshooting|Displaying Images with the Picasso Library#troubleshooting]] guide to confirm.
-
-To use this snapshot version, you need to add a custom separate Maven repo first:
-
-```gradle
-repositories {
-    maven { url "https://oss.sonatype.org/content/repositories/snapshots" }
-}
-
-// add directly below repositories section
 dependencies {
-    implementation 'com.squareup.picasso:picasso:2.6.0-SNAPSHOT'
+    implementation 'com.squareup.picasso:picasso:2.8'
 }
 ```
 
