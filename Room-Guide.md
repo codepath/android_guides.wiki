@@ -14,7 +14,7 @@ First, make sure you have the Google Maven repository added:
 allprojects {
     repositories {
         google()
-        jcenter()
+        mavenCentral()
     }
 }
 ```
