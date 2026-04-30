@@ -20,7 +20,7 @@ Simply add this line to your `app/build.gradle` file:
 
 ```gradle
 dependencies {
-  implementation 'com.squareup.okhttp3:okhttp:4.1.0'
+  implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 }
 ```
 
@@ -311,10 +311,12 @@ OkHttp can be hard to troubleshoot when trying to step through the various layer
 To use `HttpLogInterceptor`, add this dependency to your Gradle configuration:
 
 ```gradle
-implementation 'com.squareup.okhttp3:logging-interceptor:3.6.0'
+dependencies {
+  implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+}
 ```
 
-You will need to add a network interceptor for HttpLogInterceptor.  See [this doc](http://square.github.io/okhttp/3.x/logging-interceptor/) for the different options that can be used.
+You will need to add a network interceptor for HttpLogInterceptor.  See [this doc](https://github.com/square/okhttp/blob/master/okhttp-logging-interceptor/README.md) for the different options that can be used.
 
 ```java
 OkHttpClient.Builder builder = new OkHttpClient.Builder();
@@ -322,7 +324,7 @@ OkHttpClient.Builder builder = new OkHttpClient.Builder();
 HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
 
 // Can be Level.BASIC, Level.HEADERS, or Level.BODY
-// See http://square.github.io/okhttp/3.x/logging-interceptor/ to see the options.
+// See https://github.com/square/okhttp/blob/master/okhttp-logging-interceptor/README.md to see the options.
 httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
 builder.networkInterceptors().add(httpLoggingInterceptor);
 builder.build();
