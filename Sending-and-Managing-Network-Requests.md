@@ -10,7 +10,7 @@ For most common cases, we are better off using lightweight library called [Async
 
 In order to access the internet, be sure to specify the following permissions in `AndroidManifest.xml`:
 
-```java
+```xml
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.simplenetworking"
@@ -61,7 +61,7 @@ Here is a comparison of the different aspects of the libraries.
 | Automatic Gzip processing | Yes | Yes | No (unless using OkHttp) |
 | Author     | Roger Hu | Square | Google | 
 
-One hint with Android Async Http Client is that the library enables [Stetho](https://github.com/facebook/stetho) to observe network traces that are useful for debugging.   Volley provides remote fetching images out of the box, while Android Async Http client requires more manual work and OkHttp needs the [[Picasso|Displaying-Images-with-the-Picasso-Library]] or [[Glide|Displaying-Images-with-the-Picasso-Library]] library in order to do so.
+One hint with Android Async Http Client is that the library enables [Stetho](https://github.com/facebook/stetho) to observe network traces that are useful for debugging.   Volley provides remote fetching images out of the box, while Android Async Http client requires more manual work and OkHttp needs the [[Picasso|Displaying-Images-with-the-Picasso-Library]] or [[Glide|Displaying-Images-with-the-Glide-Library]] library in order to do so.
 
 Another important point is that OkHttp is not only a standalone networking library but also can be used for the [underlying implementation for HttpUrlConnection](https://android.googlesource.com/platform/external/okhttp/+/master/okhttp-urlconnection/src/main/java/com/squareup/okhttp/internal/huc/HttpURLConnectionImpl.java).  For this reason, Volley can also leverage OkHttp to support automatic Gzip and HTTP/2 processing.
 
