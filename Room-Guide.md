@@ -114,7 +114,7 @@ We can declare the types of SQL queries we want to perform in our data access ob
 ```java
 @Dao
 public interface UserDao {
-  @Query("SELECT * FROM User where userId := :id")
+  @Query("SELECT * FROM User where userId = :id")
   public User getById(int id);
 
   @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -302,7 +302,7 @@ final UserDao userDao = ((RestApplication) getApplicationContext()).getMyDatabas
 
 AsyncTask.execute(new Runnable() {
   @Override
-  protected void run() {
+  public void run() {
       userDao.insertUsers(users);
   }
 });
