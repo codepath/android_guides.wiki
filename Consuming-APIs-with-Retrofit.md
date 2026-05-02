@@ -390,9 +390,9 @@ String username = "sarahjean";
 Observable<User> call = apiService.getUser(username);
 Disposable disposable = call
 .subscribeOn(Schedulers.io()) // optional if you do not wish to override the default behavior
-.observeOn(AndroidSchedulers.mainThread()).subscribeWith(new Disposable<User>() {
+.observeOn(AndroidSchedulers.mainThread()).subscribeWith(new DisposableObserver<User>() {
   @Override
-  public void onCompleted() {
+  public void onComplete() {
 
   }
 
