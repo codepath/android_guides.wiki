@@ -225,7 +225,7 @@ class UserWithOrganization {
    // @Embedded notation flattens the properties of the User object into the object, preserving encapsulation.
    @Embedded User user;
 
-   // organization_name renamed during SELECT query w/ Organization.name AS organizaiton_name
+   // organization_name renamed during SELECT query w/ Organization.name AS organization_name
    @ColumnInfo(name = "organization_name")
    String organizationName;
 
