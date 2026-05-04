@@ -185,7 +185,7 @@ There are a few key aspects of Room to note that differ slightly from traditiona
 * ORMs typically handle one-to-one and one-to-many relationships by determining the relationship between tables and expose an interface or a set of APIs that perform the SQL queries behind the scenes.  Because of the [performance implications](https://youtu.be/MfHsPGQ6bgE?t=27m37s), Room requires handling these relationships explicitly.   The query needs to be defined as DAO objects, and the data returned will need to be mapped to Java objects.
 
 * One additional change is that Room doesn't require defining your SQL tables as a single Java object.  It allows you to maintain encapsulation between objects by allowing other Java objects to be included as part of a single table.  
-Basic creation, read, update, and delete (CRUD) statements need to be defined in your data access object (DAO).  One major difference is that queries cannot be done on the main thread.  In addition, the objects can be inserted using the `runInTransaction()` method or, in modern code, with coroutines (`viewModelScope.launch(Dispatchers.IO) { ... }`):
+Basic creation, read, update, and delete (CRUD) statements need to be defined in your data access object (DAO).  One major difference is that queries cannot be done on the main thread — all Room operations must be dispatched to a background thread. In modern Kotlin code use coroutines (`viewModelScope.launch(Dispatchers.IO) { ... }`); in Java use an `Executor`. The example below uses `runInTransaction()` to group inserts atomically (note: `runInTransaction()` runs on the caller thread, so it must itself be called from a background thread):
 
 ```java
 final Organization organization = new Organization();
@@ -261,7 +261,7 @@ Our data access object would then be the following:
   public UserWithOrganization getWithOrgById(int id);
 ```
 
-We can then perform this query on a background thread. Note: `AsyncTask` is deprecated since API 30; prefer coroutines (`viewModelScope.launch(Dispatchers.IO) { ... }`) in new code.
+We can then perform this query on a background thread. Note: `AsyncTask` is deprecated since API 30 — in new code use an `Executor` (Java) or `viewModelScope.launch(Dispatchers.IO) { ... }` (Kotlin).
 
 ```java
 final UserDao userDao = ((RestApplication) getApplicationContext()).getMyDatabase().userDao();
@@ -295,7 +295,7 @@ public interface UserDao {
   public Long[] insertUser(User... users);
 ```
 
-Remember again that you need to dispatch the task in a separate thread. Note: `AsyncTask` is deprecated since API 30; prefer coroutines (`viewModelScope.launch(Dispatchers.IO) { ... }`) in new code.
+Remember again that you need to dispatch the task in a separate thread. Note: `AsyncTask` is deprecated since API 30 — in new code use an `Executor` (Java) or `viewModelScope.launch(Dispatchers.IO) { ... }` (Kotlin).
 
 ```java
 final UserDao userDao = ((RestApplication) getApplicationContext()).getMyDatabase().userDao();
