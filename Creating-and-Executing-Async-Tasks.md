@@ -1,6 +1,6 @@
 ## Overview
 
-> **Deprecated:** `AsyncTask` was deprecated in API level 30 (Android 11). For new code, use `kotlinx.coroutines` with `viewModelScope` for UI-tied work, or `WorkManager` for deferrable background work. See the [Kotlin coroutines on Android](https://developer.android.com/kotlin/coroutines) guide. The historical information below is preserved for understanding legacy codebases.
+> **Deprecated:** `AsyncTask` was deprecated in API level 30 (Android 11). For new code, use Kotlin coroutines with [`viewModelScope`](https://developer.android.com/topic/libraries/architecture/coroutines) for lifecycle-aware background work, or [`WorkManager`](https://developer.android.com/topic/libraries/architecture/workmanager) for deferrable background tasks. The guide below is retained for reference when working with older codebases.
 
 AsyncTask is a mechanism for executing operations in a background thread without having to manually handle thread creation or execution. AsyncTasks were designed to be used for short operations (a few seconds at the most) and you might want to use a [[Service|Starting-Background-Services]] and/or [Executor](http://developer.android.com/reference/java/util/concurrent/Executor.html) for very long running tasks.
 
@@ -28,8 +28,8 @@ private class MyAsyncTask extends AsyncTask<String, Progress, Bitmap> {
 
      protected Bitmap doInBackground(String... strings) {
          // Some long-running task like downloading an image.
-         Bitmap bitmap = downloadImageFromUrl(strings[0]);
-         return bitmap;
+         Bitmap = downloadImageFromUrl(strings[0]);
+         return someBitmap;
      }
 
      protected void onProgressUpdate(Progress... values) {

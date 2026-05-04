@@ -108,7 +108,8 @@ client.newCall(request).enqueue(new Callback() {
         if (!response.isSuccessful()) {
             throw new IOException("Unexpected code " + response);
         } else {
-            Toast.makeText(getActivity(), "Connection failed", Toast.LENGTH_LONG).show();
+            // Request was successful - process the response body
+            final String responseData = response.body().string();
         }
     }
 });
@@ -370,7 +371,7 @@ OkHttp v3.5 now includes [support for bidirectional web sockets](https://medium.
 ```java
 // URL should be ws:// or wss:// (secure)
 Request request = new Request.Builder().url(url).build();
-WebSocket webSocket = client.newWebSocket(request,  = new WebSocketListener() {
+WebSocket webSocket = client.newWebSocket(request, new WebSocketListener() {
 
   @Override
   public void onOpen(WebSocket webSocket, Response response) {
@@ -395,7 +396,8 @@ WebSocket webSocket = client.newWebSocket(request,  = new WebSocketListener() {
   @Override
   public void onFailure(WebSocket webSocket, Throwable t, Response response) {
      // unexpected error 
-  });
+  }
+});
 ```
 
 To send a message, simply use the `send()` function:
