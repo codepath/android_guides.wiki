@@ -19,8 +19,8 @@ Add the following to your `app/build.gradle` file:
 ```gradle
 dependencies {
     implementation 'com.google.code.gson:gson:2.14.0'
-    implementation 'com.squareup.retrofit2:retrofit:2.12.0'
-    implementation 'com.squareup.retrofit2:converter-gson:2.12.0'  
+    implementation 'com.squareup.retrofit2:retrofit:3.0.0'
+    implementation 'com.squareup.retrofit2:converter-gson:3.0.0'
 
 }
 ```
@@ -47,12 +47,12 @@ In the past, Retrofit relied on the [Gson](https://github.com/google/gson) libra
 
 |Converter  | Library             
 |-----------|------------------------------------------------
-|Gson       | com.squareup.retrofit2:converter-gson:2.12.0          
-|Jackson    | com.squareup.retrofit2:converter-jackson:2.12.0         
-|Moshi      | com.squareup.retrofit2:converter-moshi:2.12.0           
-|Protobuf   | com.squareup.retrofit2:converter-protobuf:2.12.0       
-|Wire       | com.squareup.retrofit2:converter-wire:2.12.0           
-|Simple XML | com.squareup.retrofit2:converter-simplexml:2.12.0      
+|Gson       | com.squareup.retrofit2:converter-gson:3.0.0          
+|Jackson    | com.squareup.retrofit2:converter-jackson:3.0.0         
+|Moshi      | com.squareup.retrofit2:converter-moshi:3.0.0           
+|Protobuf   | com.squareup.retrofit2:converter-protobuf:3.0.0       
+|Wire       | com.squareup.retrofit2:converter-wire:3.0.0           
+|Simple XML | com.squareup.retrofit2:converter-simplexml:3.0.0      
 
 ### Create Java Classes for Resources
 
@@ -390,7 +390,7 @@ String username = "sarahjean";
 Observable<User> call = apiService.getUser(username);
 Disposable disposable = call
 .subscribeOn(Schedulers.io()) // optional if you do not wish to override the default behavior
-.observeOn(AndroidSchedulers.mainThread()).subscribeWith(new Disposable<User>() {
+.observeOn(AndroidSchedulers.mainThread()).subscribeWith(new DisposableObserver<User>() {
   @Override
   public void onCompleted() {
 
