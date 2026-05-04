@@ -382,7 +382,7 @@ public interface MyApiEndpointInterface {
 }
 ```
 
-Consistent with the RxJava framework, we need to create a subscriber to handle the response.  The methods `onCompleted()`, `onError()`, and `onNext()` need to be added.  Using the Android RxJava library, we can also designate that we will handle this event on the UI main thread.  **Note**: If you intend to override the default network call behavior, you can specify `subscribeOn()`.  Otherwise, it can omitted.
+Consistent with the RxJava framework, we need to create a subscriber to handle the response.  The methods `onComplete()`, `onError()`, and `onNext()` need to be added.  Using the Android RxJava library, we can also designate that we will handle this event on the UI main thread.  **Note**: If you intend to override the default network call behavior, you can specify `subscribeOn()`.  Otherwise, it can omitted.
 **Note**: As the RxJava rewrote their API, the term "Subscription" used here shall be replaced with "Disposable". As the word "Subscription" had conflict intentions.
 
 ```java
@@ -392,7 +392,7 @@ Disposable disposable = call
 .subscribeOn(Schedulers.io()) // optional if you do not wish to override the default behavior
 .observeOn(AndroidSchedulers.mainThread()).subscribeWith(new DisposableObserver<User>() {
   @Override
-  public void onCompleted() {
+  public void onComplete() {
 
   }
 
