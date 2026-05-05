@@ -29,7 +29,7 @@ Within your `app/build.gradle`, add Room to your dependency list.  We create a s
 
 ```gradle
 ext {
-   roomVersion = "2.1.0"
+   roomVersion = "2.8.4"
 }
 
 dependencies {

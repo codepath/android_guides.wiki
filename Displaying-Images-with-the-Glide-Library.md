@@ -289,9 +289,9 @@ Transformations are supported by an additional third-party library, [glide-trans
 ```gradle
 dependencies {
     implementation 'com.github.bumptech.glide:glide:5.0.7'
-    
     // Glide uses this annotation processor for the generated API -- see https://bumptech.github.io/glide/doc/generatedapi.html
     annotationProcessor 'com.github.bumptech.glide:compiler:5.0.7'
+    implementation 'jp.wasabeef:glide-transformations:4.3.0'
 }
 ```
 ### Rounded Corners
@@ -302,16 +302,16 @@ int margin = 10; // crop margin, set to 0 for corners with no crop
 Glide.with(this)
         .load("http://via.placeholder.com/300.png")
         .centerCrop() // scale image to fill the entire ImageView
-        .transform(new RoundedCorners(radius, margin))
+        .transform(new RoundedCornersTransformation(radius, margin))
         .into(ivImg);
 ```
 ```kotlin
-val radius = 30; // corner radius, higher value = more rounded
-val margin = 10; // crop margin, set to 0 for corners with no crop
+val radius = 30 // corner radius, higher value = more rounded
+val margin = 10 // crop margin, set to 0 for corners with no crop
 Glide.with(this)
         .load("http://via.placeholder.com/300.png")
         .centerCrop() // scale image to fill the entire ImageView
-        .transform(RoundedCorners(radius, margin))
+        .transform(RoundedCornersTransformation(radius, margin))
         .into(ivImg)
 ```
 
