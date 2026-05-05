@@ -20,7 +20,7 @@ Simply add this line to your `app/build.gradle` file:
 
 ```gradle
 dependencies {
-  implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+  implementation 'com.squareup.okhttp3:okhttp:5.3.2'
 }
 ```
 
@@ -313,7 +313,7 @@ To use `HttpLogInterceptor`, add this dependency to your Gradle configuration:
 
 ```gradle
 dependencies {
-  implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+  implementation 'com.squareup.okhttp3:logging-interceptor:5.3.2'
 }
 ```
 

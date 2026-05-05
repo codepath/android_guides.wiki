@@ -36,12 +36,11 @@ If you intend to use [[RxJava]] with Retrofit 2, you will also need to include t
 
 ```gradle
 dependencies {
-  implementation 'io.reactivex:rxjava:1.1.6'
-  implementation 'io.reactivex:rxandroid:1.2.1'
-  implementation 'com.squareup.retrofit2:adapter-rxjava:2.1.0' This is now DEPRECATED!
+  implementation 'io.reactivex.rxjava2:rxjava:2.2.21'
+  implementation 'io.reactivex.rxjava2:rxandroid:2.1.1'
+  implementation 'com.squareup.retrofit2:adapter-rxjava2:3.0.0'
 }
 ```
-`adapter-rxjava` is now deprecated. Retrofit 2.2 and newer have a first-party call adapter for RxJava 2:([https://github.com/square/retrofit/tree/master/retrofit-adapters/rxjava2](https://github.com/square/retrofit/tree/master/retrofit-adapters/rxjava2))
 
 In the past, Retrofit relied on the [Gson](https://github.com/google/gson) library to serialize and deserialize JSON data. Retrofit 2 now supports many different parsers for processing network response data, including [Moshi](https://github.com/square/moshi), a library build by Square for efficient JSON parsing.  However, there are a few [limitations](https://github.com/square/moshi#borrows-from-gson), so if you are not sure which one to choose, use the Gson converter for now.  
 
@@ -515,7 +514,7 @@ Retrofit and OkHttp can be hard to troubleshoot when trying to step through the 
 To use `HttpLogInterceptor`, add this dependency to your Gradle configuration:
 
 ```gradle
-implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+implementation 'com.squareup.okhttp3:logging-interceptor:5.3.2'
 ```
 
 You will need to add a network interceptor for HttpLogInterceptor.  See [this doc](https://square.github.io/okhttp/5.x/logging-interceptor/) for the different options that can be used.

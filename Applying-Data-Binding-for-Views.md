@@ -12,8 +12,8 @@ To configure your app to use data binding, add the `dataBinding` element to your
 
 ```gradle
 plugins {
-    id: 'com.android.application'
-    id: 'kotlin-kapt' // If using Kotlin
+    id 'com.android.application'
+    id 'kotlin-kapt' // If using Kotlin
 }
 
 android {

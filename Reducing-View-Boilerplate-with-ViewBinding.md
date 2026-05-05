@@ -129,7 +129,7 @@ class FancyFragment : Fragment() {
     _binding = FancyFragmentBinding.inflate(getLayoutInflater(), container, false)
 
     // layout of fragment is stored in a special property called root
-    View view = binding.getRoot()
+    val view = binding.root
     			 
     // TODO Use fields...
     // binding.
