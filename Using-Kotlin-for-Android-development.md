@@ -128,7 +128,6 @@ apply plugin: 'kotlin-android'
 
 android {
     compileSdkVersion 35
-    buildToolsVersion "29.0.3"
 
     defaultConfig {
         applicationId "com.example.hellokotlin"
@@ -155,6 +154,7 @@ dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
 }
 repositories {
+    google()
     mavenCentral()
 }
 ```
