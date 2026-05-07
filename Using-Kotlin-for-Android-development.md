@@ -92,7 +92,7 @@ Using lambda expressions to filter and map collections:
 names
     .filter { it.startsWith("A") }
     .sortedBy { it }
-    .map { it.toUpperCase() }
+    .map { it.uppercase() }
     .forEach { print(it) }
 ```
 
@@ -127,13 +127,13 @@ apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
 android {
-    compileSdkVersion 29
+    compileSdkVersion 35
     buildToolsVersion "29.0.3"
 
     defaultConfig {
         applicationId "com.example.hellokotlin"
         minSdkVersion 10
-        targetSdkVersion 23
+        targetSdkVersion 35
         versionCode 1
         versionName "1.0"
     }
@@ -149,17 +149,17 @@ android {
 }
 
 dependencies {
-    compile fileTree(dir: 'libs', include: ['*.jar'])
-    testCompile 'junit:junit:4.12'
-    implementation 'com.android.support:appcompat-v7:23.4.0'
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    testImplementation 'junit:junit:4.12'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
 }
 repositories {
-    jcenter()
+    mavenCentral()
 }
 ```
 
-Note the implementation reference of `org.jetbrains.kotlin:kotlin-stdlib-jdk7`.  For more understanding about the differences between kotlin-stdlib, kotlin-sdklib-jdk7, and kotlin-sdklib-jdk8, see this [link](https://medium.com/@mbonnin/the-different-kotlin-stdlibs-explained-83d7c6bf293) for more information.
+Note: since Kotlin 1.8.0, the `kotlin-stdlib-jdk7` and `kotlin-stdlib-jdk8` artifacts have been merged into `kotlin-stdlib`, so only `kotlin-stdlib` is needed.
 
 ## Writing your first Kotlin Code
 
