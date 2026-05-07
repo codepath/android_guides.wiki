@@ -266,12 +266,12 @@ We can then perform this query on a background thread. Note: `AsyncTask` is depr
 ```java
 final UserDao userDao = ((RestApplication) getApplicationContext()).getMyDatabase().userDao();
 
-AsyncTask.execute(new Runnable() {
+Executors.newSingleThreadExecutor().execute(new Runnable() {
    @Override
    public void run() {
      UserWithOrganization userWithOrganization = userDao.getWithOrgById(1);
-   });
-};
+   }
+});
 ```
 
 ### Updating Rows
@@ -300,7 +300,7 @@ Remember again that you need to dispatch the task in a separate thread. Note: `A
 ```java
 final UserDao userDao = ((RestApplication) getApplicationContext()).getMyDatabase().userDao();
 
-AsyncTask.execute(new Runnable() {
+Executors.newSingleThreadExecutor().execute(new Runnable() {
   @Override
   public void run() {
       userDao.insertUsers(users);
