@@ -78,7 +78,7 @@ This would translate to the following networking code to send a simple request (
 
 ```java
 // 1. Declare a URL Connection
-URL url = new URL("http://www.google.com");
+URL url = new URL("https://www.google.com");
 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 // 2. Open InputStream to connection
 conn.connect();
@@ -114,7 +114,7 @@ private class NetworkAsyncTask extends AsyncTask<String, Void, Bitmap> {
 
 private void downloadResponseFromNetwork() {
     // 4. Wrap in AsyncTask and execute in background thread
-    new NetworkAsyncTask().execute("http://google.com");
+    new NetworkAsyncTask().execute("https://google.com");
 }
 ```
 

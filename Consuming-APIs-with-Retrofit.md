@@ -96,7 +96,7 @@ To send out network requests to an API, we need to use the [Retrofit builder](ht
 
 ```java
 // Trailing slash is needed
-public static final String BASE_URL = "http://api.myservice.com/";
+public static final String BASE_URL = "https://api.myservice.com/";
 Retrofit retrofit = new Retrofit.Builder()
     .baseUrl(BASE_URL)
     .addConverterFactory(GsonConverterFactory.create())

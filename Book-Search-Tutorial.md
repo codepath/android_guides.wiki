@@ -91,7 +91,7 @@ Let's generate a Java class that will act as our OpenLibrary API client for send
 
 ```java
 public class BookClient {
-  private static final String API_BASE_URL = "http://openlibrary.org/";
+  private static final String API_BASE_URL = "https://openlibrary.org/";
   private AsyncHttpClient client;
 
   public BookClient() {
