@@ -10,7 +10,7 @@ In addition, [OkHttp v2.4](https://corner.squareup.com/2015/05/okhttp-2-4.html) 
 
 ## Setup
 
-Makes sure to enable the use of the Internet permission in your `AndroidManifest.xml` file:
+Make sure to enable the use of the Internet permission in your `AndroidManifest.xml` file:
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET"/>
