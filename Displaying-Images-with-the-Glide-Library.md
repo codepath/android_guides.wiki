@@ -45,12 +45,12 @@ If you are migrating from Glide v3, make sure to review [this guide](https://bum
 
 ```java
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .into(ivImg);
 ```
 ```kotlin
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .into(ivImg)
 ```
 
@@ -60,13 +60,13 @@ Resizing images with:
 
 ```java
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(300, 200)
     .into(ivImg);
 ```
 ```kotlin
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(300, 200)
     .into(ivImg)
 ```
@@ -75,14 +75,14 @@ Placeholder and error images:
 
 ```java
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .placeholder(R.drawable.placeholder)
     .error(R.drawable.imagenotfound)
     .into(ivImg);
 ```
 ```kotlin
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .placeholder(R.drawable.placeholder)
     .error(R.drawable.imagenotfound)
     .into(ivImg)
@@ -92,7 +92,7 @@ Cropping images with:
 
 ```java
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .centerCrop()
     .into(ivImg);
 ```
@@ -135,13 +135,13 @@ Glide automatically limits the size of the image it holds in memory to the `Imag
 
 ```java
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(100, 200) // resizes the image to 100x200 pixels but does not respect aspect ratio
     .into(ivImg);
 ```
 ```kotlin
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(100, 200) // resizes the image to 100x200 pixels but does not respect aspect ratio
     .into(ivImg);
 ```
@@ -152,13 +152,13 @@ If you only want to resize one dimension, use `Target.SIZE_ORIGINAL` as a placeh
 
 ```java
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(100, Target.SIZE_ORIGINAL) // resizes width to 100, preserves original height, does not respect aspect ratio
     .into(ivImg);
 ```
 ```kotlin
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(100, Target.SIZE_ORIGINAL) // resizes width to 100, preserves original height, does not respect aspect ratio
     .into(ivImg);
 ```
@@ -169,14 +169,14 @@ Calling `centerCrop()` scales the image so that it fills the requested bounds of
 
 ```java
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(100, 200)
     .centerCrop() // scale to fill the ImageView and crop any extra
     .into(ivImg);
 ```
 ```kotlin
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(100, 200)
     .centerCrop() // scale to fill the ImageView and crop any extra
     .into(ivImg);
@@ -188,14 +188,14 @@ Calling `fitCenter()` scales the image so that both dimensions are equal to or l
 
 ```java
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(100, 200)
     .fitCenter() // scale to fit entire image within ImageView
     .into(ivImg);
 ```
 ```kotlin
 Glide.with(context)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .override(100, 200)
     .fitCenter() // scale to fit entire image within ImageView
     .into(ivImg);
@@ -232,7 +232,7 @@ If you experience errors loading images, you can create a `RequestListener<Drawa
 
 ```java
 Glide.with(context)
-        .load("http://via.placeholder.com/300.png")
+        .load("https://via.placeholder.com/300.png")
         .placeholder(R.drawable.placeholder)
         .error(R.drawable.imagenotfound)
         .listener(new RequestListener<Drawable>() {
@@ -252,7 +252,7 @@ Glide.with(context)
 ```
 ```kotlin
         Glide.with(context)
-            .load("http://via.placeholder.com/300.png")
+            .load("https://via.placeholder.com/300.png")
             .placeholder(R.drawable.placeholder)
             .error(R.drawable.imagenotfound)
             .listener(object : RequestListener<Drawable?> {
@@ -300,7 +300,7 @@ dependencies {
 int radius = 30; // corner radius, higher value = more rounded
 int margin = 10; // crop margin, set to 0 for corners with no crop
 Glide.with(this)
-        .load("http://via.placeholder.com/300.png")
+        .load("https://via.placeholder.com/300.png")
         .centerCrop() // scale image to fill the entire ImageView
         .transform(new RoundedCornersTransformation(radius, margin))
         .into(ivImg);
@@ -309,7 +309,7 @@ Glide.with(this)
 val radius = 30 // corner radius, higher value = more rounded
 val margin = 10 // crop margin, set to 0 for corners with no crop
 Glide.with(this)
-        .load("http://via.placeholder.com/300.png")
+        .load("https://via.placeholder.com/300.png")
         .centerCrop() // scale image to fill the entire ImageView
         .transform(RoundedCornersTransformation(radius, margin))
         .into(ivImg)
@@ -321,13 +321,13 @@ Circle crop:
 
 ```java
 Glide.with(this)
-        .load("http://via.placeholder.com/300.png")
+        .load("https://via.placeholder.com/300.png")
         .transform(new CircleCrop())
         .into(ivImg);
 ```
 ```kotlin
 Glide.with(this)
-        .load("http://via.placeholder.com/300.png")
+        .load("https://via.placeholder.com/300.png")
         .transform(CircleCrop())
         .into(ivImg)
 ```
@@ -337,13 +337,13 @@ Blur:
 
 ```java
 Glide.with(this)
-        .load("http://via.placeholder.com/300.png")
+        .load("https://via.placeholder.com/300.png")
         .transform(new BlurTransformation())
         .into(ivImg);
 ```
 ```kotlin
 Glide.with(this)
-        .load("http://via.placeholder.com/300.png")
+        .load("https://via.placeholder.com/300.png")
         .transform(BlurTransformation())
         .into(ivImg)
 ```
@@ -352,13 +352,13 @@ Multiple transforms:
 
 ```java
 Glide.with(this)
-        .load("http://via.placeholder.com/300.png")
+        .load("https://via.placeholder.com/300.png")
         .transform(new MultiTransformation<Bitmap>(new BlurTransformation(25), new CircleCrop()))
         .into(ivImg);
 ```
 ```kotlin
 Glide.with(this)
-    .load("http://via.placeholder.com/300.png")
+    .load("https://via.placeholder.com/300.png")
     .transform(MultiTransformation(BlurTransformation(25), CircleCrop()))
     .into(ivImg)
 ```

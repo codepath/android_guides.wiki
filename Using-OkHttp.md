@@ -12,7 +12,7 @@ In addition, [OkHttp v2.4](https://corner.squareup.com/2015/05/okhttp-2-4.html) 
 
 Makes sure to enable the use of the Internet permission in your `AndroidManifest.xml` file:
 
-```java
+```xml
 <uses-permission android:name="android.permission.INTERNET"/>
 ```
 
@@ -51,7 +51,7 @@ First, we must instantiate an OkHttpClient and create a `Request` object.
 OkHttpClient client = new OkHttpClient();
 
 Request request = new Request.Builder()
-                     .url("http://publicobject.com/helloworld.txt")
+                     .url("https://publicobject.com/helloworld.txt")
                      .build();
 ```
 
@@ -264,7 +264,7 @@ We can control whether to retrieve a cached response by setting the `cacheContro
 
 ```java
 Request request = new Request.Builder()
-                .url("http://publicobject.com/helloworld.txt")
+                .url("https://publicobject.com/helloworld.txt")
                 .cacheControl(new CacheControl.Builder().onlyIfCached().build())
                 .build();
 ```

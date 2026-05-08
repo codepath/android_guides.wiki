@@ -89,9 +89,11 @@ jobScheduler.schedule(jobInfo)
 
 #### Limitations
 
-There are currently bugs in the JobScheduler, especially in Android API 21 and API 22.  In reality, JobScheduler should only be used if apps target API 23 or above.  The Firebase Job Dispatcher [library](https://github.com/firebase/firebase-jobdispatcher-android) provides an alternative API, but it depends on Google Play Services.  The new [WorkManager API](https://developer.android.com/topic/libraries/architecture/workmanager/) is intended to provide a wrapper to abstract away the issues, but currently it is in alpha release.
+There are currently bugs in the JobScheduler, especially in Android API 21 and API 22.  In reality, JobScheduler should only be used if apps target API 23 or above.  **Note:** The Firebase Job Dispatcher library was [deprecated in 2020](https://github.com/firebase/firebase-jobdispatcher-android) and its repository has been archived.  The [WorkManager API](https://developer.android.com/jetpack/androidx/releases/work) is the recommended replacement for all background work; it reached stable release in March 2019 and is currently at version 2.11.2.
  
 ### IntentService
+
+> **Deprecated:** `IntentService` was deprecated in API level 30 (Android 11). For new code, use [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) or, for foreground-required work, a plain `Service` with a coroutine or `Executor`. See the [official IntentService reference](https://developer.android.com/reference/android/app/IntentService) for details.
 
 The [IntentService](http://developer.android.com/reference/android/app/IntentService.html) class used to be the way for running an operation on a single background thread. IntentService runs outside the application in a background process, so the process would run even if your application is closed.  Google now recommends using the [JobIntentService](https://developer.android.com/reference/android/support/v4/app/JobIntentService), which is included as part of the support library.  
 
@@ -511,6 +513,8 @@ In certain cases, we might want a service to start **right after the device boot
 ```
 
 We need to link this boot message with a particular broadcast receiver which will receive and processes the "boot" message issued by the phone. Second, let's define our broadcast receiver class as extending from [WakefulBroadcastReceiver](https://developer.android.com/reference/android/support/v4/content/WakefulBroadcastReceiver.html) which ensures the device will stay awake until service has been started:
+
+> **Deprecated:** `WakefulBroadcastReceiver` was deprecated in API level 26.1.0 (Android O). For new code, use `JobScheduler` or `WorkManager` instead, which handle wake locks for you.
 
 ```java
 package com.codepath.example;

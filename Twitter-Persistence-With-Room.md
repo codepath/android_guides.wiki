@@ -356,7 +356,7 @@ public class TimelineActivity extends AppCompatActivity {
 }
 ```
 
-**Note:** An important limitation of the Room library is that all interactions with the database should be handled off of the main thread. In this guide we will use simple `AsyncTask` wrapper to perform a call on a non-UI thread.
+**Note:** An important limitation of the Room library is that all interactions with the database should be handled off of the main thread. In this guide we use a simple `AsyncTask.execute()` wrapper to perform a call on a non-UI thread. **`AsyncTask` was deprecated in API 30** — in new code prefer `Executors.newSingleThreadExecutor().execute { ... }` (Java) or `viewModelScope.launch(Dispatchers.IO) { ... }` (Kotlin).
 
 Before we will be able to retrieve any data we should store it in the database. A good rule of thumb is to store data as soon as it was received from the server. Modify `populateHomeTimeline()` method to save received data into the database:
 
