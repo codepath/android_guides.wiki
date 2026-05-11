@@ -48,8 +48,10 @@ Android can read/write files to internal as well as external storage. Applicatio
 Writing files is as simple as getting the stream using `openFileOutput` method and writing to it using a BufferedWriter:
 
 ```java
-// Use Activity method to create a file in the writeable directory
-FileOutputStream fos = openFileOutput("filename", MODE_WORLD_WRITEABLE);
+// Use Activity method to create a file in the writeable directory.
+// MODE_WORLD_WRITEABLE / MODE_WORLD_READABLE were deprecated in API level 17 —
+// use MODE_PRIVATE and share files via FileProvider/ContentProvider instead.
+FileOutputStream fos = openFileOutput("filename", MODE_PRIVATE);
 // Create buffered writer
 BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(fos));
 writer.write("Hi, I'm writing stuff");
@@ -76,7 +78,7 @@ You can also inspect and transfer files to emulators or devices using the `View`
 
 For maximum control, developers can use SQLite directly by leveraging the [SQLiteOpenHelper](http://developer.android.com/reference/android/database/sqlite/SQLiteOpenHelper.html) for executing SQL requests and managing a local database:
 
-```javafgfg
+```java
 public class TodoItemDatabase extends SQLiteOpenHelper { 
     public TodoItemDatabase(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);

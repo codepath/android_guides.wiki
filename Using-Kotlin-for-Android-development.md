@@ -131,7 +131,7 @@ android {
 
     defaultConfig {
         applicationId "com.example.hellokotlin"
-        minSdkVersion 10
+        minSdkVersion 24
         targetSdkVersion 35
         versionCode 1
         versionName "1.0"
