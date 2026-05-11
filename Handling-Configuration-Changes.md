@@ -508,10 +508,10 @@ First, make sure to add the ViewModel library:
 ```gradle
 dependencies {
     // Java
-    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.3.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.10.0'
     
     // Kotlin
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.3.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0'
 }
 ```
 
