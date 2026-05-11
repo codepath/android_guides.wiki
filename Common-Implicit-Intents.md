@@ -33,7 +33,7 @@ Compose an email in the phone email client:
 
 ```java
 Intent intent = new Intent(Intent.ACTION_SEND);
-intent.setType("plain/text");
+intent.setType("text/plain");
 intent.putExtra(Intent.EXTRA_EMAIL, new String[] { "some@email.address" });
 intent.putExtra(Intent.EXTRA_SUBJECT, "subject");
 intent.putExtra(Intent.EXTRA_TEXT, "mail body");
@@ -43,7 +43,7 @@ if (intent.resolveActivity(getPackageManager()) != null) {
 ```
 ```kotlin
 val intent = Intent(Intent.ACTION_SEND)
-intent.type = "plain/text"
+intent.type = "text/plain"
 intent.putExtra(Intent.EXTRA_EMAIL, arrayOf("some@email.address"))
 intent.putExtra(Intent.EXTRA_SUBJECT, "subject")
 intent.putExtra(Intent.EXTRA_TEXT, "mail body")

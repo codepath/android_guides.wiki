@@ -22,7 +22,7 @@ The string `Settings` is the name of the preference file you wish to access. If 
 First, add the following dependency:
 
 ```gradle
-implementation 'androidx.preference:preference:1.1.1'
+implementation 'androidx.preference:preference:1.2.1'
 ```
 
 If you wish to have a common preference file and don't wish to specify a file, you can also use default shared preferences too:

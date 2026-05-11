@@ -55,11 +55,13 @@ public void onCreate(Bundle savedInstanceState) {
 // Trigger new location updates at interval
 protected void startLocationUpdates() {
 
-    // Create the location request to start receiving updates
-    mLocationRequest = new LocationRequest();
-    mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-    mLocationRequest.setInterval(UPDATE_INTERVAL);
-    mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
+    // Create the location request to start receiving updates.
+    // The no-arg LocationRequest() constructor and setPriority/setInterval/
+    // setFastestInterval setters are deprecated as of play-services-location 21.x —
+    // use LocationRequest.Builder instead.
+    mLocationRequest = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, UPDATE_INTERVAL)
+            .setMinUpdateIntervalMillis(FASTEST_INTERVAL)
+            .build();
 
     // Create LocationSettingsRequest object using location request
     LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder();

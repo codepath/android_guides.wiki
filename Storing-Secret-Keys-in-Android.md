@@ -4,11 +4,11 @@ Often your app will have secret credentials or API keys that you need to have in
 
 If you are using dynamically generated secrets, the most effective way to store this information is to use the [Android Keystore API](https://developer.android.com/training/articles/keystore.html).  You should not store them in [[shared preferences|Storing-and-Accessing-SharedPreferences]] without encrypting this data first because they can be extracted when performing a backup of your data.  
 
-The alternative is to disable backups by setting `android:allowBackup` in your `AndroidManifest.xml` file:
+The alternative is to disable backups by setting `android:allowBackup` to `false` in your `AndroidManifest.xml` file:
 
 ```xml
 <application ...
-    android:allowBackup="true">
+    android:allowBackup="false">
 </application>
 ```
 

@@ -10,7 +10,9 @@ Notifications can include actions that let the user take a relevant action from 
  * Title and message
  * Timestamp
 
-Starting with API level 26 (Oreo), notification channels were introduced to give more control over the notifications for users. Notification channels can be enabled/disabled by the user in the Settings app or upon long clicking the notification. Notifications are sorted based on the importance level of the channels. The developers targeting API level 26 and above need to set a channel to a notification at the minimum.  
+Starting with API level 26 (Oreo), notification channels were introduced to give more control over the notifications for users. Notification channels can be enabled/disabled by the user in the Settings app or upon long clicking the notification. Notifications are sorted based on the importance level of the channels. The developers targeting API level 26 and above need to set a channel to a notification at the minimum.
+
+Starting with API level 33 (Android 13), apps must also declare and request the `POST_NOTIFICATIONS` runtime permission before they can post non-exempt notifications. See [Notification runtime permission](#notification-runtime-permission-android-13) below.
 
 For a more detailed look at the design of notifications check out the [Notifications Design](http://developer.android.com/design/patterns/notifications.html) guide.
 
@@ -36,6 +38,16 @@ mNotificationManager.createNotificationChannel(channel);
 ```
 
 An app can create multiple channels with different ids. Also, one can delete existing channels, however, be aware that they are visible in the settings app. 
+
+### Notification runtime permission (Android 13)
+
+Starting with API level 33, the system also requires the `POST_NOTIFICATIONS` runtime permission before an app can post non-exempt notifications. Add the following to your manifest:
+
+```xml
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+```
+
+For apps that target API level 33 or higher, you must additionally request the permission at runtime — for example using `ActivityResultContracts.RequestPermission` — and call `NotificationManagerCompat.areNotificationsEnabled()` to confirm posting is allowed before calling `notify()`. Apps targeting API level 32 or lower see a system permission dialog the first time a notification channel is created on Android 13+. See the official [Notification runtime permission](https://developer.android.com/develop/ui/views/notifications/notification-permission) guide for details.
 
 ### Creating a Notification
 
