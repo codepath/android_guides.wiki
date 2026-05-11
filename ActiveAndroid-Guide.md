@@ -326,7 +326,7 @@ If you need to add a field to your an existing model, you'll need to write a mig
   }
   ```
 
-2. Change the database version the the AndroidManifest.xml's metadata. Increment by 1 from the last version:
+2. Change the database version the AndroidManifest.xml's metadata. Increment by 1 from the last version:
 
   ```xml
   <meta-data

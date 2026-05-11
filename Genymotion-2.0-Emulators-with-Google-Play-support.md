@@ -30,7 +30,7 @@ To setup your genymotion emulator [sign up](https://www.genymotion.com/account/l
    * Do **not start your emulator** yet!
 3. From **within Android Studio**, click the genymobile icon ![Genymobile](https://cloud.genymotion.com/static/images/doc/genymotion-plugin-eclipse-button.png) and click "Start" on your virtual device.
   * You can start the emulator through the Android Studio plugin, or can launch the Genymotion application separately.
-4. Wait for device to boot up into a useable state
+4. Wait for device to boot up into a usable state
 
 **Note**: if starting Genymotion you see the following error:
 

@@ -215,7 +215,7 @@ circular_button.xml:
 
 ### Enhancements
 
-The reveal effect can be made to look more natural if it starts where the user tapped. To do this, you could get the x & y co-ordinates from the MotionEvent and use that to start the reveal effect.
+The reveal effect can be made to look more natural if it starts where the user tapped. To do this, you could get the x & y coordinates from the MotionEvent and use that to start the reveal effect.
 
 ```java
 @Override

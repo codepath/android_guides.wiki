@@ -374,7 +374,7 @@ Alternatively, you can use the third-party [calligraphy library](https://github.
 <TextView fontPath="fonts/Chantelli_Antiqua.ttf"/>
 ```
 
-Either method will will result in:
+Either method will result in:
 
 <img alt="custom" src="https://i.imgur.com/jlTQpEY.png" width="400" />
 

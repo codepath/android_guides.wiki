@@ -242,7 +242,7 @@ There are several configuration tweaks that can be experimented with to signific
 #Enable daemon
 org.gradle.daemon=true
 
-# Try and findout the best heap size for your project build.
+# Try and find out the best heap size for your project build.
 org.gradle.jvmargs=-Xmx2048m -XX:MaxPermSize=512m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
 
 # Modularise your project and enable parallel build
