@@ -735,7 +735,7 @@ We will continue implementing this adapter in the next couple chapters...
 
 Now it's time to define the view types and implement the code that will allow adapter to decide which view type to use for every message in our chat.
 
-First, let's define two integer constants types `MESSAGE_INCOMING` and `MESSAGE_OUTGOING`. Their values can be choosen at random as long as they are not the same 😅
+First, let's define two integer constants types `MESSAGE_INCOMING` and `MESSAGE_OUTGOING`. Their values can be chosen at random as long as they are not the same 😅
 
 Second, we will implement `getItemViewType(int position)` that will return view type (incoming or outgoing) based on the message position. Our adapter should look like this:
 
@@ -768,7 +768,7 @@ The function `isMe()` is a little helper function that can be implemented like t
 
 ### 9.3 Creating custom `ViewHolder`s for view types
 
-Every message type is represented by its own view that we defined in XML layouts. Each of those views can be assigned its own `ViewHolder` type. If you need a refresher on ViewHolder patern, see [this guide](https://guides.codepath.org/android/Using-an-ArrayAdapter-with-ListView#improving-performance-with-the-viewholder-pattern).
+Every message type is represented by its own view that we defined in XML layouts. Each of those views can be assigned its own `ViewHolder` type. If you need a refresher on ViewHolder pattern, see [this guide](https://guides.codepath.org/android/Using-an-ArrayAdapter-with-ListView#improving-performance-with-the-viewholder-pattern).
 
 Let's begin by defining a common ViewHolder base class - `MessageViewHolder`. This class will be the lowest common denominator between Incoming and Outgoing messages. You can define those classes inside `ChatAdapter` class or create a separate file for ViewHolders. 
 

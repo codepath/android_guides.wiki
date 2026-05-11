@@ -35,7 +35,7 @@ public class ShutdownAsyncTask extends AsyncTask<String, String, TCPClient> {
     }
 
     /**
-     * Overriden method from AsyncTask class. There the TCPClient object is created.
+     * Overridden method from AsyncTask class. There the TCPClient object is created.
      * @param params From MainActivity class empty string is passed.
      * @return TCPClient object for closing it in onPostExecute method.
      */
@@ -69,7 +69,7 @@ method.
 
 ```java
 	/**
-     * Overriden method from AsyncTask class. Here we're checking if server answered properly.
+     * Overridden method from AsyncTask class. Here we're checking if server answered properly.
      * @param values If "restart" message came, the client is stopped and computer should be restarted.
      *               Otherwise "wrong" message is sent and 'Error' message is shown in UI.
      */
@@ -287,7 +287,7 @@ The last thing in the client is the Callback interface. We have it in the TCPCli
      */
     public interface MessageCallback {
         /**
-         * Method overriden in AsyncTask 'doInBackground' method while creating the TCPClient object.
+         * Method overridden in AsyncTask 'doInBackground' method while creating the TCPClient object.
          * @param message Received message from server app.
          */
         public void callbackMessageReceiver(String message);

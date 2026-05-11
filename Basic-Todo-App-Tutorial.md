@@ -13,7 +13,7 @@ First, we create a new Android project with **minimum SDK 14** named `SimpleTodo
 Go into Preferences for Android Studio. On a Mac through `Android Studio => Preferences` or on Windows with `File -> Settings`. Then find `Editor -> General -> Auto Import` and for Java we need to:
 
  * Change `Insert imports on paste` to `All`
- * Check `Add unambigious imports on the fly` option
+ * Check `Add unambiguous imports on the fly` option
 
 <img src="https://i.imgur.com/mNZB3JB.png" alt="Fix imports" width="600" />
 

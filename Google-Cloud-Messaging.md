@@ -86,7 +86,7 @@ apply plugin: 'com.google.gms.google-services'
 
 ## Step 2: Setup Android Client
 
-**Note**: If you need to upgrade your existing GCM libraries to FCM, see [these instructions](https://developers.google.com/cloud-messaging/android/android-migrate-fcm#update_your_instanceidlistenerservice). The instructions below have been updated to reflect the depedencies on the FCM package.
+**Note**: If you need to upgrade your existing GCM libraries to FCM, see [these instructions](https://developers.google.com/cloud-messaging/android/android-migrate-fcm#update_your_instanceidlistenerservice). The instructions below have been updated to reflect the dependencies on the FCM package.
 
 ### Import Firebase Messaging Library
 
@@ -309,7 +309,7 @@ post '/register' do
   end
 end
 
-# Ennpoint for sending a message to a user
+# Endpoint for sending a message to a user
 # POST /send?user_id=123&title=hello&body=message
 post '/send' do
   # Find devices with the corresponding reg_tokens

@@ -264,7 +264,7 @@ switch (indicatorType) {
     canvas.drawCircle(indicatorPosition, 
                       goalIndicatorHeight / 2, 
                       goalIndicatorHeight / 2, 
-                      progressPaint);//minus the paint stroke width,otherwise your will get a uncomplete circle
+                      progressPaint);//minus the paint stroke width,otherwise your will get a incomplete circle
     break;
   case Square:
     canvas.drawRect(indicatorPosition - (goalIndicatorHeight / 2), 

@@ -33,7 +33,7 @@ public class NumberActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_number);
-        addToArry();
+        addToArray();
 
         ArrayAdapter<String> itemAdapter = new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,wordss);
         ListView listView =findViewById(R.id.listItem);
@@ -44,7 +44,7 @@ public class NumberActivity extends AppCompatActivity {
 
     }
 
-    private void addToArry() {
+    private void addToArray() {
         wordss.add("one");
         wordss.add("Tow");
         wordss.add("Three");

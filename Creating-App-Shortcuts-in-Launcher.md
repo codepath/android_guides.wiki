@@ -79,7 +79,7 @@ To create a Dynamic Shortcut you will have to use these codes in your activity w
 
 ```java
 @TargetApi(25)
-private void createShorcut() {
+private void createShortcut() {
     ShortcutManager sM = getSystemService(ShortcutManager.class);
 
     Intent intent1 = new Intent(getApplicationContext(), Activity1.class);
@@ -102,9 +102,9 @@ private void createShorcut() {
 
 ```java
 if (Build.VERSION.SDK_INT >= 25) {
-    createShorcut();
+    createShortcut();
 }else{
-    removeShorcuts();
+    removeShortcuts();
 }
 ```
 
@@ -113,7 +113,7 @@ Remember users can pin the shortcuts as well, so it is dynamic or static they ca
 
 ```java
 @TargetApi(25)
-private void removeShorcuts() {
+private void removeShortcuts() {
     ShortcutManager shortcutManager = getSystemService(ShortcutManager.class);
     shortcutManager.disableShortcuts(Arrays.asList("shortcut1"));
     shortcutManager.removeAllDynamicShortcuts();

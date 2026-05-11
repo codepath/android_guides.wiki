@@ -846,7 +846,7 @@ First, **remove the test code that we added previously** and drop the "TestObjec
 
 <img src="https://i.imgur.com/ZFds0Fn.png" alt="screen_5" width="400" />
 
-Next, select "New Class" and pick "User" to create the user object used to manage session authetication:
+Next, select "New Class" and pick "User" to create the user object used to manage session authentication:
 
 <img src="https://i.imgur.com/7hQZz3y.png" alt="screen_6" width="300" />
 

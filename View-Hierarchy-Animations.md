@@ -68,7 +68,7 @@ The default choreographed transition that is used by TransitionManager is `AutoT
 * `explode` (slide in some direction depending on epicenter)
 * `recolor` (change background or next color)
 
-The transition sets can be created either programatically or through XML inflation.  If we rely on XML to create them, put them in the `res/transition` dir.
+The transition sets can be created either programmatically or through XML inflation.  If we rely on XML to create them, put them in the `res/transition` dir.
 
 `slide_and_changebounds.xml`:
 

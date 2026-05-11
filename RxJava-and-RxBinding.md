@@ -55,7 +55,7 @@ Subscription buttonSub = RxView.clicks(button).subscribe(new Action1<Void>() {
 
 // make sure to unsubscribe the subscription.
 ```
-Another example handling text change on an EditText. Vanila android:
+Another example handling text change on an EditText. Vanilla android:
 ``` java 
 EditText editText = (EditText)findViewById(R.id.editText);
 editText.addTextChangedListener(new TextWatcher() {

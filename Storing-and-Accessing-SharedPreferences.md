@@ -72,9 +72,9 @@ editor.apply()
 
 That's the last step. Your data is stored and you can then access your data using the method below.
 
-### Accessing Stored Data from SharedPrefrences
+### Accessing Stored Data from SharedPreferences
 
-Once you have stored some data to your SharedPrefrences you may retrieve this value and others by using the following method.
+Once you have stored some data to your SharedPreferences you may retrieve this value and others by using the following method.
 
 First you need to instantiate an instance of your shared preferences. 
 

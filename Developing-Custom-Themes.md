@@ -562,7 +562,7 @@ Note that the `style="?somethemeattr" is the [syntax for a reference to a resour
 
 ## 8. Apply Dynamic Themes
 
-We can set the theme of our application or individual activities in the manifest file when we are not dealing with multiple themes. But for our app, since we are dynamically changing the theme from the spinner we'll have to do this programatically. This is done by calling `setTheme()` in the activity's `onCreate()` method, before any call to `setContentView()`. To change the theme, you simply need to restart your activity.
+We can set the theme of our application or individual activities in the manifest file when we are not dealing with multiple themes. But for our app, since we are dynamically changing the theme from the spinner we'll have to do this programmatically. This is done by calling `setTheme()` in the activity's `onCreate()` method, before any call to `setContentView()`. To change the theme, you simply need to restart your activity.
 
 `ThemeApplication.java`:
 
