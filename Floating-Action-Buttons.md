@@ -140,9 +140,9 @@ public class ScrollAwareFABBehavior extends FloatingActionButton.Behavior {
         if (dyConsumed > 0 && child.getVisibility() == View.VISIBLE) {
             child.hide(new FloatingActionButton.OnVisibilityChangedListener() {
                 @Override
-                public void onHidden(FloatingActionButton floatingActionButon) {
-                    super.onHidden(floatingActionButon);
-                    floatingActionButon.setVisibility(View.INVISIBLE);
+                public void onHidden(FloatingActionButton floatingActionButton) {
+                    super.onHidden(floatingActionButton);
+                    floatingActionButton.setVisibility(View.INVISIBLE);
                 }
             });
         } else if (dyConsumed < 0 && child.getVisibility() != View.VISIBLE) {
