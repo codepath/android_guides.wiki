@@ -236,7 +236,7 @@ If you need to add a field to your an existing model or need to add a new model 
   ...
   ```
 
-2. Change the database version the the AndroidManifest.xml's metadata. Increment by 1 from the last version:
+2. Change the database version in the AndroidManifest.xml's metadata. Increment by 1 from the last version:
 
   ```java
   public class PracticeDatabaseHelper extends SQLiteOpenHelper {

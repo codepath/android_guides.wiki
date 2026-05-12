@@ -755,7 +755,7 @@ dependencies {
 }
 ```
 
-Next, setup an `ImageView` in the the activity i.e `activity_main.xml`:
+Next, setup an `ImageView` in the activity i.e `activity_main.xml`:
 
 ```xml
 <ImageView
