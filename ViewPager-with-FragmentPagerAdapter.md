@@ -326,7 +326,7 @@ public static class MyPagerAdapter extends FragmentStatePagerAdapter {
     @Override
     public int getItemPosition(Object object) {
         // this method will be called for every fragment in the ViewPager
-        if (object instanceof SomePermanantCachedFragment) {
+        if (object instanceof SomePermanentCachedFragment) {
             return POSITION_UNCHANGED; // don't force a reload
         } else {
             // POSITION_NONE means something like: this fragment is no longer valid

@@ -40,7 +40,7 @@ Next step is to add Firebase to your app on the [Firebase console][firebase-cons
 
 
 #### 1. Create project
-Navigate to the [console][firebase-console]. If you don't already have an existing Firebase project, click on "**Create new project**" and follow through the steps as shown in the gif below. Else, if you have an exisiting Google project, click on "**Import Google Project**"
+Navigate to the [console][firebase-console]. If you don't already have an existing Firebase project, click on "**Create new project**" and follow through the steps as shown in the gif below. Else, if you have an existing Google project, click on "**Import Google Project**"
 
 ![](https://i.imgur.com/knbrZ4X.gif)
 

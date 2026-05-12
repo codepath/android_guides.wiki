@@ -126,7 +126,7 @@ See the [official guide for stacks](https://developer.android.com/guide/componen
 
 | Mode           | Default       | Instantiation      | New Task on Launch | Allow other activities within Task |
 | --------       | ------------  |------------------| -------------     | --------------------------        |
-| standard       | Yes           | Everytime an intent is created, a new instance is created. Also instances can be member of multiple tasks and more than one instance in a Task. | No. Open in the same Task that originated the intent | Yes    |
+| standard       | Yes           | Every time an intent is created, a new instance is created. Also instances can be member of multiple tasks and more than one instance in a Task. | No. Open in the same Task that originated the intent | Yes    |
 | singleTop      | No            | Exactly like standard but if the activity is at the top of the Task stack then it uses the existing instance.       | No. Open in the same Task that originated the intent      |    Yes      |
 | singleTask     | No   | Single instance   |   Yes. Always a Root Task.      |       Yes          |
 | singleInstance | No    | Single instance     |    Yes. Always a Root Task.   |    Never. Always the only activity in the task  |

@@ -21,7 +21,7 @@ Before we create our custom `BaseAdapter` implementation, we need to create the 
 
 ### Create model class
 
-Each of our ListView rows will conatain an `Item name` and `Item description`, so our Model class is as follows:
+Each of our ListView rows will contain an `Item name` and `Item description`, so our Model class is as follows:
 
 **Item.java**
 
@@ -124,7 +124,7 @@ public class CustomListAdapter extends BaseAdapter {
 ```
 
 ### Using the custom Adapter 
-The adapter can simply be used by instantiating it with the required paramters and set as the listview's adapter.
+The adapter can simply be used by instantiating it with the required parameters and set as the listview's adapter.
 
 ```java
 // Setup the data source

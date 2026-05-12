@@ -93,7 +93,7 @@ Once you have a database and tables defined, then we can get access to a `Cursor
 ```java
 // TodoDatabaseHandler is a SQLiteOpenHelper class connecting to SQLite
 TodoDatabaseHandler handler = new TodoDatabaseHandler(this);
-// Get access to the underlying writeable database
+// Get access to the underlying writable database
 SQLiteDatabase db = handler.getWritableDatabase();
 // Query for items from the database and get a cursor back
 Cursor todoCursor = db.rawQuery("SELECT  * FROM todo_items", null);

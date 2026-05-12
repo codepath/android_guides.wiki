@@ -190,7 +190,7 @@ Select youngAuthorQuery = Select.from(Author.class)
                                 .where(Condition.prop("age").lt(20));
 ```
 
-For a query of the the `Author`'s between 20 and 50, limited to 5 results:
+For a query of the `Author`'s between 20 and 50, limited to 5 results:
 
 ```java
 Select specificAuthorQuery = Select.from(Author.class)

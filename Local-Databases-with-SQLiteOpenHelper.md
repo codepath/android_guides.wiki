@@ -79,7 +79,7 @@ public class PostsDatabaseHelper extends SQLiteOpenHelper {
 }
 ```
 
-**Important Note:** The SQLite database is lazily initialized. This means that it isn't actually created until it's first accessed through a call to `getReadableDatabase()` or `getWriteableDatabase()`. This also means that any methods that call `getReadableDatabase()` or `getWriteableDatabase()` should be done on a background thread as there is a possibility that they might be kicking off the initial creation of the database.
+**Important Note:** The SQLite database is lazily initialized. This means that it isn't actually created until it's first accessed through a call to `getReadableDatabase()` or `getWritableDatabase()`. This also means that any methods that call `getReadableDatabase()` or `getWritableDatabase()` should be done on a background thread as there is a possibility that they might be kicking off the initial creation of the database.
 
 ## Singleton Pattern
 
@@ -183,7 +183,7 @@ public class PostsDatabaseHelper extends SQLiteOpenHelper {
     // (https://code.google.com/p/android/issues/detail?id=13045) so we need to fall back to the more
     // verbose option of querying for the user's primary key if we did an update.
     public long addOrUpdateUser(User user) {
-        // The database connection is cached so it's not expensive to call getWriteableDatabase() multiple times.
+        // The database connection is cached so it's not expensive to call getWritableDatabase() multiple times.
         SQLiteDatabase db = getWritableDatabase();
         long userId = -1;
 
@@ -248,7 +248,7 @@ public class PostsDatabaseHelper extends SQLiteOpenHelper {
                         TABLE_POSTS, KEY_POST_USER_ID_FK,
                         TABLE_USERS, KEY_USER_ID);
 
-        // "getReadableDatabase()" and "getWriteableDatabase()" return the same object (except under low
+        // "getReadableDatabase()" and "getWritableDatabase()" return the same object (except under low
         // disk space scenarios)
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = db.rawQuery(POSTS_SELECT_QUERY, null);
@@ -477,7 +477,7 @@ public class PostsDatabaseHelper extends SQLiteOpenHelper {
     // (https://code.google.com/p/android/issues/detail?id=13045) so we need to fall back to the more
     // verbose option of querying for the user's primary key if we did an update.
     public long addOrUpdateUser(User user) {
-        // The database connection is cached so it's not expensive to call getWriteableDatabase() multiple times.
+        // The database connection is cached so it's not expensive to call getWritableDatabase() multiple times.
         SQLiteDatabase db = getWritableDatabase();
         long userId = -1;
 
@@ -534,7 +534,7 @@ public class PostsDatabaseHelper extends SQLiteOpenHelper {
                         TABLE_POSTS, KEY_POST_USER_ID_FK,
                         TABLE_USERS, KEY_USER_ID);
 
-        // "getReadableDatabase()" and "getWriteableDatabase()" return the same object (except under low
+        // "getReadableDatabase()" and "getWritableDatabase()" return the same object (except under low
         // disk space scenarios)
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = db.rawQuery(POSTS_SELECT_QUERY, null);

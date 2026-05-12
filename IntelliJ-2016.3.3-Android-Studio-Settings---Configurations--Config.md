@@ -23,10 +23,10 @@ After the initial configuration, you will be able to manage all of your reposito
          Project Settings
          Project 
          SDKs ...Select Android API 25, (java version "1.8.0_102")
-         SDK Default (8, Lamdas type annotation etc.)
+         SDK Default (8, Lambdas type annotation etc.)
 
 before you go to the libraries ( you can make your selections afterward), now go to SDK. 
-         Select SDK\platorms\android-25\android.jar    as your class path
+         Select SDK\platforms\android-25\android.jar    as your class path
 
 10) You will need to select the JAR files for IntelliJ to Set-up the Android SDKs.
 Click the plus icon on the right, while the class path tab is selected. Locate your JAR files and select them

@@ -161,13 +161,13 @@ Another more recent alternative is the [AndroidSwipeLayout](https://github.com/d
 Supporting Pinch to Zoom in and out is fairly straightforward thanks to the [ScaleGestureDetector](http://developer.android.com/reference/android/view/ScaleGestureDetector.html) class. Easiest way to manage pinch events is to subclass a view and manage the pinch event from within:
 
 ```java
-public class ScaleableTextView extends TextView 
+public class ScalableTextView extends TextView 
         implements OnTouchListener, OnScaleGestureListener {
 
   ScaleGestureDetector mScaleDetector = 
       new ScaleGestureDetector(getContext(), this);
 
-  public ScaleableTextView(Context context, AttributeSet attrs) {
+  public ScalableTextView(Context context, AttributeSet attrs) {
     super(context, attrs);
   }
 
@@ -354,7 +354,7 @@ This section briefly summarizes touch propagation within the view hierarchy. The
 | ----- | -------------------    | ----------- | ----------------------                            |
 | 1st   | dispatchTouchEvent     | A, VG, V    | Dispatch touch events to affected child views     | 
 | 2nd   | onInterceptTouchEvent  | VG          | Intercept touch events before passing to children | 
-| 3rd   | onTouchEvent           | VG, V       | Handle the touch event and stop propogation       | 
+| 3rd   | onTouchEvent           | VG, V       | Handle the touch event and stop propagation       | 
  
 "Order" above defines which of these methods gets invoked first when a touch is initiated. Note that above in "invoked on" **A** represents `Activity`, **VG** is `ViewGroup`, **V** is `View` describing where the method is invoked during a touch event.
 

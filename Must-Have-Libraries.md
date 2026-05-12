@@ -33,7 +33,7 @@ The "advanced pack" listed below are additional libraries that are more advanced
 | ----            | ------------                                                |
 | [Dagger 2](Dependency-Injection-with-Dagger-2)  | A fast dependency injector for managing objects.           |
 | [RxJava](RxJava) | Develop fully reactive components for Android.       |
-| [EventBus](Communicating-with-an-Event-Bus) | Android event bus for easier component communication, *can be ommitted using Lambda variables of Kotlin*.             |
+| [EventBus](Communicating-with-an-Event-Bus) | Android event bus for easier component communication, *can be omitted using Lambda variables of Kotlin*.             |
 | [AndroidAnnotations](https://github.com/excilys/androidannotations) | Powerful annotations to reduce boilerplate code. |
 | [Retrolambda](Lambda-Expressions) | Bringing lambda block support to Android. |
 

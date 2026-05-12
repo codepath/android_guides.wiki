@@ -488,7 +488,7 @@ To define your own a CoordinatorLayout Behavior, the layoutDependsOn() and onDep
    }       
 ```
 
-The best way to understand how to implement these custom behaviors is by studying the [AppBarLayout.Behavior](https://github.com/material-components/material-components-android/blob/master/lib/java/com/google/android/material/appbar/AppBarLayout.java#L1174) and [FloatingActionButtion.Behavior](https://github.com/material-components/material-components-android/blob/master/lib/java/com/google/android/material/floatingactionbutton/FloatingActionButton.java#L933) sources. 
+The best way to understand how to implement these custom behaviors is by studying the [AppBarLayout.Behavior](https://github.com/material-components/material-components-android/blob/master/lib/java/com/google/android/material/appbar/AppBarLayout.java#L1174) and [FloatingActionButton.Behavior](https://github.com/material-components/material-components-android/blob/master/lib/java/com/google/android/material/floatingactionbutton/FloatingActionButton.java#L933) sources. 
 
 ## Third-Party Scrolling and Parallax
 

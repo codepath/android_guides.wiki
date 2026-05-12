@@ -229,7 +229,7 @@ This is a utility object list adapter to retrieve and view a polymorphic stream 
 
 **JDXSeqUtil**
 
-This is a utility class to easily mange persistently unique Named Sequence values.
+This is a utility class to easily manage persistently unique Named Sequence values.
 
 **JDX\_JSONObject**
 

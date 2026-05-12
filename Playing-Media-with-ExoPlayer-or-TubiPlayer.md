@@ -57,7 +57,7 @@ private void initializePlayer() {
 
 There are almost a dozen versions of `ExoPlayer.newSimpleInstance` in the [SimpleExoPlayer](https://google.github.io/ExoPlayer/doc/reference/com/google/android/exoplayer2/ExoPlayerFactory.html) class, with differerent parameters depending on what you need your ExoPlayer to have.
 
-Once our player is ready, we can set it to our view.  It can either be defined as ExoPlayer's `PlayerView` widget, or as a `SurfaceView`, `TexureView`, `SurfaceHolder`, or `Surface`.
+Once our player is ready, we can set it to our view.  It can either be defined as ExoPlayer's `PlayerView` widget, or as a `SurfaceView`, `TextureView`, `SurfaceHolder`, or `Surface`.
 
 ```java
 private void setPlayerView(View playerView, SimpleExoPlayer player) {
@@ -82,9 +82,9 @@ private void initializePlayer() {
 
 ### Creating MediaSource and Preparing the Player
 
-Next we need to create a `MediaSource`, which defines the media to be played, then loads and reads said media.  `MediaSource` is constructed from a `MediaSourceFactory`, creating an ExoPlayer supoorted `MediaSource`.  The formats currently available are DASH, SmoothStreaming, HLS, and regular media files.
+Next we need to create a `MediaSource`, which defines the media to be played, then loads and reads said media.  `MediaSource` is constructed from a `MediaSourceFactory`, creating an ExoPlayer supported `MediaSource`.  The formats currently available are DASH, SmoothStreaming, HLS, and regular media files.
 
-In the following code example, based on the ExoPlayer [demo project](https://github.com/google/ExoPlayer/blob/release-v2/demos/main/src/main/java/com/google/android/exoplayer2/demo/PlayerActivity.java#L478), we extract format type from the URI, and create the matching `MediaSoruce`:
+In the following code example, based on the ExoPlayer [demo project](https://github.com/google/ExoPlayer/blob/release-v2/demos/main/src/main/java/com/google/android/exoplayer2/demo/PlayerActivity.java#L478), we extract format type from the URI, and create the matching `MediaSource`:
 
 ```java
 private MediaSource buildMediaSource(Uri uri) {
@@ -166,7 +166,7 @@ A more detailed look at the ExoPlayer documentation, including using listeners, 
  
 ## TubiPlayer: ExoPlayer Made Easy!
 
-The above is just the high level look at implementing an ExoPlayer in an android app.  There are additional steps still required.  If you're interested, the linked [documentation](https://google.github.io/ExoPlayer/guide.html) and [demo project](https://github.com/google/ExoPlayer/tree/release-v2/demos/main) show the full requirments for a fully functioning ExoPlayer.
+The above is just the high level look at implementing an ExoPlayer in an android app.  There are additional steps still required.  If you're interested, the linked [documentation](https://google.github.io/ExoPlayer/guide.html) and [demo project](https://github.com/google/ExoPlayer/tree/release-v2/demos/main) show the full requirements for a fully functioning ExoPlayer.
  
  But what if you just want to add a player with a few lines of code, and be good to go?  Enter [TubiPlayer](https://github.com/Tubitv/TubiPlayer)!
  

@@ -164,7 +164,7 @@ But there doesn't seem to be a way to determine if a set of objects has been pin
 
 ## Providing Complete Offline Support
 
-Let's say you want your app to work completely offline. That is, when it launches for the first time, it checks if there is data in the [local datastore](http://docs.parseplatform.org/android/guide/#local-datastore). The app works with the local data if it is available, otherwise it fetches data from the remote store and [pins](hhttp://docs.parseplatform.org/android/guide/#pinning) it locally. When creating new data, the app pins it to the local datastore as well as persists it remotely (based on network availability). To refresh the local cache, the app provides a pull-to-refresh or some similar mechanism.
+Let's say you want your app to work completely offline. That is, when it launches for the first time, it checks if there is data in the [local datastore](http://docs.parseplatform.org/android/guide/#local-datastore). The app works with the local data if it is available, otherwise it fetches data from the remote store and [pins](http://docs.parseplatform.org/android/guide/#pinning) it locally. When creating new data, the app pins it to the local datastore as well as persists it remotely (based on network availability). To refresh the local cache, the app provides a pull-to-refresh or some similar mechanism.
 
 **Note**: The default Parse functionality removes the locally pinned data after [syncing local changes](http://docs.parseplatform.org/android/guide/#syncing-local-changes).
 
@@ -234,7 +234,7 @@ persistDataRemotely(data) {
 
 ## Configuring Proper ACLs
 
-Parse takes its [access control lists](http://docs.parseplatform.org/android/guide/#security-for-user-objects) very seriously--every object has public read and _owner-only_ write access by default. If you have multiple users adding data to your Parse application and they are not all part of the same [role](hhttp://docs.parseplatform.org/android/guide/#security-for-other-objects), it's possible that data created by one user cannot be modified by another. The error message is rather cryptic:
+Parse takes its [access control lists](http://docs.parseplatform.org/android/guide/#security-for-user-objects) very seriously--every object has public read and _owner-only_ write access by default. If you have multiple users adding data to your Parse application and they are not all part of the same [role](http://docs.parseplatform.org/android/guide/#security-for-other-objects), it's possible that data created by one user cannot be modified by another. The error message is rather cryptic:
 
 ```
 exception: com.parse.ParseException: object not found for update

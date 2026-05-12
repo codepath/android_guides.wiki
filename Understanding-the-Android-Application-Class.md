@@ -74,7 +74,7 @@ class MyCustomApplication : Application() {
 }
 ```
 
-And specify the `android:name` property in the the `<application>` node in `AndroidManifest.xml`:
+And specify the `android:name` property in the `<application>` node in `AndroidManifest.xml`:
 
 ```xml
 <application 

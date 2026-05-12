@@ -236,7 +236,7 @@ public class ParentActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // ... fragment lookup or instantation from above...
+        // ... fragment lookup or instantiation from above...
         // Always add a tag to a fragment being inserted into container
         if (!fragmentSimple.isInLayout()) {
             getSupportFragmentManager()
@@ -252,7 +252,7 @@ class ParentActivity : AppCompatActivity() {
     private val fragmentSimple: MySimpleFragment? = null
     private val SIMPLE_FRAGMENT_TAG = "myfragmenttag"
     protected fun onCreate(savedInstanceState: Bundle?) {
-        // ... fragment lookup or instantation from above...
+        // ... fragment lookup or instantiation from above...
         // Always add a tag to a fragment being inserted into container
         if (!fragmentSimple.isInLayout()) {
             getSupportFragmentManager()

@@ -9,7 +9,7 @@ In modern Android apps, there are a few mechanisms for displaying secondary cont
 * [Contextual Action Modes](http://developer.android.com/guide/topics/ui/menus.html#CAB) - An "action mode" which is enabled when a user selects an item. Upon the item selection, the actionbar switches to a contextual mode that presents relevant actions.
 * [PopupMenu](http://developer.android.com/guide/topics/ui/menus.html#PopupMenu) - A modal menu that is anchored to a particular view within an activity. The menu appears below that view when it is selected. Used to provide an overflow menu that allows for secondary actions on an item.
 * [PopupWindow](http://mrbool.com/how-to-implement-popup-window-in-android/28285) - A simple dialog box that gains focus when appearing on screen. It is used to display additional information on screen and is simpler but less flexible than a DialogFragment.
-* [[DialogFragment|Using DialogFragment]] - A fully customizable dialog overlay that appears ontop of the activity and can contain arbitrary content as defined within the fragment. This is the most flexible but also the heaviest approach to displaying overlay content.
+* [[DialogFragment|Using DialogFragment]] - A fully customizable dialog overlay that appears on top of the activity and can contain arbitrary content as defined within the fragment. This is the most flexible but also the heaviest approach to displaying overlay content.
 
 Let's take a look at each one of these.
 
@@ -338,7 +338,7 @@ Read more details on the [PopupWindow tutorial](http://mrbool.com/how-to-impleme
 
 ### Deprecated Menu Strategies
 
-Prior to Android 3.0, there were several other relevent menu strategies which are now discouraged. The strategies that have been deprecated in modern apps are listed below:
+Prior to Android 3.0, there were several other relevant menu strategies which are now discouraged. The strategies that have been deprecated in modern apps are listed below:
 
  * [Options Menu](http://developer.android.com/guide/topics/ui/menus.html#options-menu) - This was a menu that appeared when a hardware "menu button" was pressed. This menu button has been deprecated and should no longer be used in modern apps. You can read more in the [Creating an Options Menu](http://developer.android.com/guide/topics/ui/menus.html#options-menu) official guide.
  * [Floating Context Menu](http://developer.android.com/guide/topics/ui/menus.html#FloatingContextMenu) - This was a contextual menu that appeared to float above the activity with a list of menu items to select. This approach is deprecated in favor of the aforementioned Contextual Action Mode in modern apps. See [this tutorial](http://mobile.tutsplus.com/tutorials/android/android-sdk-context-menus/) for another look at the deprecated floating context approach.

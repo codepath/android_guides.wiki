@@ -264,7 +264,7 @@ switch (indicatorType) {
     canvas.drawCircle(indicatorPosition, 
                       goalIndicatorHeight / 2, 
                       goalIndicatorHeight / 2, 
-                      progressPaint);//minus the paint stroke width,otherwise your will get a uncomplete circle
+                      progressPaint);//minus the paint stroke width,otherwise your will get a incomplete circle
     break;
   case Square:
     canvas.drawRect(indicatorPosition - (goalIndicatorHeight / 2), 
@@ -347,4 +347,4 @@ if (!barAnimator.isStarted()) {
 
 
 ### Full Implementation
-To view the the complete implementation of this custom view, see [this branch](https://github.com/codepath/android-custom-progress-bar/tree/eric/solution). 
+To view the complete implementation of this custom view, see [this branch](https://github.com/codepath/android-custom-progress-bar/tree/eric/solution). 

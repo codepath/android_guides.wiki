@@ -114,7 +114,7 @@ Preferences can also hold intents which can open a new activity or perform other
 ```
 ### Java Implementation
 
-Use [`PreferenceFragmentCompat`](https://developer.android.com/reference/android/support/v7/preference/PreferenceFragmentCompat.html) to programatically handle preferences. To load the settings into the fragment, load the preferences in the `onCreatePreferences()` method. To get an instance of a preference, search for a preference using its key through the `PreferenceManager` within `onCreateView()`. You can use this instance to customize the preference, such as add a custom [OnPreferenceChangeListener](http://developer.android.com/reference/android/preference/Preference.OnPreferenceChangeListener.html).
+Use [`PreferenceFragmentCompat`](https://developer.android.com/reference/android/support/v7/preference/PreferenceFragmentCompat.html) to programmatically handle preferences. To load the settings into the fragment, load the preferences in the `onCreatePreferences()` method. To get an instance of a preference, search for a preference using its key through the `PreferenceManager` within `onCreateView()`. You can use this instance to customize the preference, such as add a custom [OnPreferenceChangeListener](http://developer.android.com/reference/android/preference/Preference.OnPreferenceChangeListener.html).
 ```java
 public class SettingsFragment extends PreferenceFragmentCompat {
     

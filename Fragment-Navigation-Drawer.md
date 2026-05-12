@@ -376,7 +376,7 @@ We need to tie the DrawerLayout and Toolbar together:
         drawerToggle = setupDrawerToggle();
         
         // Setup toggle to display hamburger icon with nice animation
-        drawerToogle.setDrawerIndicatorEnabled(true);
+        drawerToggle.setDrawerIndicatorEnabled(true);
         drawerToggle.syncState();
 
         // Tie DrawerLayout events to the ActionBarToggle

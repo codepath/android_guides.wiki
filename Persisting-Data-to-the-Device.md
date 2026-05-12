@@ -43,12 +43,12 @@ edit.commit();
 
 ### Local Files
 
-Android can read/write files to internal as well as external storage. Applications have access to an application-specific directory where preferences and sqlite databases are also stored. Every Activity has helpers to get the writeable directory. File I/O API is a subset of the normal Java File API.
+Android can read/write files to internal as well as external storage. Applications have access to an application-specific directory where preferences and sqlite databases are also stored. Every Activity has helpers to get the writable directory. File I/O API is a subset of the normal Java File API.
 
 Writing files is as simple as getting the stream using `openFileOutput` method and writing to it using a BufferedWriter:
 
 ```java
-// Use Activity method to create a file in the writeable directory.
+// Use Activity method to create a file in the writable directory.
 // MODE_WORLD_WRITEABLE / MODE_WORLD_READABLE were deprecated in API level 17 —
 // use MODE_PRIVATE and share files via FileProvider/ContentProvider instead.
 FileOutputStream fos = openFileOutput("filename", MODE_PRIVATE);
