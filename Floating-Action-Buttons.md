@@ -140,9 +140,9 @@ public class ScrollAwareFABBehavior extends FloatingActionButton.Behavior {
         if (dyConsumed > 0 && child.getVisibility() == View.VISIBLE) {
             child.hide(new FloatingActionButton.OnVisibilityChangedListener() {
                 @Override
-                public void onHidden(FloatingActionButton floatingActionButton) {
-                    super.onHidden(floatingActionButton);
-                    floatingActionButton.setVisibility(View.INVISIBLE);
+                public void onHidden(FloatingActionButton floatingActionButon) {
+                    super.onHidden(floatingActionButon);
+                    floatingActionButon.setVisibility(View.INVISIBLE);
                 }
             });
         } else if (dyConsumed < 0 && child.getVisibility() != View.VISIBLE) {
@@ -191,7 +191,7 @@ If you forget to implement this last step, you will see `Could not inflate Behav
 
 A common effect is embedding the FAB near the header.
 
-This can be achieved by use CoordinatorLayout as the root view. We need to specify `layout_anchor` for the FAB to the top view and `layout_anchorGravity` to `bottom|right|end` like this:
+This can be achieved by using CoordinatorLayout as the root view. We need to specify `layout_anchor` for the FAB to the top view and `layout_anchorGravity` to `bottom|right|end` like this:
 
 ```xml
 <androidx.coordinatorlayout.widget.CoordinatorLayout

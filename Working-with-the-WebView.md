@@ -162,9 +162,9 @@ class MainActivity : Activity() {
 
 #### Displaying a ProgressDialog in a WebView
 
-Create your ```ProgressDialog``` in the ```setWebViewClient``` method
+Create your `ProgressDialog` in the `setWebViewClient` method
 
-You can dismiss the dialog in ```onPageFinished``` method or in ```onPageCommitVisible```. Setting ```dismis``` in  the latter is convenient since your user won't have to wait for the whole page to load to proceed.
+You can dismiss the dialog in `onPageFinished` method or in `onPageCommitVisible`. Setting `dismiss` in the latter is convenient since your user won't have to wait for the whole page to load to proceed.
 
 ```java
 webView.setWebViewClient(new WebViewClient() {

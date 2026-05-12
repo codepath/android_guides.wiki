@@ -138,7 +138,7 @@ With that we can easily handle all of our runtime permission needs.
 
 ## Alternatives
 
-In addition the [PermissionsDispatcher](https://github.com/hotchemi/PermissionsDispatcher) outlined above, there are many other popular permissions libraries with various APIs and alternate designs including the following: 
+In addition to the [PermissionsDispatcher](https://github.com/hotchemi/PermissionsDispatcher) outlined above, there are many other popular permissions libraries with various APIs and alternate designs including the following: 
 
 * [Dexter](https://github.com/Karumi/Dexter)
 * [easypermissions](https://github.com/googlesamples/easypermissions)

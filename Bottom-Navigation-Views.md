@@ -131,7 +131,7 @@ public class MainActivity extends AppCompatActivity {
 
      // handle navigation selection
      bottomNavigationView.setOnItemSelectedListener(               
-        new BottomNavigationView.setOnItemSelectedListener() {
+        new BottomNavigationView.OnItemSelectedListener() {
           @Override
           public boolean onNavigationItemSelected(@NonNull MenuItem item) {
             Fragment fragment;

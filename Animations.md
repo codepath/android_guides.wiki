@@ -109,9 +109,9 @@ Common pre-defined interpolators are listed below:
 
 | Name                   | Description |
 | ---------------------  | ---------------------------------------------------------  |
-| AccelerateInterpolator | Rate of change starts out slowly and then accelerates  |
+| AccelerateInterpolator | Rate of change starts out slowly and then accelerates      |
 | BounceInterpolator     | Change bounces right at the end                            |
-| DecelerateInterpolator | Rate of change starts out quickly and then decelerates |
+| DecelerateInterpolator | Rate of change starts out quickly and then decelerates     |
 | LinearInterpolator     | Rate of change is constant throughout                      |
 
 There are several other [time interpolators](http://developer.android.com/reference/android/animation/TimeInterpolator.html) which can be reviewed.

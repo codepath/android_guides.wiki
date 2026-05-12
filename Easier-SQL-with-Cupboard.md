@@ -222,7 +222,7 @@ That's Cupboard in a nutshell.
 #### Migrations
 
 
-If you need to add a field to your an existing model or need to add a new model to be tracked you have two options, you can either uninstall the app and then reinstall it with the new models and fields registered as you normally would, or you'll need to write a migration to add the column to the table that represents your model. You'll need to write a migration if you've already deployed the app to production. It would be considered poor practice to ask users to uninstall your app before installing it once more. Here's how one might go about said migration:
+If you need to add a field to your an existing model or need to add a new model to be tracked you have two options, you can either uninstall the app and then reinstall it with the new models and fields registered as you normally would, or you you'll need to write a migration to add the column to the table that represents your model. You'll need to write a migration if you've already deployed the app to production. It would be considered poor practice to ask users to uninstall your app before installing it once more. Here's how one might go about said migration:
 
 1. Add a new field to your existing model:
   ```java
@@ -236,7 +236,7 @@ If you need to add a field to your an existing model or need to add a new model 
   ...
   ```
 
-2. Change the database version the AndroidManifest.xml's metadata. Increment by 1 from the last version:
+2. Change the database version in the AndroidManifest.xml's metadata. Increment by 1 from the last version:
 
   ```java
   public class PracticeDatabaseHelper extends SQLiteOpenHelper {
