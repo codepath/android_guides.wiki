@@ -45,7 +45,7 @@ mediaPlayer.pause();              // pause audio
 mediaPlayer.reset();              // reset audio to beginning of track
 mediaPlayer.isPlaying();          // returns true/false indicating the song is playing
 mediaPlayer.seekTo(100);           // move song to that particular millisecond
-mediaPlayer.getCurrentDuration(); // current position of song in milliseconds
+mediaPlayer.getCurrentPosition(); // current position of song in milliseconds
 mediaPlayer.getDuration();        // total time duration of song in milliseconds
 ```
 

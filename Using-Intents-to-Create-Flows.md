@@ -130,7 +130,7 @@ ActivityResultLauncher<Intent> editActivityResultLauncher = registerForActivityR
 
 public void startEditActivity() {
     Intent intent = new Intent(this, EditActivity.class);
-    intent.putExtra("stringToEdit", "CodePath")
+    intent.putExtra("stringToEdit", "CodePath");
     editActivityResultLauncher.launch(intent);
 }
 ```
@@ -151,7 +151,7 @@ var editActivityResultLauncher: ActivityResultLauncher<Intent> = registerForActi
 }
 
 fun startEditActivity() {
-    val intent = Intent(this, MainActivity::class.java)
+    val intent = Intent(this, EditActivity::class.java)
     intent.putExtra("stringToEdit", "CodePath")
     editActivityResultLauncher.launch(intent)
 }

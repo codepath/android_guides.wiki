@@ -68,7 +68,7 @@ Check out the [Receiving Push Guide](http://docs.parseplatform.org/android/guide
 
 #### Basic Push Invoking Activity
 
-Normally when receiving a push, Parse will open the default activity that is designated as the main launcher in your `AndroidManifest.xml` file, but you can have Parse trigger a different activity to launch.  You can change this behavior by subclassing `ParshPushBroadcastReceiver` and overriding the `getActivity()` method to returning the Activity you prefer to launch instead:
+Normally when receiving a push, Parse will open the default activity that is designated as the main launcher in your `AndroidManifest.xml` file, but you can have Parse trigger a different activity to launch.  You can change this behavior by subclassing `ParsePushBroadcastReceiver` and overriding the `getActivity()` method to returning the Activity you prefer to launch instead:
 
 ```java
 import android.app.Activity;

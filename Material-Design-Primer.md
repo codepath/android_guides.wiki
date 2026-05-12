@@ -119,8 +119,8 @@ See [[our ActionBar Guide|Extended-ActionBar-Guide#setting-up-actionbaractivity]
 Once you've switched to the `AppCompatActivity`, your code needs to access the ActionBar using `getSupportActionBar` instead of `getActionBar`:
 
 ```java
-getSupportActionBar.show(); // RIGHT
-getActionBar.hide(); // WRONG
+getSupportActionBar().show(); // RIGHT
+getActionBar().hide(); // WRONG
 ```
 
 In addition, styling the ActionBar needs to be done updated to use the [[material support styles|Extended-ActionBar-Guide#custom-actionbar-styles]] rather than the traditional ActionBar styles.
