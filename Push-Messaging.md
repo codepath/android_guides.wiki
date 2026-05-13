@@ -1,9 +1,11 @@
 ## Overview
 
+> **Note:** Google Cloud Messaging (GCM) was deprecated in April 2018 and the GCM server and client APIs were shut down on May 29, 2019. Its successor is **[Firebase Cloud Messaging (FCM)](https://firebase.google.com/docs/cloud-messaging)** — references to "GCM" below should be read as FCM. See [[Google Cloud Messaging]] for the FCM-based setup.
+
 This guide will show you how to configure an Android app to send and receive push notifications. There are several approaches to sending push notifications. The two most common are:
 
- - [Parse Push](#parse-push) - Push wrapper around GCM that makes push simple and easy
- - [Google Cloud Messaging](#google-cloud-messaging) - The foundation of push messaging in Android
+ - [Parse Push](#parse-push) - Push wrapper around FCM that makes push simple and easy
+ - [Google Cloud Messaging](#google-cloud-messaging) - The foundation of push messaging in Android (now FCM)
 
 ## Parse Push
 

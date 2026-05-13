@@ -5,6 +5,10 @@
 3. Sign up for a Publisher Account on Google Play
 4. Upload APK and enter application details
 
+> **Target API level:** Google Play enforces a rolling minimum `targetSdkVersion`. As of August 31, 2025, **new apps and app updates must target Android 15 (API level 35) or higher** (Wear OS, Android TV, and Android Automotive apps must target API 34). Apps that do not meet the requirement will not be discoverable on newer devices. See [Meet Google Play's target API level requirement](https://developer.android.com/google/play/requirements/target-sdk) for the current policy.
+
+> **App format:** Google Play has required the [Android App Bundle (`.aab`)](https://developer.android.com/guide/app-bundle) format for new apps since August 2021. The Generate Signed APK flow described below produces an APK; for Play Store distribution use **Build → Generate Signed Bundle / APK** and select **Android App Bundle**.
+
 
 ### Disable Log calls
 

@@ -1,5 +1,10 @@
 ## Overview
 
+> **Note:** Several APIs shown on this page are out of date. In particular:
+> - The original GCM (`com.google.android.gms.gcm.*`) server and client APIs were shut down on May 29, 2019 — only FCM remains.
+> - `FirebaseInstanceIdService` and `FirebaseInstanceId` are deprecated. Token refresh should now be handled by overriding `FirebaseMessagingService.onNewToken()`, and the current token is retrieved with `FirebaseMessaging.getInstance().getToken()`. See the [official FCM Android client setup](https://firebase.google.com/docs/cloud-messaging/android/client).
+> - The Firebase BoM (`com.google.firebase:firebase-bom`) and `firebase-messaging` artifact have advanced well beyond the version shown below; use the latest from the official setup guide rather than the pinned versions here.
+
 **Google Cloud Messaging** (GCM) for Android is a service that allows you to send data from your server to your users' Android-powered device and also to receive messages from devices on the same connection.  It is now known as **Firebase Cloud Messaging** (FCM) after a new site launched during the Google's I/O 2016 conference that unifies analytics and messaging into one platform.  Review this [slide deck](https://docs.google.com/presentation/d/16h4KOCbP2zmyqNqhfB4ulE9JtO-jwBT1j3hMgcX-his/edit?usp=sharing) for more context.
 
 ![FCM Arch](https://i.imgur.com/9XzwPqc.png)

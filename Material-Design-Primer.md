@@ -1,4 +1,10 @@
-With the release of Android 5.0, there are updated guidelines for modern Android UI design. These guidelines are called "material design". This page is dedicated to living in the "material world". 
+With the release of Android 5.0, there are updated guidelines for modern Android UI design. These guidelines are called "material design". This page is dedicated to living in the "material world".
+
+> **Note:** Most of this page predates **[Material 3](https://m3.material.io/)** (also known as "Material You"), which Google released in 2021 and is now the current Material Design version. For new projects:
+> - With **Jetpack Compose**, use [Compose Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3) (`androidx.compose.material3:material3`).
+> - With **Views**, use the Material Components for Android library (`com.google.android.material:material`) with a `Theme.Material3.*` parent theme; see [Material Design for Android (Views)](https://developer.android.com/develop/ui/views/theming/look-and-feel).
+>
+> The component concepts below (RecyclerView, CardView, Toolbar, FAB, etc.) still apply, but theming, color, and typography APIs have changed significantly under Material 3.
 
 <img src="https://i.imgur.com/bYWINtw.png" width="200" alt="screen 1" />
 <img src="https://i.imgur.com/yMlrtTp.png" width="200" alt="screen 2" />

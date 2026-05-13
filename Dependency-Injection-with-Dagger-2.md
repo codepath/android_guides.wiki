@@ -1,4 +1,6 @@
-## Overview 
+## Overview
+
+> **Note:** For new Android projects, the Android team recommends **[Hilt](https://developer.android.com/training/dependency-injection/hilt-android)** — a Dagger-based DI library that provides Android-specific containers and lifecycle integration with significantly less boilerplate than raw Dagger 2. The concepts on this page (modules, components, `@Inject`, scopes) are still useful background, but Hilt is the recommended starting point. See [Dependency injection on Android](https://developer.android.com/training/dependency-injection) for the current guidance.
 
 Many Android apps rely on instantiating objects that often require other dependencies.  For instance, a Twitter API client may be built using a networking library such as [[Retrofit|Consuming-APIs-with-Retrofit]]. To use this library, you might also need to add parsing libraries such as [[Gson|Leveraging-the-Gson-Library]].  In addition, classes that implement authentication or caching may require accessing [[shared preferences|Storing-and-Accessing-SharedPreferences]] or other common storage, requiring instantiating them first and creating an inherent dependency chain.
 
