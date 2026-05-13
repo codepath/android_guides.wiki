@@ -1,5 +1,7 @@
 ## Overview
 
+> **Note:** The setup and sample code on this page target **RxJava 1.x**, which [reached end-of-life on March 31, 2018](https://github.com/ReactiveX/RxJava#version-1x-jcenter). For new code, use **RxJava 3.x** (`io.reactivex.rxjava3:rxjava`) — the API shape differs (e.g. `onCompleted()` → `onComplete()`, separate `Observable`/`Flowable`/`Single`/`Maybe`/`Completable` types, package `io.reactivex.rxjava3.*`). Consider also `kotlinx.coroutines` + `Flow`, which is the Android team's recommended approach for new asynchronous code.
+
 [RxJava](https://github.com/ReactiveX/RxAndroid) is described officially as "a library for composing asynchronous and event-based programs by using observable sequences". But what does this actually mean? Let's put this library into context.
 
 One of the challenges in writing robust Android apps is the dynamic nature of changing inputs.   In traditional imperative programming models, values have to be explicitly set on variables for them to be updated.  If one dependent value changes, the value will not be updated without adding another line of code.   Consider the following example:

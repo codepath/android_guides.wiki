@@ -1,5 +1,7 @@
 ## Usage
 
+> **Note:** Picasso is no longer actively maintained — its last release ([2.8](https://github.com/square/picasso/releases)) shipped in August 2019. For new projects, prefer [[Glide|Displaying-Images-with-the-Glide-Library]] or Coil, both of which are actively maintained.
+
 Displaying images is easiest using a third party library such as [Picasso](http://square.github.io/picasso/) from Square which will download and cache remote images and abstract the complexity behind an easy to use DSL.
 
 Before Using Picasso , do not forget to add internet permission in the manifest file .

@@ -1,5 +1,7 @@
 ### Intro to Gradle
 
+> **Note:** The Gradle and Android Gradle Plugin (AGP) versions in the examples below (Gradle 4.2, AGP 3.x) are years out of date. For current versions, check the official [Android Gradle Plugin release notes](https://developer.android.com/build/releases/gradle-plugin) — recent AGP releases require JDK 17 and Gradle 8.x or 9.x. Newer Android Studio projects also default to the **Kotlin DSL** (`build.gradle.kts`) and the `plugins { }` block rather than the Groovy `apply plugin:` syntax shown here.
+
 Gradle is a powerful new dependency management system for Java.   It provides the ability to provide more custom build logic than predecessors such as [Maven](http://maven.apache.org) or [Ant](http://ant.apache.org).
 
 Android Studio uses an [Android Gradle plugin](https://developer.android.com/tools/building/plugin-for-gradle.html) that handles most of the integration with Gradle.   This plugin allows you to build different versions of your app (i.e. paid and unpaid, custom builds for different Android devices) while still leveraging the same code base.   It also enables signing your APK and code obfuscation support too, as well as [many other features](https://developer.android.com/tools/building/plugin-for-gradle.html).
