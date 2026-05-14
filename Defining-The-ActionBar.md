@@ -42,7 +42,7 @@ actionBar.hide(); // or even hide the actionbar
 ```
 ```kotlin
 supportActionBar?.title = "My new title" // set the top title
-val title = supportActionBar?.title.toString() // get the title
+val title: String? = supportActionBar?.title?.toString() // get the title (null if no ActionBar)
 supportActionBar?.hide() // or even hide the actionbar
 ```
 
