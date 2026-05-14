@@ -476,7 +476,7 @@ public class MyCustomService extends Service {
     // Fires when a service is started up
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        mServiceHandler.post((new Runnable() {
+        mServiceHandler.post(new Runnable() {
             @Override
             public void run() {
                 // Send broadcast out with action filter and extras

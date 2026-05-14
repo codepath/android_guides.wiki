@@ -8,11 +8,14 @@ ProGuard can be enabled by using the `minifyEnabled` option for any build type. 
 android {
    buildTypes {
       dev {
-          minifyEnabled true  // enables ProGuard
+          minifyEnabled true  // enables code shrinking/obfuscation
           proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
       }
+   }
 }
 ```
+
+**Note:** Since Android Gradle Plugin 3.4.0, **R8** is the default code shrinker and replaces ProGuard. R8 understands the same `-keep` rules as ProGuard, so the configuration below still applies, but the standalone ProGuard tool is no longer integrated into AGP (ProGuard support was fully removed in AGP 8.0). See the [AGP 3.4.0 release notes](https://developer.android.com/build/releases/past-releases/agp-3-4-0-release-notes) for details.
 
 The Android SDK comes with ProGuard included as well as default settings file, which are specified as [proguard-android.txt](https://android.googlesource.com/platform/sdk/+/master/files/proguard-android.txt).  It is important to include this file since it explicitly includes configuration settings such as explicitly stating that all View getter and setter methods should not be removed.   The `proguard-rules.pro` file is the file that you will use to configure.
 
@@ -42,19 +45,21 @@ An alternative is to request only to remove unwanted code (shrink) but not obfus
 buildTypes {
   debug {
     minifyEnabled true  // shrink
-    useProguard false   // don't obfuscate
+    useProguard false   // (Deprecated/removed in modern AGP — see note below)
 
     proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
   }
 
   release {
     minifyEnabled true  // shrink
-    useProguard true    // obfuscate
+    useProguard true    // (Deprecated/removed in modern AGP — see note below)
 
     proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
   }
 }
 ```
+
+The `useProguard` option only had meaning in older AGP versions when you could opt out of R8. With AGP 3.4.0+, R8 is the default shrinker for both shrinking and obfuscation, and the `useProguard` flag has been removed from modern AGP. To skip obfuscation in a debug build, use `-dontobfuscate` in a build-type-specific ProGuard file instead.
 
 ### Third-Party Libraries
 
