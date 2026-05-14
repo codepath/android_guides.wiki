@@ -11,7 +11,9 @@ Recommended methods are outlined below.
 
 ### Handler
 
-We can use a [Handler](http://developer.android.com/reference/android/os/Handler.html) to run code on a given thread after a delay or repeat tasks periodically on a thread. This is done by constructing a `Handler` and then "posting" `Runnable` code to the event message queue on the thread to be processed.
+We can use a [Handler](https://developer.android.com/reference/android/os/Handler) to run code on a given thread after a delay or repeat tasks periodically on a thread. This is done by constructing a `Handler` and then "posting" `Runnable` code to the event message queue on the thread to be processed.
+
+**Note:** The no-argument `Handler()` constructor is **deprecated since API 30 (Android 11)** because it implicitly picks up the current thread's `Looper`, which can lead to subtle bugs. New code should pass the `Looper` explicitly, e.g. `new Handler(Looper.getMainLooper())` to post to the main thread, or use a `java.util.concurrent.Executor`. The examples below use the legacy constructor; update them accordingly for modern projects. See the [Handler reference](https://developer.android.com/reference/android/os/Handler#Handler()).
 
 <img src="https://i.imgur.com/2vg53fk.png" alt="handler" width="450" />
 

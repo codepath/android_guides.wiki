@@ -8,13 +8,16 @@ ProGuard can be enabled by using the `minifyEnabled` option for any build type. 
 android {
    buildTypes {
       dev {
-          minifyEnabled true  // enables ProGuard
+          minifyEnabled true  // enables code shrinking/obfuscation
           proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
       }
+   }
 }
 ```
 
-The Android SDK comes with ProGuard included as well as default settings file, which are specified as [proguard-android.txt](https://android.googlesource.com/platform/sdk/+/master/files/proguard-android.txt).  It is important to include this file since it explicitly includes configuration settings such as explicitly stating that all View getter and setter methods should not be removed.   The `proguard-rules.pro` file is the file that you will use to configure.
+**Note:** Since Android Gradle Plugin 3.4.0, **R8** is the default code shrinker and replaces ProGuard. R8 understands the same `-keep` rules as ProGuard, so the configuration below still applies, but the standalone ProGuard tool is no longer integrated into AGP (ProGuard support was fully removed in AGP 8.0). See the [AGP 3.4.0 release notes](https://developer.android.com/build/releases/past-releases/agp-3-4-0-release-notes) for details.
+
+The default rules file ([`proguard-android.txt`](https://android.googlesource.com/platform/sdk/+/master/files/proguard-android.txt), or the optimization-enabled `proguard-android-optimize.txt`) ships with the Android tooling and contains baseline keep rules — for example, ensuring View getter and setter methods are not stripped. On modern AGP, the underlying shrinker is R8 rather than ProGuard, but R8 consumes the same rule-file syntax, so this default is still pulled in via `getDefaultProguardFile(...)`. The `proguard-rules.pro` file is where you add project-specific rules.
 
 ### Caveats
 
@@ -36,25 +39,28 @@ When using in development/debug testing, you may wish to turn on a few settings 
 -optimizations !code/allocation/variable
 ```
 
-An alternative is to request only to remove unwanted code (shrink) but not obfuscate. Details [here](https://developer.android.com/studio/build/shrink-code.html#gradle-shrinker).
+An alternative is to request only to remove unwanted code (shrink) but not obfuscate. Details [here](https://developer.android.com/build/shrink-code).
+
+On modern AGP (3.4.0+), R8 is the only shrinker — the historical `useProguard` flag has been removed. To skip obfuscation in a specific build type, include a build-type-specific rules file that sets `-dontobfuscate`:
 
 ```groovy
 buildTypes {
   debug {
-    minifyEnabled true  // shrink
-    useProguard false   // don't obfuscate
-
-    proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+    minifyEnabled true  // shrink, but don't obfuscate (see proguard-rules-debug.pro)
+    proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                  'proguard-rules.pro',
+                  'proguard-rules-debug.pro'
   }
 
   release {
-    minifyEnabled true  // shrink
-    useProguard true    // obfuscate
-
-    proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+    minifyEnabled true  // shrink + obfuscate (R8 default)
+    proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                  'proguard-rules.pro'
   }
 }
 ```
+
+Then in `proguard-rules-debug.pro`, add `-dontobfuscate` (and `-dontoptimize` if you also want to skip optimization). The older `useProguard true/false` flag is no longer recognized and will be ignored or rejected, depending on AGP version.
 
 ### Third-Party Libraries
 

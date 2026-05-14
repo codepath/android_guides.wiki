@@ -4,14 +4,16 @@ A common feature is to load data automatically as a user scrolls through the ite
 
 **Note**: [[Endless Scrolling guide|Endless-Scrolling-with-AdapterViews-and-RecyclerView]] is still a default way to add pagination functionality to CodePath university projects. However, Google Paging library becoming a standard in production apps.
 
+**Heads up:** The code samples on this page describe **Paging 2**, which is no longer the actively developed line. The current major version is **Paging 3** (latest stable `androidx.paging:paging-*:3.5.0` as of May 2026), which is API-incompatible with Paging 2 — `DataSource` / `PagedList` / `LivePagedListBuilder` are replaced by `PagingSource`, `PagingData`, and `Pager`. See the official [Paging library overview](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) and the [Paging release notes](https://developer.android.com/jetpack/androidx/releases/paging) before adopting paging in a new project.
+
 ### Setup
 
-Make sure to add the Google Maven repository in your root `build.gradle`:
+Make sure to add the Google Maven repository and Maven Central in your root `build.gradle`. (The legacy `jcenter()` repository was sunset and made read-only by JFrog — new packages are no longer published there. See the [Gradle blog post on the JCenter shutdown](https://blog.gradle.org/jcenter-shutdown).)
 ```gradle
 allprojects {
   repositories {
     google()
-    jcenter()
+    mavenCentral()
   }
 }
 ```

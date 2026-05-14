@@ -1,3 +1,5 @@
+**Attention**: The Fabric platform was shut down and Crashlytics has migrated to Firebase. The Fabric SDK and the steps below are no longer supported — apps had to upgrade to the Firebase Crashlytics SDK before November 15, 2020 to continue receiving crash reports. For new projects, refer to the official [Get started with Firebase Crashlytics](https://firebase.google.com/docs/crashlytics/get-started?platform=android) documentation. (Note: this wiki's [[Crash Reporting with Firebase|Crash-Reporting-with-Firebase]] page covers the unrelated, now-sunset standalone *Firebase Crash Reporting* SDK and should not be used for new projects either.)
+
 # Overview
 
 Crashlytics is a part of Fabric.io and gives mobile app developers insight into their apps’ performance, so you can pinpoint and fix issues quickly and easily. It is **free to use for everybody.**

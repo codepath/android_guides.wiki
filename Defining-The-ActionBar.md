@@ -41,9 +41,9 @@ String title = actionBar.getTitle().toString(); // get the title
 actionBar.hide(); // or even hide the actionbar
 ```
 ```kotlin
-supportActionBar.setTitle("My new title") // set the top title
-val title = actionBar.getTitle().toString() // get the title
-actionBar.hide() // or even hide the actionbar
+supportActionBar?.title = "My new title" // set the top title
+val title: String? = supportActionBar?.title?.toString() // get the title (null if no ActionBar)
+supportActionBar?.hide() // or even hide the actionbar
 ```
 
 You can also change many other properties of the ActionBar not covered here. See the [[Extended ActionBar Guide|Extended-ActionBar-Guide]] for more details.
@@ -86,11 +86,11 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 ```kotlin
-class MainActivity : AppCompatActivity {
+class MainActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu) : Boolean {
         // Inflate the menu; this adds items to the action bar if it is present.
-        menuInflater.inflate(R.menu.menu_main, menu);
-        return true;
+        menuInflater.inflate(R.menu.menu_main, menu)
+        return true
     }
 }
 ```
@@ -152,7 +152,7 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 ```kotlin
-class MainActivity : AppCompatActivity {
+class MainActivity : AppCompatActivity() {
   fun onComposeAction(mi: MenuItem) {
      // handle click here
   }
