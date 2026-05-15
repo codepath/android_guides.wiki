@@ -1,4 +1,4 @@
-## Overviews
+## Overview
 
 The `RecyclerView` is a `ViewGroup` that renders any adapter-based view in a similar way. It is supposed to be the successor of [[ListView|Using-an-ArrayAdapter-with-ListView]] and [GridView](http://developer.android.com/guide/topics/ui/layout/gridview.html). One of the reasons is that `RecyclerView` has a more extensible framework, especially since it provides the ability to implement both horizontal and vertical layouts. Use the `RecyclerView` widget when you have data collections whose elements change at runtime based on user action or network events.
 
@@ -108,6 +108,7 @@ class Contact(val name: String, val isOnline: Boolean) {
         contacts.add(Contact("Person " + ++lastContactId, i <= numContacts / 2))
       }
       return contacts
+    }
   }
 }
 ```
@@ -516,7 +517,7 @@ public static final DiffUtil.ItemCallback<Contact> DIFF_CALLBACK =
             }
             @Override
             public boolean areContentsTheSame(Contact oldItem, Contact newItem) {
-                return (oldItem.getName() == newItem.getName() && oldItem.isOnline() == newItem.isOnline());
+                return (oldItem.getName().equals(newItem.getName()) && oldItem.isOnline() == newItem.isOnline());
             }
         };
 ```
@@ -592,7 +593,7 @@ public void onBindViewHolder(ViewHolder holder, int position) {
 ```kotlin
 override fun onBindViewHolder(holder: ViewHolder, position: Int) {
    // remove this line
-   val contact = mContacts.get[position]
+   val contact = mContacts[position]
 ```
 
 To:
@@ -645,7 +646,7 @@ public class ContactDiffCallback extends DiffUtil.Callback {
         Contact oldContact = mOldList.get(oldItemPosition);
         Contact newContact = mNewList.get(newItemPosition);
 
-        return oldContact.getName() == newContact.getName() && oldContact.isOnline() == newContact.isOnline()
+        return oldContact.getName().equals(newContact.getName()) && oldContact.isOnline() == newContact.isOnline();
     }
 }
 ```

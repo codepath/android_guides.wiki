@@ -255,7 +255,7 @@ We could invoke this API call as follows:
 
 ```java
 User user = new User(123, "John Doe");
-Call<User> call = apiService.createuser(user);
+Call<User> call = apiService.createUser(user);
 call.enqueue(new Callback<User>() {
   @Override
   public void onResponse(Call<User> call, Response<User> response) {
@@ -344,13 +344,13 @@ Retrofit 2 also supports [[RxJava]] extensions.  You will need to create an [[Rx
 By default, all network calls are synchronous:
 
 ```java
-RxJavaCallAdapterFactory rxAdapter = RxJava2CallAdapterFactory.create();
+RxJava2CallAdapterFactory rxAdapter = RxJava2CallAdapterFactory.create();
 ```
 
 If you wish to default network calls to be asynchronous, you need to use `createWithScheduler()`.  
 
 ```java
-RxJavaCallAdapterFactory rxAdapter = RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io());
+RxJava2CallAdapterFactory rxAdapter = RxJava2CallAdapterFactory.createWithScheduler(Schedulers.io());
 ```
 
 You can then instantiate the Retrofit instance:
