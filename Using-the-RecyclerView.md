@@ -517,7 +517,7 @@ public static final DiffUtil.ItemCallback<Contact> DIFF_CALLBACK =
             }
             @Override
             public boolean areContentsTheSame(Contact oldItem, Contact newItem) {
-                return (oldItem.getName() == newItem.getName() && oldItem.isOnline() == newItem.isOnline());
+                return (oldItem.getName().equals(newItem.getName()) && oldItem.isOnline() == newItem.isOnline());
             }
         };
 ```
@@ -646,7 +646,7 @@ public class ContactDiffCallback extends DiffUtil.Callback {
         Contact oldContact = mOldList.get(oldItemPosition);
         Contact newContact = mNewList.get(newItemPosition);
 
-        return oldContact.getName() == newContact.getName() && oldContact.isOnline() == newContact.isOnline();
+        return oldContact.getName().equals(newContact.getName()) && oldContact.isOnline() == newContact.isOnline();
     }
 }
 ```
