@@ -37,16 +37,16 @@ When overriding any of the methods, you may need to call the superclass implemen
 
 ```java
 @Override
-public void onCreate(Bundle savedInstanceState, PersistableBundle persistentState) {
-   super.onCreate(savedInstanceState, persistentState);
+protected void onCreate(Bundle savedInstanceState) {
+   super.onCreate(savedInstanceState);
    // do work after super class function
    // setContentView(R.layout.main);
 }
 ```
 
 ```kotlin
-override fun onCreate(savedInstanceState: Bundle?, persistentState: PersistableBundle?) {
-  super.onCreate(savedInstanceState, persistentState)
+override fun onCreate(savedInstanceState: Bundle?) {
+  super.onCreate(savedInstanceState)
   // do work after super class function
   // setContentView(R.layout.main)
 }

@@ -84,7 +84,7 @@ String latestMovieOneLiner(List<Movie> movies) {
 
 ### Force No Instantiation
 
-If you do **not want an object to be created using the new keyword**, enforce it using a **private constructor*. Especially useful for utility classes that contain only static functions.
+If you do **not want an object to be created using the new keyword**, enforce it using a **private constructor**. Especially useful for utility classes that contain only static functions.
 
 ```java
 class MovieUtils {
