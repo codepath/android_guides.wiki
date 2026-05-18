@@ -8,12 +8,12 @@ The [AppCompat](https://developer.android.com/tools/support-library/features.htm
 
 ```gradle
 android {
-    compileSdkVersion 29
+    compileSdk 35
 }
 
 dependencies {
     // See https://developer.android.com/jetpack/androidx/releases/appcompat
-    implementation 'androidx.appcompat:appcompat-1.0.2'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
 }
 ```
 
