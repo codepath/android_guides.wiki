@@ -30,7 +30,7 @@ Add this Gradle dependency to your `app/build.gradle` file:
 
 ```gradle
 dependencies {
-    implementation 'org.greenrobot:eventbus:3.0.0'
+    implementation 'org.greenrobot:eventbus:3.3.1'
 }
 ```
 
@@ -56,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         EventBus.getDefault().register(this);
     }
+}
 ```
 
 ### Creating an Event
@@ -106,9 +107,10 @@ Because the `IntentService` is executed on a separate thread, the subscribers wi
 ```java
 public class MainActivity extends AppCompatActivity {
 
-@Subscribe(threadMode = ThreadMode.MAIN)
-public void doThis(IntentServiceResult intentServiceResult) {
-       Toast.makeText(this, intentServiceResult.getResultValue(), Toast.LENGTH_SHORT).show();
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void doThis(IntentServiceResult intentServiceResult) {
+        Toast.makeText(this, intentServiceResult.getResultValue(), Toast.LENGTH_SHORT).show();
+    }
 }
 ```
 

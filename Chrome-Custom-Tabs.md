@@ -16,13 +16,13 @@ See [this README](https://github.com/GoogleChrome/custom-tabs-client/blob/master
 
 You will need to have the Chrome app installed on your phone.  If you are using an emulator, you must setup [[Google Play Services|Genymotion-2.0-Emulators-with-Google-Play-support#setup-google-play-services]] and install the Chrome app though the Play store.
 
-Add the Android Support Library for Chrome Custom Tabs as a dependency to your gradle build file:
+Add the AndroidX Browser library for Chrome Custom Tabs as a dependency to your gradle build file:
 
 ```groovy
-implementation 'com.android.support:customtabs:25.2.0'
+implementation 'androidx.browser:browser:1.10.0'
 ```
 
-The library only works on API 16 (Jelly Bean) an above. If you are supporting previous API, you can add `<uses-sdk tools:overrideLibrary="android.support.customtabs"/>` to your manifest to force its use and check the API version at runtime and just use Chrome Custom tabs if its >= 16
+The library requires API 23 (Marshmallow) and above. If you are supporting a lower API level, pin an older release (the 1.9.x line still supported API 21) or add `<uses-sdk tools:overrideLibrary="androidx.browser"/>` to your manifest to force its use and check the API version at runtime before launching a Chrome Custom Tab.
 
 ## Usage
 
@@ -55,7 +55,7 @@ CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
 builder.setToolbarColor(ContextCompat.getColor(this, R.color.colorAccent));
 ```
 
-Normally, `context.getResources().getColor())` can be used, but in Android API 23 this method has been [deprecated](http://stackoverflow.com/questions/31590714/getcolorint-id-deprecated-on-android-6-0-marshmallow-api-23).   For this reason, see this guide for how to include the [[design support library|Design Support Library]] to leverage a new `ContextCompat` API.  
+Normally, `context.getResources().getColor()` can be used, but in Android API 23 this method has been [deprecated](http://stackoverflow.com/questions/31590714/getcolorint-id-deprecated-on-android-6-0-marshmallow-api-23).   For this reason, `ContextCompat.getColor()` (from `androidx.core:core`) is the recommended replacement.  
 
 ### Adding a share action
 

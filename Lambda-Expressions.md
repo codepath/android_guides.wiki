@@ -14,7 +14,7 @@ myButton.setOnClickListener(new View.OnClickListener() {
 Lambda expressions can greatly simplify this code, especially in this case where the event listener has only one method that needs to be implemented:
 
 ```java
-myButton.setOnClickListener(v -> Log.d("debug", "Button clicked"); );
+myButton.setOnClickListener(v -> Log.d("debug", "Button clicked"));
 ```
 
 If you have more than one line to execute, then you should surround the block of code with braces:
