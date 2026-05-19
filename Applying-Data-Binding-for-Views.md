@@ -108,6 +108,11 @@ The simplest binding is to automatically load data from an object into a view di
 public class User {
    public String firstName;
    public String lastName;
+
+   public User(String firstName, String lastName) {
+      this.firstName = firstName;
+      this.lastName = lastName;
+   }
 }
 ```
 ```kotlin
@@ -316,7 +321,7 @@ Next, we modify the `onBindViewHolder()` to associate the User object with the u
 ```
 ```kotlin
 override fun onBindViewHolder(holder: BindingHolder, position: Int) {
-      val user = users.get[position] 
+      val user = users[position] 
 
       // add these lines
       holder.binding.user = user  // setVariable(BR.user, user) would also work
@@ -369,9 +374,9 @@ public class BindingAdapterUtils {
   @BindingAdapter({"isVisible"})
   public static void setIsVisible(View view, boolean isVisible) {
       if (isVisible) {
-        view.visibility = View.VISIBLE
+        view.setVisibility(View.VISIBLE);
       } else {
-        view.visibility = View.GONE
+        view.setVisibility(View.GONE);
       }
   }
 }
