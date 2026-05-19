@@ -321,7 +321,7 @@ Next, we modify the `onBindViewHolder()` to associate the User object with the u
 ```
 ```kotlin
 override fun onBindViewHolder(holder: BindingHolder, position: Int) {
-      val user = users[position] 
+      val user = users[position]
 
       // add these lines
       holder.binding.user = user  // setVariable(BR.user, user) would also work
