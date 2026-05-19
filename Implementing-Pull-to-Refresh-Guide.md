@@ -150,7 +150,7 @@ public class TimelineActivity extends Activity {
 ```
 
 ```kotlin
-class TimelineActivity: Activity {
+class TimelineActivity: Activity() {
     lateinit var swipeContainer: SwipeRefreshLayout
 
     override fun onCreate(savedInstanceState: Bundle) {
