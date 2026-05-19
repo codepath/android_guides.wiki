@@ -1,112 +1,132 @@
 ## Overview
 
-When first building Android apps, many developers might start by relying on Model View Controller (MVC) patterns and usually end up writing most of the core business logic in activities or fragments.  The challenge is that writing tests that can validate the app's behavior is difficult to do because the code is often so closely tied to the Android framework and the various lifecycle events.  While automated UI testing could be written to validate individual activities or fragments, maintaining and running them over the long-term is often difficult to sustain.
+When first building Android apps, many developers start by putting most of the core business logic in activities or fragments. The challenge is that activities and fragments are deeply tied to the Android framework and its lifecycle, which makes them hard to test and hard to evolve. Without an explicit architecture, screens grow into "god objects" that mix UI rendering, state, navigation, and data access.
 
-### Architectural Patterns
+Google publishes an official [Guide to app architecture](https://developer.android.com/topic/architecture) that is now the recommended starting point for new Android apps. It is built around a layered architecture, a single source of truth for each piece of data, and a unidirectional data flow (UDF) between layers. The guidance below summarizes that approach and links to canonical documentation for each topic.
 
-There are currently three major approaches to architecting your Android apps:
+## Recommended app architecture
 
- 1. **Standard Android** (Model-View-Controller) - This is the "default" approach with layout files, Activities/Fragments acting as the controller and Models used for data and persistence. With this approach, Activities are in charge of processing the data and updating the views. Activities act like a controller in MVC but with some extra responsibilities that should be part of the view. The problem with this standard architecture is that Activities and Fragments can become quite large and very difficult to test. You can [learn more on this blog post](https://medium.com/upday-devs/android-architecture-patterns-part-1-model-view-controller-3baecef5f2b6).
-
- 2. **Clean Architecture** (Model View Presenter) - When using MVP, Activities and Fragments become part of the view layer and they delegate most of the work to presenter objects. Each Activity has a matching presenter that handles all access to the model. The presenters also notify the Activities when the data is ready to display. You can learn more in the sections below. 
-
- 3. **Data-binding MVVM** (Model-View-ViewModel) - ViewModels retrieve data from the model when requested from the view via the [[Android data binding framework|Applying-Data-Binding-for-Views]]. With this pattern, Activities and Fragments become very lightweight. Moreover, writing unit tests becomes easier because the ViewModels are decoupled from the view. You can [learn more on this blog post](https://medium.com/upday-devs/android-architecture-patterns-part-3-model-view-viewmodel-e7eeee76b73b).
-
-Check this [blog post from Realm](https://web.archive.org/web/20170210034320/https://realm.io/news/eric-maxwell-mvc-mvp-and-mvvm-on-android/) for a detailed comparison of the options. Refer to [this sample app](https://github.com/ivacf/archi) for an example of each architecture type. 
-
-## Clean Architecture
-
-Clean architecture principles, as espoused by Robert Martin (also known as "Uncle Bob"), attempt to focus the developer on thinking through the app's core functionality.  It does so by separating the architecture of app into three major layers: how the app shows the data to the user (**presentation layer**), what are the core functions of the app (**domain or use case layer**), and how the data can be accessed (**data layer**).  The presentation layer sits as the outermost layer, the domain layer sits in the middle layer, and the data layer resides in the inner layer.  
+Google's guide breaks the app into three layers:
 
 <img src="https://i.imgur.com/tJxzrx2.png" />
 
-It's important to note that each layer has its own data model, and data can only be exchanged between layers and usually flows only in one direction (i.e. outer to inner, or inner to outer)  Anytime data needs to be exchanged, usually a converter is used to map one layer's model to another.  In this way, a boundary of separation is created that helps limit changes in one layer to cause unintended side effects in other layers.
+1. **UI layer** – Renders application data on screen and handles user input. Built with [Jetpack Compose](https://developer.android.com/jetpack/compose) (or, in older code, Views) plus a **state holder** (typically a [`ViewModel`](https://developer.android.com/topic/libraries/architecture/viewmodel)) that exposes an immutable UI state.
+2. **Domain layer** (optional) – Holds reusable or complex business logic in **use cases** (sometimes called interactors). Add it when the same logic is needed by multiple `ViewModel`s or when a `ViewModel` is becoming hard to reason about. See the [domain layer guide](https://developer.android.com/topic/architecture/domain-layer) for when this layer is worth introducing.
+3. **Data layer** – Exposes application data through **repositories** that wrap one or more **data sources** (network, database, files, sensors, etc.). Repositories are the single entry point for data and contain the business logic that decides where data comes from and how conflicts are resolved.
 
-At the data layer, every source (i.e. file, network, memory) of data should be represented using the repository data pattern.  There are many different ways of implementing this repository pattern, but the ultimate goal is to expose an interface that defines the different queries that need to be performed in order to abstract away the type of data source used.  The underlying implementations can therefore be swapped regardless of the type of data source used.
+Two cross-cutting principles tie the layers together:
 
-Clean architecture introduces more abstractions and attempts to apply [single responsibility principles](https://en.wikipedia.org/wiki/Single_responsibility_principle) in Android development.  While there may be concerns about this approach adding more complexity, slow performance, and poor testability, it has been shown to work successfully in production apps (see [this Droidcon talk](https://www.youtube.com/watch?v=-oZswd1j5H0) or [this Droidcon 2016 talk](https://www.youtube.com/watch?v=R89ufpJI3SY)).
+* **Single source of truth (SSOT)** – Each piece of data has exactly one authoritative owner. Other components observe that owner rather than holding their own copy. In offline-first apps the local database is usually the SSOT.
+* **Unidirectional data flow (UDF)** – State flows in one direction (data → state holder → UI), and events flow back the other way (UI → state holder → data). This makes state changes traceable and easier to test. See the [UI layer guide](https://developer.android.com/topic/architecture/ui-layer) for diagrams and examples.
 
-### Model View Presenter
+For a complete reference implementation, study Google's [Now in Android](https://github.com/android/nowinandroid) sample, which applies the guide end-to-end and is the canonical "what does an idiomatic modern Android app look like" sample.
 
-In Android app development, the traditional "Model / View / Controller pattern" is often being dropped in preference for the "Model / View / Presenter" pattern. The Model-View-Presenter (MVP) architecture comprises:
+## UI layer: `ViewModel` + `StateFlow` + Compose
 
- * **Model**: the data layer
- * **View**: the UI layer, displays data received from Presenter, reacts to user input. On Android, we treat Activities, Fragments, and android.view.View as View from MVP.
- * **Presenter**: responds to actions performed on the UI layer, performs tasks on Model objects (using Use Cases), passes results of those tasks to Views.
+The recommended pattern for a screen is:
 
-<img src="https://i.imgur.com/5WLQno7.png" width="500" />
+* A **`ViewModel`** that survives configuration changes and holds the screen's state. It exposes a single immutable `uiState` as a `StateFlow`.
+* A **UI state** data class that contains everything the UI needs to render the screen.
+* A **composable** that collects state in a lifecycle-aware way and sends user events back to the `ViewModel`.
 
-What we want to achieve by using MVP are simpler tasks, smaller objects, and fewer dependencies between Model and Views layers. This, in turns makes our code easier to manage and test. Major differences from MVC include:
+```kotlin
+data class DiceUiState(
+    val firstDieValue: Int? = null,
+    val secondDieValue: Int? = null,
+    val numberOfRolls: Int = 0,
+)
 
-* View is more separated from Model. The Presenter is the mediator between Model and View.
-* Easier to create unit tests
-* Generally there is a one to one mapping between View and Presenter, with the possibility to use multiple Presenters for complex Views
+class DiceRollViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(DiceUiState())
+    val uiState: StateFlow<DiceUiState> = _uiState.asStateFlow()
 
-The easiest method for understanding this is multiple specific examples with sample code. Check out these useful resources for an in-depth look:
+    fun rollDice() {
+        _uiState.update { current ->
+            current.copy(
+                firstDieValue = Random.nextInt(1, 7),
+                secondDieValue = Random.nextInt(1, 7),
+                numberOfRolls = current.numberOfRolls + 1,
+            )
+        }
+    }
+}
 
- * [MVP Architecture in Android](http://macoscope.com/blog/model-view-presenter-architecture-in-android-applications/)
- * [Ray Wenderlich on MVP](https://www.raywenderlich.com/7026-getting-started-with-mvp-model-view-presenter-on-android)
- * [MVP Explained](https://medium.com/upday-devs/android-architecture-patterns-part-2-model-view-presenter-8a6faaae14a5#.u53s2u5gu) with [official sample code](https://github.com/googlesamples/android-architecture/tree/todo-mvp-rxjava/)
- * [MVP Tutorial](https://medium.com/@be.betr.codr/android-mvp-survival-guide-b2094ab79f78#.ee4ajr7pz) with [handy sample code](https://github.com/WillyShakes/NetflixShows)
- * [Avenging Android MVP Article](https://android.jlelse.eu/avenging-android-mvp-23461aebe9b5)
- * [Introduction to MVP](https://code.tutsplus.com/tutorials/an-introduction-to-model-view-presenter-on-android--cms-26162)
- * [Android MVP Basics with Sample](https://android.jlelse.eu/android-mvp-basics-w-sample-app-3698e33ab9db)
- * [Android MVP Pattern, Part 1](http://www.tinmegali.com/en/model-view-presenter-android-part-1/), [2](http://www.tinmegali.com/en/model-view-presenter-mvp-in-android-part-2/), and [3](http://www.tinmegali.com/en/model-view-presenter-mvp-in-android-part-3/). 
- * [Basic MVP Architecture](https://medium.com/mobiwise-blog/android-basic-project-architecture-for-mvp-72f4b33252d0#.dcco0jo19)
- * [Brief MVP Introduction](https://antonioleiva.com/mvp-android/) with [sample code](https://github.com/antoniolg/androidmvp)
- * [Introduction to MVP Library Nucleus](http://konmik.com/post/introduction_to_model_view_presenter_on_android/)
- * [How to Adopt MVP](https://code.tutsplus.com/tutorials/how-to-adopt-model-view-presenter-on-android--cms-26206)
- * [MVP Guidelines](https://medium.com/@cervonefrancesco/model-view-presenter-android-guidelines-94970b430ddf#.uzpd446ez)
- * [MVC vs MVP vs MVVM in Android](https://www.simform.com/mvc-mvp-mvvm-android-app-development/)
- * [MVP Guidelines for Android](https://medium.com/@cervonefrancesco/model-view-presenter-android-guidelines-94970b430ddf)
- * [Android Architecture Components](https://android.jlelse.eu/android-architecture-components-now-with-100-more-mvvm-11629a630125)
+@Composable
+fun DiceRollScreen(viewModel: DiceRollViewModel = viewModel()) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // Render uiState; call viewModel.rollDice() from a button onClick.
+}
+```
 
+A few things to note:
 
+* `StateFlow` is the recommended observable for new code. `LiveData` is still supported for existing Java/View-based codebases, but new Compose-first code should use `StateFlow` collected with [`collectAsStateWithLifecycle`](https://developer.android.com/topic/architecture/ui-layer/state-production).
+* The UI state is **immutable** – the `ViewModel` produces a new state object on every change. The UI never mutates state directly; it only sends events back to the `ViewModel`.
+* `ViewModel`s should not hold references to `Activity`, `Context`, `View`, or `Resources` – doing so leaks memory across configuration changes. Use `viewModelScope` for coroutines so they're cancelled when the `ViewModel` is cleared.
+* Use `ViewModel`s at the **screen level**, not inside reusable components.
 
-### Migrating to Clean Architecture
+## Data layer: repositories and data sources
 
-If you're attempting to migrate towards clean architecture without necessarily rewriting your entire code base, your best approach is to first try to isolate and encapsulate your logic by moving it outside of your Activities or Fragments.  Moving towards the Model-View-Presenter (MVP), which is a popular way of structuring your presentation layer, should probably be your first step.  There is no exact way of implementing this approach, so here are a few recommended links:
+Each type of data exposed to the rest of the app should be wrapped by a repository (e.g. `NewsRepository`, `UserRepository`). Repositories:
 
-* <https://github.com/Arello-Mobile/Moxy/>
-* <http://www.tinmegali.com/en/model-view-presenter-android-part-1/>
-* <https://medium.com/mobiwise-blog/android-basic-project-architecture-for-mvp-72f4b33252d0>
-* <http://antonioleiva.com/mvp-android/>
-* <http://thefinestartist.com/android/mvp-pattern>
-* <https://www.youtube.com/watch?v=BlkJzgjzL0c>
-* <https://github.com/antoniolg/androidmvp>
-* <https://speakerdeck.com/alphonzo79/better-android-architecture/>
+* Hide which data source (network, Room database, DataStore, etc.) the data actually came from.
+* Are the only place that decides how to combine and reconcile data from multiple sources.
+* Expose data either as a one-shot `suspend` function or as a `Flow` for continuous updates.
 
-### Templates
+```kotlin
+class NewsRepository(
+    private val remote: NewsRemoteDataSource,
+    private val local: NewsLocalDataSource,
+) {
+    fun observeLatestNews(): Flow<List<Article>> = local.articles()
 
-The following template projects are built to act as a starting point for this architecture:
+    suspend fun refresh() {
+        local.save(remote.fetchLatestNews())
+    }
+}
+```
 
- * <https://github.com/ribot/android-boilerplate>
- * <https://github.com/dmilicic/Android-Clean-Boilerplate>
- * <https://github.com/android10/Android-CleanArchitecture>
- * <https://github.com/googlesamples/android-architecture>
+Data sources are thin wrappers over a single backend (e.g. Retrofit service, Room DAO). Other layers must go through a repository – they should not depend on data sources directly. See the [data layer guide](https://developer.android.com/topic/architecture/data-layer) for the full set of patterns (offline-first, caching, conflict resolution).
+
+## Domain layer: use cases (optional)
+
+A use case is a small class that encapsulates one piece of business logic – for example, `GetLatestNewsWithAuthorsUseCase` combines `NewsRepository` and `AuthorsRepository`. Introduce use cases when:
+
+* The same logic is needed by multiple `ViewModel`s.
+* A `ViewModel` is doing too much and would benefit from breaking the work into named, testable pieces.
+
+Do not create a use case for every repository call – that adds boilerplate without value. See the [domain layer guide](https://developer.android.com/topic/architecture/domain-layer) for the trade-offs.
+
+## Threading and dependency injection
+
+* Use **Kotlin coroutines** and **`Flow`** for asynchronous work; `viewModelScope` is built into `ViewModel`. Room, Retrofit, and DataStore expose main-safe `suspend`/`Flow` APIs, so the call sites stay simple.
+* Use **[Hilt](https://developer.android.com/training/dependency-injection/hilt-android)** for dependency injection in non-trivial apps. Constructor-inject repositories into `ViewModel`s with `@HiltViewModel`. Manual DI is acceptable for small apps but quickly becomes painful as the graph grows.
+
+## Legacy patterns
+
+Older Android codebases (and many tutorials still online) use one of three earlier patterns. They are worth recognizing when working in existing code, but new code should follow the architecture guide above:
+
+* **Model–View–Controller (MVC)** – Activities or fragments play the role of controller, with most logic in `onCreate` / `onClick` handlers. The pattern is what most legacy apps drift into by default; it produces large, hard-to-test screens.
+* **Model–View–Presenter (MVP)** – A `Presenter` class is paired with each `Activity`/`Fragment` (which becomes a passive `View` interface). MVP was the dominant "clean" pattern in 2016–2018 and pre-dates `ViewModel`. The [official Google architecture samples](https://github.com/android/architecture-samples) have since replaced their MVP variants with the modern Compose + `ViewModel` + repository sample on `main`.
+* **Data-binding MVVM** – Layout XML binds directly to a `ViewModel` via the [[Data Binding Library|Applying-Data-Binding-for-Views]]. This was the predecessor to today's `ViewModel` + `StateFlow` + Compose pattern. Compose has largely replaced layout-based data binding for new UIs.
+
+The modern guidance keeps the useful idea from each (separation of UI from business logic, an observable state holder) and replaces the implementation with `ViewModel`, `StateFlow`, repositories, and Compose.
 
 ## References
 
-Clean architecture:
+Official Android architecture documentation:
 
-* <https://medium.com/@dmilicic/a-detailed-guide-on-developing-android-apps-using-the-clean-architecture-pattern-d38d71e94029>
-* <https://www.youtube.com/watch?v=BlkJzgjzL0c>
-* <http://fernandocejas.com/2014/09/03/architecting-android-the-clean-way/>
-* <http://fernandocejas.com/2015/07/18/architecting-android-the-evolution/>
-* <https://github.com/dmilicic/android-clean-sample-app>
-* <https://speakerdeck.com/romainpiel/ingredients-for-a-healthy-codebase/>
-* <http://macoscope.com/blog/model-view-presenter-architecture-in-android-applications/>
-* <https://github.com/macoscope/RoomBookerMVP/tree/master/mvp/src/main/java/com/macoscope/>
-* <https://github.com/alphonzo79/AndroidArchitectureExample/>
+* [Guide to app architecture](https://developer.android.com/topic/architecture) – top-level overview of the three layers and the principles behind them.
+* [UI layer](https://developer.android.com/topic/architecture/ui-layer) – state holders, UI state, and UDF.
+* [State holders and UI state](https://developer.android.com/topic/architecture/ui-layer/stateholders) – when to use a `ViewModel` vs. a plain state holder.
+* [State production pipeline](https://developer.android.com/topic/architecture/ui-layer/state-production) – producing `StateFlow` with `stateIn` and `WhileSubscribed`.
+* [Domain layer](https://developer.android.com/topic/architecture/domain-layer) – when and how to introduce use cases.
+* [Data layer](https://developer.android.com/topic/architecture/data-layer) – repositories, data sources, SSOT, and offline-first patterns.
+* [Architecture recommendations](https://developer.android.com/topic/architecture/recommendations) – the prioritized list of what to do and what to avoid.
+* [ViewModel overview](https://developer.android.com/topic/libraries/architecture/viewmodel) – lifecycle, scoping, and best practices.
+* [Dependency injection with Hilt](https://developer.android.com/training/dependency-injection/hilt-android) – constructor-injecting repositories into `ViewModel`s.
 
-MVVM Pattern:
-* <https://labs.ribot.co.uk/approaching-android-with-mvvm-8ceec02d5442>
+Reference sample apps maintained by Google:
 
-Other tutorial articles:
-
- * [A Simple Android Apps with MVP, Dagger, RxJava, and Retrofit](https://medium.com/@nurrohman/a-simple-android-apps-with-mvp-dagger-rxjava-and-retrofit-4edb214a66d7)
- * [MVP, Dagger 2, RxJava](https://www.captechconsulting.com/blogs/a-mvp-approach-to-lifecycle-safe-requests-with-retrofit-20-and-rxjava)
- * [Dagger 2 and MVP Architecture](https://adityaladwa.wordpress.com/2016/05/11/dagger-2-and-mvp-architecture/)
- * [Offline-First Reactive Android Apps](https://adityaladwa.wordpress.com/2016/10/25/offline-first-reactive-android-apps-repository-pattern-mvp-dagger-2-rxjava-contentprovider/) - Repository Pattern + MVP + Dagger 2 + RxJava + ContentProvider
- * [MVP + Dagger Tutorial](https://hackernoon.com/yet-another-mvp-article-part-2-how-dagger-helps-with-the-project-90d049a45e00)
- * [Dagger 2 and RxJava 1 Tutorial](http://saulmm.github.io/when-Thor-and-Hulk-meet-dagger2-rxjava-1)
+* [Now in Android](https://github.com/android/nowinandroid) – the flagship sample that applies the architecture guide end-to-end (Compose, multi-module, Hilt, offline-first).
+* [Architecture Samples](https://github.com/android/architecture-samples) – smaller samples covering individual patterns.

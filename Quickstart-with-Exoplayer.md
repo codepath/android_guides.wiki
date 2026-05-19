@@ -1,131 +1,138 @@
 ## Overview
 
-[Exoplayer](https://github.com/google/ExoPlayer) is an Advanced Video Library by Google that is aimed to be more customizable and flexible than the traditional `video_view` and `MediaPlayer` approach. Read more about it [here](https://exoplayer.dev).  
+ExoPlayer is Google's open-source, application-level media player for Android. It supports more streaming formats (DASH, SmoothStreaming, HLS) and is far more customizable than the framework `MediaPlayer` / `VideoView`.
+
+ExoPlayer now ships as part of **AndroidX Media3** under the `androidx.media3` artifact group. The legacy `com.google.android.exoplayer:exoplayer` 2.x artifact (and its `com.google.android.exoplayer2.*` packages) is no longer maintained — new code should use Media3. See [AndroidX Media3 migration guide](https://developer.android.com/media/media3/exoplayer/migration-guide).
 
 ### Adding it to a project
 
-In your gradle files, add these lines:  
+In your project-level `settings.gradle` (or root `build.gradle`), make sure Google's Maven repository is available:
 
 ```groovy
-//project's build.gradle
 repositories {
     google()
-    jcenter()
+    mavenCentral()
 }
+```
 
-//app/build.gradle
-android {
-    ...
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-}
+In your app-level `build.gradle`, add the Media3 dependencies you need:
 
+```groovy
 dependencies {
-    ...
-    implementation 'com.google.android.exoplayer:exoplayer:2.10.5' //current version as of oct,2019
-    //there is also an option to import only specific modules
+    def media3Version = "1.10.1"
+    implementation "androidx.media3:media3-exoplayer:$media3Version"
+    implementation "androidx.media3:media3-ui:$media3Version"
+    // Optional: adaptive-streaming format modules
+    // implementation "androidx.media3:media3-exoplayer-dash:$media3Version"
+    // implementation "androidx.media3:media3-exoplayer-hls:$media3Version"
 }
-``` 
+```
 
-## Streaming a video via Exoplayer  
+See the [Media3 release notes](https://developer.android.com/jetpack/androidx/releases/media3) for the current stable version.
 
-The basic steps for playing a video(that is available on some server on the internet) via Exoplayer are:
-  
-1. add the `<player_view>`  in xml and create its instance: This will be the view on which the video will be rendered.
-2. create a `Player` instance : This will be the main Handler behind all the streaming , decoding and rendering of bitstreams
-3. create a `MediaSource` Instance: This is the Class associated with the Uri of the content you intend to play
-4. attach playerView to player
-5. start video playback via `absPlayerInternal.setPlayWhenReady(true);` :this will automatically start playing video as soon as the video is available.( To control playback manually, simply pass `false`, the playback will then only start when user presses the `play` button .
+## Streaming a video via ExoPlayer
 
+The basic steps for playing a remote video with ExoPlayer are:
 
-In your activity or framgment's xml file, add these lines:  
+1. Add a `PlayerView` to your layout — this is the view on which the video will be rendered.
+2. Build an `ExoPlayer` instance — this drives streaming, decoding, and rendering.
+3. Wrap the content URL in a `MediaItem` and hand it to the player.
+4. Attach the `PlayerView` to the player.
+5. Call `prepare()` and `play()` on the player.
+
+In your activity or fragment layout XML, add the player view:
 
 ```xml
- <com.google.android.exoplayer2.ui.PlayerView
-        android:id="@+id/pv_main"
-        android:layout_width="match_parent"
-        android:layout_height="300dp"
-        />
-<!-- there are many customization attributes available like app:auto_show="true" or app:ad_marker_color="@color/colorAccent", etc which can be either used via xml or from java -->
+<androidx.media3.ui.PlayerView
+    android:id="@+id/pv_main"
+    android:layout_width="match_parent"
+    android:layout_height="300dp" />
+<!-- Customization attributes like app:auto_show or app:show_buffering are available
+     via androidx.media3.ui; see the PlayerView reference. -->
 ```
 
-In your activity or fragment's java file, add these lines:  
+In your activity, build and attach the player:
 
 ```java
-     SimpleExoPlayer absPlayerInternal;PlayerView pvMain;
+import androidx.media3.common.MediaItem;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.ui.PlayerView;
 
-     protected void onCreate(Bundle savedInstanceState) {
-        ...
-        
-        String CONTENT_URL = "https://www.radiantmediaplayer.com/media/bbb-360p.mp4";
-        
-        int appNameStringRes = R.string.app_name;
+public class MainActivity extends AppCompatActivity {
 
-        pvMain = findViewById(R.id.pv_main); // creating player view
-        
-        TrackSelector trackSelectorDef = new DefaultTrackSelector();
-        absPlayerInternal = ExoPlayerFactory.newSimpleInstance(this, trackSelectorDef); //creating a player instance
-        
-        String userAgent = Util.getUserAgent(this, this.getString(appNameRes));
-        DefaultDataSourceFactory defdataSourceFactory = new DefaultDataSourceFactory(this,userAgent);
-        Uri uriOfContentUrl = Uri.parse(CONTENT_URL);
-        MediaSource mediaSource = new ProgressiveMediaSource.Factory(defdataSourceFactory).createMediaSource(uriOfContentUrl);  // creating a media source
+    private static final String CONTENT_URL =
+            "https://www.radiantmediaplayer.com/media/bbb-360p.mp4";
 
-        absPlayerInternal.prepare(mediaSource);
-        absPlayerInternal.setPlayWhenReady(true); // start loading video and play it at the moment a chunk of it is available offline
+    private ExoPlayer player;
+    private PlayerView pvMain;
 
-        pvMain.setPlayer(absPlayerInternal); // attach surface to the view
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        pvMain = findViewById(R.id.pv_main);
+
+        player = new ExoPlayer.Builder(this).build();
+        pvMain.setPlayer(player);
+
+        MediaItem mediaItem = MediaItem.fromUri(CONTENT_URL);
+        player.setMediaItem(mediaItem);
+        player.prepare();
+        player.play();
     }
-```
 
-### For Pausing Video  
-
-```java
-    private void pausePlayer(SimpleExoPlayer player) {
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
         if (player != null) {
-            player.setPlayWhenReady(false);
+            player.release();
+            player = null;
         }
     }
+}
 ```
 
-For resuming the video:
+`ExoPlayer` instances must be accessed from a single application thread (typically the main thread), and releasing the player when the surrounding component is destroyed is required to free decoders. See the [Media3 hello world guide](https://developer.android.com/media/media3/exoplayer/hello-world).
+
+### Pausing, resuming, and seeking
 
 ```java
-    private void playPlayer(SimpleExoPlayer player) {
-        if (player != null) {
-            player.setPlayWhenReady(true);
-        }
+private void pausePlayer() {
+    if (player != null) {
+        player.pause();
     }
+}
+
+private void playPlayer() {
+    if (player != null) {
+        player.play();
+    }
+}
+
+private void seekTo(long positionMs) {
+    if (player != null) {
+        player.seekTo(positionMs);
+    }
+}
 ```
 
-For stopping the video:  
+### Releasing the player
+
+Always release the player when you are done with it, otherwise video decoders remain held and other apps may be unable to play media:
 
 ```java
-
-    private void stopPlayer(){
-        pv.setPlayer(null);
-        absPlayer.release();
-        absPlayer = null;
+private void releasePlayer() {
+    if (player != null) {
+        pvMain.setPlayer(null);
+        player.release();
+        player = null;
     }
+}
 ```
 
-For seeking the video to some point:  
+**Extras**
 
-```java
-    private void seekTo(SimpleExoPlayer player, long positionInMS) {
-        if (player != null) {
-            player.seekTo(positionInMS);
-        }
-    }
-```
-
-**Extras**  
-
-- To silence video's volume, simply do : `absPlayerInternal.setVolume(0f)`
-- The `<PlayerView>` has a built in Video controller that can be toggled using `pvMain.setUseController(/*true or false*/)` and other functions. But if you want, you can also add an external exoplayer's controller view called `<PlayerControlView>`.
-![exoplayer image](https://i.imgur.com/0s9fRcZ.png)  
-
-- Exoplayer has many useful extensions, some of which are mentioned [here](https://github.com/google/ExoPlayer/tree/release-v2/extensions/) .
-
+- To silence the video, call `player.setVolume(0f)`.
+- `PlayerView` has a built-in controller that you can toggle with `pvMain.setUseController(true/false)`. You can also embed a standalone `androidx.media3.ui.PlayerControlView` if you need more layout flexibility.
+- Media3 ships additional modules — DASH, HLS, SmoothStreaming, IMA ads, Cast, exoplayer-rtsp, and more. Browse the full list under [`androidx.media3`](https://mvnrepository.com/artifact/androidx.media3).
