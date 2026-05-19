@@ -703,8 +703,8 @@ public class DBHandler extends SQLiteOpenHelper {
                         ArtistMaster.PhotographDetails.COLUMN_PHOTO_IMAGE+" BLOB,"+
                         "FOREIGN KEY("+
                         ArtistMaster.PhotographDetails.COLUMN_ARTIST_ID+") REFERENCES "+
-                        ArtistMaster.PhotographDetails.TABLE_NAME+"("+
-                        ArtistMaster.PhotographDetails._ID+"))";
+                        ArtistMaster.ArtistDetails.TABLE_NAME+"("+
+                        ArtistMaster.ArtistDetails._ID+"))";
 
         db.execSQL(CREATE_TABLE_2);
 
@@ -836,9 +836,7 @@ public class DBHandler extends SQLiteOpenHelper {
         );
 
         while(cursor.moveToNext()){
-            list=cursor.getString(cursor.getColumnIndexOrThrow(ArtistMaster.PhotographDetails.COLUMN_PHOTOGRAPH_NAME)
-
-
+            list.add(cursor.getString(cursor.getColumnIndexOrThrow(ArtistMaster.PhotographDetails.COLUMN_PHOTOGRAPH_NAME)));
         }
 
         return list;

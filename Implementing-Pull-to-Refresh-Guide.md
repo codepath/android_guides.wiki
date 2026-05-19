@@ -150,10 +150,10 @@ public class TimelineActivity extends Activity {
 ```
 
 ```kotlin
-class TimelineActivity: Activity {
+class TimelineActivity: Activity() {
     lateinit var swipeContainer: SwipeRefreshLayout
 
-    override fun void onCreate(savedInstanceState: Bundle) {
+    override fun onCreate(savedInstanceState: Bundle) {
         super.onCreate(savedInstanceState)
         // Only ever call `setContentView` once right at the top
         setContentView(R.layout.activity_main)
@@ -175,7 +175,7 @@ class TimelineActivity: Activity {
                 android.R.color.holo_red_light);
     }
 
-    fun fetchTimelineAsync(page: Integer) {
+    fun fetchTimelineAsync(page: Int) {
         // Send the network request to fetch the updated data
         // `client` here is an instance of Android Async HTTP
         // getHomeTimeline is an example endpoint.
