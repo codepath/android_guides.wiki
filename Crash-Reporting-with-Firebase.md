@@ -1,5 +1,7 @@
 # Crash reporting with Firebase
 
+> **Deprecated:** The Firebase Crash Reporting SDK (`com.google.firebase:firebase-crash`) described on this page has been replaced by **Firebase Crashlytics** (`com.google.firebase:firebase-crashlytics`). The original Crash Reporting dashboard and SDK are no longer supported — see Google's [upgrade guide](https://firebase.google.com/docs/crashlytics/upgrade-from-crash-reporting) and the Firebase blog post [It's Time to Upgrade to the New Firebase Crashlytics SDK!](https://firebase.googleblog.com/2020/10/its-time-to-upgrade-to-new-firebase.html). For new code, follow the [[Crash Reporting with Crashlytics|Crash-Reporting-with-Crashlytics]] guide instead. The content below is preserved for historical context only.
+
 Crash reporting is one of the features of the new Firebase that were announced at Google I/O, 2016. In this guide, you'll learn how to implement crash reporting with the new firebase.
 
 ## Setup
