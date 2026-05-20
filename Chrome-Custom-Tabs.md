@@ -1,6 +1,6 @@
 ## Overview
 
-[Chrome custom tabs](https://developer.chrome.com/multidevice/android/customtabs) give apps more control over their web experience, and make transitions between native and web content more seamless without having to resort to a [[WebView|Working with the WebView]].
+[Chrome custom tabs](https://developer.chrome.com/docs/android/custom-tabs) give apps more control over their web experience, and make transitions between native and web content more seamless without having to resort to a [[WebView|Working with the WebView]].
 
 Chrome custom tabs allow an app to customize how Chrome looks and feels. An app can change things like:
 
@@ -10,7 +10,7 @@ Chrome custom tabs allow an app to customize how Chrome looks and feels. An app 
 
 Chrome custom tabs also allow the developer to pre-start Chrome and pre-fetch content for faster loading.
 
-See [this README](https://github.com/GoogleChrome/custom-tabs-client/blob/master/Using.md) for more ways to use Chrome Custom Tabs.
+See the [official integration guide](https://developer.chrome.com/docs/android/custom-tabs/integration-guide) for more ways to use Chrome Custom Tabs.
 
 ## Setup
 
@@ -116,40 +116,39 @@ CustomTabsIntent customTabsIntent = builder.build();
 
 ### Enable pre-starting and pre-fetching
 
-Chrome custom tabs also allow the developer to pre-start Chrome and pre-fetch content for faster loading.
+Chrome custom tabs also allow the developer to pre-start the browser and pre-fetch content for faster loading. The modern flow uses `androidx.browser`'s `CustomTabsClient`, `CustomTabsServiceConnection`, and `CustomTabsSession` directly — no third-party helper files required. Per Chrome's [warm-up and pre-fetch guide](https://developer.chrome.com/docs/android/custom-tabs/guide-warmup-prefetch), the steps are:
 
-Copy the following files from [`GoogleChrome`](https://github.com/GoogleChrome/custom-tabs-client) sample git repo to your project and adjust the package names accordingly:
+1. Bind to the Custom Tabs service with `CustomTabsClient.bindCustomTabsService(context, packageName, connection)`.
+2. In `CustomTabsServiceConnection.onCustomTabsServiceConnected(...)`, call `client.warmup(0)` to spin Chrome up in the background (saves ~700ms per the official guide).
+3. Create a session with `client.newSession(callback)` and call `session.mayLaunchUrl(url, null, null)` to speculatively pre-fetch URLs the user is likely to visit.
+4. Pass that session into `new CustomTabsIntent.Builder(session)` when you finally launch.
 
-- [CustomTabActivityHelper.java](https://github.com/GoogleChrome/custom-tabs-client/blob/master/demos/src/main/java/org/chromium/customtabsdemos/CustomTabActivityHelper.java)
-- [CustomTabsHelper.java](https://github.com/GoogleChrome/custom-tabs-client/blob/master/shared/src/main/java/org/chromium/customtabsclient/shared/CustomTabsHelper.java)
-- [KeepAliveService.java](https://github.com/GoogleChrome/custom-tabs-client/blob/master/shared/src/main/java/org/chromium/customtabsclient/shared/KeepAliveService.java)
-- [ServiceConnection.java](https://github.com/GoogleChrome/custom-tabs-client/blob/master/shared/src/main/java/org/chromium/customtabsclient/shared/ServiceConnection.java)
-- [ServiceConnectionCallback.java](https://github.com/GoogleChrome/custom-tabs-client/blob/master/shared/src/main/java/org/chromium/customtabsclient/shared/ServiceConnectionCallback.java)
+A complete, copy-pasteable sample lives in the official guide above; a runnable demo app is in [`GoogleChrome/android-browser-helper`](https://github.com/GoogleChrome/android-browser-helper/tree/main/demos) (the actively maintained replacement for the old `custom-tabs-client` repo, which was archived in January 2023).
 
-Use the following method to open a Chrome Custom Tab *if possible*. If the user doesn't have a browser that supports Chrome Custom Tabs, it will open the default browser:
+To fall back to the default browser when no Custom Tabs–capable browser is installed, simply launch an `ACTION_VIEW` intent — `CustomTabsClient.getPackageName(context, null)` returns `null` in that case:
 
 ```java
-CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder().build();
-CustomTabActivityHelper.openCustomTab(this, customTabsIntent, uri,
-        new CustomTabActivityHelper.CustomTabFallback() {
-            @Override
-            public void openUri(Activity activity, Uri uri) {
-                Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-                activity.startActivity(intent);
-            }
-        });
+String packageName = CustomTabsClient.getPackageName(this, null);
+if (packageName != null) {
+    CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder().build();
+    customTabsIntent.launchUrl(this, uri);
+} else {
+    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+}
 ```
 
 ## Next Steps
 
 The above quick integration example will open your Uri on a Chrome Custom Tab without warming up, pre-fetching or UI customizations.
 
-You can find an example on how to connect to the Chrome Custom Tabs service to use warm-up and pre-fetching on the [ServiceConnectionActivity](https://github.com/GoogleChrome/custom-tabs-client/blob/master/demos/src/main/java/org/chromium/customtabsdemos/ServiceConnectionActivity.java) sample from the Google Chrome Team.
+For warm-up, pre-fetching, and the full `CustomTabsServiceConnection` flow, follow Chrome's [warm-up and pre-fetch guide](https://developer.chrome.com/docs/android/custom-tabs/guide-warmup-prefetch). Runnable end-to-end samples (session handling, ephemeral tabs, navigation callbacks, OAuth flows, custom headers, and UI customization) live in the [`GoogleChrome/android-browser-helper` demos](https://github.com/GoogleChrome/android-browser-helper/tree/main/demos).
 
-For more information on possible UI customizations, check the [CustomUIActivity](https://github.com/GoogleChrome/custom-tabs-client/blob/master/demos/src/main/java/org/chromium/customtabsdemos/CustomUIActivity.java) sample from the Google Chrome Team.
+For an exhaustive list of UI customization options exposed by `CustomTabsIntent.Builder`, see the [`androidx.browser`](https://developer.android.com/reference/androidx/browser/customtabs/CustomTabsIntent.Builder) reference.
 
 ## References
 
-* <https://developer.chrome.com/multidevice/android/customtabs>
-* <https://github.com/GoogleChrome/custom-tabs-client>
-* <https://labs.ribot.co.uk/exploring-chrome-customs-tabs-on-android-ef427effe2f4>
+* <https://developer.chrome.com/docs/android/custom-tabs>
+* <https://developer.chrome.com/docs/android/custom-tabs/integration-guide>
+* <https://developer.chrome.com/docs/android/custom-tabs/guide-warmup-prefetch>
+* <https://developer.android.com/jetpack/androidx/releases/browser>
+* <https://github.com/GoogleChrome/android-browser-helper>
