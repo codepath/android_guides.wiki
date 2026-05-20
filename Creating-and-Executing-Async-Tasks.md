@@ -2,7 +2,7 @@
 
 > **Deprecated:** `AsyncTask` was deprecated in API level 30 (Android 11). For new code, use [Kotlin coroutines](https://developer.android.com/kotlin/coroutines) with `viewModelScope` for UI-related background work, or [`java.util.concurrent`](https://developer.android.com/reference/java/util/concurrent/package-summary) executors for plain threading. See the [official AsyncTask reference](https://developer.android.com/reference/android/os/AsyncTask) for migration guidance.
 
-AsyncTask is a mechanism for executing operations in a background thread without having to manually handle thread creation or execution. AsyncTasks were designed to be used for short operations (a few seconds at the most) and you might want to use a [[Service|Starting-Background-Services]] and/or [Executor](http://developer.android.com/reference/java/util/concurrent/Executor.html) for very long running tasks.
+AsyncTask is a mechanism for executing operations in a background thread without having to manually handle thread creation or execution. AsyncTasks were designed to be used for short operations (a few seconds at the most) and you might want to use a [[Service|Starting-Background-Services]] and/or [Executor](https://developer.android.com/reference/java/util/concurrent/Executor) for very long running tasks.
 
 This is typically used for long running tasks that cannot be done on UIThread, such as downloading network data from an API or indexing data from elsewhere on the device. An `AsyncTask` streamlines the following common background process:
 
@@ -93,6 +93,6 @@ Using the `AsyncTask` is the easiest and most convenient way to manage backgroun
 
 ## References
 
- * <http://developer.android.com/reference/android/os/AsyncTask.html>
+ * <https://developer.android.com/reference/android/os/AsyncTask>
  * <http://www.vogella.com/articles/AndroidBackgroundProcessing/article.html>
  * <http://androidresearch.wordpress.com/2012/03/17/understanding-asynctask-once-and-forever/>

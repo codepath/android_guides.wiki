@@ -2,7 +2,7 @@
 
 **Note**: this guide provides supporting material and code snippets for Twitter Persistence [video walkthrough](https://www.youtube.com/watch?v=qzg9tT03ukE&list=PLrT2tZ9JRrf6keV69n7hsy2VCaqQ4LWsf&index=5&t=0s)
 
-In this guide we will look at using [Room]() for persisting Tweets and Users retrieved from Twitter API. Room provides nice abstractions on top of SQLite database. Those abstractions might look complicated for an app like Twitter. However, in production applications this approach shines and helps developers save lots of time.
+In this guide we will look at using [Room](https://developer.android.com/training/data-storage/room) for persisting Tweets and Users retrieved from Twitter API. Room provides nice abstractions on top of SQLite database. Those abstractions might look complicated for an app like Twitter. However, in production applications this approach shines and helps developers save lots of time.
 
 When user opens the Twitter app it makes a network request, receives response and parses Tweet objects from JSON. Those objects are then stored in the application memory. This data will be lost whenever a user re-requests list of tweets or closes the application. Instead, we want to do the following:
 
@@ -79,10 +79,10 @@ public class User {
 }
 ```
 
-**Note:** `@ColumnInfo` annotation has [a few attributes](https://developer.android.com/reference/android/arch/persistence/room/ColumnInfo#public-methods), most notably `name`. By default column name is derived from the field name. However, you can add prefix or change column name using this attribute when needed.
+**Note:** `@ColumnInfo` annotation has [a few attributes](https://developer.android.com/reference/androidx/room/ColumnInfo), most notably `name`. By default column name is derived from the field name. However, you can add prefix or change column name using this attribute when needed.
 
 
-Last, but not least we need to declare a [Primary Key](https://developer.android.com/reference/android/arch/persistence/room/PrimaryKey). It's a requirement for every Entity to have a Primary Key unless it's declared by a super class. In our case, User doesn't have a super class, but we can use Twitter user id as a Primary Key:
+Last, but not least we need to declare a [Primary Key](https://developer.android.com/reference/androidx/room/PrimaryKey). It's a requirement for every Entity to have a Primary Key unless it's declared by a super class. In our case, User doesn't have a super class, but we can use Twitter user id as a Primary Key:
 
 ```java
 @Parcel
@@ -183,7 +183,7 @@ public class Tweet {
 }
 ```
 
-Now it's time to connect `userId` to the entity. For this we use [ForeignKey annotation](https://developer.android.com/reference/android/arch/persistence/room/ForeignKey). `@ForeignKey` allows to specify the entity it points to (`User.class`), the column in the parent table (this is `id` from Users table) and the column in the child or current table (`userId`). 
+Now it's time to connect `userId` to the entity. For this we use [ForeignKey annotation](https://developer.android.com/reference/androidx/room/ForeignKey). `@ForeignKey` allows to specify the entity it points to (`User.class`), the column in the parent table (this is `id` from Users table) and the column in the child or current table (`userId`). 
 
 ```java
 @Parcel
@@ -285,7 +285,7 @@ public interface TweetDao {
 }
 ```
 
-Conflict resolution strategy allows you to decide how to handle cases when you're inserting an object that already exists (based on primary key). See more options in the [reference documentation](https://developer.android.com/reference/android/arch/persistence/room/OnConflictStrategy).
+Conflict resolution strategy allows you to decide how to handle cases when you're inserting an object that already exists (based on primary key). See more options in the [reference documentation](https://developer.android.com/reference/androidx/room/OnConflictStrategy).
 
 ## Accessing Room database
 
