@@ -12,29 +12,40 @@ Using the Bluetooth APIs, an Android application can perform the following:
 
 ## Usage
 
-In order to use Bluetooth features in your application, you must declare two permissions. The first of these is `BLUETOOTH`. You need this permission to perform any Bluetooth communication, such as requesting a connection, accepting a connection, and transferring data.
-The other permission that you must declare is either `ACCESS_COARSE_LOCATION` or `ACCESS_FINE_LOCATION`. A location permission is required because Bluetooth scans can be used to gather information about the location of the user.
+In order to use Bluetooth features in your application, you must declare the appropriate permissions in your manifest. The permissions you need differ based on the API level your app targets.
 
-Declare the Bluetooth permission(s) in your application manifest file. For example:
-```
+For apps that **target Android 12 (API level 31) or higher**, declare the runtime permissions [`BLUETOOTH_SCAN`](https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_SCAN) (when looking for Bluetooth devices), [`BLUETOOTH_ADVERTISE`](https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_ADVERTISE) (when making the device discoverable), and [`BLUETOOTH_CONNECT`](https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_CONNECT) (when communicating with already-paired devices). The legacy `BLUETOOTH` and `BLUETOOTH_ADMIN` permissions should be declared with `android:maxSdkVersion="30"` so the system only requests them on older devices. See [Bluetooth permissions](https://developer.android.com/develop/connectivity/bluetooth/bt-permissions) for the full guidance, including when `ACCESS_FINE_LOCATION` is still required (e.g. when `BLUETOOTH_SCAN` is not annotated with `usesPermissionFlags="neverForLocation"`).
+
+```xml
 <manifest ... >
-  <uses-permission android:name="android.permission.BLUETOOTH" />
-  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
-  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-  ...
+  <!-- Request legacy Bluetooth permissions on older devices. -->
+  <uses-permission android:name="android.permission.BLUETOOTH"
+                   android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"
+                   android:maxSdkVersion="30" />
+
+  <!-- Needed only if your app looks for Bluetooth devices. -->
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+
+  <!-- Needed only if your app makes the device discoverable. -->
+  <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+
+  <!-- Needed only if your app communicates with already-paired devices. -->
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 </manifest>
 ```
 
 ### Set up bluetooth
-1. Get the BluetoothAdapter.
-```
-BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+1. Get the `BluetoothAdapter` via the system `BluetoothManager`. `BluetoothAdapter.getDefaultAdapter()` is deprecated — go through `BluetoothManager` instead.
+```java
+BluetoothManager bluetoothManager = getSystemService(BluetoothManager.class);
+BluetoothAdapter bluetoothAdapter = bluetoothManager.getAdapter();
 if (bluetoothAdapter == null) {
     // Device doesn't support Bluetooth
 }
-``` 
-2. Enable Bluetooth. 
 ```
+2. Enable Bluetooth. Prefer the [Activity Result API](https://developer.android.com/training/basics/intents/result) over the deprecated `startActivityForResult(...)`/`onActivityResult(...)` pair.
+```java
 if (!bluetoothAdapter.isEnabled()) {
     Intent enableBtIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
     startActivityForResult(enableBtIntent, REQUEST_ENABLE_BT);
@@ -42,9 +53,9 @@ if (!bluetoothAdapter.isEnabled()) {
 ```
 A dialog appears requesting user permission to enable Bluetooth. If the user responds "Yes", the system begins to enable Bluetooth, and focus returns to your application once the process completes (or fails).
 
-The REQUEST_ENABLE_BT constant passed to startActivityForResult() is a locally defined integer that must be greater than 0. The system passes this constant back to you in your onActivityResult() implementation as the requestCode parameter.
+The `REQUEST_ENABLE_BT` constant passed to `startActivityForResult()` is a locally defined integer that must be greater than 0. The system passes this constant back to you in your `onActivityResult()` implementation as the `requestCode` parameter.
 
-If enabling Bluetooth succeeds, your activity receives the RESULT_OK result code in the onActivityResult() callback. If Bluetooth was not enabled due to an error (or the user responded "No") then the result code is RESULT_CANCELED.
+If enabling Bluetooth succeeds, your activity receives `RESULT_OK` in the `onActivityResult()` callback. If Bluetooth was not enabled due to an error (or the user responded "No") then the result code is `RESULT_CANCELED`.
 
 ## Libraries
 
@@ -55,9 +66,9 @@ Check out these libraries for easy handling of Bluetooth in your apps:
 
 ## References
 
-* <http://developer.android.com/guide/topics/connectivity/bluetooth-le.html>
+* <https://developer.android.com/develop/connectivity/bluetooth/ble/ble-overview>
 * <http://www.tutorialspoint.com/android/android_bluetooth.htm>
-* <http://developer.android.com/guide/topics/connectivity/bluetooth.html>
+* <https://developer.android.com/develop/connectivity/bluetooth>
 * <http://code.tutsplus.com/tutorials/create-a-bluetooth-scanner-with-androids-bluetooth-api--cms-24084>
 * <http://www.intorobotics.com/how-to-develop-simple-bluetooth-android-application-to-control-a-robot-remote/>
 * <https://github.com/palaima/AndroidSmoothBluetooth>
