@@ -125,12 +125,13 @@ Chrome custom tabs also allow the developer to pre-start the browser and pre-fet
 
 A complete, copy-pasteable sample lives in the official guide above; a runnable demo app is in [`GoogleChrome/android-browser-helper`](https://github.com/GoogleChrome/android-browser-helper/tree/main/demos) (the actively maintained replacement for the old `custom-tabs-client` repo, which was archived in January 2023).
 
-To fall back to the default browser when no Custom Tabs–capable browser is installed, simply launch an `ACTION_VIEW` intent — `CustomTabsClient.getPackageName(context, null)` returns `null` in that case:
+To fall back to the default browser when no Custom Tabs–capable browser is installed, ask `CustomTabsClient.getPackageName(context, null)` for the preferred Custom Tabs provider — it returns `null` if none is available. When a provider is found, pin the intent to that package via `customTabsIntent.intent.setPackage(...)` so the tab is actually rendered by that browser instead of being silently re-routed to whatever the system default `ACTION_VIEW` handler happens to be:
 
 ```java
 String packageName = CustomTabsClient.getPackageName(this, null);
 if (packageName != null) {
     CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder().build();
+    customTabsIntent.intent.setPackage(packageName);
     customTabsIntent.launchUrl(this, uri);
 } else {
     startActivity(new Intent(Intent.ACTION_VIEW, uri));

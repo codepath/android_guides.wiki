@@ -36,10 +36,14 @@ For apps that **target Android 12 (API level 31) or higher**, declare the runtim
 ```
 
 ### Set up bluetooth
-1. Get the `BluetoothAdapter` via the system `BluetoothManager`. `BluetoothAdapter.getDefaultAdapter()` is deprecated — go through `BluetoothManager` instead.
+1. Get the `BluetoothAdapter` via the system `BluetoothManager`. `BluetoothAdapter.getDefaultAdapter()` is deprecated — go through `BluetoothManager` instead. The `Context.getSystemService(Class)` overload used in Google's snippet was added in API 23, so on projects with `minSdk` below 23 use the backwards-compatible [`ContextCompat.getSystemService(...)`](https://developer.android.com/reference/androidx/core/content/ContextCompat#getSystemService(android.content.Context,java.lang.Class%3CT%3E)) from `androidx.core:core` (shown below).
 ```java
-BluetoothManager bluetoothManager = getSystemService(BluetoothManager.class);
-BluetoothAdapter bluetoothAdapter = bluetoothManager.getAdapter();
+// Works on every supported API level — ContextCompat falls back to the
+// String-based getSystemService(Context.BLUETOOTH_SERVICE) lookup below API 23.
+BluetoothManager bluetoothManager =
+        ContextCompat.getSystemService(this, BluetoothManager.class);
+BluetoothAdapter bluetoothAdapter =
+        bluetoothManager != null ? bluetoothManager.getAdapter() : null;
 if (bluetoothAdapter == null) {
     // Device doesn't support Bluetooth
 }
