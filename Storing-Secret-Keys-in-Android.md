@@ -25,7 +25,7 @@ For storing fixed API keys, the following common strategies exist for storing se
  * [[Hidden in native libraries with NDK|Storing-Secret-Keys-in-Android#secrets-in-native-libraries-with-ndk]]
  * Hidden as constants in source code
 
-The simplest approach for storing secrets in to keep them as resource files that are simply not checked into source control.   The approaches below two ways of accomplishing the same goal.
+The simplest approach for storing secrets is to keep them as resource files that are simply not checked into source control.   The approaches below describe two ways of accomplishing the same goal.
 
 ### Hidden in BuildConfigs
 
@@ -104,7 +104,7 @@ If you need your keys in another XML file such as in `AndroidManifest.xml`, you 
 Since your secrets are now in an individual file, they're simple to ignore in your source control system (for example, in Git, you would add this to the '.gitignore' file in your repository) by entering this on the command line within your project git repository:
 
 ```
-echo "**/*/res/values/secrets.xml" > .gitignore
+echo "**/*/res/values/secrets.xml" >> .gitignore
 ```
 
 **Verification:** To make sure this worked, check the `.gitignore` file within your git repository, and make sure that this line referencing `secrets.xml` exists. Now, go to commit files to Git and make sure that **you do not see the `secrets.xml` file in the staging area**. You do not want to commit this file to Git.
@@ -124,7 +124,7 @@ Another way to make your keys hard to reverse engineer is to save them in the ND
 - secret is obfuscated using the reversible XOR operator so it never appears in plain sight,
 - obfuscated secret is stored in a NDK binary as an hexadecimal array, so it is really hard to spot / put together from a disassembly,
 - the obfuscating string is not persisted in the binary to force runtime evaluation (ie : prevent the compiler from disclosing the secret by optimizing the de-obfuscation logic),
-- optionally, anyone can provide it's own encoding / decoding algorithm when using the plugin to add an additional security layer.
+- optionally, anyone can provide its own encoding / decoding algorithm when using the plugin to add an additional security layer.
 
 ### Using the Android Keystore API
 
