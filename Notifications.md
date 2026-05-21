@@ -201,7 +201,7 @@ if (android.os.Build.VERSION.SDK_INT >= 24) {
   // only handle one pending intent at a time.
   // RemoteInput must attach the typed reply, so FLAG_MUTABLE is required here when targeting
   // Android 12 (API 31) or higher — using FLAG_IMMUTABLE would drop the user's reply.
-  int flags = FLAG_CANCEL_CURRENT | FLAG_MUTABLE;
+  int flags = PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_MUTABLE;
 
   PendingIntent directReplyPendingIntent = PendingIntent.getService(this, 0, directReplyIntent, flags);
 ```
