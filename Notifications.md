@@ -201,7 +201,7 @@ if (android.os.Build.VERSION.SDK_INT >= 24) {
   // only handle one pending intent at a time. Apps targeting Android 12 (API 31) and
   // above must specify FLAG_IMMUTABLE or FLAG_MUTABLE; FLAG_IMMUTABLE still works with
   // RemoteInput because the system delivers the user's reply through the intent's ClipData.
-  int flags = FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE;
+  int flags = PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
   PendingIntent directReplyPendingIntent = PendingIntent.getService(this, 0, directReplyIntent, flags);
 ```
