@@ -1,29 +1,39 @@
 ## Overview
 
-Navigation between views is an important part of any application. There are several ways to setup navigation in an Android application:
+Navigation between screens is a core part of any Android app. Google's recommended framework for app navigation is the [Jetpack Navigation component](https://developer.android.com/guide/navigation), which provides a single API for moving between destinations whether they are implemented as Fragments, Activities, or Jetpack Compose composables. The Navigation component handles the back stack, deep linking, Up/back behavior (including predictive back), and integration with the usual top-level UI containers like the navigation drawer and the bottom navigation bar. In a Compose-first app the same library is consumed as [`navigation-compose`](https://developer.android.com/develop/ui/compose/navigation), which lets you declare a `NavHost` of composable destinations and pass type-safe routes using Kotlin serialization.
 
- * [Swipe Views](http://developer.android.com/training/implementing-navigation/lateral.html) - Allow paging between views using a swipe gesture
- * [Navigation Drawer](http://developer.android.com/training/implementing-navigation/nav-drawer.html) - Displays a vertical menu that slides in to allow navigation between views 
- * [ActionBar](http://developer.android.com/design/patterns/actionbar.html) - Using the ActionBar and/or ActionBar tabs to switch between different views
- * [Screen Map](http://developer.android.com/training/design-navigation/descendant-lateral.html#buttons) - Providing a series of buttons on screen that can be pressed to visit different views
+Within that framework, the **UI patterns** users actually see for switching between top-level destinations are:
 
-These four represent the most common navigation paradigms in Android applications. The specifics for how to implement these can be found in the various links above.
+ * **[Navigation bar (bottom navigation)](https://m3.material.io/components/navigation-bar/overview)** – A bar pinned to the bottom of the screen showing 3–5 top-level destinations. This is the default top-level navigation pattern on phones in Material Design 3. See [[Bottom Navigation Views]] for the View-based implementation and the official [Compose navigation bar guide](https://developer.android.com/develop/ui/compose/components/navigation-bar).
+ * **Navigation drawer** – A vertical menu that slides in from the side, typically used when there are more top-level destinations than a navigation bar can fit, or on larger screens. See [[Fragment Navigation Drawer]] for the View-based implementation.
+ * **Tabs and swipe views** – Horizontally paged content for sibling screens at the same level of hierarchy. Implemented with [`ViewPager2`](https://developer.android.com/develop/ui/views/animations/screen-slide-2) plus `TabLayout` in the View system, or [`HorizontalPager`](https://developer.android.com/develop/ui/compose/layouts/pager) plus `TabRow` in Compose.
+ * **[App bar (Toolbar)](https://developer.android.com/develop/ui/views/components/appbar)** – Provides the app title, contextual actions, and the Up button. The AndroidX `Toolbar` widget replaces the legacy framework `ActionBar`. See [[Using the App Toolbar]].
+ * **Screen map (button-based navigation)** – A landing screen of buttons or cards that lead to feature areas. Still common for home/dashboard screens, but rarely the primary top-level pattern in modern apps.
 
-### Swiping Views
+> **Heads up**: ActionBar navigation tabs have been deprecated since Android 5.0 (API 21). For tabbed UI today, use `TabLayout` with `ViewPager2` in the View system, or `TabRow` with `HorizontalPager` in Compose. See [[ActionBar Tabs with Fragments]] only for legacy context.
 
-Check out the [[ViewPager with FragmentPagerAdapter]] cliffnotes for more details of how to add swipe-able views as a form of navigation. We can use a [[tab indicator|Sliding-Tabs-with-PagerSlidingTabStrip]] to display tabs on top of a swiping view.
+### Bottom navigation
 
-### Navigation Drawer
+A `BottomNavigationView` (Views) or `NavigationBar` composable (Compose) is the recommended pattern for switching between 3–5 sibling top-level destinations on compact screens. Both integrate directly with the Navigation component via `NavController` so selection state and the back stack stay in sync. See [[Bottom Navigation Views]] for a step-by-step example.
 
-To create a basic navigation drawer that toggles between displaying different fragments, check out the
-[[Fragment Navigation Drawer]] cliffnotes. For more details about creating a custom drawer check out the [Creating a Navigation Drawer](http://developer.android.com/training/implementing-navigation/nav-drawer.html#top) docs.  
+### Navigation drawer
 
-### ActionBar Tabs
+To create a basic navigation drawer that toggles between fragments, check out the [[Fragment Navigation Drawer]] cliffnotes. In Compose, the equivalent is `ModalNavigationDrawer`. Combined with the Navigation component, drawer item clicks call `navController.navigate(...)` to swap the destination shown in the `NavHost`.
 
-Check out the [[ActionBar Tabs|ActionBar Tabs with Fragments#fragments-and-tabs]] cliffnotes for more details of how to add ActionBar tabs to your Activity. Note that **ActionBar Tabs is deprecated** since Android API 21. 
+### Tabs and swipe views
+
+Check out the [[ViewPager with FragmentPagerAdapter]] cliffnotes for swipe-able views in the View system, and the [[Sliding Tabs with PagerSlidingTabStrip|Sliding-Tabs-with-PagerSlidingTabStrip]] page for a tab indicator on top. The current AndroidX widget is [`ViewPager2`](https://developer.android.com/develop/ui/views/animations/screen-slide-2); the older `ViewPager` is in maintenance mode. In Compose, use [`HorizontalPager`](https://developer.android.com/develop/ui/compose/layouts/pager) with `TabRow`.
+
+### App bar
+
+The [Toolbar](https://developer.android.com/develop/ui/views/components/appbar) (formerly the framework ActionBar) hosts the app title, contextual actions, and the Up button. See [[Using the App Toolbar]]. The Navigation component's `NavigationUI` helpers wire the Toolbar's title and Up button to the current destination automatically.
 
 ## References
 
- * <http://developer.android.com/design/patterns/navigation.html>
- * <http://developer.android.com/training/design-navigation/index.html>
- * <http://developer.android.com/training/implementing-navigation/nav-drawer.html>
+ * <https://developer.android.com/guide/navigation> – Jetpack Navigation component overview
+ * <https://developer.android.com/develop/ui/compose/navigation> – Navigation in Jetpack Compose
+ * <https://m3.material.io/components/navigation-bar/overview> – Material Design 3 navigation bar
+ * <https://developer.android.com/develop/ui/compose/components/navigation-bar> – Navigation bar composable in Compose
+ * <https://developer.android.com/develop/ui/views/components/appbar> – App bar / Toolbar guide
+ * <https://developer.android.com/develop/ui/views/animations/screen-slide-2> – Swipe views with ViewPager2
+ * <https://developer.android.com/develop/ui/compose/layouts/pager> – Pager in Jetpack Compose
