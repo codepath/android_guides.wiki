@@ -198,8 +198,8 @@ if (android.os.Build.VERSION.SDK_INT >= 24) {
   // pass the notification ID -- it should be a UUID
   directReplyIntent.putExtra(KEY_NOTIFY_ID, 82);
 
-  // only handle one pending intent at a time. Apps targeting Android 12 (API 31)+
-  // must specify FLAG_IMMUTABLE or FLAG_MUTABLE; FLAG_IMMUTABLE still works with
+  // only handle one pending intent at a time. Apps targeting Android 12 (API 31) and
+  // above must specify FLAG_IMMUTABLE or FLAG_MUTABLE; FLAG_IMMUTABLE still works with
   // RemoteInput because the system delivers the user's reply through the intent's ClipData.
   int flags = FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE;
 
