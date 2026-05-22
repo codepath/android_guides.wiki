@@ -16,7 +16,7 @@ The specifics for how to implement these can be found in the various links above
 
 The Jetpack Navigation component is the current Google-recommended way to wire destinations together. It models your app's screens as a navigation graph and provides a single `NavController` that owns the back stack, deep links, animated transitions, and (on Android 13+) [predictive back animations](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture).
 
-For Compose UIs, add `androidx.navigation:navigation-compose` and declare destinations as type-safe routes:
+For Compose UIs, add `androidx.navigation:navigation-compose` (2.8.0+) and declare destinations as [type-safe routes](https://developer.android.com/guide/navigation/design/type-safety). Type-safe routes also require the [Kotlin Serialization Gradle plugin](https://kotlinlang.org/docs/serialization.html) (`org.jetbrains.kotlin.plugin.serialization`) and the `org.jetbrains.kotlinx:kotlinx-serialization-json` runtime dependency so the `@Serializable` annotation resolves:
 
 ```kotlin
 @Serializable data class Profile(val id: String)
@@ -28,6 +28,8 @@ NavHost(navController, startDestination = Profile(id = "me")) {
     }
 }
 ```
+
+If you are on an older Navigation version or do not want to pull in `kotlinx-serialization`, you can still declare destinations with string routes — e.g. `composable("profile/{id}") { backStackEntry -> ProfileScreen(id = backStackEntry.arguments?.getString("id").orEmpty()) }` — and switch to type-safe routes when you upgrade.
 
 For View/Fragment UIs, use `androidx.navigation:navigation-fragment` and `navigation-ui` together with a `NavHostFragment` and an XML navigation graph. The same `NavController` API integrates directly with [`BottomNavigationView`](https://developer.android.com/reference/com/google/android/material/bottomnavigation/BottomNavigationView), [`NavigationView`](https://developer.android.com/reference/com/google/android/material/navigation/NavigationView), and the toolbar via the `navigation-ui` helpers.
 

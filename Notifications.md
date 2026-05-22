@@ -116,7 +116,8 @@ Intent intent = new Intent(this, SomeActivity.class);
 //   public static PendingIntent getActivity(Context context, int requestCode, 
 //       Intent intent, int flags)
 int requestID = (int) System.currentTimeMillis(); //unique requestID to differentiate between various notification with same NotifId
-// Apps targeting Android 12 (API 31) and above must specify either FLAG_IMMUTABLE or FLAG_MUTABLE.
+// When targetSdkVersion >= 31 (Android 12+), every PendingIntent must specify either
+// FLAG_IMMUTABLE or FLAG_MUTABLE — the requirement is on the app's targetSdk, not the device OS.
 // Prefer FLAG_IMMUTABLE unless the intent must be mutated later (e.g. for RemoteInput).
 int flags = PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 PendingIntent pIntent = PendingIntent.getActivity(this, requestID, intent, flags);
@@ -199,8 +200,8 @@ if (android.os.Build.VERSION.SDK_INT >= 24) {
   directReplyIntent.putExtra(KEY_NOTIFY_ID, 82);
 
   // only handle one pending intent at a time.
-  // RemoteInput must attach the typed reply, so FLAG_MUTABLE is required here when targeting
-  // Android 12 (API 31) or higher — using FLAG_IMMUTABLE would drop the user's reply.
+  // RemoteInput must attach the typed reply, so FLAG_MUTABLE is required here when the app's
+  // targetSdkVersion >= 31 (Android 12+) — using FLAG_IMMUTABLE would drop the user's reply.
   int flags = PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_MUTABLE;
 
   PendingIntent directReplyPendingIntent = PendingIntent.getService(this, 0, directReplyIntent, flags);
