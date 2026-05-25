@@ -34,7 +34,7 @@ dependencies {
 }
 ```
 
-You will then wrap the `OkHttpClient` with this `OkHttp3Downloader`.  **Note**: as of `OkHttp3`, it is recommended you declare this object as a singleton because changes in OkHttp3 no longer require a global connection pool.  See [this changelog](see https://github.com/square/okhttp/blob/master/CHANGELOG.md#version-300-rc1) for more details.
+You will then wrap the `OkHttpClient` with this `OkHttp3Downloader`.  **Note**: as of `OkHttp3`, it is recommended you declare this object as a singleton because changes in OkHttp3 no longer require a global connection pool.  See [this changelog](https://github.com/square/okhttp/blob/master/CHANGELOG.md#version-300-rc1) for more details.
 
 ```java
 // Use OkHttpClient singleton
@@ -88,7 +88,7 @@ We can create a `Call` object and dispatch the network request synchronously:
 Response response = client.newCall(request).execute();
 ```
 
-Because Android disallows network calls on the main thread, you can only make synchronous calls if you do so on a separate thread or a background service.  You can use also use [[AsyncTask|Creating-and-Executing-Async-Tasks]] for lightweight network calls.
+Because Android disallows network calls on the main thread, you can only make synchronous calls if you do so on a separate thread or a background service.  You can also use [[AsyncTask|Creating-and-Executing-Async-Tasks]] for lightweight network calls.
 
 ### Asynchronous Network Calls
 
@@ -305,11 +305,11 @@ call.enqueue(new Callback() {
 
 ## Troubleshooting
 
-OkHttp can be hard to troubleshoot when trying to step through the various layers of abstraction in the libraries.  You can add the `HttpLogInterceptor` that can be added when using the `OkHttp3` library, which will print HTTP requests/responses through LogCat.  You can also leverage Facebook's [Stetho](http://facebook.github.io/stetho/) project to use Chrome to inspect all network traffic.
+OkHttp can be hard to troubleshoot when trying to step through the various layers of abstraction in the libraries.  You can add the `HttpLoggingInterceptor` that can be added when using the `OkHttp3` library, which will print HTTP requests/responses through LogCat.  You can also leverage Facebook's [Stetho](http://facebook.github.io/stetho/) project to use Chrome to inspect all network traffic.
 
-### HttpLogInterceptor
+### HttpLoggingInterceptor
 
-To use `HttpLogInterceptor`, add this dependency to your Gradle configuration:
+To use `HttpLoggingInterceptor`, add this dependency to your Gradle configuration:
 
 ```gradle
 dependencies {
@@ -317,7 +317,7 @@ dependencies {
 }
 ```
 
-You will need to add a network interceptor for HttpLogInterceptor.  See [this doc](https://github.com/square/okhttp/blob/master/okhttp-logging-interceptor/README.md) for the different options that can be used.
+You will need to add a network interceptor for HttpLoggingInterceptor.  See [this doc](https://github.com/square/okhttp/blob/master/okhttp-logging-interceptor/README.md) for the different options that can be used.
 
 ```java
 OkHttpClient.Builder builder = new OkHttpClient.Builder();
