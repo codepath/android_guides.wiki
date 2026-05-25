@@ -1,29 +1,54 @@
 ## Overview
 
-Navigation between views is an important part of any application. There are several ways to setup navigation in an Android application:
+Navigation between views is an important part of any application. Modern Android apps typically build navigation on top of the [Jetpack Navigation component](https://developer.android.com/guide/navigation), Google's recommended framework for handling navigation in both Views/Fragments and [Jetpack Compose](https://developer.android.com/develop/ui/compose/navigation). Navigation centralizes a graph of destinations and exposes a `NavController` that you wire up to UI patterns such as bottom navigation bars, navigation drawers, and the top app bar.
 
- * [Swipe Views](http://developer.android.com/training/implementing-navigation/lateral.html) - Allow paging between views using a swipe gesture
- * [Navigation Drawer](http://developer.android.com/training/implementing-navigation/nav-drawer.html) - Displays a vertical menu that slides in to allow navigation between views 
- * [ActionBar](http://developer.android.com/design/patterns/actionbar.html) - Using the ActionBar and/or ActionBar tabs to switch between different views
- * [Screen Map](http://developer.android.com/training/design-navigation/descendant-lateral.html#buttons) - Providing a series of buttons on screen that can be pressed to visit different views
+The most common navigation paradigms in current Android apps are:
 
-These four represent the most common navigation paradigms in Android applications. The specifics for how to implement these can be found in the various links above.
+ * **Bottom Navigation** — a [`NavigationBarView`](https://developer.android.com/reference/com/google/android/material/navigation/NavigationBarView) (the modern replacement for `BottomNavigationView`) at the bottom of the screen with 3–5 top-level destinations. This is the default Material 3 pattern for top-level destinations on phones.
+ * **Navigation Drawer** — a vertical menu that slides in from the side. Useful when an app has more top-level destinations than fit comfortably in a bottom bar.
+ * **Swipe Views (Tabs)** — paging between sibling screens with [`ViewPager2`](https://developer.android.com/guide/navigation/advanced/swipe-view-2), typically combined with `TabLayout`.
+ * **Top App Bar** — the modern replacement for the ActionBar, used together with Navigation for titles, the Up button, and overflow menus.
+ * **Screen Map** — a list of buttons on a home screen that each launch a destination. Common on early Android, today mostly seen in in-app menus and settings screens.
+
+The remainder of this page links to CodePath cliffnotes and the official guides for each pattern.
+
+### Jetpack Navigation Component
+
+The [Jetpack Navigation component](https://developer.android.com/guide/navigation) is Google's recommended way to wire navigation together. It centralizes destinations in a navigation graph and exposes a `NavController` that you connect to UI components via [`NavigationUI`](https://developer.android.com/guide/navigation/integrations/ui). Add the appropriate artifact for your UI toolkit:
+
+```kotlin
+// Views / Fragments
+implementation("androidx.navigation:navigation-fragment:2.9.8")
+implementation("androidx.navigation:navigation-ui:2.9.8")
+
+// Jetpack Compose
+implementation("androidx.navigation:navigation-compose:2.9.8")
+```
+
+In a Views-based app, call `setupWithNavController()` on your `BottomNavigationView`, `NavigationView` (drawer), or `Toolbar` so menu item IDs map to destination IDs in the navigation graph. See [Connect UI components to NavController](https://developer.android.com/guide/navigation/integrations/ui) for the full setup, and [Navigation with Compose](https://developer.android.com/develop/ui/compose/navigation) for the Compose-specific equivalent.
+
+### Bottom Navigation
+
+A bottom navigation bar is the most common top-level pattern on phones today. Pair it with the Navigation component by calling `setupWithNavController()` on the `BottomNavigationView` so menu item IDs map to destinations. Note that `BottomNavigationView` now extends [`NavigationBarView`](https://developer.android.com/reference/com/google/android/material/navigation/NavigationBarView), which is the canonical Material 3 class — new code should generally prefer the `NavigationBarView` APIs.
+
+See the [[Bottom Navigation Views]] cliffnotes for a CodePath walkthrough and the [NavigationUI guide](https://developer.android.com/guide/navigation/integrations/ui) for the official integration.
 
 ### Swiping Views
 
-Check out the [[ViewPager with FragmentPagerAdapter]] cliffnotes for more details of how to add swipe-able views as a form of navigation. We can use a [[tab indicator|Sliding-Tabs-with-PagerSlidingTabStrip]] to display tabs on top of a swiping view.
+Check out the [[ViewPager with FragmentPagerAdapter]] cliffnotes for the original `ViewPager` flow. Newer apps should prefer [`ViewPager2`](https://developer.android.com/guide/navigation/advanced/swipe-view-2) — combine it with a `TabLayout` via `TabLayoutMediator` to show tabs on top of a swiping view. The older `PagerSlidingTabStrip` approach is documented in the [[tab indicator|Sliding-Tabs-with-PagerSlidingTabStrip]] cliffnotes.
 
 ### Navigation Drawer
 
-To create a basic navigation drawer that toggles between displaying different fragments, check out the
-[[Fragment Navigation Drawer]] cliffnotes. For more details about creating a custom drawer check out the [Creating a Navigation Drawer](http://developer.android.com/training/implementing-navigation/nav-drawer.html#top) docs.  
+To create a basic navigation drawer that toggles between displaying different fragments, check out the [[Fragment Navigation Drawer]] cliffnotes. For the official setup that wires a `NavigationView` to a `NavController`, see the [NavigationUI drawer integration](https://developer.android.com/guide/navigation/integrations/ui) docs.
 
-### ActionBar Tabs
+### ActionBar Tabs (Legacy)
 
-Check out the [[ActionBar Tabs|ActionBar Tabs with Fragments#fragments-and-tabs]] cliffnotes for more details of how to add ActionBar tabs to your Activity. Note that **ActionBar Tabs is deprecated** since Android API 21. 
+Check out the [[ActionBar Tabs|ActionBar Tabs with Fragments#fragments-and-tabs]] cliffnotes for the historical pattern. **`ActionBar.Tab` was deprecated in Android API 21 (Lollipop)** in favor of `TabLayout` on top of `ViewPager`/`ViewPager2`; new apps should not use it.
 
 ## References
 
- * <http://developer.android.com/design/patterns/navigation.html>
- * <http://developer.android.com/training/design-navigation/index.html>
- * <http://developer.android.com/training/implementing-navigation/nav-drawer.html>
+ * <https://developer.android.com/guide/navigation>
+ * <https://developer.android.com/guide/navigation/integrations/ui>
+ * <https://developer.android.com/develop/ui/compose/navigation>
+ * <https://developer.android.com/guide/navigation/advanced/swipe-view-2>
+ * <https://developer.android.com/reference/com/google/android/material/navigation/NavigationBarView>
