@@ -127,22 +127,18 @@ if (intent.resolveActivity(packageManager) != null) {
 ## Compose SMS
 
 ```java
-Uri smsUri = Uri.parse("tel:" + to);
-Intent intent = new Intent(Intent.ACTION_VIEW, smsUri);
-intent.putExtra("address", to);
+Intent intent = new Intent(Intent.ACTION_SENDTO);
+intent.setData(Uri.parse("smsto:" + to));
 intent.putExtra("sms_body", message);
-intent.setType("vnd.android-dir/mms-sms"); // here setType will set the previous data to null.
 if (intent.resolveActivity(getPackageManager()) != null) {
     startActivity(intent);
 }
 ```
 ```kotlin
-val smsUri = Uri.parse("tel:$to")
-val intent = Intent(Intent.ACTION_VIEW, smsUri)
-intent.putExtra("address", to)
-intent.putExtra("sms_body", message)
-intent.type = "vnd.android-dir/mms-sms" // here setType will set the previous data to null.
-
+val intent = Intent(Intent.ACTION_SENDTO).apply {
+    data = Uri.parse("smsto:$to")
+    putExtra("sms_body", message)
+}
 if (intent.resolveActivity(packageManager) != null) {
     startActivity(intent)
 }

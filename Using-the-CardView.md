@@ -77,8 +77,8 @@ Note that the `card_view:cardElevation` is used to determine the size and softne
 ```java
 CardView card = ...
 card.setCardBackgroundColor(Color.parseColor("#E6E6E6"));
-card.setMaxCardElevation(0.0);
-card.setRadius(5.0);
+card.setMaxCardElevation(0.0f);
+card.setRadius(5.0f);
 ```
 
 See the [CardView docs](https://developer.android.com/reference/androidx/cardview/widget/CardView) for additional properties.
