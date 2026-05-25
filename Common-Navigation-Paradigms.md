@@ -4,7 +4,7 @@ Navigation between views is an important part of any application. Modern Android
 
 The most common navigation paradigms in current Android apps are:
 
- * **Bottom Navigation** — a [`NavigationBarView`](https://developer.android.com/reference/com/google/android/material/navigation/NavigationBarView) (the modern replacement for `BottomNavigationView`) at the bottom of the screen with 3–5 top-level destinations. This is the default Material 3 pattern for top-level destinations on phones.
+ * **Bottom Navigation** — a [`BottomNavigationView`](https://developer.android.com/reference/com/google/android/material/bottomnavigation/BottomNavigationView) at the bottom of the screen with 3–5 top-level destinations. It is a concrete subclass of the abstract [`NavigationBarView`](https://developer.android.com/reference/com/google/android/material/navigation/NavigationBarView) base class and is the default Material 3 pattern for top-level destinations on phones.
  * **Navigation Drawer** — a vertical menu that slides in from the side. Useful when an app has more top-level destinations than fit comfortably in a bottom bar.
  * **Swipe Views (Tabs)** — paging between sibling screens with [`ViewPager2`](https://developer.android.com/guide/navigation/advanced/swipe-view-2), typically combined with `TabLayout`.
  * **Top App Bar** — the modern replacement for the ActionBar, used together with Navigation for titles, the Up button, and overflow menus.
@@ -29,7 +29,7 @@ In a Views-based app, call `setupWithNavController()` on your `BottomNavigationV
 
 ### Bottom Navigation
 
-A bottom navigation bar is the most common top-level pattern on phones today. Pair it with the Navigation component by calling `setupWithNavController()` on the `BottomNavigationView` so menu item IDs map to destinations. Note that `BottomNavigationView` now extends [`NavigationBarView`](https://developer.android.com/reference/com/google/android/material/navigation/NavigationBarView), which is the canonical Material 3 class — new code should generally prefer the `NavigationBarView` APIs.
+A bottom navigation bar is the most common top-level pattern on phones today. Pair it with the Navigation component by calling `setupWithNavController()` on the `BottomNavigationView` so menu item IDs map to destinations. `BottomNavigationView` is the concrete widget you reference in XML and code; it extends the abstract [`NavigationBarView`](https://developer.android.com/reference/com/google/android/material/navigation/NavigationBarView) base class (shared with [`NavigationRailView`](https://developer.android.com/reference/com/google/android/material/navigationrail/NavigationRailView) for tablet/foldable layouts), which is where the shared Material 3 navigation APIs live.
 
 See the [[Bottom Navigation Views]] cliffnotes for a CodePath walkthrough and the [NavigationUI guide](https://developer.android.com/guide/navigation/integrations/ui) for the official integration.
 
