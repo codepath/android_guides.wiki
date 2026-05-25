@@ -101,7 +101,7 @@ if (browserIntent.resolveActivity(packageManager) != null) {
 }
 ```
 
-You can also launch a Chrome tab if the app.  Take a look at [[this guide|Chrome-Custom-Tabs#setup]] for how to launch this implicit intent.
+You can also launch a Chrome Custom Tab from your app.  Take a look at [[this guide|Chrome-Custom-Tabs#setup]] for how to launch this implicit intent.
 
 ## Open Google Play Store
 
