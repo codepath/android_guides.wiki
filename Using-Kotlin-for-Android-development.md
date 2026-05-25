@@ -116,15 +116,17 @@ val len = x?.length ?: -1 // This will return -1 if x is null
 
 ## Configure your development environment
 
-Recent version of Android Studio now provide Kotlin as the default language when creating new projects.  Just make sure to leave the default programming language as Kotlin!
+Recent versions of Android Studio now provide Kotlin as the default language when creating new projects.  Just make sure to leave the default programming language as Kotlin!
 
 <img src="https://imgur.com/Wc9sxmY.png">
 
 Your `build.gradle` file will look like this example:
 
 ```gradle
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
 
 android {
     compileSdkVersion 35
