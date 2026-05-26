@@ -23,7 +23,7 @@ To send images or binary data:
 
 ```java
 final Intent shareIntent = new Intent(Intent.ACTION_SEND);
-shareIntent.setType("image/jpg");
+shareIntent.setType("image/jpeg");
 final File photoFile = new File(getFilesDir(), "foo.jpg");
 shareIntent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(photoFile));
 startActivity(Intent.createChooser(shareIntent, "Share image using"));
