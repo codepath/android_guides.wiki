@@ -86,7 +86,7 @@ You can look to the left of Android Studio to see how it is inferring which type
 
 Lambda expressions, method references, and the rest of the Java 8 language features are supported out of the box by the [Android Gradle Plugin (AGP) 3.0 or higher](https://developer.android.com/studio/write/java8-support) — no external plugin (such as the old Retrolambda) and no opt-in toolchain (such as the deprecated Jack) is required. AGP relies on a bytecode-level `desugar` step to make the features run on every supported `minSdk`.
 
-To enable Java 8 source on a module, set `sourceCompatibility` and `targetCompatibility` in the module-level `build.gradle` (or `build.gradle.kts`):
+To enable Java 8 source on a module, set `sourceCompatibility` and `targetCompatibility` in the module-level `build.gradle` (Groovy DSL):
 
 ```groovy
 android {
@@ -95,6 +95,20 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
     // For Kotlin projects, also set the JVM target.
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+}
+```
+
+Or, in `build.gradle.kts` (Kotlin DSL) — note the `=` assignment operator:
+
+```kotlin
+android {
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
     kotlinOptions {
         jvmTarget = "1.8"
     }
@@ -113,6 +127,7 @@ That is the entire setup — there is no separate `apply plugin: 'me.tatarka.ret
 If you also want to use Java 8+ standard library APIs such as `java.time`, `java.util.stream`, or `java.util.Optional` across all supported `minSdk` levels, enable core library desugaring (requires AGP 4.0+):
 
 ```groovy
+// build.gradle (Groovy DSL)
 android {
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -123,6 +138,22 @@ android {
 
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+}
+```
+
+Or for `build.gradle.kts` (Kotlin DSL):
+
+```kotlin
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
 }
 ```
 
