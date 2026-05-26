@@ -12,10 +12,24 @@ Fast Android Networking Library supports Android 2.3 (Gingerbread) and later.
 
 ## Using Fast Android Networking Library in your application
 
-Add this in your build.gradle
+The library is distributed via [JitPack](https://jitpack.io). Add the JitPack repository to your top-level `settings.gradle` (or `build.gradle` if you still configure repositories there):
+
 ```groovy
-implementation 'com.amitshekhar.android:android-networking:1.0.4'
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
+}
 ```
+
+Then add this in your module's `build.gradle`:
+```groovy
+implementation 'com.github.amitshekhariitbhu.Fast-Android-Networking:android-networking:1.0.4'
+```
+
+> Note: the older `com.amitshekhar.android:android-networking` artifact on Maven Central / JCenter has not been updated past `1.0.2`. The 1.0.4 release is only published through JitPack with the `com.github.amitshekhariitbhu.*` coordinates above. See the upstream [README](https://github.com/amitshekhariitbhu/Fast-Android-Networking#how-to-use-fast-android-networking-library-in-your-android-project).
 
 ### For RxJava2 Support, [check here](https://amitshekhariitbhu.github.io/Fast-Android-Networking/rxjava2_support.html).
 
