@@ -93,10 +93,10 @@ The final step is to access the data like so.
 String setting = sharedPreferences.getString("keyName", "defaultValue");
 ```
 ```kotlin
-val setting: String = sharedPreferences.getString("keyName", "defaultValue")
+val setting: String = sharedPreferences.getString("keyName", "defaultValue") ?: "defaultValue"
 ```
 
-This will either grab the value that was previously set with the key of "keyName" or will return the string "defaultValue" if it is not found. That's all there is to it.
+This will either grab the value that was previously set with the key of "keyName" or will return the string "defaultValue" if it is not found. Note that [`SharedPreferences.getString(key, defValue)`](https://developer.android.com/reference/kotlin/android/content/SharedPreferences#getString(kotlin.String,kotlin.String)) is declared with a `@Nullable` return type — Kotlin sees it as `String?`, so coerce with `?:` (or declare the variable as `String?`) rather than assigning directly to a non-null `String`.
 
 ## References
 
