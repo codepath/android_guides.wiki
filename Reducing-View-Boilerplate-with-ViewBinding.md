@@ -19,7 +19,7 @@ android {
 }
 ```
 
-Once you have enabled this option, make sure to click `Rebuild Project`.  You will need to rebuild your entire project in order to make sure the view binding class are created.
+Once you have enabled this option, make sure to click `Rebuild Project`.  You will need to rebuild your entire project in order to make sure the view binding classes are created.
 
 ## Activity View Lookups
 
@@ -91,7 +91,7 @@ public class FancyFragment extends Fragment {
   public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) { 
     
     // fancy_fragment.xml -> FancyFragmentBinding
-    binding = FancyFragmentBinding.inflate(getLayoutInflater(), container, false);
+    binding = FancyFragmentBinding.inflate(inflater, container, false);
 
     // layout of fragment is stored in a special property called root
     View view = binding.getRoot();
@@ -126,7 +126,7 @@ class FancyFragment : Fragment() {
     ): View {
     
     // fancy_fragment.xml -> FancyFragmentBinding
-    _binding = FancyFragmentBinding.inflate(getLayoutInflater(), container, false)
+    _binding = FancyFragmentBinding.inflate(inflater, container, false)
 
     // layout of fragment is stored in a special property called root
     val view = binding.root

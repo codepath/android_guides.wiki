@@ -116,9 +116,7 @@ Intent intent = new Intent(this, SomeActivity.class);
 //   public static PendingIntent getActivity(Context context, int requestCode, 
 //       Intent intent, int flags)
 int requestID = (int) System.currentTimeMillis(); //unique requestID to differentiate between various notification with same NotifId
-// Apps targeting Android 12 (API 31) and above must specify either FLAG_IMMUTABLE or FLAG_MUTABLE.
-// Prefer FLAG_IMMUTABLE when the receiving component does not need to modify the Intent.
-int flags = PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+int flags = PendingIntent.FLAG_CANCEL_CURRENT; // cancel old intent and create new one
 PendingIntent pIntent = PendingIntent.getActivity(this, requestID, intent, flags);
 // Now we can attach the pendingIntent to a new notification using setContentIntent
 Notification noti = new NotificationCompat.Builder(this)
@@ -161,49 +159,44 @@ NotificationCompat.Builder builder = new NotificationCompat.Builder(this)
                 .setContentTitle("Image Download Complete!");
 ```
 
-To leverage the direct reply, you need to setup an activity or service to receive it.  In the example below, we will setup an [[intent service|Starting-Background-Services#creating-an-intentservice]] called `DirectReplyIntent`.  Create this intent service and make sure to declare this service in your `AndroidManifest.xml` file:
+To leverage the direct reply, you need to setup a `BroadcastReceiver` to receive it. The [official Direct Reply guide](https://developer.android.com/develop/ui/views/notifications/build-notification#reply-action) targets a `BroadcastReceiver` rather than a service: the reply handler runs briefly in the background without resuming the app, and `IntentService` was deprecated in API 30 in favor of `WorkManager` / receivers for short work. Create a `DirectReplyReceiver` and declare it in your `AndroidManifest.xml`:
 
 ```java
-public class DirectReplyIntent extends IntentService {
+public class DirectReplyReceiver extends BroadcastReceiver {
 
-    public static String KEY_TEXT_REPLY = "key_text_reply";
-    public static String KEY_NOTIFY_ID = "key_notify_id";
-
-    public DirectReplyIntent() {
-        super("DirectReplyIntent");
-    }
+    public static final String KEY_TEXT_REPLY = "key_text_reply";
+    public static final String KEY_NOTIFY_ID = "key_notify_id";
 
     @Override
-    protected void onHandleIntent(Intent intent) {
-      // handle notification here
+    public void onReceive(Context context, Intent intent) {
+      // handle the direct reply here
     }
+}
 ```
 
-Make sure to include this new intent service in your `AndroidManifest.xml`:
+Make sure to include this new broadcast receiver in your `AndroidManifest.xml`:
 
 ```xml
 <application>
-  <service android:name=".services.DirectReplyIntent"/>
+  <receiver android:name=".receivers.DirectReplyReceiver"/>
 </application>
 ```
 
-Next, we will create a pending intent to launch this service assuming that API version 24 or higher is used:
+Next, we will create a pending intent to fire this receiver assuming that API version 24 or higher is used. On API 31+ the `PendingIntent` must be marked `FLAG_MUTABLE` so the system can attach the typed reply to the intent's `RemoteInput` results:
 
 ```java
 if (android.os.Build.VERSION.SDK_INT >= 24) {
 
-  // Setup a DirectReply IntentService
-  Intent directReplyIntent = new Intent(this, DirectReplyIntent.class);
+  // Setup a DirectReply BroadcastReceiver
+  Intent directReplyIntent = new Intent(this, DirectReplyReceiver.class);
 
   // pass the notification ID -- it should be a UUID
   directReplyIntent.putExtra(KEY_NOTIFY_ID, 82);
 
-  // only handle one pending intent at a time. Apps targeting Android 12 (API 31) and
-  // above must specify FLAG_IMMUTABLE or FLAG_MUTABLE; FLAG_IMMUTABLE still works with
-  // RemoteInput because the system delivers the user's reply through the intent's ClipData.
-  int flags = PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+  // FLAG_MUTABLE is required on API 31+ so the system can attach the typed reply
+  int flags = PendingIntent.FLAG_MUTABLE;
 
-  PendingIntent directReplyPendingIntent = PendingIntent.getService(this, 0, directReplyIntent, flags);
+  PendingIntent directReplyPendingIntent = PendingIntent.getBroadcast(this, 0, directReplyIntent, flags);
 ```
 
 We need to set the placeholder text and the key name that will be used to store the text by creating a `RemoteInput` class:
@@ -240,33 +233,31 @@ NotificationManager mNotificationManager = (NotificationManager) getSystemServic
 mNotificationManager.notify(NOTIF_ID, noti);
 ```
 
-Finally, we need to setup the `DirectReplyIntent` service to receive this message:
+Finally, we need to setup the `DirectReplyReceiver` to receive this message:
 
 ```java
-public class DirectReplyIntent extends IntentService {
+public class DirectReplyReceiver extends BroadcastReceiver {
 
   // Previous declarations here
 
   // ...continued 
   @Override
-  protected void onHandleIntent(Intent intent) {
+  public void onReceive(Context context, Intent intent) {
     CharSequence directReply = getMessageText(intent);
     if (directReply != null) {
        Notification repliedNotification =
-         new NotificationCompat.Builder(DirectReplyIntent.this)
+         new NotificationCompat.Builder(context, "myChannelId")
                             .setSmallIcon(R.drawable.ic_launcher)
                             .setContentText("Received: " + directReply)
                             .build();
 
-      NotificationManager notificationManager = (NotificationManager) getSystemService(
-        Context.NOTIFICATION_SERVICE);
+      NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
 
       int notifyId = intent.getIntExtra(KEY_NOTIFY_ID, -1);
       notificationManager.notify(notifyId, repliedNotification);
     }  
   }
 
-  @TargetApi(Build.VERSION_CODES.KITKAT_WATCH)
   private CharSequence getMessageText(Intent intent) {
     // Decode the reply text
     Bundle remoteInput = RemoteInput.getResultsFromIntent(intent);
@@ -283,8 +274,8 @@ The final result:
 <img src="https://imgur.com/c3an6Cv.png">
 
 The approach can also be used for receiving text in an activity.  The only difference is that you need to use 
-`PendingIntent.getActivity()` instead of `PendingIntent.getService()`, and receiving data needs to use
-`getIntent()` in the activity instead of the `onHandleIntent()`.
+`PendingIntent.getActivity()` instead of `PendingIntent.getBroadcast()`, and receiving data needs to use
+`getIntent()` in the activity instead of the `onReceive()` callback.
 
 ### Adding an Expanded View
 
