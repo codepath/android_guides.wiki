@@ -84,97 +84,80 @@ You can look to the left of Android Studio to see how it is inferring which type
 
 ## Setup
 
-Make sure you have JDK 8 installed or higher.  Click [here](http://www.oracle.com/technetwork/java/javase/downloads/index.html) in case you need to download it.  If you are using a continuous integration service, you should also make sure to be specifying a JDK 8 environment.
+Lambda expressions, method references, and the rest of the Java 8 language features are supported out of the box by the [Android Gradle Plugin (AGP) 3.0 or higher](https://developer.android.com/studio/write/java8-support) — no external plugin (such as the old Retrolambda) and no opt-in toolchain (such as the deprecated Jack) is required. AGP relies on a bytecode-level `desugar` step to make the features run on every supported `minSdk`.
 
-To use Java 8 lambda expressions in your Android code, you can use the [Gradle Retrolambda plugin](https://github.com/evant/gradle-retrolambda) developed by Evan Tatarka. While [Android Jack toolchain](https://source.android.com/source/jack.html) is also an option, it is currently deprecated as per this [announcement](https://android-developers.googleblog.com/2017/03/future-of-java-8-language-feature.html).
+To enable Java 8 source on a module, set `sourceCompatibility` and `targetCompatibility` in the module-level `build.gradle` (Groovy DSL):
 
-### Retrolambda Setup
-
-* Open the root `build.gradle` file and add the following dependency:
-
-```gradle
-buildscript {
-  dependencies {
-    classpath 'me.tatarka:gradle-retrolambda:3.5.0'
-  }
-}
-```
-
-* Modify the app module `build.gradle` file to apply the **me.tatarka.retrolambda** plugin:
-```gradle
-apply plugin: 'com.android.application'
-
-apply plugin: 'me.tatarka.retrolambda' // make sure to apply last!
-```
-
-Make sure to specify the plug-in last, especially if the `android-apt` plug-in used according to this [article](https://medium.com/android-news/retrolambda-on-android-191cc8151f85#.c5vbxdwst).
-
-* Add a new `compileOptions` block, then `sourceCompatibility` and `targetCompatibility` Java version should be set as 1.8
-
-```groovy 
-android { 
-  compileOptions {
-      sourceCompatibility JavaVersion.VERSION_1_8
-      targetCompatibility JavaVersion.VERSION_1_8
-  }
-}
-```
-
-* If you have multiple Java versions installed, set the Java 8 JDK path in `retrolambda` block:
-
-```groovy 
-retrolambda {
-    jdk '/path/to/java-8/jdk'
-}
-```
-
-#### Limitations
-
-* Using the Android lint detector will trigger a `java.lang.UnsupportedOperationException: Unknown ASTNode child: LambdaExpression`.  To get around this [issue](https://github.com/evant/gradle-retrolambda/issues/96), you need to add this third-party package that replaces the parsing engine for Java to support lambda expressions:
-
-```gradle
-buildscript {
-  dependencies {
-     classpath 'me.tatarka.retrolambda.projectlombok:lombok.ast:0.2.3.a2'
-  }
-}
-```
-
-* If you intend to use Retrolambda with ProGuard, make sure to add this line to your configuration.
-
-```
--dontwarn java.lang.invoke.*
-```
-
-### Jack Toolchain Setup (Experimental)
-
-Android provided a way to use some Java 8 language features including `lambda expressions` in your Android project by enabling the **Jack toolchain**.  You should not use this approach currently since [it is deprecated](https://android-developers.googleblog.com/2017/03/future-of-java-8-language-feature.html).  To do this, edit your module level `build.gradle` file as follows:
-
-```groovy 
+```groovy
 android {
-  ...
-  defaultConfig {
-    ...
-    jackOptions {
-      enabled true
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
-  }
-  compileOptions {
-    sourceCompatibility JavaVersion.VERSION_1_8
-    targetCompatibility JavaVersion.VERSION_1_8
-  }
+    // For Kotlin projects, also set the JVM target.
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
 }
 ```
 
-Sync your gradle file, if you encounter any build error, you may need to download the latest `Android SDK Build-tools` from the `SDK Manager`.
+Or, in `build.gradle.kts` (Kotlin DSL) — note the `=` assignment operator:
 
-**Known issues with using the Jack toolchain**
+```kotlin
+android {
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+}
+```
 
-* Android Studio Instant Run does not currently work with Jack and will be disabled while using the new toolchain. 
+That is the entire setup — there is no separate `apply plugin: 'me.tatarka.retrolambda'`, no `jackOptions { enabled true }`, and no need to add a custom buildscript classpath. Newly created projects from Android Studio already include this block.
 
-* Because Jack does not generate intermediate class files when compiling an app, tools that depend on these files for example, lint detectors, do not currently work with Jack. 
+> **Heads up about the old approaches.** If you are reading older tutorials or maintaining an app that still references them:
+>
+> * The Jack toolchain was [officially deprecated by Google in March 2017](https://android-developers.googleblog.com/2017/03/future-of-java-8-language-feature.html) and removed from later AGP releases. Remove any `jackOptions` block from your `build.gradle`.
+> * The third-party [Gradle Retrolambda plugin](https://github.com/evant/gradle-retrolambda) has been [explicitly deprecated by its maintainer](https://github.com/evant/gradle-retrolambda#deprecated) in favor of AGP's built-in support. Remove `apply plugin: 'me.tatarka.retrolambda'` and the matching `classpath` dependency.
 
-* Annotation support for libraries such as [[Dagger 2|Dependency-Injection-with-Dagger-2]] to show you in your Android project may not work with Jack.  The most recent experimental releases are starting to add [this support](http://stackoverflow.com/questions/31789967/new-jack-toolchain-crashes-when-using-android-apt-plugin).
+### Using Java 8+ APIs (optional)
+
+If you also want to use Java 8+ standard library APIs such as `java.time`, `java.util.stream`, or `java.util.Optional` across all supported `minSdk` levels, enable core library desugaring (requires AGP 4.0+):
+
+```groovy
+// build.gradle (Groovy DSL)
+android {
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+}
+```
+
+Or for `build.gradle.kts` (Kotlin DSL):
+
+```kotlin
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
+}
+```
+
+See [Java 8+ API desugaring support](https://developer.android.com/studio/write/java8-support#library-desugaring) for the full feature list and the latest `desugar_jdk_libs` version.
 
 ## Converting Lambda Expressions with Android Studio
 
@@ -186,10 +169,8 @@ Once you see the `Replace with lambda` appear, you can also apply `Fix all` clic
 
 ## Troubleshooting
 
-* Getting `An exception has occurred in the compiler (1.8.0_05)` or `com.sun.tools.javac.code.Symbol$CompletionFailure` or `java.lang.invoke.MethodType not found`? 
-  * Try swapping the order of `apply plugin: 'retrolambda'` and `apply plugin: "android"`. 
-  * Check the path to the JDK in Android Studio settings to ensure correctness.
-  * Check the path to the JDK in `build.gradle` to ensure correctness and consistency. 
+* If lambda expressions fail to compile with a message about Java 8 source not being supported, double-check that the `compileOptions` block above is set inside the `android { ... }` block of your **module-level** `build.gradle`, not the root project file.
+* Make sure the JDK configured in Android Studio (Settings → Build, Execution, Deployment → Build Tools → Gradle) is JDK 8 or newer — recent versions of Android Studio ship with an embedded JDK that satisfies this automatically.
 
 ## Attribution
 

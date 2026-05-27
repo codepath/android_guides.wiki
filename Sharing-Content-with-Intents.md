@@ -23,11 +23,13 @@ To send images or binary data:
 
 ```java
 final Intent shareIntent = new Intent(Intent.ACTION_SEND);
-shareIntent.setType("image/jpg");
+shareIntent.setType("image/jpeg");
 final File photoFile = new File(getFilesDir(), "foo.jpg");
 shareIntent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(photoFile));
 startActivity(Intent.createChooser(shareIntent, "Share image using"));
 ```
+
+> **Heads up — `file://` URIs are not safe to share on API 24+.** Passing a raw `Uri.fromFile(...)` to another app via `EXTRA_STREAM` throws a [`FileUriExposedException`](https://developer.android.com/reference/android/os/FileUriExposedException) on Android 7.0+. Files in `getFilesDir()` are also private to your app, so the receiving app would not be able to read them even on older OS versions. For any real sharing use case, wrap the file with a [`FileProvider`](https://developer.android.com/reference/androidx/core/content/FileProvider) (`FileProvider.getUriForFile(...)`) and add `Intent.FLAG_GRANT_READ_URI_PERMISSION`. See [Sharing Files with API 24 or higher](#sharing-files-with-api-24-or-higher) below for the full setup.
 
 #### Sending Links
 
