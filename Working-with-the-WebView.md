@@ -1,6 +1,6 @@
 ## Overview
 
-If you want to deliver a web application (or just a web page) as a part of a client application, you can do it using [WebView](https://developer.android.com/reference/android/webkit/WebView.html). The `WebView` class is an extension of Android's `View` class that allows you to display web pages as a part of your activity layout. Android's WebView has been Chromium-based since Android 4.4 (KitKat), and since Android 5.0 (Lollipop) the WebView implementation is delivered as a separate, updatable system component through Google Play, so it tracks recent Chromium releases independently of the OS version. See the [Android Lollipop release notes](https://developer.android.com/about/versions/lollipop) and the [Manage WebView objects](https://developer.android.com/guide/webapps/managing-webview) guide for details.
+If you want to deliver a web application (or just a web page) as a part of a client application, you can do it using [WebView](https://developer.android.com/reference/android/webkit/WebView.html). The `WebView` class is an extension of Android's `View` class that allows you to display web pages as a part of your activity layout. Since Android 4.4, it is based on the Chrome on Android v33.0.0 according to this [reference](https://developer.chrome.com/multidevice/webview/overview).
 
 This document shows you how to get started with WebView and how to do some additional things, such as handle page navigation and bind JavaScript from your web page to client-side code in your Android application. See [the official WebView](https://developer.android.com/guide/webapps/webview.html) docs for a more detailed look.
 
@@ -140,17 +140,11 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        val myWebView = findViewById<View>(R.id.webview) as WebView
-
-        myWebView.apply {
-            // Configure related browser settings
-            settings.javaScriptEnabled = true
-            // Configure the client to use when opening URLs
-            webViewClient = WebViewClient()
-            // Load the local asset URL
-            val path: String = Uri.parse("file:///android_asset/index.html").toString()
-            loadUrl(path)
-        }
+        myWebView = findViewById<WebView>(R.id.webview)
+        myWebView.settings.javaScriptEnabled = true
+        myWebView.webViewClient = WebViewClient()
+        val path: String = Uri.parse("file:///android_asset/index.html").toString()
+        myWebView.loadUrl(path)
     }
 }
 ```
