@@ -140,7 +140,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        myWebView = findViewById(R.id.webview)
+        myWebView = findViewById<WebView>(R.id.webview)
         myWebView.settings.javaScriptEnabled = true
         myWebView.webViewClient = WebViewClient()
         val path: String = Uri.parse("file:///android_asset/index.html").toString()

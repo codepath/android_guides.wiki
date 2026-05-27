@@ -6,7 +6,7 @@ Android uses Binder to facilitate such communication in a highly optimized way. 
 
 ### Creating a Parcelable, The Easiest Way (In Kotlin)
 
-With the update to kotlin, you can use the plugin [kotlin-parcelize](https://developer.android.com/kotlin/parcelize).
+With the update to Kotlin, you can use the plugin [kotlin-parcelize](https://developer.android.com/kotlin/parcelize).
 Add it to your app module's `build.gradle` using the `plugins { }` block:
 
 ```groovy
