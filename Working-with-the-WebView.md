@@ -140,23 +140,12 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        val myWebView = findViewById<View>(R.id.webview) as WebView
-
-        myWebView.apply {
-            // Configure related browser settings
-            this.settings.loadsImagesAutomatically = true
-            this.settings.javaScriptEnabled = true
-            myWebView.scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
-            // Configure the client to use when opening URLs
-            myWebView.webViewClient = WebViewClient()
-            // Load the initial URL
-            myWebView.loadUrl("https://www.example.com")
-            val path: String = Uri.parse("file:///android_asset/index.html").toString()
-            myWebView.loadUrl(path)
-
-        }
+        myWebView = findViewById(R.id.webview)
+        myWebView.settings.javaScriptEnabled = true
+        myWebView.webViewClient = WebViewClient()
+        val path: String = Uri.parse("file:///android_asset/index.html").toString()
+        myWebView.loadUrl(path)
     }
-
 }
 ```
 
