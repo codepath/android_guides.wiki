@@ -29,7 +29,7 @@ Add this to your `build.gradle` file:
 
 ```gradle
 dependencies {
-  implementation 'com.google.android.material:material:1.1.0'
+  implementation 'com.google.android.material:material:1.13.0'
 }
 ```
 
@@ -102,7 +102,7 @@ this [[guide|Using-the-RecyclerView]] to help make the transition.
 You must AndroidX version of RecyclerView. Other versions (such as Support Library) will not work with CoordinatorLayout.  Make sure to bump your `build.gradle` file:
 
 ```gradle
-    implementation 'androidx.recyclerview:recyclerview:1.0.0'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
 ```
 
 #### Using CoordinatorLayout

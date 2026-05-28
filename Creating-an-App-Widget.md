@@ -39,9 +39,11 @@ Now you have to define the layout of your widget in your default XML file. You c
 ### Widget - Java file
 After defining the layout, now create a new JAVA file or use an existing one, and extend it with the `AppWidgetProvider` class and override its update method as follows.
 ```java
-PendingIntent pending = PendingIntent.getActivity(context, 0, intent, 0);
+PendingIntent pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
 RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.activity_main);
 ```
+
+Apps targeting Android 12 (API level 31) or higher must specify either `PendingIntent.FLAG_IMMUTABLE` or `PendingIntent.FLAG_MUTABLE` when creating a `PendingIntent`; omitting the flag throws `IllegalArgumentException` at runtime. Prefer `FLAG_IMMUTABLE` unless the receiver needs to fill in the intent (e.g., inline replies, bubbles).
 In the end, you have to call an update method updateAppWidget() of the AppWidgetManager class. Its syntax is −
 ```java 
 appWidgetManager.updateAppWidget(currentWidgetId,views); 
@@ -76,7 +78,7 @@ public class MainActivity extends AppWidgetProvider{
          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
          intent.setData(Uri.parse(url));
          
-         PendingIntent pending = PendingIntent.getActivity(context, 0,intent, 0);
+         PendingIntent pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
          RemoteViews views = new RemoteViews(context.getPackageName(),R.layout.activity_main);
          
          views.setOnClickPendingIntent(R.id.button, pending);
