@@ -48,7 +48,7 @@ View.OnClickListener myOnClickListener = new View.OnClickListener() {
     public void onClick(View v) {
         // Do something here	
     }
-});
+};
 
 // Pass in the click listener when displaying the Snackbar
 Snackbar.make(parentView, R.string.snackbar_text, Snackbar.LENGTH_LONG)

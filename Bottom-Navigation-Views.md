@@ -77,7 +77,7 @@ Finally, you will need to set the navigation select handler manually:
 ```java
 BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
 
-bottomNavigationView.setOnItemSelectedListener(new BottomNavigationView.OnItemSelectedListener() {
+bottomNavigationView.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
   @Override
   public boolean onNavigationItemSelected(@NonNull MenuItem item) {
     switch (item.getItemId()) {
@@ -131,7 +131,7 @@ public class MainActivity extends AppCompatActivity {
 
      // handle navigation selection
      bottomNavigationView.setOnItemSelectedListener(               
-        new BottomNavigationView.OnItemSelectedListener() {
+        new NavigationBarView.OnItemSelectedListener() {
           @Override
           public boolean onNavigationItemSelected(@NonNull MenuItem item) {
             Fragment fragment;
