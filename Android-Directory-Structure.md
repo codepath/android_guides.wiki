@@ -18,10 +18,9 @@ The most frequently edited files are:
 
 Other less edited folders include:
 
-* `gen` - Generated Java code files, this library is for Android internal use only.
+* `build` - Build outputs produced by Gradle, including generated source files (the modern equivalent of the Eclipse-era `gen` directory) under `build/generated/` and the final APK/AAB under `build/outputs/`. This folder is regenerated on every build and should be excluded from source control.
 * `assets` - Uncompiled source files associated with your project; Rarely used.
-* `bin` - Resulting application package files associated with your project once it’s been built.
-* `libs` - Before the introduction of [[Gradle build system|Getting-Started-with-Gradle]], this directory was used for any secondary libraries (jars) you might want to link to your app.
+* `libs` - Module-local libraries. Drop any private `.jar`/`.aar` files here and reference them from `build.gradle` with `implementation(fileTree("libs"))`; remote dependencies are pulled from Maven repositories declared in the project-level `build.gradle` instead.
 
 ## References
 
