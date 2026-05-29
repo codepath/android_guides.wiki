@@ -4,7 +4,7 @@ There are various situations such as when the screen orientation is rotated wher
 
 ## Saving and Restoring Activity State
 
-If a user navigates to a different away from the activity, the `onPause()` and `onResume()` methods are called.  If you need to retain state information in those cases, it's best to save state through the use of [[Shared Preferences|Storing-and-Accessing-SharedPreferences]]:
+If a user navigates away from the activity, the `onPause()` and `onResume()` methods are called.  If you need to retain state information in those cases, it's best to save state through the use of [[Shared Preferences|Storing-and-Accessing-SharedPreferences]]:
 
 ```java
 public class MainActivity extends Activity {

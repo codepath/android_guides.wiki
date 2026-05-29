@@ -547,7 +547,7 @@ See [this stackoverflow post](http://stackoverflow.com/questions/27202382/androi
 When using the `onCreateDialog` method there are many built-in Dialog types to take advantage of:
 
 * [AlertDialog](http://developer.android.com/reference/android/app/AlertDialog.html) - Base dialog that can display a message, an icon and 1-3 buttons with customized text. 
-* [ProgressDialog](http://developer.android.com/reference/android/app/ProgressDialog.html) - Dialog showing a progress indicator and an optional text message 
+* [ProgressDialog](http://developer.android.com/reference/android/app/ProgressDialog.html) - **Deprecated.** Dialog showing a progress indicator and an optional text message. Use a `ProgressBar` in your layout instead. 
 * [TimePickerDialog](http://developer.android.com/reference/android/app/TimePickerDialog.html) - Dialog that allows a user to select a time.
 * [DatePickerDialog](http://developer.android.com/reference/android/app/DatePickerDialog.html) - Dialog that allows a user to select a date.
 * BottomSheetDialog - Dialog that slides from the bottom.
