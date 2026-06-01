@@ -25,7 +25,7 @@ Powered by these animation frameworks, there are five relevant types of animatio
 
 ### Material Animation Principles
 
-With the release of Android 5.0, Google has released detailed [animation design guidelines](http://www.google.com/design/spec/animation) which documents important principles to consider when integrating animations and motion into your application. There are four core principles outlined:
+With the release of Android 5.0, Google has released detailed [animation design guidelines](https://m2.material.io/design/motion/understanding-motion.html) which documents important principles to consider when integrating animations and motion into your application. There are four core principles outlined:
 
  * [Authentic motion](http://www.google.com/design/spec/animation/authentic-motion.html) - Motion in the world of material design is not only beautiful, it builds meaning about the spatial relationships, functionality, and intention of the system.
  * [Responsive interaction](http://www.google.com/design/spec/animation/responsive-interaction.html) - When a user interacts with an app; beautiful yet perfectly logical things happen, the user feels satisfied—even delighted.
@@ -48,11 +48,7 @@ Common properties commonly animated on views include:
 | `x`, `y`, `z`                                                    | Position             |
 | `translationX`, `translationY`, **`translationZ` (API 21+)**     | Offset from Position |
 
-In the past, the way to use animations **compatible with pre-3.0 Android versions** is to use  [NineOldAndroids](http://nineoldandroids.com/) for all our property animations.  Nine Old Androids has now been deprecated and no longer being supported but can still be used by adding this line to your `app/build.gradle` file:
-
-```gradle
-implementation 'com.nineoldandroids:library:2.4.0'
-```
+Property animations are available natively on all modern Android versions. Since modern apps target a minimum SDK well above Android 3.0 (API 11), no compatibility library is needed to use the property animation APIs described below.
 
 A library that simplifies common animations is called [AndroidViewAnimations](https://github.com/daimajia/AndroidViewAnimations) and makes certain common animations on views much easier to achieve. This library is definitely worth a look.
 
@@ -225,7 +221,7 @@ This applies multiple property animations in parallel including opacity change, 
 If we want to be able to compile the code to run on pre-ICS devices, we can leverage the support library's `ViewCompat.animate` static method instead. If you are an Android Studio user, first add the following dependency to your `app/build.gradle` file:
 
 ```gradle
-implementation 'com.android.support:support-v4:24.2.0'
+implementation 'androidx.legacy:legacy-support-v4:1.0.0'
 ```
 
 We can now run concurrent animations with the following:
@@ -678,7 +674,7 @@ fts.replace(R.id.fragment_container, newFragment, "fragment");
 fts.commit();
 ```
 
-Read more about Fragment Transitions in this [detailed article](http://android-er.blogspot.com/2013/04/implement-animation-in.html). You can even [check out the source code](http://grepcode.com/file/repository.grepcode.com/java/ext/com.google.android/android/4.4_r1/frameworks/base/core/res/res/anim/slide_in_right.xml?av=f) of those animations. 
+Read more about Fragment Transitions in this [detailed article](http://android-er.blogspot.com/2013/04/implement-animation-in.html). You can even [check out the source code](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/res/res/anim/slide_in_right.xml) of those animations. 
 
 **Extended Note:** Check out [this stackoverflow post](http://stackoverflow.com/a/15816189/313399) if you are looking to animate the appearance of a DialogFragment.
 
@@ -777,9 +773,9 @@ public class MainActivity extends Activity {
         // Find the ImageView to display the GIF
         ImageView ivGif = (ImageView) findViewById(R.id.ivGif);
         // Display the GIF (from raw resource) into the ImageView
-        Glide.with(this).load(R.raw.my_gif).asGif().into(imageView);
+        Glide.with(this).load(R.raw.my_gif).into(ivGif);
         // OR even download from the network
-        // Glide.with(this).load("https://i.imgur.com/l9lffwf.gif").asGif().into(imageView);
+        // Glide.with(this).load("https://i.imgur.com/l9lffwf.gif").into(ivGif);
     }
 }
 ```
@@ -817,7 +813,6 @@ The following animations library provide easy ways to plug-in animations into yo
 * [ViewAnimator](https://github.com/florent37/ViewAnimator) - A wrapper to simplify common property animations.
 * [RecyclerView Animators](https://github.com/wasabeef/recyclerview-animators) - Animate the items in your RecyclerView.
 * [ListViewAnimations](https://github.com/nhaarman/ListViewAnimations) - List view item animations made simple including insertion and deletion.
-* [NineOldAndroids](http://nineoldandroids.com/) - Compatibility library supporting property animations all the way back to Android 1.0 (deprecated but still works).
 * [Leonids](https://github.com/plattysoft/Leonids) - Simple particle effects for Android.
 * [Like Button](https://github.com/jd-alexander/LikeButton) - Easily animate action buttons. 
 

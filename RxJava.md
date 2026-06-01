@@ -270,7 +270,7 @@ Subscription subscription = getImageNetworkCall()
         }
 
         @Override
-        public void onError() {
+        public void onError(Throwable e) {
              // Update user interface to handle error
         }
 
@@ -466,7 +466,7 @@ implementation 'com.trello:rxlifecycle:0.4.0'
 implementation 'com.trello:rxlifecycle-components:0.4.0'
 ```
 
-RxLifecycle requires subclassing all activities with [RxActivity] (https://github.com/trello/RxLifecycle/blob/master/rxlifecycle-components/src/main/java/com/trello/rxlifecycle/components/RxActivity.java) or [RxAppCompatActivity](https://github.com/trello/RxLifecycle/blob/master/rxlifecycle-components/src/main/java/com/trello/rxlifecycle/components/support/RxAppCompatActivity.java). 
+RxLifecycle requires subclassing all activities with [RxActivity](https://github.com/trello/RxLifecycle/blob/master/rxlifecycle-components/src/main/java/com/trello/rxlifecycle/components/RxActivity.java) or [RxAppCompatActivity](https://github.com/trello/RxLifecycle/blob/master/rxlifecycle-components/src/main/java/com/trello/rxlifecycle/components/support/RxAppCompatActivity.java). 
 
 ## Chaining Observables
 
