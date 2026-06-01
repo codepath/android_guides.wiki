@@ -1,9 +1,9 @@
-Android Studio is a version of JetBrain's [IntelliJ Community Edition](http://www.jetbrains.org/pages/viewpage.action?pageId=983211) specifically tailored for Android development.  Installation instructions for Android Studio can be found [here](http://goo.gl/X2SVFR).
+Android Studio is a version of JetBrain's [IntelliJ Community Edition](https://www.jetbrains.com/opensource/idea/) specifically tailored for Android development.  Installation instructions for Android Studio can be found [here](https://developer.android.com/studio/install).
 
 IntelliJ IDEA contains all the features found in Android Studio.  Setup for Android development is, however, a bit more involved since it does not include the Android SDK by default.
 
 ## Prerequisites
-* Install [Java 8 JDK](https://www.oracle.com/java/technologies/javase/javase-jdk8-downloads.html)
+* Install [Java 17 JDK or later](https://www.oracle.com/java/technologies/downloads/)
 * Install [IntelliJ IDEA](https://www.jetbrains.com/idea/download/)
 * Install [[Android SDK Tools|Installing-Android-SDK-Tools]]
 
@@ -19,7 +19,7 @@ IntelliJ IDEA contains all the features found in Android Studio.  Setup for Andr
     * Click `+ > JDK`
       * ![Add JDK](https://raw.githubusercontent.com/codepath/android_guides/master/images/intellij_idea_add_sdk.png)
     * Note: Press `Cmd+Shift+.` to show hidden files in the file chooser dialog.
-    * Navigate to the JDK location.  E.g., `/Library/Java/JavaVirtualMachines/jdk1.7.0_79.jdk` on OSX.
+    * Navigate to the JDK location.  E.g., `/Library/Java/JavaVirtualMachines/jdk-17.jdk` on macOS.
     * Select the JDK folder
   * Add Android SDK
     * Click `+ > Android SDK`

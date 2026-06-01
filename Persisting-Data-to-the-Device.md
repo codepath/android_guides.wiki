@@ -20,7 +20,7 @@ Note that a typical app **utilizes all of these storage options** in different w
 
 ### Shared Preferences
 
-Settings can be persisted for your application by using [SharedPreferences](http://developer.android.com/reference/android/content/SharedPreferences.html) to persist key-value pairs.  
+Settings can be persisted for your application by using [SharedPreferences](https://developer.android.com/reference/android/content/SharedPreferences) to persist key-value pairs.  
 
 To retrieve an existing `username` key from your Shared Preferences, you can type:
 
@@ -38,7 +38,7 @@ SharedPreferences pref =
 Editor edit = pref.edit();
 edit.putString("username", "billy");
 edit.putString("user_id", "65");
-edit.commit(); 
+edit.apply();
 ```
 
 ### Local Files
@@ -58,14 +58,14 @@ writer.write("Hi, I'm writing stuff");
 writer.close();
 ```
 
-Reading the file back is then just using a `BufferedReader` and then building the text into a StringBuffer:
+Reading the file back is then just using a `BufferedReader` and then building the text into a StringBuilder:
 
 ```java
 BufferedReader input = null;
 input = new BufferedReader(
 new InputStreamReader(openFileInput("filename")));
 String line;
-StringBuffer buffer = new StringBuffer();
+StringBuilder buffer = new StringBuilder();
 while ((line = input.readLine()) != null) {
   buffer.append(line + "\n");
 }
@@ -76,7 +76,7 @@ You can also inspect and transfer files to emulators or devices using the `View`
 
 ### SQLite
 
-For maximum control, developers can use SQLite directly by leveraging the [SQLiteOpenHelper](http://developer.android.com/reference/android/database/sqlite/SQLiteOpenHelper.html) for executing SQL requests and managing a local database:
+For maximum control, developers can use SQLite directly by leveraging the [SQLiteOpenHelper](https://developer.android.com/reference/android/database/sqlite/SQLiteOpenHelper) for executing SQL requests and managing a local database:
 
 ```java
 public class TodoItemDatabase extends SQLiteOpenHelper { 
@@ -113,16 +113,16 @@ Instead of accessing the SQLite database directly, there is no shortage of highe
 There are many popular open-source third-party ORMs for Android, including:
 
  * [DBFlow](https://github.com/Raizlabs/DBFlow) - Newer, light syntax, fast ([[cliffnotes|DBFlow-Guide]])
- * [ActiveAndroid](https://github.com/pardom/ActiveAndroid/wiki/Getting-started) ([[cliffnotes|ActiveAndroid-Guide]]) - stable to use, though unsupported for the last 2 years
- * [SugarORM](http://satyan.github.io/sugar/index.html) - Very easy syntax, uses reflection to infer data ([[cliffnotes|Clean-Persistence-with-Sugar-ORM]])
+ * [ActiveAndroid](https://github.com/pardom/ActiveAndroid/wiki/Getting-started) ([[cliffnotes|ActiveAndroid-Guide]]) - **Unmaintained** (no updates since 2021). Use [[Room|Room-Guide]] for new projects.
+ * [SugarORM](https://satyan.github.io/sugar/index.html) - Very easy syntax, uses reflection to infer data ([[cliffnotes|Clean-Persistence-with-Sugar-ORM]])
  * [Siminov](http://siminov.github.io/android-orm/) - Another viable alternative syntax
- * [greenDAO](http://greendao-orm.com/) - Slightly different take (DAO vs ORM)
- * [ORMLite](http://ormlite.com/sqlite_java_android_orm.shtml) - Lightweight and speed is prioritized
- * [JDXA](http://softwaretree.com/v1/products/jdxa/jdxa.html) - Simple, non-intrusive, flexible
+ * [greenDAO](https://greendao-orm.com/) - Slightly different take (DAO vs ORM)
+ * [ORMLite](https://ormlite.com/sqlite_java_android_orm.shtml) - Lightweight and speed is prioritized
+ * [JDXA](https://softwaretree.com/v1/products/jdxa/jdxa.html) - Simple, non-intrusive, flexible
 
 ## References
 
- * <http://developer.android.com/guide/topics/data/data-storage.html>
- * <http://developer.android.com/training/basics/data-storage/index.html>
- * <http://mobile.tutsplus.com/tutorials/android/data-management-options-for-android-applications/>
- * <http://developer.android.com/reference/android/content/SharedPreferences.html>
+ * <https://developer.android.com/guide/topics/data/data-storage.html>
+ * <https://developer.android.com/training/basics/data-storage/index.html>
+ * <https://code.tutsplus.com/tutorials/data-management-options-for-android-applications--mobile-8621>
+ * <https://developer.android.com/reference/android/content/SharedPreferences.html>

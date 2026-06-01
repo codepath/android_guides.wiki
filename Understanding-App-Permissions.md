@@ -2,7 +2,7 @@
 
 By default, an Android app starts with zero permissions granted to it. When the app needs to use any of the protected features of the device (sending network requests, accessing the camera, sending an SMS, etc) it must obtain the appropriate permission from the user to do so.
 
-Before Marshmallow, permissions were handled at install-time and specified in the `AndroidManifest.xml` within the project. Full list of permissions can be [found here](http://developer.android.com/reference/android/Manifest.permission.html). After Marshmallow, permissions must now be **requested at runtime** before being used. There are a [number of libraries available](https://gist.github.com/dlew/2a21b06ee8715e0f7338) to make runtime permissions easier. If you to get started quickly, check out our guide on [[managing runtime permissions with PermissionsDispatcher]].
+Before Marshmallow, permissions were handled at install-time and specified in the `AndroidManifest.xml` within the project. Full list of permissions can be [found here](https://developer.android.com/reference/android/Manifest.permission.html). After Marshmallow, permissions must now be **requested at runtime** before being used. There are a [number of libraries available](https://gist.github.com/dlew/2a21b06ee8715e0f7338) to make runtime permissions easier. If you to get started quickly, check out our guide on [[managing runtime permissions with PermissionsDispatcher]].
 
 ## Permissions before Marshmallow
 
@@ -12,7 +12,7 @@ Example of pre-Marshmallow permissions requested by the Dropbox app:
 
 ![Imgur](https://i.imgur.com/XeRdzOT.png)
 
-For an app developer, permissions were very simple. To request [one of the many permissions](http://developer.android.com/reference/android/Manifest.permission.html), simply specify it in the `AndroidManifest.xml`:
+For an app developer, permissions were very simple. To request [one of the many permissions](https://developer.android.com/reference/android/Manifest.permission.html), simply specify it in the `AndroidManifest.xml`:
 
 For example, an application that needs to read the user's contacts would add the following to it's `AndroidManifest.xml`:
 
@@ -35,7 +35,7 @@ This means there are a couple more things to consider when working with permissi
 
 ### Normal Permissions
 
-When you need to add a new permission, first check [this page](http://developer.android.com/guide/topics/security/normal-permissions.html) to see if the permission is considered a [`PROTECTION_NORMAL`](http://developer.android.com/reference/android/content/pm/PermissionInfo.html#PROTECTION_NORMAL) permission. In Marshmallow, Google has designated certain permissions to be "safe" and called these "Normal Permissions". These are things like `ACCESS_NETWORK_STATE`, `INTERNET`, etc. which can't do much harm. Normal permissions are automatically granted at install time and **never** prompt the user asking for permission.
+When you need to add a new permission, first check [this page](https://developer.android.com/guide/topics/security/normal-permissions.html) to see if the permission is considered a [`PROTECTION_NORMAL`](https://developer.android.com/reference/android/content/pm/PermissionInfo.html#PROTECTION_NORMAL) permission. In Marshmallow, Google has designated certain permissions to be "safe" and called these "Normal Permissions". These are things like `ACCESS_NETWORK_STATE`, `INTERNET`, etc. which can't do much harm. Normal permissions are automatically granted at install time and **never** prompt the user asking for permission.
 
 **Important:** Normal Permissions must be added to the `AndroidManifest`:
 
@@ -123,7 +123,7 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "Read Contacts permission granted", Toast.LENGTH_SHORT).show();
             } else {
                 // showRationale = false if user clicks Never Ask Again, otherwise true
-                boolean showRationale = shouldShowRequestPermissionRationale( this, Manifest.permission.READ_CONTACTS);
+                boolean showRationale = shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS);
 
                 if (showRationale) {
                    // do something here to handle degraded mode
@@ -209,6 +209,6 @@ $adb install -g myAPP.apk
 
 ## References
 
-* <http://developer.android.com/guide/topics/security/permissions.html>
-* <http://developer.android.com/preview/features/runtime-permissions.html>
+* <https://developer.android.com/guide/topics/permissions/overview>
+* <https://developer.android.com/training/permissions/requesting>
 * <https://github.com/googlesamples/android-RuntimePermissions>

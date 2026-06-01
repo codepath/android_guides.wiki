@@ -1,119 +1,113 @@
-The Android software development kit (SDK) includes different components, including SDK Tools, Build Tools, and Platform Tools.  The SDK Tools primarily includes the stock Android emulator, [hierarchy viewer](https://developer.android.com/studio/profile/hierarchy-viewer.html), [SDK manager](https://developer.android.com/studio/intro/update.html), and [[ProGuard|Configuring Proguard]].  The Build Tools primarily include `aapt` (Android packaging tool to create `.APK`), `dx` (Android tool that converts .java files to `.dex` files).  Platform Tools include the [Android debug shell](https://developer.android.com/studio/command-line/adb.html), [sqlite3](https://developer.android.com/studio/command-line/sqlite3.html) and [Systrace](https://developer.android.com/studio/profile/systrace-commandline.html).
+The Android software development kit (SDK) is split across several packages: the Command-Line Tools (`sdkmanager`, `avdmanager`), Platform Tools ([`adb`](https://developer.android.com/tools/adb), `sqlite3`), Build Tools (`aapt2`, `apksigner`, `d8` — the replacement for the legacy `dx`), Platforms (the API jars), and optional packages such as the emulator and NDK. See the official [command-line tools overview](https://developer.android.com/tools) for the full list, and [[ProGuard|Configuring Proguard]] for shrinking/obfuscation.
 
-The Android SDK can be installed automatically using the latest version of Gradle or downloading the Android SDK manually in several different ways. Below is an overview of all different approaches.
+The legacy `tools/` package — which contained the `android` GUI/command and the `tools/bin/sdkmanager` script — was [removed from updates and replaced by the Command-Line Tools package](https://developer.android.com/tools/releases/sdk-tools); the `android` command itself was retired in SDK Tools revision 25.3.0 (March 2017). The current `sdkmanager` lives at `cmdline-tools/latest/bin/sdkmanager`, and all of the manual install instructions below target that layout.
 
-## Installing the Android SDK (Automated Way)
+You can install the SDK through Android Studio, via Homebrew on macOS, or by downloading the Command-Line Tools archive manually.
 
-Gradle 2.2.0 now supports downloading automatically dependencies.  Make sure to [[upgrade|Getting-Started-with-Gradle#upgrading-gradle]] to the latest Gradle version.  The [Gradle plugin](https://github.com/JakeWharton/sdk-manager-plugin) to manage dependencies is now deprecated.
+## Installing via Android Studio
 
-### Installing for Ubuntu Linux 
-
-If you are using Ubuntu 15.04 or 15.10, make sure to install the following packages.  Otherwise, you may notice `No such file or directory` when running trying to execute the `aapt` program that is part of the Android SDK toolset:
-
-```bash
-sudo apt-get install libc6-dev-i386 lib32z1 openjdk-8-jdk
-```
+Android Studio bundles the SDK and ships an in-IDE SDK Manager. Open **Settings/Preferences > Languages & Frameworks > Android SDK** and use the **SDK Platforms** and **SDK Tools** tabs to install the API levels and build tools your project needs. Make sure **Android SDK Command-Line Tools (latest)** is checked under **SDK Tools** so the `sdkmanager` binary is available on disk for CI and shell use.
 
 ## Installing the Android SDK (via Homebrew)
 
-Assuming you have macOS/OS X running, you can use Homebrew to install the Android SDK.
+On macOS, install the [`android-commandlinetools` cask](https://formulae.brew.sh/cask/android-commandlinetools). The older `android-sdk` cask was discontinued upstream and has been disabled in Homebrew since late 2024.
 
-1. [Install Homebrew](http://brew.sh/) - the package manager for macOS/OS X
-2. Run the following commands: 
+1. [Install Homebrew](https://brew.sh/) — the package manager for macOS.
+2. Install a JDK if you don't have one (`sdkmanager` requires Java):
    ```bash
-   brew tap homebrew/cask
-   brew install --cask android-sdk
+   brew install --cask temurin
+   ```
+3. Install the Command-Line Tools:
+   ```bash
+   brew install --cask android-commandlinetools
    ```
 
-This will install the Android SDK tools in `/usr/local/Cellar/android-sdk/<version number>`
+The cask installs the SDK root at `$HOMEBREW_PREFIX/share/android-commandlinetools` (typically `/opt/homebrew/share/android-commandlinetools` on Apple Silicon, `/usr/local/share/android-commandlinetools` on Intel). Point `ANDROID_HOME` at that directory — see the [Environment variables](#environment-variables) section below.
 
 ## Installing the Android SDK (Manual Way)
 
-You will need to download the Android SDK without Android Studio bundled. Go to [Android SDK](http://developer.android.com/sdk/index.html) and navigate to the **SDK Tools Only** section. Copy the URL for the download that's appropriate for your build machine OS.
+If you want to bring up an SDK without Android Studio or Homebrew (for example, on a build server), download the Command-Line Tools archive directly.
 
-![List of Android SDK downloads from developers.android.com](https://imgur.com/IRCWHY7.png)
+1. Open the [Android Studio downloads page](https://developer.android.com/studio#command-line-tools-only) and scroll to **Command line tools only**. The archives are named `commandlinetools-<os>-<build>_latest.zip` (for example, `commandlinetools-linux-14742923_latest.zip`).
+2. Create a directory to act as your SDK root (e.g. `~/android-sdk`) and download the archive into it.
+3. Unzip the archive. The zip unpacks to a top-level `cmdline-tools/` directory containing `bin/`, `lib/`, `NOTICE.txt`, and `source.properties`. **You must then re-arrange the contents into a `latest` subdirectory** so the final layout is exactly:
 
-Use `wget` with the correct SDK URL:
+   ```
+   ~/android-sdk/
+   └── cmdline-tools/
+       └── latest/
+           ├── bin/
+           ├── lib/
+           ├── NOTICE.txt
+           └── source.properties
+   ```
 
-    $ wget https://dl.google.com/android/repository/tools_r25.2.3-macosx.zip
+   The `latest/` (or version-specific) subdirectory is required by `sdkmanager`; see the [official install steps](https://developer.android.com/tools/sdkmanager#install).
 
-Unzip and place the contents within your home directory. The directory names can be anything you like, but save the files in somewhere easy to find (i.e. ~/android-sdk).
-
-Run the `sdkmanager` tool:
-
-    $ tools/bin/sdkmanager --update
-    $ tools/bin/sdkmanager "platforms;android-25" "build-tools;25.0.2" "extras;google;m2repository" "extras;android;m2repository"
-    $ tools/bin/sdkmanager --licenses
-
- ![Directory structure on the build server](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/directories_on_build_server.png)
-
-Now it's time to set your build environment's `PATH` variable and other variables that will be use to locate Android.
-
-Edit your `.bash_profile` file. If you're not using bash, edit the right config file for your environment.
+For example, on Linux:
 
 ```bash
-# Android 
-export ANDROID_SDK_ROOT=/Users/ciandroid/android-sdk-macosx
-export PATH=$PATH:$ANDROID_SDK_ROOT/tools
+mkdir -p ~/android-sdk/cmdline-tools
+cd ~/android-sdk/cmdline-tools
+wget https://dl.google.com/android/repository/commandlinetools-linux-14742923_latest.zip
+unzip commandlinetools-linux-14742923_latest.zip
+mv cmdline-tools latest
 ```
- 
-Save and quit. Reload `.bash_profile`:
+
+Check the [downloads page](https://developer.android.com/studio#command-line-tools-only) for the current build number and SHA-256 before scripting this in CI.
+
+### Environment variables
+
+Set `ANDROID_HOME` to your SDK root, and add the `cmdline-tools/latest/bin` and `platform-tools` directories to your `PATH`. The older `ANDROID_SDK_ROOT` variable is [deprecated](https://developer.android.com/tools/variables); Android Studio and the Android Gradle Plugin still honour it for backwards compatibility but will warn when both are set and disagree.
+
+Edit your shell profile (`~/.bash_profile`, `~/.zshrc`, etc.):
+
+```bash
+# Android
+export ANDROID_HOME="$HOME/android-sdk"
+export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools"
+```
+
+Reload the profile:
 
 ```bash
 $ source ~/.bash_profile
 ```
 
-### Installing via the GUI
- 
-At the prompt, type `android` and hit Enter to launch the Android SDK Manager in a window. If this doesn't work, your `PATH` variable has not been set up with the Android SDK location.   
+### Installing packages with sdkmanager
 
-![Android SDK manager on build machine](https://raw.githubusercontent.com/codepath/android_guides/master/images/intellij_idea_android_sdk_manager.png)
-
-You will want to install the same Android SDK packages on your build machine as you did to get Gradle running locally. Before you begin, take a look at the `build.gradle` file in your project.
-
-#### Packages to install
-
-Here are the SDK package names you'll definitely wish to select:
-
-  * `Tools > Android SDK Tools`
-  * `Tools > Android SDK Platform-tools`
-  * `Tools > Android SDK Build-tools`
-  * One version of the Android Platform.  E.g., `Android 5.1.1 (API 22)`.  It should be the one you named in the `android: compileSdkVersion` section of your `build.gradle` file.
-
-You will also want to download the extras:
-
-  * Android Support Repository
-  * Android Support Library
-
-Note: Choose the Android SDK Build-tools for the version of Android that you listed in the `build.gradle` file as the `android: buildToolsVersion` target. If your `build.gradle` says 
-
-```gradle
-android {
-    buildToolsVersion '21'
-    ...
-}
-```
-
-then make sure to download that API version in the Android SDK Manager. 
-
-#### Installing via the Command Line
-
-You can also download the SDK packages using the command line with the `--no-ui` parameter.
+List installed and available packages:
 
 ```bash
-android update sdk --no-ui --all
+sdkmanager --list
 ```
 
-If you want to be selective about installing, you can use `android list` to view all the packages and apply the `--filter` option for selective installs:
+Install a typical baseline (use the API level and build-tools version your project declares for `compileSdk` / `buildToolsVersion`):
 
 ```bash
-sudo android update sdk --no-ui --filter platform-tools,tools
+sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 ```
 
-If you decide to be selective about which packages to be installed, make sure to include the extra Android Maven repository.  Otherwise, you may not be able to use the latest [[support design library|Design Support Library]].
+Update everything that is already installed:
 
 ```bash
-android update sdk --no-ui --all --filter extra-android-m2repository     
+sdkmanager --update
 ```
 
-There is currently no filter to install the build tools directly.  See this [ticket](https://code.google.com/p/android/issues/detail?id=78765) for more information.
+Accept the SDK licenses (the `yes` pipe is useful for non-interactive CI runs):
+
+```bash
+yes | sdkmanager --licenses
+```
+
+See the [`sdkmanager` reference](https://developer.android.com/tools/sdkmanager) for the full command list, including `--package_file`, `--channel`, and `--sdk_root` flags.
+
+### Installing for Linux
+
+On 64-bit Debian/Ubuntu hosts the emulator and a handful of native tools still expect 32-bit libraries to be present. Install them alongside a JDK that matches the [Android Gradle Plugin's requirement](https://developer.android.com/build/releases/gradle-plugin) (currently JDK 17 or newer):
+
+```bash
+sudo apt-get install libc6-dev-i386 lib32z1 openjdk-17-jdk
+```
+
+Adjust the JDK package name for your distribution's repositories.

@@ -261,7 +261,7 @@ public class MyParentFragment extends Fragment implements EditNameDialogListener
     // Call this method to launch the edit dialog
     private void showEditDialog() {
         FragmentManager fm = getFragmentManager();
-        EditNameDialogFragment editNameDialogFragment = EditNameDialog.newInstance("Some Title");
+        EditNameDialogFragment editNameDialogFragment = EditNameDialogFragment.newInstance("Some Title");
         // SETS the target fragment for use later when sending results
         editNameDialogFragment.setTargetFragment(MyParentFragment.this, 300);
         editNameDialogFragment.show(fm, "fragment_edit_name");
@@ -547,7 +547,7 @@ See [this stackoverflow post](http://stackoverflow.com/questions/27202382/androi
 When using the `onCreateDialog` method there are many built-in Dialog types to take advantage of:
 
 * [AlertDialog](http://developer.android.com/reference/android/app/AlertDialog.html) - Base dialog that can display a message, an icon and 1-3 buttons with customized text. 
-* [ProgressDialog](http://developer.android.com/reference/android/app/ProgressDialog.html) - Dialog showing a progress indicator and an optional text message 
+* [ProgressDialog](https://developer.android.com/reference/android/app/ProgressDialog) - Dialog showing a progress indicator and an optional text message. **Note:** `ProgressDialog` was deprecated in API level 26 (Android 8.0); Google recommends an inline [ProgressBar](https://developer.android.com/reference/android/widget/ProgressBar) (or a Material [progress indicator](https://m3.material.io/components/progress-indicators)) embedded in your layout instead.
 * [TimePickerDialog](http://developer.android.com/reference/android/app/TimePickerDialog.html) - Dialog that allows a user to select a time.
 * [DatePickerDialog](http://developer.android.com/reference/android/app/DatePickerDialog.html) - Dialog that allows a user to select a date.
 * BottomSheetDialog - Dialog that slides from the bottom.
@@ -698,7 +698,7 @@ myDialog.show(fm, "test");
 
 ## References
 
- * <http://android-developers.blogspot.com/2012/05/using-dialogfragments.html>
+ * <https://android-developers.googleblog.com/2012/05/using-dialogfragments.html>
  * <http://codebaum.wordpress.com/2013/04/10/dialog-fragments/>
  * <http://developer.android.com/reference/android/app/DialogFragment.html>
  * <http://www.coderzheaven.com/2013/02/14/dialogfragments-android-simple-example/>

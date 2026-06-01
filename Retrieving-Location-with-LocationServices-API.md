@@ -1,13 +1,13 @@
 ## Usage
 
-The [Fused Location API](http://developer.android.com/intl/es/training/location/retrieve-current.html) is a higher-level Google Play Services API that wraps the underlying location sensors like GPS. You can accomplish tasks like:
+The [Fused Location API](https://developer.android.com/training/location/retrieve-current) is a higher-level Google Play Services API that wraps the underlying location sensors like GPS. You can accomplish tasks like:
 
  * Register for location connection events
  * Connect to the location sensor
  * Register for updates or accuracy changes
  * Get last location
 
-For even simpler location updates, check out this [smart-location-lib](https://github.com/mrmans0n/smart-location-lib) locations API wrapper.
+The Fused Location Provider API is now the recommended approach for simple location updates. See the [official Google guide](https://developer.android.com/training/location) for more details.
 
 ### Installation
 
@@ -19,7 +19,7 @@ dependencies {
 }
 ```
 
-To find the latest version to use refer to the [official SDK setup instructions](http://developer.android.com/google/play-services/setup.html).
+To find the latest version to use refer to the [official SDK setup instructions](https://developers.google.com/android/guides/setup).
 
 ### Adding Permissions 
 
@@ -155,7 +155,7 @@ private void requestPermissions() {
 }
 ```
  
-For more information on the Fused Location API, refer to [this Google guide](http://developer.android.com/intl/es/training/location/retrieve-current.html).
+For more information on the Fused Location API, refer to [this Google guide](https://developer.android.com/training/location/retrieve-current).
 
 For using maps check out the [[Cliffnotes for Maps|Google Maps Fragment Guide]] or the [Android Maps Tutorial](http://www.vogella.com/articles/AndroidGoogleMaps/article.html).  See a [working source code example](https://github.com/codepath/android-google-maps-demo). 
 
