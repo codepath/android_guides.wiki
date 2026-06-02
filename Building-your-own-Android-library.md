@@ -57,9 +57,10 @@ android {
 
 You can compile the library with Android Studio, or type `./gradlew build` at the command line.  The output will be stored under the library's subdirectory under `build/outputs/aar`.   Unlike Android applications in which `debug` or `release` versions can be generated, only release versions by default are published as documented [here](http://tools.android.com/tech-docs/new-build-system/user-guide#TOC-Referencing-a-Library).  
 
-If you wish to build multiple variations, you will need to add this statement to your library `build.gradle` file:
+If you wish to build multiple variations, the legacy `publishNonDefault true` flag (shown below) has been deprecated and no longer has any effect in modern versions of the Android Gradle Plugin. AGP 7.1+ instead exposes a `publishing { }` DSL inside the `android { }` block with `singleVariant()` and `multipleVariants()` builders. See the [official AGP guide on configuring publication variants](https://developer.android.com/build/publish-library/configure-pub-variants) for current syntax.
 
 ```gradle
+// Legacy syntax — deprecated and ignored in modern AGP versions
 android {
      publishNonDefault true
 }
@@ -67,13 +68,13 @@ android {
 
 When using this statement, different `.aar` packages are generated for each build type specified.  To reference them once they are published, see [[this section|Building-your-own-Android-library#add-the-gradle-dependency]].
 
-If you wish to reference the library from your demo application within the same Android project, you will need to explicitly specify which library to use with the `configuration` parameter.    You need to add this statement to your `app/build.gradle`:
+If you wish to reference the library from your demo application within the same Android project, you will need to explicitly specify which library to use with the `configuration` parameter.    You need to add this statement to your `app/build.gradle`. Note: the legacy `compile`, `debugCompile`, and `releaseCompile` configurations were deprecated in Android Gradle Plugin 3.0 and removed in AGP 7.0; use `implementation`, `debugImplementation`, and `releaseImplementation` (or `api` if you need to expose the dependency transitively) instead:
 
 ```gradle
 dependencies {
     // colon needs to prefixed with the library path
-    debugCompile project(path: ':mylibrary', configuration: 'debug')
-    releaseCompile project(path: ':mylibrary', configuration: 'release')
+    debugImplementation project(path: ':mylibrary', configuration: 'debug')
+    releaseImplementation project(path: ':mylibrary', configuration: 'release')
 }
 ```
 
@@ -83,11 +84,13 @@ If you intend use the library with [ButterKnife](https://github.com/JakeWharton/
 
 ### Publishing
 
-To publish your library, you can either make it available to a public or private repository.  jCenter and Maven Central are the most popular ones, though jCenter has become the default one used in Android Studio.  For understanding the differences between jCenter or Maven Central, see this [blog link](http://inthecheesefactory.com/blog/how-to-upload-library-to-jcenter-maven-central-as-dependency/en).   
+To publish your library, you can either make it available to a public or private repository.  **Note:** JFrog sunset Bintray on May 1, 2021 and permanently shut down JCenter on August 15, 2024 (JCenter requests now redirect to Maven Central). Maven Central (via [Sonatype Central Portal](https://central.sonatype.org/)) is now the de-facto public repository for Android libraries, and the recommended Gradle plugin for publishing is the official [`maven-publish`](https://developer.android.com/build/publish-library/upload-library) plugin.
 
 To publish your library straight from GitHub you can use [JitPack](https://jitpack.io). Once you create a GitHub release JitPack will build your library from source and will publish it automatically. 
 
-#### Setting up through jCenter
+#### Setting up through jCenter (historical / no longer functional)
+
+> **Warning:** The Bintray service was shut down on May 1, 2021, and JCenter was permanently retired on August 15, 2024. New Bintray accounts cannot be created, the `com.jfrog.bintray` Gradle plugin no longer works, and the `com.github.dcendents.android-maven` plugin referenced below has been abandoned (its functionality is now provided by Android Gradle Plugin's built-in [`maven-publish`](https://developer.android.com/build/publish-library/upload-library) support). The steps below are preserved for historical context only — publish to Maven Central via [Sonatype Central Portal](https://central.sonatype.org/) instead.
 
 First, [signup](https://bintray.com/) for a BinTray account.  You will want to create a GPG signing key:
 and go to [Edit Profile](https://bintray.com/profile/edit) to add this private/public key pair.
@@ -96,11 +99,11 @@ and go to [Edit Profile](https://bintray.com/profile/edit) to add this private/p
 gpg --gen-key
 ```
 
-Find the public key ID generated by finding the 8-digit hex after "pub 2048/XXXXXXXX":
+Find the public key ID generated by finding the 8-digit hex after "pub 2048/XXXXXXXX". Note that the `pool.sks-keyservers.net` pool was decommissioned in June 2021; use a maintained keyserver such as `keys.openpgp.org` or `keyserver.ubuntu.com` instead:
 
 ```bash
 gpg --list-keys
-gpg --keyserver hkp://pool.sks-keyservers.net --send-keys [PUBLIC_KEY_ID]
+gpg --keyserver hkps://keys.openpgp.org --send-keys [PUBLIC_KEY_ID]
 ```
 
 Export your keys.  You will want to copy/paste these sections into the `GPG Signing` section:
@@ -364,10 +367,10 @@ If you published multiple versions of your package as described [[here|Building-
 
 ```gradle
 dependencies {
-  releaseCompile('com.codepath:mylibrary:0.4:release@aar') {
+  releaseImplementation('com.codepath:mylibrary:0.4:release@aar') {
     transitive=true
   }
-  debugCompile('com.codepath:mylibrary:0.4-SNAPSHOT:debug@aar') {
+  debugImplementation('com.codepath:mylibrary:0.4-SNAPSHOT:debug@aar') {
     transitive=true
   }
 }
@@ -379,7 +382,7 @@ If you are making constant changes to your snapshot versions and wish to have th
 
 ```gradle
 dependencies {
-  debugCompile('com.codepath:mylibrary:0.4-SNAPSHOT:debug@aar') {
+  debugImplementation('com.codepath:mylibrary:0.4-SNAPSHOT:debug@aar') {
     transitive=true
     changing=true
   }
