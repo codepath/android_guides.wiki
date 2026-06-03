@@ -70,13 +70,15 @@ Also, keep in mind that the Android Gradle plugin finds your SDK by what is defi
 sdk.dir=/Applications/Android Studio.app/sdk
 ```
 
-If you don't want to set local.properties, you can also define the ANDROID_HOME environment variable which points to your Android SDK.
+If you don't want to set local.properties, you can also define the `ANDROID_HOME` environment variable which points to your Android SDK. `ANDROID_HOME` is the current recommended variable; the older `ANDROID_SDK_ROOT` is [deprecated](https://developer.android.com/tools/variables).
 
 ```bash
-// Unix
-export ANDROID_HOME=~/android-sdks
+# Unix / macOS
+export ANDROID_HOME=~/Library/Android/sdk
+```
 
-// Windows
+```bat
+:: Windows
 set ANDROID_HOME=C:\android-sdks
 ```
 
@@ -190,10 +192,12 @@ If you are planning to setup your own project without Android Studio (i.e. via E
 To generate this initial set of files (Android Studio will automatically handle this work for you), you need to add these lines to your build.gradle file: 
 
 ```gradle
-task wrapper(type: Wrapper) {
+wrapper {
     gradleVersion = '2.2.1'
 }
 ```
+
+> Note: The `task wrapper(type: Wrapper)` form is deprecated. Configure the built-in `wrapper` task instead (e.g. `wrapper { ... }` in Groovy or `tasks.wrapper { ... }` in the Kotlin DSL). See the [Gradle Wrapper documentation](https://docs.gradle.org/current/userguide/gradle_wrapper.html).
 
 Then run:
 
@@ -213,7 +217,7 @@ The files below will be generated.  Similarly, Android Studio will create the sa
 
 ## How to add local dependencies
 
-Normally most dependencies can be retrieved remotely from a Maven or Gradle repository hosted at [Maven Central](http://search.maven.org/) or [BinTray](https://bintray.com/bintray/jcenter).  If you wish to include a local dependency, you can copy the source to the project's root directory.  For instance, suppose you wanted to fork a copy of the [material intro](https://github.com/HeinrichReimer/material-intro) repository.  You could copy this source into your main project as follows:
+Normally most dependencies can be retrieved remotely from a Maven or Gradle repository hosted at [Maven Central](https://search.maven.org/) or [Google's Maven repository](https://maven.google.com/). (JFrog's Bintray was discontinued in 2021, and JCenter has since been kept only as a read-only repository — new releases should be resolved from `mavenCentral()` and `google()`. See the [Gradle JCenter shutdown post](https://blog.gradle.org/jcenter-shutdown).) If you wish to include a local dependency, you can copy the source to the project's root directory.  For instance, suppose you wanted to fork a copy of the [material intro](https://github.com/HeinrichReimer/material-intro) repository.  You could copy this source into your main project as follows:
 
 ```
 Project
@@ -225,12 +229,12 @@ Project
 
 You need to modify the `settings.gradle` file to specify that what projects are available.  Note that this new directory prefixed with a ":" operator:
 
-Next, go to your `app/build.gradle` and make sure to specify the `compile project(':material-intro:')` is included:
+Next, go to your `app/build.gradle` and make sure to specify the `implementation project(':material-intro:')` is included:
 
 ```gradle
 dependencies {
-    compile fileTree(dir: 'libs', include: ['*.jar'])
-    compile project(':material-intro') // add this line
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation project(':material-intro') // add this line
  }
 ```
 
@@ -245,7 +249,8 @@ There are several configuration tweaks that can be experimented with to signific
 org.gradle.daemon=true
 
 # Try and find out the best heap size for your project build.
-org.gradle.jvmargs=-Xmx2048m -XX:MaxPermSize=512m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
+# Note: -XX:MaxPermSize was removed in Java 8; modern JDKs ignore it. Use -XX:MaxMetaspaceSize instead if you need to cap metaspace.
+org.gradle.jvmargs=-Xmx2048m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
 
 # Modularise your project and enable parallel build
 org.gradle.parallel=true

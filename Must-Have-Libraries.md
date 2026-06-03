@@ -18,7 +18,7 @@ This "standard pack" listed below are libraries that are quite popular, widely a
 | ----            | ------------                                                |
 | [Retrofit](Consuming-APIs-with-Retrofit) | A type-safe REST client for Android which intelligently maps an API into a client interface using annotations. |
 | [Glide](Displaying-Images-with-the-Glide-Library) | A powerful image downloading and caching library for Android. |
-| [ButterKnife](Reducing-View-Boilerplate-with-Butterknife) | Using Java annotations, makes Android development better by simplifying common tasks. *Might Be replaced by Kotlin Synthetic Variables of [Kotlin Extensions](https://kotlinlang.org/docs/tutorials/android-plugin.html)* |
+| [ButterKnife](Reducing-View-Boilerplate-with-Butterknife) | Using Java annotations, makes Android development better by simplifying common tasks. **Deprecated** by its author; the recommended replacement is [Jetpack view binding](https://developer.android.com/topic/libraries/view-binding). Note that Kotlin synthetics (the `kotlin-android-extensions` plugin) are also [deprecated and discontinued](https://developer.android.com/topic/libraries/view-binding/migration). |
 | [Parceler](Using-Parceler) | Android Parcelable made easy through code generation |
 | [IcePick](https://github.com/frankiesardo/icepick) | Android Instance State made easy |
 | [LeakCanary](https://github.com/square/leakcanary) | Catch memory leaks in your apps | 
@@ -31,11 +31,11 @@ The "advanced pack" listed below are additional libraries that are more advanced
 
 | Name            | Description                                                 |  
 | ----            | ------------                                                |
-| [Dagger 2](Dependency-Injection-with-Dagger-2)  | A fast dependency injector for managing objects.           |
+| [Dagger 2](Dependency-Injection-with-Dagger-2)  | A fast dependency injector for managing objects. For new projects, Google recommends [Hilt](https://developer.android.com/training/dependency-injection/hilt-android), which is built on top of Dagger and is the [officially recommended](https://developer.android.com/training/dependency-injection/hilt-android) DI library for Android. |
 | [RxJava](RxJava) | Develop fully reactive components for Android.       |
 | [EventBus](Communicating-with-an-Event-Bus) | Android event bus for easier component communication, *can be omitted using Lambda variables of Kotlin*.             |
-| [AndroidAnnotations](https://github.com/excilys/androidannotations) | Powerful annotations to reduce boilerplate code. |
-| [Retrolambda](Lambda-Expressions) | Bringing lambda block support to Android. |
+| [AndroidAnnotations](https://github.com/androidannotations/androidannotations) | Powerful annotations to reduce boilerplate code. **Deprecated** — the project has been archived and is no longer maintained. |
+| [Retrolambda](Lambda-Expressions) | Bringing lambda block support to Android. No longer needed — the Android Gradle Plugin provides native [Java 8+ language support and desugaring](https://developer.android.com/studio/write/java8-support). |
 
 Keep in mind that the combination of these libraries may not always play nicely with each other.  The following section highlights some of these issues.
 
@@ -82,7 +82,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [AutoParcel](https://github.com/frankiesardo/auto-parcel) - Port of Google AutoValue for Android with Parcelable generation goodies.
  * [Hugo](https://github.com/JakeWharton/hugo) - Easier logging within your app
  * [Logger](https://github.com/orhanobut/logger) - Much cleaner and easier logcat trace messages
- * [AndroidAnnotations](https://github.com/excilys/androidannotations) - Framework that speeds up Android development. It takes care of the plumbing, and lets you concentrate on what's really important. By simplifying your code, it facilitates its maintenance
+ * [AndroidAnnotations](https://github.com/androidannotations/androidannotations) - Framework that speeds up Android development. It takes care of the plumbing, and lets you concentrate on what's really important. By simplifying your code, it facilitates its maintenance. **Deprecated** — the project has been archived and is no longer maintained.
  * [Calligraphy](https://github.com/InflationX/Calligraphy) - Custom fonts made easy
  * [EasyFonts](https://github.com/vsvankhede/easyfonts) - Easy preloaded custom fonts in your app
  * [AndroidViewAnimations](https://github.com/daimajia/AndroidViewAnimations) - Common property animations made easy
