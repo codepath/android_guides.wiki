@@ -4,7 +4,7 @@
 
 <img src="https://i.imgur.com/0auGknf.png" width="500" />
 
-Toolbar works well with apps targeted to API 21 and above. However, Android has updated the AppCompat support libraries so the Toolbar can be used on lower Android OS devices as well. In AppCompat, Toolbar is implemented in the `androidx.appcompat.widget.Toolbar` class.ura
+Toolbar works well with apps targeted to API 21 and above. However, Android has updated the AppCompat support libraries so the Toolbar can be used on lower Android OS devices as well. In AppCompat, Toolbar is implemented in the `androidx.appcompat.widget.Toolbar` class.
 
 
 There are two ways to use Toolbar:
@@ -75,7 +75,7 @@ As Toolbar is just a `ViewGroup` and can be **styled and positioned like any oth
 
 Next, in your Activity or Fragment, set the Toolbar to act as the ActionBar by calling the  `setSupportActionBar(Toolbar)` method:
 
-**Note:** When using the support library, make sure that you are importing `android.support.v7.widget.Toolbar` and not `android.widget.Toolbar`.
+**Note:** When using the support library, make sure that you are importing `androidx.appcompat.widget.Toolbar` and not `android.widget.Toolbar`.
 
 ```java
 import androidx.appcompat.app.AppCompatActivity;
