@@ -22,7 +22,7 @@ android {
 
 ### Static shortcut
 
-In your app’s manifest file (`AndroidManifest.xml`), find an activity whose intent filters are set to the `android.intent.action.MAIN` action and the `android.intent.category.LAUNCHERcategory`
+In your app’s manifest file (`AndroidManifest.xml`), find an activity whose intent filters are set to the `android.intent.action.MAIN` action and the `android.intent.category.LAUNCHER` category.
 
 ```xml
 <activity
