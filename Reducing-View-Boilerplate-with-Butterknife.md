@@ -22,14 +22,14 @@ Add the following to `app/build.gradle` file:
 
 ```gradle	
 dependencies {	
-  implementation 'com.jakewharton:butterknife:8.4.0'	
-  annotationProcessor 'com.jakewharton:butterknife-compiler:8.4.0'	
+  implementation 'com.jakewharton:butterknife:10.2.3'	
+  annotationProcessor 'com.jakewharton:butterknife-compiler:10.2.3'	
 }	
 ```	
 
 Make sure to upgrade to the latest [[Gradle|Getting-Started-with-Gradle#upgrading-gradle]] version to use the `annotationProcessor` syntax.	
 
-Use [gradleplease](http://gradleplease.appspot.com/#butterknife) to get the latest version. See [this page](https://github.com/JakeWharton/butterknife/blob/master/README.md#download) for alternate installation methods.	
+Because Butterknife is no longer being developed, `10.2.3` (released August 12, 2020) is the final stable version — see the [GitHub releases page](https://github.com/JakeWharton/butterknife/releases) for the full version history. See [this page](https://github.com/JakeWharton/butterknife/blob/master/README.md#download) for alternate installation methods.	
 
 ## Usage	
 
@@ -225,7 +225,7 @@ There are a few popular plugins for Android Studio that further simplify usage o
 Most common issue is seeing `java.lang.NullPointerException: Attempt to invoke virtual method 'xxxxxx' on a null object reference`. This means Butterknife is not compiling the generated code properly or you have an issue with your layout file:	
 
  * Make sure that `ButterKnife.bind(this);` is located underneath both `super.onCreate` and `setContentView` within an activity `onCreate` method. Note that you must include Butterknife binding in all files that reference Butterknife annotations (i.e fragments and adapters as well)	
- * Use [gradleplease](http://gradleplease.appspot.com/#butterknife) to get the latest version of the library. Make sure both `implementation 'com.jakewharton:butterknife:X.X.X'` and `annotationProcessor 'com.jakewharton:butterknife-compiler:X.X.X'` are present and have the exact same version.	
+ * Pin to the final stable version `10.2.3` (see the [Butterknife GitHub releases page](https://github.com/JakeWharton/butterknife/releases)). For any other Gradle dependency, Android Studio's built-in [`GradleDependency` lint check](https://googlesamples.github.io/android-custom-lint-rules/checks/GradleDependency.md.html) flags outdated coordinates directly in `build.gradle`. Make sure both `implementation 'com.jakewharton:butterknife:X.X.X'` and `annotationProcessor 'com.jakewharton:butterknife-compiler:X.X.X'` are present and have the exact same version.	
  * Make sure the lines above are within the "app/build.gradle" (`build.gradle (Module: App)`) inside the `dependencies` block. 	
  * Remove any mention of `apply plugin: 'com.neenbedankt.android-apt` as this is no longer needed, you should just need the two lines mentioned above. 	
  * Try to flush the caches and build files with `Build -> Clean`, `Build -> Rebuild Project`, `File -> Invalidate Caches and Restart` and then re-run the project.	
