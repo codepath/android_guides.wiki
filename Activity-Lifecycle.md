@@ -58,7 +58,7 @@ During de-initialization, you should do the work first before calling the super 
 @Override
 public void onPause() {
    // do work here first before super class function
-   // LocalBroadcastManager.getInstance(this).unregisterReceiver(mMessageReceiver);
+   // unregisterReceiver(mMessageReceiver);
    super.onPause();
 }
 ```
@@ -66,7 +66,7 @@ public void onPause() {
 ```kotlin
 override fun onPause() {
    // do work here first before super class function
-   // LocalBroadcastManager.getInstance(this).unregisterReceiver(mMessageReceiver)
+   // unregisterReceiver(mMessageReceiver)
    super.onPause()
 }
 ```
