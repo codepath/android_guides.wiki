@@ -24,6 +24,8 @@ android {
 }
 ```
 
+**Note on `kotlin-kapt`:** Kotlin's [kapt is in maintenance mode and Google recommends migrating annotation processors to KSP](https://developer.android.com/build/migrate-to-ksp), but the same page notes that "KSP support for Data Binding is not planned" and that "in modules where Data Binding is used, kapt can't be removed" — so any module that uses Data Binding still has to keep `kotlin-kapt` applied. If you only need to eliminate `findViewById` and don't need binding expressions or two-way binding, prefer [[View Binding|Reducing-View-Boilerplate-with-ViewBinding]], which [requires no annotation processing](https://developer.android.com/topic/libraries/view-binding) and so compiles faster.
+
 ### Eliminating View Lookups
 
 The most basic thing we get with data binding is the elimination of `findViewById`. To enable this to work for a layout file, first we need to change the layout file by making the outer tag `<layout>` instead of whatever ViewGroup you use (note that the XML namespaces should also be moved):

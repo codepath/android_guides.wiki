@@ -1,6 +1,6 @@
 ## Overview
 
-Many Android applications require the use of an embedded interactive map. On Android, this embedded map is part of the [Google Play Services SDK](http://developer.android.com/google/play-services/setup.html) which is a Google add-on pack for Android enabling all sorts of extra features around gaming, messaging, billing, location, etc.
+Many Android applications require the use of an embedded interactive map. On Android, this embedded map is part of the [Google Play Services SDK](https://developers.google.com/android/guides/setup) which is a Google add-on pack for Android enabling all sorts of extra features around gaming, messaging, billing, location, etc.
 
 In this guide, we will walk you through the step by step process of getting an embedded Google Map working within an Android emulator.
 
@@ -12,19 +12,16 @@ In this guide, we will walk you through the step by step process of getting an e
       ```gradle
       allprojects {
         repositories {
-          google() 
-          jcenter()
+          google()
+          mavenCentral()
         }
       }
       ```
 4. Make sure you have these dependencies listed in your `app/build.gradle` file:
       ```gradle
-      ext {
-        googlePlayVersion = "17.0.0"
-      }
       dependencies {
-        implementation "com.google.android.gms:play-services-maps:$googlePlayVersion"
-        implementation "com.google.android.gms:play-services-location:$googlePlayVersion"
+        implementation "com.google.android.gms:play-services-maps:20.0.0"
+        implementation "com.google.android.gms:play-services-location:21.3.0"
       }
       ```
 5. Make sure to select `Build => Rebuild project` to clear any errors with `MapDemoActivityPermissionsDispatcher` in `MapDemoActivity.java`.
