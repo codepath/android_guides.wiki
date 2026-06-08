@@ -27,27 +27,24 @@ dependencies {
 }
 ```
 
-### Loading an Image from Url
+### Loading an Image from URL
 
 We can then load a remote image into any `ImageView` with:
 
 ```java
 String imageUri = "https://i.imgur.com/tGbaZCY.jpg";
 ImageView ivBasicImage = (ImageView) findViewById(R.id.ivBasicImage);
-Picasso.with(context).load(imageUri).into(ivBasicImage);
-```
-If you are using the latest version of Picasso (2.71828) then remember that `with(context)` methods is deprecated and is replaced with `get()` method 
-```java
-String imageUri = "https://i.imgur.com/tGbaZCY.jpg";
-ImageView ivBasicImage = (ImageView) findViewById(R.id.ivBasicImage);
 Picasso.get().load(imageUri).into(ivBasicImage);
 ```
+
+Note: older guides reference `Picasso.with(Context)`, but that method was removed in Picasso 2.71828 (2018-03-07) and replaced with the parameterless `Picasso.get()` singleton accessor.
+
 ### Configuring Picasso
 
 We can do more sophisticated work with Picasso configuring placeholders, error handling, adjusting size of the image, and scale type with:
 
 ```java
-Picasso.with(context).load(imageUri).fit().centerCrop()
+Picasso.get().load(imageUri).fit().centerCrop()
     .placeholder(R.drawable.user_placeholder)
     .error(R.drawable.user_placeholder_error)
     .into(imageView);
@@ -63,14 +60,14 @@ We can resize an image with respect to the aspect ratio using `resize` and speci
 
 ```java
 // Resize to the width specified maintaining aspect ratio
-Picasso.with(this).load(imageUrl).
+Picasso.get().load(imageUrl).
   resize(someWidth, 0).into(imageView);
 ```
 
 We can combine resizing with certain transforms to make the image appear differently. For example, we can do a center cropping with:
 
 ```java
-Picasso.with(context).load(url).resize(50, 50).
+Picasso.get().load(url).resize(50, 50).
   centerCrop().into(imageView);
 ```
 
@@ -84,8 +81,8 @@ If an image or set of images aren't loading, make sure to check the Android moni
 
 First, you have to find which image(s) being loaded are likely causing this error. For any given `Picasso` call, we can fix this by **one or more of the following approaches**:
 
-1. Add an explicit width or height to the `ImageView` by setting `layout_width=500dp` in the layout file and then be sure to call `fit()` during your load: `Picasso.with(...).load(imageUri).fit().into(...)`
-1. Call `.resize(width, height)` during the Picasso load and explicitly set a width or height for the image such as: `Picasso.with(...).load(imageUri).resize(500, 0).into(...)`. By passing 0, the correct height is automatically calculated.
+1. Add an explicit width or height to the `ImageView` by setting `layout_width=500dp` in the layout file and then be sure to call `fit()` during your load: `Picasso.get().load(imageUri).fit().into(...)`
+1. Call `.resize(width, height)` during the Picasso load and explicitly set a width or height for the image such as: `Picasso.get().load(imageUri).resize(500, 0).into(...)`. By passing 0, the correct height is automatically calculated.
 1. Try removing `android:adjustViewBounds="true"` from your `ImageView` if present if you are calling `.fit()` rather than using `.resize(width, 0)`
 1. Open up your static placeholder or error images and make sure their dimensions are relatively small (< 500px width). If not, resize those static images and save them back to your project.
 
@@ -124,7 +121,7 @@ We can add a progress bar or otherwise handle callbacks for an image that is loa
 // Show progress bar
 progressBar.setVisibility(View.VISIBLE);
 // Hide progress bar on successful load
-Picasso.with(this).load(imageUrl)
+Picasso.get().load(imageUrl)
   .into(imageView, new com.squareup.picasso.Callback() {
       @Override
       public void onSuccess() {
@@ -169,7 +166,7 @@ You can still use all normal Picasso options like `resize`, `fit`, etc.
 
 **Note:** The `Target` object must be **stored as a member field or method** and cannot be an anonymous class otherwise this won't work as expected.  The reason is that Picasso accepts this parameter as a weak memory reference.  Because anonymous classes are eligible for garbage collection when there are no more references, the network request to fetch the image may finish after this anonymous class has already been reclaimed.  See this [Stack Overflow](http://stackoverflow.com/questions/24180805/onbitmaploaded-of-target-object-not-called-on-first-load#answers) discussion for more details.
 
-In other words, you are not allowed to do `Picasso.with(this).load("url").into(new Target() { ... })`.   
+In other words, you are not allowed to do `Picasso.get().load("url").into(new Target() { ... })`.   
 
 #### Creating Staggered Grid Images with RecyclerView
 

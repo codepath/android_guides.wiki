@@ -1,222 +1,200 @@
 ## Overview
 
-[ExoPlayer](https://developer.android.com/guide/topics/media/exoplayer) is a Google own and operated, open-source, application level media player for Android. Built on top of Android's low level media APIs, ExoPlayer offers a more powerful and more robust alternative to [MediaPlayer](https://developer.android.com/reference/android/media/MediaPlayer), with additional features and customization flexibility.  It is usable on API 16 and up.  
+[ExoPlayer](https://developer.android.com/media/media3/exoplayer) is Google's open-source, application-level media player for Android. Built on top of Android's low-level media APIs, ExoPlayer offers a more powerful and more robust alternative to [MediaPlayer](https://developer.android.com/reference/android/media/MediaPlayer), with additional features and customization flexibility.
 
-There are many steps required to setting up ExoPlayer, so for this walkthrough, we will cover its most key components to better understand how ExoPlayer works, and then look at a third-party solution for quickly adding an ExoPlayer to your app. 
+ExoPlayer is distributed as part of [AndroidX Media3](https://developer.android.com/jetpack/androidx/releases/media3). The older `com.google.android.exoplayer:exoplayer:2.x` artifact is deprecated — the `google/ExoPlayer` repository has been stale since 2024 and points users at [`androidx/media`](https://github.com/androidx/media). New work should depend on `androidx.media3:media3-exoplayer` instead.
+
+This guide covers the most important pieces of setting up Media3 ExoPlayer in an app so you understand how the player is wired together. For full samples, see the [Media3 demos](https://github.com/androidx/media/tree/release/demos).
 
 ## ExoPlayer vs. MediaPlayer
 
-ExoPlayer has several key advantages over MediaPlayer, including:
-* Support for [multiple media formats](https://google.github.io/ExoPlayer/supported-formats.html), including ones not supported by MediaPlayer, such as DASH and SmoothStreaming.
-* The ability to merge, concatenate, or loop your media.
-* Fewer device and Android version specific issues.
+ExoPlayer has several key advantages over `MediaPlayer`, including:
+
+* Support for [multiple media formats](https://developer.android.com/media/media3/exoplayer/supported-formats), including ones not supported by `MediaPlayer` such as DASH and SmoothStreaming.
+* The ability to merge, concatenate, or loop media using playlists.
+* Fewer device- and Android-version-specific issues.
 * Advanced HLS features.
-* Polymorphism and customization.
-* Third-party library extensions.
+* Modular architecture you can extend and customize.
+* Official extensions for Cast, IMA ads, OkHttp, MediaSession, and more.
 
-*Note:* One key disadvantage is that when using **audio only** playback, **some devices** may use more battery than MediaPlayer.  It's also worth considering whether or not any of the above features are needed for your app.  MediaPlayer can still be a valid option for simple use cases.
+*Note:* For **audio-only** playback on **some devices**, ExoPlayer may use more battery than `MediaPlayer`. It is also worth considering whether any of the features above are needed for your app — `MediaPlayer` can still be a valid option for simple use cases.
 
-## Adding ExoPlayer to Your Project
+## Adding Media3 ExoPlayer to Your Project
 
 ### Adding Gradle Dependencies
 
-Make sure that both the Google and JCenter repositories to the root `build.gradle`.
+Media3 is published to Google Maven. JCenter [stopped accepting new packages in 2021](https://blog.gradle.org/jcenter-shutdown) and is not used by Media3, so the project-level `build.gradle` only needs `google()` and `mavenCentral()`:
 
-```
+```groovy
 repositories {
     google()
-    jcenter()
+    mavenCentral()
 }
 ```
 
-In your app level `build.gradle`, also make sure you have Java 8 support.
+In your app-level `build.gradle`, make sure Java 8 source/target compatibility is enabled. Use assignment (`=`) so the snippet works with both Groovy and Kotlin DSL:
 
-```java
-compileOptions {
-    targetCompatibility JavaVersion.VERSION_1_8
+```groovy
+android {
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
 }
 ```
 
-Once these dependencies are added, you can add the version of ExoPlyaer you desire.
+Add the Media3 modules you need. At minimum you want the ExoPlayer engine and the UI module that provides `PlayerView`:
 
-```java
-implementation 'com.google.android.exoplayer:exoplayer:2.X.X'
+```groovy
+def media3_version = "1.10.1"
+
+implementation "androidx.media3:media3-exoplayer:$media3_version"
+implementation "androidx.media3:media3-ui:$media3_version"
 ```
 
-If you don't believe you need the full library, a list of individual library modules and extensions can be found [here](https://google.github.io/ExoPlayer/guide.html#adding-exoplayer-as-a-dependency).
+If you need DASH, HLS, or SmoothStreaming, also add the matching module — for example `media3-exoplayer-hls` or `media3-exoplayer-dash`. A full list of modules is in the [AndroidX Media README](https://github.com/androidx/media#libraries).
 
-### Creating the Player 
+### Creating the Player
 
-Google's implemented version of ExoPlayer is the `SimpleExoPlayer`, and can be created using `ExoPlayerFactory`.
+Media3 collapses the old `SimpleExoPlayer` and `ExoPlayer` types into a single `ExoPlayer` interface, created through a builder:
 
 ```java
+import androidx.media3.exoplayer.ExoPlayer;
+
 private void initializePlayer() {
-    SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(context);
+    ExoPlayer player = new ExoPlayer.Builder(context).build();
 }
 ```
 
-There are almost a dozen versions of `ExoPlayer.newSimpleInstance` in the [SimpleExoPlayer](https://google.github.io/ExoPlayer/doc/reference/com/google/android/exoplayer2/ExoPlayerFactory.html) class, with differerent parameters depending on what you need your ExoPlayer to have.
+`ExoPlayer.Builder` exposes setters for the parts you most commonly customize (track selector, load control, renderers factory, looper, etc.) — see the [`ExoPlayer.Builder` reference](https://developer.android.com/reference/androidx/media3/exoplayer/ExoPlayer.Builder).
 
-Once our player is ready, we can set it to our view.  It can either be defined as ExoPlayer's `PlayerView` widget, or as a `SurfaceView`, `TextureView`, `SurfaceHolder`, or `Surface`.
+Once the player is built, attach it to a view. Media3 ships `androidx.media3.ui.PlayerView`, which is the easiest option; you can also render directly into a `SurfaceView` or `TextureView`:
 
 ```java
-private void setPlayerView(View playerView, SimpleExoPlayer player) {
+import androidx.media3.ui.PlayerView;
+
+private void setPlayerView(View playerView, ExoPlayer player) {
     if (playerView instanceof PlayerView) {
-        playerView.setPlayer(player);
+        ((PlayerView) playerView).setPlayer(player);
     } else if (playerView instanceof SurfaceView) {
         player.setVideoSurfaceView((SurfaceView) playerView);
     } else if (playerView instanceof TextureView) {
         player.setVideoTextureView((TextureView) playerView);
-    } else if (playerView instanceof SurfaceHolder) {
-        player.setVideoSurfaceHolder((SurfaceHolder) playerView);
-    } else if (playerView instanceof Surface) {
-        player.setVideoSurface((Surface) playerView);
     }
 }
 
 private void initializePlayer() {
-    SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(context);
+    ExoPlayer player = new ExoPlayer.Builder(context).build();
     setPlayerView(playerView, player);
 }
 ```
 
-### Creating MediaSource and Preparing the Player
+If you already have a raw `SurfaceHolder` or `Surface` (for example from a custom rendering pipeline), `ExoPlayer` also exposes `setVideoSurfaceHolder(SurfaceHolder)` and `setVideoSurface(Surface)` to hand the output target in directly.
 
-Next we need to create a `MediaSource`, which defines the media to be played, then loads and reads said media.  `MediaSource` is constructed from a `MediaSourceFactory`, creating an ExoPlayer supported `MediaSource`.  The formats currently available are DASH, SmoothStreaming, HLS, and regular media files.
+### Loading Media and Preparing the Player
 
-In the following code example, based on the ExoPlayer [demo project](https://github.com/google/ExoPlayer/blob/release-v2/demos/main/src/main/java/com/google/android/exoplayer2/demo/PlayerActivity.java#L478), we extract format type from the URI, and create the matching `MediaSource`:
+In Media3, the simplest way to play a URI is to build a `MediaItem` and hand it to the player. The player's internal `DefaultMediaSourceFactory` infers the right source type (progressive, DASH, HLS, SmoothStreaming) from the URI extension or the `MediaItem.LocalConfiguration.mimeType` you set, so you no longer need to switch on `Util.inferContentType` yourself:
 
 ```java
+import androidx.media3.common.MediaItem;
+
+private void initializePlayer(Uri uri) {
+    ExoPlayer player = new ExoPlayer.Builder(context).build();
+    setPlayerView(playerView, player);
+
+    MediaItem mediaItem = MediaItem.fromUri(uri);
+    player.setMediaItem(mediaItem);
+    player.prepare();
+}
+```
+
+To play multiple items as a playlist, call `player.addMediaItem(mediaItem)` for each one before `prepare()` (or use `setMediaItems(list)`).
+
+If you need to customize the data source (for example to set a user-agent or attach an OkHttp client) or override the manifest parser for adaptive streams, you can still build a `MediaSource` explicitly and pass it via `setMediaSource(...)`. The factories live under `androidx.media3.exoplayer.{dash,hls,smoothstreaming}` and `androidx.media3.exoplayer.source` for progressive streams:
+
+```java
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.util.Util;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.dash.DashMediaSource;
+import androidx.media3.exoplayer.hls.HlsMediaSource;
+import androidx.media3.exoplayer.smoothstreaming.SsMediaSource;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.source.ProgressiveMediaSource;
+
 private MediaSource buildMediaSource(Uri uri) {
-    @ContentType int type = Util.inferContentType(uri);
-    DataSourceFactory dataSourceFactory = new DefaultDataSourceFactory(context,
-    Util.getUserAgent(context, "yourApplicationName"));
+    DataSource.Factory dataSourceFactory =
+            new DefaultHttpDataSource.Factory().setUserAgent("yourApplicationName");
+    MediaItem mediaItem = MediaItem.fromUri(uri);
+    @C.ContentType int type = Util.inferContentType(uri);
     switch (type) {
-      case C.TYPE_DASH:
-        return new DashMediaSource.Factory(dataSourceFactory)
-            .setManifestParser(
-                new FilteringManifestParser<>(new DashManifestParser(), getOfflineStreamKeys(uri)))
-            .createMediaSource(uri);
-      case C.TYPE_SS:
-        return new SsMediaSource.Factory(dataSourceFactory)
-            .setManifestParser(
-                new FilteringManifestParser<>(new SsManifestParser(), getOfflineStreamKeys(uri)))
-            .createMediaSource(uri);
-      case C.TYPE_HLS:
-        return new HlsMediaSource.Factory(dataSourceFactory)
-            .setPlaylistParserFactory(
-                new DefaultHlsPlaylistParserFactory(getOfflineStreamKeys(uri)))
-            .createMediaSource(uri);
-      case C.TYPE_OTHER:
-        return new ExtractorMediaSource.Factory(dataSourceFactory).createMediaSource(uri);
-      default: {
-        throw new IllegalStateException("Unsupported type: " + type);
-      }
+        case C.CONTENT_TYPE_DASH:
+            return new DashMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem);
+        case C.CONTENT_TYPE_SS:
+            return new SsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem);
+        case C.CONTENT_TYPE_HLS:
+            return new HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem);
+        case C.CONTENT_TYPE_OTHER:
+            return new ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem);
+        default:
+            throw new IllegalStateException("Unsupported type: " + type);
     }
-  }
- 
-```
-
-Once the `MediaSource` is created, we can call `ExoPlayer.prepare(mediaSource)`.
-
-```java
- private void initializePlayer() {
-    SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(context);
-    setPlayerView(playerView, player);
-    MediaSource mediaSource = buildMediaSource(uri);
-    player.prepare(mediaSource);
 }
 ```
- 
-### Controlling the player
 
-The key functions for play, pause, and seek, are `setPlayWhenReady(true)`, `setPlayWhenReady(false)`, and `seekTo(positionInMS)` respectively.  
- 
-When the instance of the app or activity finishes, we also need to release the player with `player.release()`.  Failing to do so will cause the player to continue running in the background and not  video decoders for use by other applications.  Don't forget to release when you're done!
+Note three changes from the legacy ExoPlayer 2.x API:
+
+* The progressive (non-adaptive) source is `ProgressiveMediaSource`, not the removed `ExtractorMediaSource`.
+* `Util.inferContentType` constants are `C.CONTENT_TYPE_*` (the older `C.TYPE_*` names were removed in Media3).
+* `createMediaSource(...)` now takes a `MediaItem`, not a `Uri`.
+
+### Controlling the Player
+
+`ExoPlayer` exposes the playback controls you would expect — `play()`, `pause()`, and `seekTo(positionMs)`:
 
 ```java
- private voide playPlayer() {
-     if (player != null) {
-         player.setPlayWhenReady(true);
-     }
- }
- 
- private voide pausePlayer() {
-     if (player != null) {
-         player.setPlayWhenReady(false);
-     }
- }
- 
- private void seekTo(long positionInMS) {
-     if (player != null) {
-         player.seekTo(positionInMS);
-     }
- }
- 
- private void releasePlayer() {
-     if (player != null) {
-         player.release();
-     }
- }
+private void playPlayer() {
+    if (player != null) {
+        player.play();
+    }
+}
+
+private void pausePlayer() {
+    if (player != null) {
+        player.pause();
+    }
+}
+
+private void seekTo(long positionMs) {
+    if (player != null) {
+        player.seekTo(positionMs);
+    }
+}
+
+private void releasePlayer() {
+    if (player != null) {
+        player.release();
+        player = null;
+    }
+}
 ```
- 
+
+When the activity or fragment finishes, call `player.release()` to free the underlying video decoders and any audio focus the player has acquired. Skipping this leaves the player holding native resources that other apps may need.
+
 ### Additional and Advanced Topics
 
-A more detailed look at the ExoPlayer documentation, including using listeners, DRM, tracking, and modified MediaSources can be found [here](https://google.github.io/ExoPlayer/guide.html#mediasource).  For full code of the ExoPlayer sample project, see [here](https://github.com/google/ExoPlayer/tree/release-v2/demos/main).
- 
-## TubiPlayer: ExoPlayer Made Easy!
+The official ExoPlayer documentation covers listeners, DRM, background playback with `MediaSessionService`, track selection, downloads, and more — see the [Media3 developer guide](https://developer.android.com/media/media3) and the [Media3 demos](https://github.com/androidx/media/tree/release/demos). If you are porting an older app, follow the [AndroidX Media3 migration guide](https://developer.android.com/media/media3/exoplayer/migration-guide) — it lists the package-by-package mapping from `com.google.android.exoplayer2.*` to `androidx.media3.*`.
 
-The above is just the high level look at implementing an ExoPlayer in an android app.  There are additional steps still required.  If you're interested, the linked [documentation](https://google.github.io/ExoPlayer/guide.html) and [demo project](https://github.com/google/ExoPlayer/tree/release-v2/demos/main) show the full requirements for a fully functioning ExoPlayer.
- 
- But what if you just want to add a player with a few lines of code, and be good to go?  Enter [TubiPlayer](https://github.com/Tubitv/TubiPlayer)!
- 
-The [Tubi TV](https://play.google.com/store/apps/details?id=com.tubitv) open source player, built for their streaming needs, has already gone through the leg work to set up and initialize the ExoPlayer, through it's `TubiExoPlayer` custom view.
- Currently, you need to add the project as its own module.  A bintray extension is coming soon.  
- 
-### Run Fullscreen ExoPlayer Activity
+## A Note on TubiPlayer
 
-If all you need is to run ExoPlayer in fullscreen, call the `DoubleViewTubiPlayerActivity`, passing in the video url, and other optional fields such as video name, artwork, and subtitles.  Pass them into an intent to `DoubleViewTubiPlayerActivity`, using a `MediaModel` extra mapped to `TubiPlayerActivity.TUBI_MEDIA_KEY`, and that's it!
+Older versions of this guide pointed readers at the [TubiPlayer](https://github.com/Tubitv/TubiPlayer) wrapper around ExoPlayer. The latest commit on its [`master` branch](https://github.com/Tubitv/TubiPlayer/commits/master) is from December 2018 and its last release tag (`release-v3.0`) was cut in July 2018; it targets ExoPlayer 2.x and is not compatible with Media3. For new development we recommend depending on `androidx.media3:media3-exoplayer` directly and using `PlayerView` from `media3-ui` for the default playback UI — the surface area is small enough that a third-party wrapper is no longer warranted.
 
-```java
-String subs = "http://put_your_own_subtitle.srt";
-String artwork = "http://www.put_your_own_art_work.png";
-String name = "Example Video Name";
-String video_url = "http://put_your_own_video_url.mp4";
-Intent intent = new Intent(SelectionActivity.this, 
-                                DoubleViewTubiPlayerActivity.class);
-intent.putExtra(TubiPlayerActivity.TUBI_MEDIA_KEY,
-                    MediaModel.video(name, video_url, artwork, null));
-startActivity(intent);
-```
-
-### Customize the TubiPlayer Experience
- 
- What if you need an ExoPlayer that's not fullscreen?  Then simply create a xml view that includes the `TubiExoPlayer` widget, design the layout as desired, and create an activity that extends from `DoubleViewTubiPlayerActivity`.  Override the `initLayout` function and set the `mTubiPlayerView` to the xml's `TubiExoPlayer`, and it will be fully functional:
-
-```java
- @Override
- protected void initPlayer() {
-     super.initPlayer();
-     mTubiPlayerView = findViewById(R.id.TUBI_PLAYER);
- }
-```
-
-Also, don't forget to pass in the same `MediaModel` extra mapped to `TubiPlayerActivity.TUBI_MEDIA_KEY` for the new activity.  After that, you should be good to go with having ExoPlayer running in your app.
- 
- If you wish to change any of the player business logic, look through the `PlayerModuleDefault` class.  This is where nearly every business related dependency is managed, and where you can override the dependencies with your own logic.
- 
-### Ad Support
-
-TubiPlayer also offers the use of pre-roll and middle-row video ads.  To read up on this additional feature, see [here](https://github.com/Tubitv/TubiPlayer/blob/master/README.md).
- 
 ## References
 
-*  https://developer.android.com/guide/topics/media/exoplayer
-*  https://google.github.io/ExoPlayer/
-*  https://github.com/google/ExoPlayer/tree/release-v2/demos/main
-*  https://github.com/Tubitv/TubiPlayer
-*  https://code.tubitv.com/how-exoplayer-reads-hls-files-fcd82b1c8c6b
- 
- 
- 
- 
+* <https://developer.android.com/media/media3>
+* <https://developer.android.com/media/media3/exoplayer/migration-guide>
+* <https://developer.android.com/jetpack/androidx/releases/media3>
+* <https://github.com/androidx/media>
+* <https://github.com/androidx/media/tree/release/demos>
