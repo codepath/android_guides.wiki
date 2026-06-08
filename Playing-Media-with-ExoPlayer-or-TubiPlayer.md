@@ -189,7 +189,7 @@ The official ExoPlayer documentation covers listeners, DRM, background playback 
 
 ## A Note on TubiPlayer
 
-Older versions of this guide pointed readers at the [TubiPlayer](https://github.com/Tubitv/TubiPlayer) wrapper around ExoPlayer. That project has not received a code push since [July 2019](https://github.com/Tubitv/TubiPlayer/commits/master) and its last release tag (`release-v3.0`) was cut in July 2018; it targets ExoPlayer 2.x and is not compatible with Media3. For new development we recommend depending on `androidx.media3:media3-exoplayer` directly and using `PlayerView` from `media3-ui` for the default playback UI — the surface area is small enough that a third-party wrapper is no longer warranted.
+Older versions of this guide pointed readers at the [TubiPlayer](https://github.com/Tubitv/TubiPlayer) wrapper around ExoPlayer. The latest commit on its [`master` branch](https://github.com/Tubitv/TubiPlayer/commits/master) is from December 2018 and its last release tag (`release-v3.0`) was cut in July 2018; it targets ExoPlayer 2.x and is not compatible with Media3. For new development we recommend depending on `androidx.media3:media3-exoplayer` directly and using `PlayerView` from `media3-ui` for the default playback UI — the surface area is small enough that a third-party wrapper is no longer warranted.
 
 ## References
 
