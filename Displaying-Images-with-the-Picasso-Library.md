@@ -27,7 +27,7 @@ dependencies {
 }
 ```
 
-### Loading an Image from Url
+### Loading an Image from URL
 
 We can then load a remote image into any `ImageView` with:
 
