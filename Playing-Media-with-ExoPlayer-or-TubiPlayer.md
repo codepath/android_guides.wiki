@@ -68,7 +68,7 @@ private void initializePlayer() {
 
 `ExoPlayer.Builder` exposes setters for the parts you most commonly customize (track selector, load control, renderers factory, looper, etc.) — see the [`ExoPlayer.Builder` reference](https://developer.android.com/reference/androidx/media3/exoplayer/ExoPlayer.Builder).
 
-Once the player is built, attach it to a view. Media3 ships `androidx.media3.ui.PlayerView`, which is the easiest option; you can also attach the player to a `SurfaceView`, `TextureView`, `SurfaceHolder`, or `Surface` directly:
+Once the player is built, attach it to a view. Media3 ships `androidx.media3.ui.PlayerView`, which is the easiest option; you can also render directly into a `SurfaceView` or `TextureView`:
 
 ```java
 import androidx.media3.ui.PlayerView;
@@ -88,6 +88,8 @@ private void initializePlayer() {
     setPlayerView(playerView, player);
 }
 ```
+
+If you already have a raw `SurfaceHolder` or `Surface` (for example from a custom rendering pipeline), `ExoPlayer` also exposes `setVideoSurfaceHolder(SurfaceHolder)` and `setVideoSurface(Surface)` to hand the output target in directly.
 
 ### Loading Media and Preparing the Player
 
@@ -111,15 +113,16 @@ To play multiple items as a playlist, call `player.addMediaItem(mediaItem)` for 
 If you need to customize the data source (for example to set a user-agent or attach an OkHttp client) or override the manifest parser for adaptive streams, you can still build a `MediaSource` explicitly and pass it via `setMediaSource(...)`. The factories live under `androidx.media3.exoplayer.{dash,hls,smoothstreaming}` and `androidx.media3.exoplayer.source` for progressive streams:
 
 ```java
-import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.util.Util;
 import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.dash.DashMediaSource;
 import androidx.media3.exoplayer.hls.HlsMediaSource;
 import androidx.media3.exoplayer.smoothstreaming.SsMediaSource;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.source.ProgressiveMediaSource;
-import androidx.media3.common.C;
-import androidx.media3.common.util.Util;
 
 private MediaSource buildMediaSource(Uri uri) {
     DataSource.Factory dataSourceFactory =
