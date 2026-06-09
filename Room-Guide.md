@@ -1,6 +1,8 @@
 ## Overview
 
-Room is Google's new persistence library designed to make it easier to build offline apps.  It tries to expose APIs that can leverage the full power of SQL while still providing an abstraction layer for managing the data as Java objects.  It also works well seamlessly with Google's [Architecture Components library](https://developer.android.com/topic/libraries/architecture/) for building robust high-quality production apps and can also be used along with the [[Paging Library|Paging Library Guide]] for handling large data sets.
+Room is Google's persistence library designed to make it easier to build offline apps.  It tries to expose APIs that can leverage the full power of SQL while still providing an abstraction layer for managing the data as Java objects.  It also works well seamlessly with Google's [Architecture Components library](https://developer.android.com/topic/libraries/architecture/) for building robust high-quality production apps and can also be used along with the [[Paging Library|Paging Library Guide]] for handling large data sets.
+
+> **Note on Room versions and languages.** This guide covers **Room 2.x** with Java entities and the `annotationProcessor` Gradle pipeline. The latest Room 2.x stable is **`2.8.4`** ([released 2025-11-19](https://developer.android.com/jetpack/androidx/releases/room)) and the 2.x line is now in maintenance mode (bug-fix patches only). A separate **Room 3.0** major version [shipped its first alpha on 2026-03-13](https://android-developers.googleblog.com/2026/03/room-30-modernizing-room.html) under new coordinates `androidx.room3:room3-runtime`; Room 3.0 generates **Kotlin only**, requires **[KSP](https://developer.android.com/jetpack/androidx/releases/room3)** (no KAPT or Java annotation processing), is coroutines-first, and adds Kotlin Multiplatform support including iOS, JVM desktop, JavaScript, and WebAssembly. For brand-new Kotlin/KMP projects, follow the [Room 3.0 release notes](https://developer.android.com/jetpack/androidx/releases/room3) rather than this page. If you stay on Room 2.x with Kotlin sources, swap `annotationProcessor` for `ksp` (see the Gradle section below).
 
 ## Setup
 
@@ -33,6 +35,8 @@ dependencies {
 }
 ```
 
+If any of the entities or DAOs are written in Kotlin, use [KSP](https://developer.android.com/jetpack/androidx/releases/room) instead of `annotationProcessor` — KSP runs Room's processor directly on the Kotlin compiler frontend rather than going through KAPT, and the Room release notes flag it as the recommended path for Kotlin sources. Apply the KSP plugin (`id "com.google.devtools.ksp" version "<ksp-version>"`) at the top of `app/build.gradle` and replace the compiler line above with `ksp "androidx.room:room-compiler:$roomVersion"`. The runtime artifact is unchanged.
+
 ### Define schema locations
 
 When compiling the code, the schemas for the table will be stored in a `schemas/` directory assuming this statement has been included your `app/build.gradle` file.  These schemas should be checked into your code base.
@@ -49,6 +53,18 @@ android {
         }
     }
 
+}
+```
+
+The `annotationProcessorOptions` form above works for Java/`annotationProcessor` projects. For Kotlin/KSP projects (or any new project on Room 2.7+), the [Room Gradle plugin](https://developer.android.com/jetpack/androidx/releases/room) replaces it with a dedicated DSL block — it makes schemas a reproducible, cacheable Gradle input/output:
+
+```gradle
+plugins {
+    id "androidx.room" version "$roomVersion"
+}
+
+room {
+    schemaDirectory "$projectDir/schemas"
 }
 ```
 
