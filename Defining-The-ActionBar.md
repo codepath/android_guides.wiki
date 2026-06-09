@@ -58,9 +58,9 @@ getSupportActionBar().setLogo(R.mipmap.ic_launcher);
 getSupportActionBar().setDisplayUseLogoEnabled(true);
 ```
 ```kotlin
-supportActionBar.setDisplayShowHomeEnabled(true);
-supportActionBar.setLogo(R.mipmap.ic_launcher);
-supportActionBar.setDisplayUseLogoEnabled(true);
+supportActionBar?.setDisplayShowHomeEnabled(true)
+supportActionBar?.setLogo(R.mipmap.ic_launcher)
+supportActionBar?.setDisplayUseLogoEnabled(true)
 ```
 
 The above code results in:
