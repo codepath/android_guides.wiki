@@ -159,7 +159,7 @@ Traditionally, the `EditText` hides the `hint` message (explained above) after t
 
 <img src="https://i.imgur.com/UM7NmiK.gif" alt="floating" width="400" />
 
-The [[design support library|Design-Support-Library]] (now folded into the [`com.google.android.material`](https://developer.android.com/jetpack/androidx/releases/material) artifact) introduced `TextInputLayout` in 22.2.0 at Google I/O 2015. It works on any device the library supports (currently API 14+), so you do not need to target a recent Android release to use it. To set up a floating label that also displays hints and error messages, first wrap the `EditText` in a `TextInputLayout`:
+The [[design support library|Design-Support-Library]] (now folded into the [`com.google.android.material`](https://developer.android.com/jetpack/androidx/releases/material) artifact) introduced `TextInputLayout` in 22.2.0 at Google I/O 2015. It is available on any device the library supports — the current Material Components for Android 1.14.0 release [requires `minSdkVersion 23`](https://github.com/material-components/material-components-android/releases/tag/1.14.0), but you do not need to target a recent compile SDK to adopt it. To set up a floating label that also displays hints and error messages, first wrap the `EditText` in a `TextInputLayout`:
 
 ```xml
 <com.google.android.material.textfield.TextInputLayout
