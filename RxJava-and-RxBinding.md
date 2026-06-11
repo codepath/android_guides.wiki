@@ -1,5 +1,7 @@
 ## Overview
 
+> **⚠️ This guide is written against RxJava 1 and RxBinding 0.4.0, both of which are end-of-life.** RxJava 1.x [reached end-of-life on March 31, 2018, and 2.x on February 28, 2021](https://github.com/ReactiveX/RxJava#version-1x); the current line is RxJava 3 with [RxBinding 4](https://github.com/JakeWharton/RxBinding) (`com.jakewharton.rxbinding4:rxbinding`, which targets RxJava 3). For new Android code, Google's recommended way to handle streams of UI events is [Kotlin coroutines and `Flow`](https://developer.android.com/kotlin/flow) (for example, `callbackFlow` for wrapping listener APIs). The examples below are kept for legacy reference.
+
 One of the benefits of using [[RxJava|RxJava]] is the ability to compose asynchronous events in a more straightforward way.  Complex UI interactions in Android can also be greatly simplified too, especially when there are multiple UI events that can trigger.  To describe the interaction pattern with standard Android code, you would usually need to use a combination of both `listeners`, `Handlers` and `AsyncTask` (see [this ebook](http://www.oreilly.com/programming/free/files/rxjava-for-android-app-development.pdf) for an example).  With `RxJava` and `RxBinding`, this logic can be greatly simplified and you can describe the interaction patterns between multiple UI components.
 
 ## Setup
