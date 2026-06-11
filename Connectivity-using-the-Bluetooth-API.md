@@ -48,18 +48,38 @@ if (bluetoothAdapter == null) {
     // Device doesn't support Bluetooth
 }
 ```
-2. Enable Bluetooth. Prefer the [Activity Result API](https://developer.android.com/training/basics/intents/result) over the deprecated `startActivityForResult(...)`/`onActivityResult(...)` pair.
-```java
-if (!bluetoothAdapter.isEnabled()) {
-    Intent enableBtIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
-    startActivityForResult(enableBtIntent, REQUEST_ENABLE_BT);
-}
-```
-A dialog appears requesting user permission to enable Bluetooth. If the user responds "Yes", the system begins to enable Bluetooth, and focus returns to your application once the process completes (or fails).
+2. Enable Bluetooth. Use the [Activity Result API](https://developer.android.com/training/basics/intents/result) (`ActivityResultLauncher` + `registerForActivityResult(...)`) — `startActivityForResult(...)` / `onActivityResult(...)` are deprecated.
 
-The `REQUEST_ENABLE_BT` constant passed to `startActivityForResult()` is a locally defined integer that must be greater than 0. The system passes this constant back to you in your `onActivityResult()` implementation as the `requestCode` parameter.
+   Declare the launcher as a field on your `AppCompatActivity` (or `Fragment`) and register it before the activity reaches the `CREATED` state. Field initialization or `onCreate()` are both fine; do not call `registerForActivityResult(...)` from a click handler or other lifecycle-late hook.
 
-If enabling Bluetooth succeeds, your activity receives `RESULT_OK` in the `onActivityResult()` callback. If Bluetooth was not enabled due to an error (or the user responded "No") then the result code is `RESULT_CANCELED`.
+   ```java
+   // androidx.activity.result.ActivityResultLauncher
+   // androidx.activity.result.contract.ActivityResultContracts
+   // android.app.Activity
+   private final ActivityResultLauncher<Intent> enableBtLauncher = registerForActivityResult(
+           new ActivityResultContracts.StartActivityForResult(),
+           result -> {
+               if (result.getResultCode() == Activity.RESULT_OK) {
+                   // Bluetooth was turned on. Continue with discovery, pairing, etc.
+               } else {
+                   // result.getResultCode() == Activity.RESULT_CANCELED means the user
+                   // declined, or Bluetooth could not be enabled.
+               }
+           });
+   ```
+
+   At the call site — typically a button handler or another lifecycle method that runs after the activity is created — kick off the system prompt with `launch(...)`:
+
+   ```java
+   if (bluetoothAdapter != null && !bluetoothAdapter.isEnabled()) {
+       Intent enableBtIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
+       enableBtLauncher.launch(enableBtIntent);
+   }
+   ```
+
+   A system dialog asks the user for permission to enable Bluetooth. When the user dismisses it (either by accepting or declining), the launcher's callback fires with an [`ActivityResult`](https://developer.android.com/reference/androidx/activity/result/ActivityResult): `RESULT_OK` if Bluetooth is now on, `RESULT_CANCELED` otherwise.
+
+   On Android 12 (API level 31) and higher, you must hold the runtime [`BLUETOOTH_CONNECT`](https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_CONNECT) permission before launching `ACTION_REQUEST_ENABLE` — request it with a `RequestPermission` launcher first, then call `enableBtLauncher.launch(...)` from that permission callback.
 
 ## Libraries
 
