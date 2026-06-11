@@ -1,13 +1,13 @@
 ## Overview
 
-[Floating action buttons](http://www.google.com/design/spec/components/buttons.html#buttons-floating-action-button) (or **FAB**) are: “A special case of promoted actions. They are distinguished by a circled icon floating above the UI and have special motion behaviors, related to morphing, launching, and its transferring anchor point.” 
+[Floating action buttons](https://m3.material.io/components/floating-action-button/overview) (or **FAB**) are: “A special case of promoted actions. They are distinguished by a circled icon floating above the UI and have special motion behaviors, related to morphing, launching, and its transferring anchor point.” 
 
 For example, if we are using an email app and we are listing the inbox folder, the promoted action might be composing a new message.
 
 <img src="https://i.imgur.com/BE7c4xy.gif" height="350" alt="FAB1" />&nbsp;
 <img src="https://i.imgur.com/qij0f3K.gif" height="350" alt="FAB2" />
 
-The floating action button represents **the primary action** within a particular screen. More info and use cases of the FAB button from Google’s official [design specs can be found here](http://www.google.com/design/spec/components/buttons.html#buttons-floating-action-button).
+The floating action button represents **the primary action** within a particular screen. More info and use cases of the FAB button from Google’s official [design specs can be found here](https://m3.material.io/components/floating-action-button/overview).
 
 ## Usage
 
@@ -76,8 +76,6 @@ The button should be placed in the bottom right corner of the screen. The recomm
 
 The actual drawable size should be **24dp** according to the Google design specs.  
 
-<a href="http://www.google.com/design/spec/components/buttons.html#buttons-floating-action-button"><img src="http://material-design.storage.googleapis.com/publish/v_2/material_ext_publish/0Bx4BSt6jniD7UGxlcmdDZFRZYU0/patterns_actions_fab3.png" width="300"></a>
-
 ### Animating the Floating Action Button
 
 When a user scrolls down a page, the floating action button should disappear. Once the page scrolls to the top, it should reappear.   
@@ -88,7 +86,7 @@ To animate this part, you will need to take advantage of [CoordinatorLayout](htt
 
 #### Converting from ListView to RecyclerView
 
-Currently, you need to convert your ListViews to use [RecyclerView](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView). RecyclerView is the successor to ListView as described in [[this section|Using-the-RecyclerView#compared-to-listview]].  There is no support built-in for CoordinatorLayout to work with ListView according to [this Google post](https://plus.google.com/101784949561498190574/posts/KPbsTY4NANx). You can review 
+Currently, you need to convert your ListViews to use [RecyclerView](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView). RecyclerView is the successor to ListView as described in [[this section|Using-the-RecyclerView#compared-to-listview]].  There is no support built-in for CoordinatorLayout to work with ListView. You can review 
 this [[guide|Using-the-RecyclerView]] to help make the transition.
 
 ```xml
@@ -109,7 +107,7 @@ You must AndroidX version of RecyclerView. Other versions (such as Support Libra
 
 Next, you must implement a [CoordinatorLayout Behavior](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior.html) for the Floating Action Button. This class will be used to define how the button should respond to other views contained within the same CoordinatorLayout.  
 
-Create a file called `ScrollAwareFABBehavior.java` that extends from [FloatingActionButton.Behavior](https://developer.android.com/reference/com/google/android/material/floatingactionbutton/FloatingActionButton.Behavior).  Currently, the default behavior is used for the Floating Action Button to make room for the Snackbar as shown in [this video](http://material-design.storage.googleapis.com/publish/material_v_3/material_ext_publish/0B6Okdz75tqQsLWFucDNlYWEyeW8/components_snackbar_usage_fabdo_002.webm). We want to extend this behavior to signal that we wish to handle scroll events in the vertical direction:
+Create a file called `ScrollAwareFABBehavior.java` that extends from [FloatingActionButton.Behavior](https://developer.android.com/reference/com/google/android/material/floatingactionbutton/FloatingActionButton.Behavior).  Currently, the default behavior is used for the Floating Action Button to make room for the Snackbar. We want to extend this behavior to signal that we wish to handle scroll events in the vertical direction:
 
 ```java
 public class ScrollAwareFABBehavior extends FloatingActionButton.Behavior {
@@ -249,7 +247,7 @@ By default, the floating action button takes the color accent used for your them
 
 ## References
 
-* <http://www.google.com/design/spec/components/buttons.html#buttons-floating-action-button>
+* <https://m3.material.io/components/floating-action-button/overview>
 * <http://www.bignerdranch.com/blog/floating-action-buttons-in-android-l/>
 * <http://prolificinteractive.com/blog/2014/07/24/android-floating-action-button-aka-fab/>
 * <http://www.survivingwithandroid.com/2014/09/android-floating-action-button.html>
