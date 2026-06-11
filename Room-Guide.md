@@ -405,15 +405,7 @@ public class DateConverter {
 ```
 > Question: Is it possible to do joins with Room?
 
-You must define the queries directly as Data Access Objects (DAO).  The return type defined in these interfaces must match the data returned.  See the example above in the [[querying rows|Room-Guide#querying-rows]] section.
-
-There are a few key aspects of Room to note that differ slightly from traditional object relational mapping (ORM) frameworks:
-
-* Usually, ORM frameworks expose a limited subset of queries.  Tables are declared as Java objects, and the relations between these tables dictate the types of queries that can be performed.  In Room, SQL inserts, updates, deletes, and complex joins are declared as **Data Access Objects (DAO)**.  The data returned from these queries simply are mapped to a Java object that will hold this information in memory.  In this way, no assumptions are made about how the data can be accessed.  The table definitions are separate from the actual queries performed.
-
-* ORMs typically handle one-to-one and one-to-many relationships by determining the relationship between tables and expose an interface or a set of APIs that perform the SQL queries behind the scenes.  Because of the [performance implications](https://youtu.be/MfHsPGQ6bgE?t=27m37s), Room requires handling these relationships explicitly.   The query needs to be defined as DAO objects, and the data returned will need to be mapped to Java objects.
-
-* One additional change is that Room doesn't require defining your SQL tables as a single Java object.  It allows you to maintain encapsulation between objects by allowing other Java objects to be included as part of a single table.  
+You must define the queries directly as Data Access Objects (DAO).  The return type defined in these interfaces must match the data returned.  See the example above in the [[querying rows|Room-Guide#querying-rows]] section.  For more background on how Room differs from traditional ORM frameworks, see the [[Basic CRUD operations|Room-Guide#basic-crud-operations]] section earlier in this guide.
 
 ## References
 
