@@ -133,6 +133,8 @@ public class NewActivity extends Activity {
 
 Now we can access the parcelable data from within the launched activity!
 
+> **Note:** the single-argument `getParcelableExtra(String)` shown above (along with `Parcel.readParcelable(ClassLoader)`) [was deprecated in API level 33](https://developer.android.com/reference/android/content/Intent#getParcelableExtra(java.lang.String)) in favor of the type-safer `getParcelableExtra(String, Class)` overload — e.g. `getIntent().getParcelableExtra("myDataKey", MyParcelable.class)`. If your app also runs on devices below API 33, use [`IntentCompat.getParcelableExtra(...)`](https://developer.android.com/reference/androidx/core/content/IntentCompat) from AndroidX `core`, which calls the right variant on every API level.
+
 ### Passing Data Result Back to Parent Activity
 
 If a launched activity is [[returning a data result back to the parent activity|Using-Intents-to-Create-Flows#returning-data-result-to-parent-activity]], the `onActivityResult()` method in the parent activity is invoked:
