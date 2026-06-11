@@ -151,13 +151,15 @@ class MainActivity : Activity() {
 
 #### Displaying a ProgressDialog in a WebView
 
+> **Note:** `ProgressDialog` has been [deprecated since API level 26](https://developer.android.com/reference/android/app/ProgressDialog) — the official recommendation is to embed a progress indicator such as [`ProgressBar`](https://developer.android.com/reference/android/widget/ProgressBar) in your layout instead of blocking the user with a modal dialog. The snippets below are kept for legacy code.
+
 Create your `ProgressDialog` in the `setWebViewClient` method
 
 You can dismiss the dialog in `onPageFinished` method or in `onPageCommitVisible`. Setting `dismiss` in the latter is convenient since your user won't have to wait for the whole page to load to proceed.
 
 ```java
 webView.setWebViewClient(new WebViewClient() {
-            ProgressDialog progressDialog = new ProgressDialog(Context);
+            ProgressDialog progressDialog = new ProgressDialog(webView.getContext());
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
@@ -181,7 +183,7 @@ webView.setWebViewClient(new WebViewClient() {
 
 ```kotlin
 webView.setWebViewClient(object : WebViewClient() {
-            val progressDialog: ProgressDialog? = ProgressDialog(Context)
+            val progressDialog = ProgressDialog(webView.context)
             override fun onPageStarted(
                 view: WebView,
                 url: String,
@@ -199,9 +201,7 @@ webView.setWebViewClient(object : WebViewClient() {
                 url: String
             ) {
                 super.onPageCommitVisible(view, url)
-                if (progressDialog != null) {
-                    progressDialog.dismiss()
-                }
+                progressDialog.dismiss()
             }
         })
 ```
