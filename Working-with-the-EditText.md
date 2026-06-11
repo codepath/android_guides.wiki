@@ -246,16 +246,16 @@ The `TextInputLayout` simply needs to define `app:counterEnabled` and `app:Count
 
 <img src="https://imgur.com/33oQgLr.png"/>
 
-If you use an `EditText` with an input password type, you can also enable an icon that can show or hide the entire text using the `passwordToggleEnabled` attribute.    You can also change the default eye icon with  `passwordToggleDrawable` attribute or the color hint using the `passwordToggleTint` attribute.  See the `TextInputLayout` [attributes](https://developer.android.com/reference/com/google/android/material/textfield/TextInputLayout.html#textinputlayout_passwordtoggletintmode) for more details.
+If you use an `EditText` with an input password type, you can also enable an icon that can show or hide the entire text by setting `app:endIconMode="password_toggle"` on the surrounding `TextInputLayout`. You can change the default eye icon with `app:endIconDrawable` or recolor it with `app:endIconTint`. The older `app:passwordToggleEnabled` / `app:passwordToggleDrawable` / `app:passwordToggleTint` attributes still compile but are deprecated in favor of the unified end-icon API; see the [Material Components TextField docs](https://github.com/material-components/material-components-android/blob/master/docs/components/TextField.md) and the [`TextInputLayout` reference](https://developer.android.com/reference/com/google/android/material/textfield/TextInputLayout) for more details.
 
 ```xml
 <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/username_text_input_layout"
-        app:passwordToggleEnabled="true"
+        app:endIconMode="password_toggle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <EditText
+        <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etUsername"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
