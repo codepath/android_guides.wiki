@@ -1,3 +1,5 @@
+> **⚠️ Outdated page:** this walkthrough was written for IntelliJ IDEA 2016.3.3 and pins tool versions from that era (JDK `1.8.0_102`, Android API 25, Gradle 3.1). The specific versions and menu paths no longer match current releases. For setting up IntelliJ IDEA today, start from [[Setting up IntelliJ IDEA]] and use the versions those instructions reference; this page is kept for historical reference only.
+
 IntelliJ does not download the Android SDK as plug and play type installation, similar to Android Studio. It uses the system provided Android SDK. You have to download the SDK JAR files to its libraries which allow IntelliJ to set-up the Android SDK files in the same fashion that the Android Studio utilizes them. After this initial set up, IntelliJ provides all of the features of the Android Studio including the SDK manager and AVD manager as well as features not available in Studio.
 
 After the initial configuration, you will be able to manage all of your repositories, extras, SDK files through the SDK manager as you would with the Android Studio. 

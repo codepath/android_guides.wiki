@@ -1,5 +1,7 @@
 Let's take a look at the most common implicit intents such as making a phone call, launching a web address, sending an email, etc.
 
+> **Note (Android 11+ package visibility):** if your app targets Android 11 (API level 30) or higher, the system [filters which other apps your app can see](https://developer.android.com/training/package-visibility) by default. The `resolveActivity()` checks shown throughout this page can therefore return `null` even when a matching app is installed, unless your manifest declares a [`<queries>` element](https://developer.android.com/guide/topics/manifest/queries-element) listing the intents you send (some intents, such as ones handled by the system, are visible automatically). If one of these checks unexpectedly fails on Android 11+, add the corresponding intent to your `<queries>` declaration.
+
 ## Phone Call
 
 Permissions:

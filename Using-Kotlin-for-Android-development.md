@@ -151,7 +151,7 @@ android {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    testImplementation 'junit:junit:4.12'
+    testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
 }
@@ -178,7 +178,7 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
-Starting from Kotlin version `1.0.2`, action to create new activity in Kotlin has been added. To create new Android Kotlin activity, Go to `File` -> `New`->`Kotlin Activity`.
+Android Studio now treats Kotlin as the default language: since Google I/O 2019, Android development has been officially [Kotlin-first](https://developer.android.com/kotlin/first), and new projects and activity templates generate Kotlin code unless you explicitly choose Java. There is no longer a separate "Kotlin Activity" template — use the regular `File` -> `New` -> `Activity` templates.
 
 ## Attribution
 

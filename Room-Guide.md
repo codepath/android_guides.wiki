@@ -2,7 +2,7 @@
 
 Room is Google's persistence library designed to make it easier to build offline apps.  It tries to expose APIs that can leverage the full power of SQL while still providing an abstraction layer for managing the data as Java objects.  It also works well seamlessly with Google's [Architecture Components library](https://developer.android.com/topic/libraries/architecture/) for building robust high-quality production apps and can also be used along with the [[Paging Library|Paging Library Guide]] for handling large data sets.
 
-> **Note on Room versions and languages.** This guide covers **Room 2.x** with Java entities and the `annotationProcessor` Gradle pipeline. The latest Room 2.x stable is **`2.8.4`** ([released 2025-11-19](https://developer.android.com/jetpack/androidx/releases/room)) and the 2.x line is now in maintenance mode (bug-fix patches only). A separate **Room 3.0** major version [shipped its first alpha on 2026-03-13](https://android-developers.googleblog.com/2026/03/room-30-modernizing-room.html) under new coordinates `androidx.room3:room3-runtime`; Room 3.0 generates **Kotlin only**, requires **[KSP](https://developer.android.com/jetpack/androidx/releases/room3)** (no KAPT or Java annotation processing), is coroutines-first, and adds Kotlin Multiplatform support including iOS, JVM desktop, JavaScript, and WebAssembly. For brand-new Kotlin/KMP projects, follow the [Room 3.0 release notes](https://developer.android.com/jetpack/androidx/releases/room3) rather than this page. If you stay on Room 2.x with Kotlin sources, swap `annotationProcessor` for `ksp` (see the Gradle section below).
+> **Note on Room versions and languages.** This guide covers **Room 2.x** with Java entities and the `annotationProcessor` Gradle pipeline. The latest Room 2.x stable is **`2.8.4`** ([released 2025-11-19](https://developer.android.com/jetpack/androidx/releases/room)) and the 2.x line is now in maintenance mode (bug-fix patches only). A separate **Room 3.0** major version [shipped its first alpha on 2026-03-11](https://android-developers.googleblog.com/2026/03/room-30-modernizing-room.html) under new coordinates `androidx.room3:room3-runtime`; Room 3.0 generates **Kotlin only**, requires **[KSP](https://developer.android.com/jetpack/androidx/releases/room3)** (no KAPT or Java annotation processing), is coroutines-first, and adds Kotlin Multiplatform support including iOS, JVM desktop, JavaScript, and WebAssembly. For brand-new Kotlin/KMP projects, follow the [Room 3.0 release notes](https://developer.android.com/jetpack/androidx/releases/room3) rather than this page. If you stay on Room 2.x with Kotlin sources, swap `annotationProcessor` for `ksp` (see the Gradle section below).
 
 ## Setup
 
@@ -405,15 +405,7 @@ public class DateConverter {
 ```
 > Question: Is it possible to do joins with Room?
 
-You must define the queries directly as Data Access Objects (DAO).  The return type defined in these interfaces must match the data returned.  See the example above in the [[querying rows|Room-Guide#querying-rows]] section.
-
-There are a few key aspects of Room to note that differ slightly from traditional object relational mapping (ORM) frameworks:
-
-* Usually, ORM frameworks expose a limited subset of queries.  Tables are declared as Java objects, and the relations between these tables dictate the types of queries that can be performed.  In Room, SQL inserts, updates, deletes, and complex joins are declared as **Data Access Objects (DAO)**.  The data returned from these queries simply are mapped to a Java object that will hold this information in memory.  In this way, no assumptions are made about how the data can be accessed.  The table definitions are separate from the actual queries performed.
-
-* ORMs typically handle one-to-one and one-to-many relationships by determining the relationship between tables and expose an interface or a set of APIs that perform the SQL queries behind the scenes.  Because of the [performance implications](https://youtu.be/MfHsPGQ6bgE?t=27m37s), Room requires handling these relationships explicitly.   The query needs to be defined as DAO objects, and the data returned will need to be mapped to Java objects.
-
-* One additional change is that Room doesn't require defining your SQL tables as a single Java object.  It allows you to maintain encapsulation between objects by allowing other Java objects to be included as part of a single table.  
+You must define the queries directly as Data Access Objects (DAO).  The return type defined in these interfaces must match the data returned.  See the example above in the [[querying rows|Room-Guide#querying-rows]] section.  For more background on how Room differs from traditional ORM frameworks, see the [[Basic CRUD operations|Room-Guide#basic-crud-operations]] section earlier in this guide.
 
 ## References
 

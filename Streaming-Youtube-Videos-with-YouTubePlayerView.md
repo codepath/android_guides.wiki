@@ -1,5 +1,7 @@
 ## Overview
 
+> **⚠️ The YouTube Android Player API used throughout this guide has been discontinued by Google** — its official documentation and `YouTubeAndroidPlayerApi.jar` download pages have been removed. For new projects, embed videos with the [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) in a `WebView`, or use the actively maintained community [android-youtube-player](https://github.com/PierfrancescoSoffritti/android-youtube-player) library that wraps the IFrame player. The steps below are kept for legacy apps that still ship the old JAR.
+
 We can use the [YouTube Android Player API](https://developers.google.com/youtube/android/player/) to play YouTube videos within an Android app.  
 
 <img src="https://i.imgur.com/xeVSOyL.gif" width="600" />

@@ -31,7 +31,7 @@ To use Toolbar as an ActionBar, first ensure the AndroidX support library is add
 ```gradle
 dependencies {
   ...
-  implementation 'androidx.appcompat:appcompat:1.3.1'
+  implementation 'androidx.appcompat:appcompat:1.7.1'
 }
 ```
 
@@ -372,9 +372,9 @@ For example, we can have the toolbar hide when the user scrolls down on a list o
 ```gradle
 dependencies {
     // ...
-    implementation 'androidx.appcompat:appcompat:1.3.1'
-    implementation 'androidx.recyclerview:recyclerview:1.2.1'
-    implementation 'com.google.android.material:material:1.4.0'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'com.google.android.material:material:1.14.0'
 }
 ``` 
 

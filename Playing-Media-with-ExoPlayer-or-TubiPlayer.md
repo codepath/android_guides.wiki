@@ -147,7 +147,7 @@ private MediaSource buildMediaSource(Uri uri) {
 Note three changes from the legacy ExoPlayer 2.x API:
 
 * The progressive (non-adaptive) source is `ProgressiveMediaSource`, not the removed `ExtractorMediaSource`.
-* `Util.inferContentType` constants are `C.CONTENT_TYPE_*` (the older `C.TYPE_*` names were removed in Media3).
+* `Util.inferContentType` constants are `C.CONTENT_TYPE_*` (the older `C.TYPE_*` names are deprecated aliases in Media3).
 * `createMediaSource(...)` now takes a `MediaItem`, not a `Uri`.
 
 ### Controlling the Player

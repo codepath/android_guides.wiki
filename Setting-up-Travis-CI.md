@@ -1,5 +1,7 @@
 ## Overview
 
+> **⚠️ Heads up:** Travis CI is no longer free for most open source projects — in [November 2020 it moved OSS builds to a limited trial-credit model](https://www.travis-ci.com/blog/2020-11-02-travis-ci-new-billing), and the original travis-ci.org platform was [shut down in June 2021](https://docs.travis-ci.com/user/migrate/open-source-repository-migration/). Most Android open-source projects now use [GitHub Actions](https://docs.github.com/en/actions) for CI instead. The configuration below also pins old SDK/build-tools versions, so treat this page as a legacy reference.
+
 [Travis](https://travis-ci.com/) is a continuous integration service that enables you to run tests against your latest Android builds.  You can setup your projects to run both unit and integration tests, which can also include launching an emulator.  
 
 ### Signing Up
