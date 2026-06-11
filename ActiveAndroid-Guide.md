@@ -1,5 +1,7 @@
 ## Overview
 
+> **⚠️ ActiveAndroid is no longer maintained** — the [project repository](https://github.com/pardom-zz/ActiveAndroid) has had no code changes since October 2014, and the installation below still relies on the retired JCenter repository. For new projects, use Google's [Room persistence library](https://developer.android.com/training/data-storage/room) instead — see the [[Room Guide|Room-Guide]]. This page is kept for legacy codebases only.
+
 Using the ActiveAndroid ORM makes managing client-side models extremely easy in simple cases. For more advanced or custom cases, you can use [[SQLiteOpenHelper|Local-Databases-with-SQLiteOpenHelper]] to manage the database communication directly. But for simple model mapping from JSON, ActiveAndroid keeps things simple.  
 
 <img src="https://i.imgur.com/Aw6NNFE.png" width="500" alt="orm" />
