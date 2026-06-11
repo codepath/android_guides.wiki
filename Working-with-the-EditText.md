@@ -159,7 +159,7 @@ Traditionally, the `EditText` hides the `hint` message (explained above) after t
 
 <img src="https://i.imgur.com/UM7NmiK.gif" alt="floating" width="400" />
 
-Starting with Android M and the [[design support library|Design-Support-Library]], the `TextInputLayout` can be used to setup a floating label to display hints and error messages. First, wrap the `EditText` in a `TextInputLayout`:
+The [[design support library|Design-Support-Library]] (now folded into the [`com.google.android.material`](https://developer.android.com/jetpack/androidx/releases/material) artifact) introduced `TextInputLayout` in 22.2.0 at Google I/O 2015. It is available on any device the library supports — the current Material Components for Android 1.14.0 release [requires `minSdkVersion 23`](https://github.com/material-components/material-components-android/releases/tag/1.14.0), but you do not need to target a recent compile SDK to adopt it. To set up a floating label that also displays hints and error messages, first wrap the `EditText` in a `TextInputLayout`:
 
 ```xml
 <com.google.android.material.textfield.TextInputLayout
@@ -221,7 +221,7 @@ Here we use the `addTextChangedListener` to watch as the value changes to determ
 
 <img src="https://imgur.com/eEYwIO3.png"/>
 
-The `TextInputLayout` simply needs to define `app:counterEnabled` and `app:CounterMaxLength` in the XML attributes.  These settings can also be defined dynamically through `setCounterEnabled()` and `setCounterMaxLength()`:
+The `TextInputLayout` simply needs to define `app:counterEnabled` and `app:counterMaxLength` in the XML attributes.  These settings can also be defined dynamically through `setCounterEnabled()` and `setCounterMaxLength()`:
 
 ```xml
 <com.google.android.material.textfield.TextInputLayout
@@ -234,7 +234,6 @@ The `TextInputLayout` simply needs to define `app:counterEnabled` and `app:Count
     <EditText
        android:layout_width="wrap_content"
        android:layout_height="wrap_content"
-       android:hint="Username"
        android:layout_centerHorizontal="true"
        android:layout_centerVertical="true"
        android:ems="10"
