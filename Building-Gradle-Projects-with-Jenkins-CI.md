@@ -18,8 +18,6 @@ Here's how to determine whether Jenkins is already set up to sandbox projects in
 1. On the build machine, are there already other user accounts corresponding to other projects?
 2. On Jenkins UI, when you go to **Manage Jenkins** -> **Configure Jenkins**, do you see multiple nodes?
 
-![List of all nodes on this Jenkins host](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/nodes_list.png)
-
 If this is the case, you should set up a node environment just for your Android build tasks. 
 
 You'll be creating a new user account on the Jenkins server, linking this account to a new virtual node configuration that runs on that user account, and then configuring your Jenkins job to run on the new node. 
@@ -47,10 +45,8 @@ In your build environment, create a directory for Android project source code, a
 ### Try Running Gradle
 `cd` into the project directory on your build machine. Make sure you see your `build.gradle` file, and run `./gradlew assemble`.
 
-Hopefully, this is what you'll get:
+Hopefully, this ends with a `BUILD SUCCESSFUL` message.
 
-![Successful build output](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/build_successful.png)
-    
 ### Configure Jenkins
 Now you are ready to set up Jenkins to build for you.
 
@@ -60,13 +56,11 @@ Pre-existing settings on your build machine may cause your setup to vary from th
 If you are using SSH key authentication to connect Jenkins, your `ciandroid` user will need its own SSH key pair. In my work environment, I already had a key pair ready to drop into `/Users/ciandroid/.ssh`. When you set up SSH keys for your build environment, make certain that the `.ssh/` directory and contents are owned by the build environment user (`ciandroid`) and not by any other user. Use `chown` on the  `.ssh/` directory to fix it if necessary.
 
 ### Create the Build Node
-Using the menus in the Jenkins UI, go to **Jenkins** -> **Manage Jenkins** -> **Manage Nodes** -> **New Node**. Select "Dumb Slave" and give it the name `ciandroid`.
-
-![Creating a build node](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/create_android_build_node.png)
+Using the menus in the Jenkins UI, go to **Jenkins** -> **Manage Jenkins** -> **Manage Nodes** -> **New Node**. Select "Permanent Agent" (older Jenkins releases called this "Dumb Slave" before the [terminology update](https://www.jenkins.io/blog/2020/06/18/terminology-update/)) and give it the name `ciandroid`.
 
 You'll need to provide your own values for your **Host** and **Credentials** settings, tailored to your own systems. But make sure to set **Remote FS root** with the `ci/` path you created earlier. Also ensure that **Environment Variables** is checked under the **Node Properties** section, and fill in values for `ANDROID_HOME` and `PATH`.
 
-When you set this up, a Jenkins jarfile called `slave.jar` will be downloaded into your node environment `ci/` directory. 
+When you set this up, a Jenkins jarfile called `agent.jar` (`slave.jar` in older Jenkins releases) will be downloaded into your node environment `ci/` directory. 
 
 One more detail: My build machine uses SSH on a nonstandard port. If this sounds familiar, you may need to hit the "Advanced" button on the **Host** section and provide the following extra values in the hidden fields:
 
@@ -75,8 +69,6 @@ One more detail: My build machine uses SSH on a nonstandard port. If this sounds
    
 ### Create the Build Job
 Now you have a Jenkins node that's capable of running jobs. You're ready to create the Jenkins job that actually runs the build.
-
-![Creating a new job](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/create_new_build.png)
 
 Go back to the Jenkins main page and hit **New Item**. Give the job a name and select "Build a free-style software project." In the job configuration screen that follows, you will do all the setup to tell Jenkins about your source.
 
@@ -94,24 +86,12 @@ Under the **Build** heading, add shell execute statements with the "Add build st
   
 Make sure you hit "Save" after all this work!
 
-All of the following screenshots are intended as a starting point only.
-
-![Screenshot 1](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/create_job1.png)
-
-![Screenshot 2](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/create_job2.png)
-
-![Setting the node source location](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/create_job_node_source.png)
-
-![Screenshot 3](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/create_job3.png)
-
-![Screenshot 4](https://dl.dropboxusercontent.com/u/10808663/gradle_jenkins_android/create_job4.png)
-
 ### Run Your Build
 Once your Jenkins job has been created, give it a go. Click **Build Now** on the job page. If the build didn't succeed for any reason, **Console Output** under the page for the failed build will help you debug it. Don't get discouraged!
 
 When the build has succeeded, Gradle will put your new APK in `/Users/ciandroid/ci/your_project_name/build/` on the build machine. 
 
-From here, you can configure Jenkins to build on push, run tests automatically, and upload APKs to a deployment system such as [Hockey](http://hockeyapp.net).
+From here, you can configure Jenkins to build on push, run tests automatically, and upload APKs to a deployment system such as [Firebase App Distribution](https://firebase.google.com/docs/app-distribution). (The HockeyApp service formerly recommended here, along with its successor Visual Studio App Center, has been [retired by Microsoft](https://learn.microsoft.com/en-us/appcenter/retirement).)
 
 Congratulations on building your Android project! 
 
@@ -121,9 +101,11 @@ If you are interested in automating APK distribution to the Google Play Store, c
 
 ## Troubleshooting
 
-If you are seeing `java.lang.OutOfMemoryError: PermGen space` errors, you may need to increase the [permanent generation space](http://www.integratingstuff.com/2011/07/24/understanding-and-avoiding-the-java-permgen-space-error/) as discussed in [this section](https://wiki.jenkins-ci.org/display/JENKINS/Builds+failing+with+OutOfMemoryErrors).   You can do so by navigating to `Manage Jenkins` and `Configure System`.  Then find the `Global properties` section and add an environment variable for `GRADLE_OPTS`.   You can increase the overall memory size pool (via `-Xmx`), as well as the permanent generation space (via `-XX`).  If you want to collect a memory dump should the error occur, you can also specify using the `-XX:+HeapDumpOnOutOfMemoryError` option:
+If you are seeing `java.lang.OutOfMemoryError` failures, you may need to increase the memory available to the build.  You can do so by navigating to `Manage Jenkins` and `Configure System`.  Then find the `Global properties` section and add an environment variable for `GRADLE_OPTS`.   You can increase the overall memory size pool (via `-Xmx`).  If you want to collect a memory dump should the error occur, you can also specify using the `-XX:+HeapDumpOnOutOfMemoryError` option:
 
-`-Dorg.gradle.jvmargs="-Xmx1000m -XX:MaxPermSize=512m -XX:+HeapDumpOnOutOfMemoryError"`
+`-Dorg.gradle.jvmargs="-Xmx2g -XX:+HeapDumpOnOutOfMemoryError"`
+
+> Note: older revisions of this page recommended raising `-XX:MaxPermSize` to address `OutOfMemoryError: PermGen space` failures. The permanent generation — and the `MaxPermSize` flag with it — [was removed in Java 8](https://openjdk.org/jeps/122) and replaced by Metaspace, so that setting only applies to builds still running on Java 7 or earlier.
 
 ## References
 * http://ingorichter.blogspot.com/2012/02/jenkins-change-workspaces-and-build.html
