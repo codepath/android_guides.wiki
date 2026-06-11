@@ -50,7 +50,7 @@ if (bluetoothAdapter == null) {
 ```
 2. Enable Bluetooth. Use the [Activity Result API](https://developer.android.com/training/basics/intents/result) (`ActivityResultLauncher` + `registerForActivityResult(...)`) — `startActivityForResult(...)` / `onActivityResult(...)` are deprecated.
 
-   Declare the launcher as a field on your `AppCompatActivity` (or `Fragment`) and register it before the activity reaches the `CREATED` state. Field initialization or `onCreate()` are both fine; do not call `registerForActivityResult(...)` from a click handler or other lifecycle-late hook.
+   Declare the launcher as a field on your `AppCompatActivity` (or `Fragment`), or register it in `onCreate()` — registration must happen before the activity is `STARTED`, so a click handler or other lifecycle-late hook is too late.
 
    ```java
    // androidx.activity.result.ActivityResultLauncher
