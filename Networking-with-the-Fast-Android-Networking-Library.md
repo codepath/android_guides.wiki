@@ -267,7 +267,7 @@ AndroidNetworking.upload(url)
                     }
                  }); 
 ```
-### Getting Bitmap from url with some specified parameters
+### Getting Bitmap from URL with some specified parameters
 ```java
 AndroidNetworking.get(imageUrl)
                  .setTag("imageRequestTag")
