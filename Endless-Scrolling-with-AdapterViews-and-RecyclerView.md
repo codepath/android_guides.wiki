@@ -107,6 +107,8 @@ To display the last row as a ProgressBar indicating that the ListView is loading
 
 ## Using Uncover library
 
+> **Warning:** the Uncover library is unmaintained — its last release on Maven Central was `2.0.1` in June 2017. For new projects, prefer the Jetpack [Paging library](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) covered in the [[Paging Library Guide]] (see also the NOTE at the top of this page). This section is kept for legacy reference only.
+
 If you use RecyclerView to implement 'infinite scrolling' over output of the web service, or some other resource that requires slow background calls with multiple items at once, it may be reasonable to try the [Uncover library](https://github.com/andviane/google-books-android-viewer) from Maven central:
 
 ```java
