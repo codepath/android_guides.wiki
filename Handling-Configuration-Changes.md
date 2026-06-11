@@ -268,6 +268,8 @@ With this simple pattern, we can properly re-use fragments and restore their sta
 
 ## Retaining Fragments
 
+> **Deprecated:** `setRetainInstance()` was [deprecated in AndroidX Fragment 1.3.0](https://developer.android.com/reference/androidx/fragment/app/Fragment#setRetainInstance(boolean)): "Instead of retaining the Fragment itself, use a non-retained Fragment and keep retained state in a ViewModel attached to that Fragment." Prefer the approach described in the [Leveraging ViewModels](#leveraging-viewmodels) section below; the pattern shown here is kept for legacy codebases only.
+
 In many cases, we can avoid problems when an Activity is re-created by simply using fragments. If your views and state are within a fragment, we can easily have the fragment be retained when the activity is re-created:
 
 ```java
