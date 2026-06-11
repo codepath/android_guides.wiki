@@ -191,7 +191,7 @@ if (android.os.Build.VERSION.SDK_INT >= 24) {
   Intent directReplyIntent = new Intent(this, DirectReplyReceiver.class);
 
   // pass the notification ID -- it should be a UUID
-  directReplyIntent.putExtra(KEY_NOTIFY_ID, 82);
+  directReplyIntent.putExtra(DirectReplyReceiver.KEY_NOTIFY_ID, 82);
 
   // FLAG_MUTABLE is required on API 31+ so the system can attach the typed reply
   int flags = PendingIntent.FLAG_MUTABLE;
@@ -204,9 +204,8 @@ We need to set the placeholder text and the key name that will be used to store 
 ```java
   // Set the placeholder text when the user clicks on the Reply button
   // RemoteInput originally came from Android Wear
-  public static String KEY_TEXT_REPLY = "key_text_reply";
-
-  RemoteInput remoteInput = new RemoteInput.Builder(KEY_TEXT_REPLY)
+  // Reuse the key already declared on DirectReplyReceiver
+  RemoteInput remoteInput = new RemoteInput.Builder(DirectReplyReceiver.KEY_TEXT_REPLY)
                     .setLabel("Type Message").build();
 ```
 
@@ -226,11 +225,10 @@ Finally, we should create the notification.  Note that we need to reference the 
 ```java
 // Create the notification outside the minimum API 24 version check
 Notification noti = builder.build();
-NotificationManager mNotificationManager = (NotificationManager) getSystemService(
-                Context.NOTIFICATION_SERVICE);
+NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
 
 // NOTIF_ID allows you to update the notification later on.
-mNotificationManager.notify(NOTIF_ID, noti);
+notificationManager.notify(NOTIF_ID, noti);
 ```
 
 Finally, we need to setup the `DirectReplyReceiver` to receive this message:
