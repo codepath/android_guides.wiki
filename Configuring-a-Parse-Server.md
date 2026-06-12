@@ -1,4 +1,4 @@
-### Overview 23
+### Overview
 
 Parse provides a cloud-based backend service to build data-driven mobile apps quickly.  Facebook, which acquired the company more than 3 years ago, shut down the service on January 28, 2017, but an [open source version](https://github.com/ParsePlatform/parse-server) enables developers to continue using Parse to build apps.
 
