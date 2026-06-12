@@ -303,7 +303,7 @@ Next, you need to override the `onCreateViewHolder` method to tell the `Recycler
                 viewHolder = ViewHolder2(v2)
             }
             else -> {
-                val v: View = inflater.inflate(R.layout.simple_list_item_1, viewGroup, false)
+                val v: View = inflater.inflate(android.R.layout.simple_list_item_1, viewGroup, false)
                 viewHolder = RecyclerViewSimpleTextViewHolder(v)
             }
         }
@@ -426,7 +426,7 @@ Rest of the implementation remains the same. After compiling and running your ap
 
 ### References
 
-* [RecyclerView](https://developer.android.com/reference/android/support/v7/widget/RecyclerView.html)
+* [RecyclerView](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView)
 * [StackOverflow post](https://stackoverflow.com/questions/26245139/how-to-create-recyclerview-with-multiple-view-type).
 * [Stackoverflow post](https://stackoverflow.com/questions/25914003/recyclerview-and-handling-different-type-of-row-inflation/29362643#29362643)
 
