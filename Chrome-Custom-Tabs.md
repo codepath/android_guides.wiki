@@ -47,15 +47,18 @@ Configuring additional options requires using the builder class.  If you wish to
 
 ### Setting Toolbar color
 
-If you wish to set the toolbar color, you can use the `setToolbarColor()` method in the builder class:
+`setToolbarColor(int)` (along with `setSecondaryToolbarColor`, `setNavigationBarColor`, and `setNavigationBarDividerColor`) was [deprecated in `androidx.browser:browser:1.3.0`](https://developer.android.com/jetpack/androidx/releases/browser#1.3.0-alpha06) (released December 2, 2020). On current versions, build a `CustomTabColorSchemeParams` and pass it via `setDefaultColorSchemeParams()` — you can also vary the colors per system color scheme with `setColorSchemeParams(int scheme, CustomTabColorSchemeParams params)`:
 
 ```java
-CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
-// set toolbar color
-builder.setToolbarColor(ContextCompat.getColor(this, R.color.colorAccent));
+CustomTabColorSchemeParams params = new CustomTabColorSchemeParams.Builder()
+        .setToolbarColor(ContextCompat.getColor(this, R.color.colorAccent))
+        .build();
+
+CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder()
+        .setDefaultColorSchemeParams(params);
 ```
 
-Normally, `context.getResources().getColor()` can be used, but in Android API 23 this method has been [deprecated](http://stackoverflow.com/questions/31590714/getcolorint-id-deprecated-on-android-6-0-marshmallow-api-23).   For this reason, `ContextCompat.getColor()` (from `androidx.core:core`) is the recommended replacement.  
+`ContextCompat.getColor()` (from `androidx.core:core`) remains the preferred way to resolve a color resource: `Resources.getColor(int)` was [deprecated in API 23](https://developer.android.com/reference/android/content/res/Resources#getColor(int)) in favor of the theme-aware overload, and `ContextCompat.getColor()` handles both pre- and post-23 devices.
 
 ### Adding a share action
 

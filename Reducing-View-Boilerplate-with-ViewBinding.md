@@ -13,8 +13,8 @@ Add the following to `app/build.gradle` file:
 
 ```gradle
 android {
-  buildFeatures {
-        viewBinding true
+    buildFeatures {
+        viewBinding = true
     }
 }
 ```
