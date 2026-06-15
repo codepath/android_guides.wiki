@@ -255,10 +255,10 @@ Glide.with(context)
     .load("https://via.placeholder.com/300.png")
     .placeholder(R.drawable.placeholder)
     .error(R.drawable.imagenotfound)
-    .listener(object : RequestListener<Drawable?> {
+    .listener(object : RequestListener<Drawable> {
         override fun onLoadFailed(
             e: GlideException?,
-            model: Any?,
+            model: Any,
             target: Target<Drawable>,
             isFirstResource: Boolean
         ): Boolean {
@@ -270,8 +270,8 @@ Glide.with(context)
         override fun onResourceReady(
             resource: Drawable,
             model: Any,
-            target: Target<Drawable?>,
-            dataSource: DataSource?,
+            target: Target<Drawable>,
+            dataSource: DataSource,
             isFirstResource: Boolean
         ): Boolean {
             return false
