@@ -143,7 +143,7 @@ Glide.with(context)
 Glide.with(context)
     .load("https://via.placeholder.com/300.png")
     .override(100, 200) // resizes the image to 100x200 pixels but does not respect aspect ratio
-    .into(ivImg);
+    .into(ivImg)
 ```
 
 Resizing images in this way without respect to the original aspect ratio will often make the image appear skewed or distorted. In most cases, this should be avoided, and Glide offers two standard scaling transformation options to prevent this: `centerCrop` and `fitCenter`.
@@ -160,7 +160,7 @@ Glide.with(context)
 Glide.with(context)
     .load("https://via.placeholder.com/300.png")
     .override(100, Target.SIZE_ORIGINAL) // resizes width to 100, preserves original height, does not respect aspect ratio
-    .into(ivImg);
+    .into(ivImg)
 ```
 
 #### `centerCrop()`
@@ -251,34 +251,33 @@ Glide.with(context)
         .into(ivImg);
 ```
 ```kotlin
-        Glide.with(context)
-            .load("https://via.placeholder.com/300.png")
-            .placeholder(R.drawable.placeholder)
-            .error(R.drawable.imagenotfound)
-            .listener(object : RequestListener<Drawable?> {
-                override fun onLoadFailed(
-                    @Nullable e: GlideException?,
-                    model: Any?,
-                    target: Target<Drawable>,
-                    isFirstResource: Boolean
-                ): Boolean {
-                    // log exception
-                    Log.e("TAG", "Error loading image", e)
-                    return false // important to return false so the error placeholder can be placed
-                }
+Glide.with(context)
+    .load("https://via.placeholder.com/300.png")
+    .placeholder(R.drawable.placeholder)
+    .error(R.drawable.imagenotfound)
+    .listener(object : RequestListener<Drawable?> {
+        override fun onLoadFailed(
+            e: GlideException?,
+            model: Any?,
+            target: Target<Drawable>,
+            isFirstResource: Boolean
+        ): Boolean {
+            // log exception
+            Log.e("TAG", "Error loading image", e)
+            return false // important to return false so the error placeholder can be placed
+        }
 
-                override fun onResourceReady(
-                    resource: Drawable,
-                    model: Any,
-                    target: Target<Drawable?>,
-                    dataSource: DataSource?,
-                    isFirstResource: Boolean
-                ): Boolean {
-                    return false
-                }
-            })
-            .into(ivImg)
-    }
+        override fun onResourceReady(
+            resource: Drawable,
+            model: Any,
+            target: Target<Drawable?>,
+            dataSource: DataSource?,
+            isFirstResource: Boolean
+        ): Boolean {
+            return false
+        }
+    })
+    .into(ivImg)
 ```
 
 
@@ -399,6 +398,7 @@ public final class MyAppGlideModule extends AppGlideModule {
         OkHttpClient okHttpClient = new OkHttpClient();
         registry.replace(GlideUrl.class, InputStream.class, new OkHttpUrlLoader.Factory(okHttpClient));
     }
+}
 ```
 
 See this [GitHub issue](https://github.com/bumptech/glide/issues/2002) for more context about how to inject an OkHttpClient through Dagger 2.
