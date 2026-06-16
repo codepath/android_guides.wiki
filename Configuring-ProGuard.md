@@ -21,7 +21,7 @@ The default rules file ([`proguard-android.txt`](https://android.googlesource.co
 
 ### Caveats
 
-Proguard can add a few minutes to your build cycle.  If you can avoid using ProGuard in development, you should try to do so.  Once you begin to include enough libraries that causes the 64K method limit to be reached, you either need to remove extraneous dependencies or need to consider following the instructions for supporting a higher limit by using the [multidex mode](https://developer.android.com/build/multidex).  Multidex compilation also takes additional time and requires extra work to support pre-Lollipop Android versions, so the recommendation is often to use ProGuard before using Multidex.
+ProGuard can add a few minutes to your build cycle.  If you can avoid using ProGuard in development, you should try to do so.  Once you begin to include enough libraries that causes the 64K method limit to be reached, you either need to remove extraneous dependencies or need to consider following the instructions for supporting a higher limit by using the [multidex mode](https://developer.android.com/build/multidex).  Multidex compilation also takes additional time and requires extra work to support pre-Lollipop Android versions, so the recommendation is often to use ProGuard before using Multidex.
 
 #### Checking method limit
 
@@ -80,7 +80,7 @@ Here is an example of some of the ProGuard definitions for various popular libra
 
 #### ButterKnife
 
-**Note**: The following ProGuard lines apply to ButterKnife v7.0.  If you are using an older version of ButterKnife, the Proguard rules may be slightly different.
+**Note**: The following ProGuard lines apply to ButterKnife v7.0.  If you are using an older version of ButterKnife, the ProGuard rules may be slightly different.
 
 ```
 -keep class butterknife.** { *; }
@@ -163,7 +163,7 @@ d2j-dex2jar.bat <.apk file>
 
 Running the `dex2jar` file directly on an APK file should convert it to a `.jar` file.  You can download [JD-GUI](https://java-decompiler.github.io/) and open this newly created file to review the Java class files.  The UI allows you to double-check whether certain annotations were removed and whether certain classes were kept in the final compilation.
 
-**Since Android Studio 3.0 release** there is an APK Analyzer tool which can view dex files and also helps to debug Proguard related changes. See here for more details https://developer.android.com/studio/debug/apk-analyzer
+**Since Android Studio 3.0 release** there is an APK Analyzer tool which can view dex files and also helps to debug ProGuard-related changes. See here for more details https://developer.android.com/studio/debug/apk-analyzer
 
 ### References
 
