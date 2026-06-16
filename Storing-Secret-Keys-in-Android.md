@@ -146,16 +146,64 @@ Another way to make your keys hard to reverse engineer is to save them in the ND
 
 ### Using the Android Keystore API
 
-To understand the Android Keystore API, you must first understand that encrypting secrets requires both public key and symmetric cryptography.  In public key cryptography, data can be encrypted with one key and decrypted with the other key.  In symmetric cryptography, the same key is used to encrypt and decrypt the data.   The Keystore API uses both types of cryptography in order to safeguard secrets.
+For dynamically generated secrets, the [Android Keystore system](https://developer.android.com/privacy-and-security/keystore) is the recommended at-rest store. Key material is held in a system process — never in your app's address space — and on devices with a Trusted Execution Environment or StrongBox Secure Element the key is bound to secure hardware, so it cannot be extracted even on a rooted device. See the [Android Keystore system](https://developer.android.com/training/articles/keystore) training article for an overview.
 
-A public/private key RSA pair is generated, which is stored in the Android device's keystore and protected usually by the device PIN.  An AES-based symmetric key is also generated, which is used to encrypt and decrypt the secrets.  The app needs to store this AES symmetric key to later decode, so it is encrypted by the RSA public key first before persisted.  When the app runs, it gives this encrypted AES key to the Keystore API, which will decode the data using its private RSA key.  In this way, data cannot be decoded without the use of the device keystore.
+The `AndroidKeyStore` provider has supported AES symmetric keys directly since API level 23 (Android 6.0), so there is no need to layer an RSA-wrapped AES scheme on top for app-local secret storage. Generate an AES-256 key with [`KeyGenParameterSpec`](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec) and use it with `AES/GCM/NoPadding` for authenticated encryption — the algorithm pair the [cryptography guide](https://developer.android.com/privacy-and-security/cryptography) currently recommends for symmetric ciphers.
 
-Read this [Medium blog](https://medium.com/@ericfu/securely-storing-secrets-in-an-android-application-501f030ae5a3) for more information about how to use the Keystore API.   Do not use the [Qlassified Android](https://github.com/Q42/Qlassified-Android) library because it introduces an additional 20K methods to your Android program.  You can use the [Android Vault](https://github.com/BottleRocketStudios/Android-Vault/tree/master/AndroidVault/vault/src/androidTest/java/com/bottlerocketstudios/vault) library, which will also help facilitate the rotation of RSA keys, which usually have an expiration date of 1-5 years.
+```kotlin
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
-See also the [official Google sample](https://github.com/googlesamples/android-BasicAndroidKeyStore) for using the Android Keystore.
+private const val PROVIDER = "AndroidKeyStore"
+private const val TRANSFORMATION = "AES/GCM/NoPadding"
+private const val GCM_IV_LENGTH = 12
+private const val GCM_TAG_BITS = 128
+
+private fun getOrCreateKey(alias: String): SecretKey {
+    val keyStore = KeyStore.getInstance(PROVIDER).apply { load(null) }
+    (keyStore.getKey(alias, null) as? SecretKey)?.let { return it }
+
+    val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
+    generator.init(
+        KeyGenParameterSpec.Builder(
+            alias,
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .build(),
+    )
+    return generator.generateKey()
+}
+
+fun encrypt(alias: String, plaintext: ByteArray): ByteArray {
+    val cipher = Cipher.getInstance(TRANSFORMATION)
+    cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey(alias))
+    // Persist the IV alongside the ciphertext so decrypt() can recover it.
+    return cipher.iv + cipher.doFinal(plaintext)
+}
+
+fun decrypt(alias: String, blob: ByteArray): ByteArray {
+    val iv = blob.copyOfRange(0, GCM_IV_LENGTH)
+    val ciphertext = blob.copyOfRange(GCM_IV_LENGTH, blob.size)
+    val cipher = Cipher.getInstance(TRANSFORMATION)
+    cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(alias), GCMParameterSpec(GCM_TAG_BITS, iv))
+    return cipher.doFinal(ciphertext)
+}
+```
+
+GCM generates a fresh 12-byte IV per `Cipher.init(ENCRYPT_MODE, ...)` call, so prepend it to the ciphertext on write and split it back off on read — never reuse an IV with the same key. Store the resulting blob in `SharedPreferences`, a file, or your database; the value at rest is opaque without access to the keystore.
+
+**About `androidx.security:security-crypto`.** This Jetpack wrapper around the Keystore (`EncryptedSharedPreferences`, `EncryptedFile`, `MasterKey`) was the recommended replacement for hand-rolled Keystore code from 2020 through 2025, but [all of its APIs were deprecated in version 1.1.0](https://developer.android.com/jetpack/androidx/releases/security#security-crypto_version_110_2) (stable on 2025-07-30) with the release note "Deprecated all APIs in favour of existing platform APIs and direct use of Android Keystore." The [cryptography overview](https://developer.android.com/privacy-and-security/cryptography) confirms there will be no subsequent release of the library. New code should target the platform `AndroidKeyStore` APIs shown above; existing `EncryptedSharedPreferences` callers will continue to work but should plan a migration.
 
 ## Resources
 
-* <https://joshmcarthur.com/2014/02/16/keeping-secrets-in-an-android-application.html>
-* <https://rammic.github.io/2015/07/28/hiding-secrets-in-android-apps/>
-* <https://medium.com/@ericfu/securely-storing-secrets-in-an-android-application-501f030ae5a3/>
+* <https://developer.android.com/privacy-and-security/keystore> — official Android Keystore guide
+* <https://developer.android.com/privacy-and-security/cryptography> — Android cryptography overview and current algorithm recommendations
+* <https://rammic.github.io/2015/07/28/hiding-secrets-in-android-apps/> — background on why client-side hiding schemes cannot fully protect secrets
