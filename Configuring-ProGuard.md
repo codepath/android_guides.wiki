@@ -1,6 +1,6 @@
 By Balwinder Singh
 
-ProGuard is a tool to help minify, obfuscate, and optimize your code.  It is not only especially useful for reducing the overall size of your Android application as well as removing unused classes and methods that contribute towards the intrinsic [64k method limit](http://developer.android.com/tools/building/multidex.html#avoid) of Android applications.  Because of the latter issue, ProGuard is often recommended to be used both in development and production especially for larger applications.  
+ProGuard is a tool to help minify, obfuscate, and optimize your code.  It is not only especially useful for reducing the overall size of your Android application as well as removing unused classes and methods that contribute towards the intrinsic [64k method limit](https://developer.android.com/build/multidex#avoid-the-64k-limit) of Android applications.  Because of the latter issue, ProGuard is often recommended to be used both in development and production especially for larger applications.  
 
 ProGuard can be enabled by using the `minifyEnabled` option for any build type.  If you intend to use it for production, it is highly recommended you also enable it on your development.  Without fully testing ProGuard on your development builds, you may encounter unexpected crashes or situations where the app does not function as expected.
 
@@ -21,7 +21,7 @@ The default rules file ([`proguard-android.txt`](https://android.googlesource.co
 
 ### Caveats
 
-Proguard can add a few minutes to your build cycle.  If you can avoid using ProGuard in development, you should try to do so.  Once you begin to include enough libraries that causes the 64K method limit to be reached, you either need to remove extraneous dependencies or need to consider following the instructions for supporting a higher limit by using the [multidex mode](http://developer.android.com/tools/building/multidex.html).  Multidex compilation also takes additional time and requires extra work to support pre-Lollipop Android versions, so the recommendation is often to use ProGuard before using Multidex.
+ProGuard can add a few minutes to your build cycle.  If you can avoid using ProGuard in development, you should try to do so.  Once you begin to include enough libraries that causes the 64K method limit to be reached, you either need to remove extraneous dependencies or need to consider following the instructions for supporting a higher limit by using the [multidex mode](https://developer.android.com/build/multidex).  Multidex compilation also takes additional time and requires extra work to support pre-Lollipop Android versions, so the recommendation is often to use ProGuard before using Multidex.
 
 #### Checking method limit
 
@@ -80,7 +80,7 @@ Here is an example of some of the ProGuard definitions for various popular libra
 
 #### ButterKnife
 
-**Note**: The following ProGuard lines apply to ButterKnife v7.0.  If you are using an older version of ButterKnife, the Proguard rules may be slightly different.
+**Note**: The following ProGuard lines apply to ButterKnife v7.0.  If you are using an older version of ButterKnife, the ProGuard rules may be slightly different.
 
 ```
 -keep class butterknife.** { *; }
@@ -98,12 +98,7 @@ Here is an example of some of the ProGuard definitions for various popular libra
 
 #### Retrofit
 
-```
--dontwarn retrofit.**
--keep class retrofit.** { *; }
--keepattributes Signature
--keepattributes Exceptions
-```
+Retrofit 2 ships bundled R8/ProGuard rules under `META-INF/proguard/retrofit2.pro` that are picked up automatically. If you also obfuscate models used in request/response bodies, keep their fields explicitly (see the Gson / Moshi sections of your converter library). The rules below were appropriate for Retrofit 1 (`retrofit.*` package) only; Retrofit 2 uses the `retrofit2.*` package and the bundled rules cover it without further configuration.
 
 #### OkHttp3
 
@@ -154,12 +149,9 @@ If you are planning to enable code obfuscation for Gson, make sure to avoid obfu
  
 ### Troubleshooting
 
-If you wish to confirm whether ProGuard is preserving certain annotations or classes, you can review the `.apk` package that gets created to check.  The first step is to download the [dex2jar](http://sourceforge.net/projects/dex2jar/files/) program and use it to decompile the Dalvik code (`.dex` file) to a Java archive file (`.jar` file).  
+If you wish to confirm whether ProGuard is preserving certain annotations or classes, you can review the `.apk` package that gets created to check.  The first step is to download the [dex2jar](https://github.com/pxb1988/dex2jar) program and use it to decompile the Dalvik code (`.dex` file) to a Java archive file (`.jar` file).  Releases are listed on the [GitHub releases page](https://github.com/pxb1988/dex2jar/releases).
 
 ```bash
-wget http://sourceforge.net/projects/dex2jar/files/dex2jar-2.0.zip/download -O dex2jar-2.0.zip
-unzip dex2jar-2.0.zip
-chmod u+x dex2jar-2.0/*.sh
 ./d2j-dex2jar.sh <.apk file>
 ```
 
@@ -169,11 +161,11 @@ You can also use `d2j-dex2jar.bat` if using a Windows machine:
 d2j-dex2jar.bat <.apk file>
 ```
 
-Running the `dex2jar` file directly on an APK file should convert it to a `.jar` file.  You can download [JD-GUI](http://jd.benow.ca/) and open this newly created file to review the Java class files.  The UI allows you to double-check whether certain annotations were removed and whether certain classes were kept in the final compilation.
+Running the `dex2jar` file directly on an APK file should convert it to a `.jar` file.  You can download [JD-GUI](https://java-decompiler.github.io/) and open this newly created file to review the Java class files.  The UI allows you to double-check whether certain annotations were removed and whether certain classes were kept in the final compilation.
 
-**Since Android Studio 3.0 release** there is an APK Analyzer tool which can view dex files and also helps to debug Proguard related changes. See here for more details https://developer.android.com/studio/build/apk-analyzer.html
+**Since Android Studio 3.0 release** there is an APK Analyzer tool which can view dex files and also helps to debug ProGuard-related changes. See here for more details https://developer.android.com/studio/debug/apk-analyzer
 
 ### References
 
 * <https://github.com/krschultz/android-proguard-snippets/tree/master/libraries/>
-* <http://developer.android.com/tools/help/proguard.html>
+* <https://developer.android.com/build/shrink-code>
