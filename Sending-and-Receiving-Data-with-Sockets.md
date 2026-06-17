@@ -1,327 +1,195 @@
 # Overview
 
-Network sockets are the endpoints of internet connections between devices. Basically we need two types of sockets to handle the connection - client and server. The main difference between them is that a server socket is listening for incoming connection requests. In this snippet I will try to show you a simple connection between an Android client device and a Java server app over a local network. (Warning: Using AsyncTask might not be the most modern way to do that!)
+Network sockets are endpoints of TCP/UDP connections between devices. An Android app typically acts as the *client*, opening a [`java.net.Socket`](https://developer.android.com/reference/java/net/Socket) to a server and exchanging bytes or text over its input/output streams. This page shows two modern ways to drive that socket off the UI thread: Kotlin coroutines with `Dispatchers.IO` (the recommended path), and an `ExecutorService` plus `Handler` for Java callers.
 
-## Android client
+`AsyncTask` was the historical answer for pushing socket work onto a background thread on Android. It [was deprecated in API 30 (Android 11)](https://developer.android.com/reference/android/os/AsyncTask) with the official guidance to "use the standard `java.util.concurrent` or [Kotlin concurrency utilities](https://developer.android.com/kotlin/coroutines) instead." If you are maintaining a codebase that still uses it, the patterns below are the canonical replacements.
 
-We will be using AsyncTask to make connection as a background task, Callback Interface for managing the incoming messages, Handler for updating GUI and TCPClient class representing the client.
-I will explain this on the Network Remote example - easy client-server app for shutting down the computer.
+## Manifest and runtime constraints
 
-### AsyncTask
-
-We are using AsyncTask to avoid StrictMode fatal error for network access ( Look in references ). The StrictMode policy is simply forbidding us to affect on UI Thread.
-
-```java
-/**
- * Created by Mariusz on 15.10.14.
- *
- * AsyncTask class which manages connection with server app and is sending shutdown command.
- */
-public class ShutdownAsyncTask extends AsyncTask<String, String, TCPClient> {
-
-    private static final String     COMMAND     = "shutdown -s"      ;
-    private              TCPClient  tcpClient                        ;
-    private              Handler    mHandler                         ;
-    private static final String     TAG         = "ShutdownAsyncTask";
-
-    /**
-     * ShutdownAsyncTask constructor with handler passed as argument. The UI is updated via handler.
-     * In doInBackground(...) method, the handler is passed to TCPClient object.
-     * @param mHandler Handler object that is retrieved from MainActivity class and passed to TCPClient
-     *                 class for sending messages and updating UI.
-     */
-    public ShutdownAsyncTask(Handler mHandler){
-        this.mHandler = mHandler;
-    }
-
-    /**
-     * Overridden method from AsyncTask class. There the TCPClient object is created.
-     * @param params From MainActivity class empty string is passed.
-     * @return TCPClient object for closing it in onPostExecute method.
-     */
-    @Override
-    protected TCPClient doInBackground(String... params) {
-        Log.d(TAG, "In do in background");
-
-        try{
-            tcpClient = new TCPClient(mHandler,
-                                      COMMAND,
-                                      "192.168.1.1",
-                                      new TCPClient.MessageCallback() {
-                @Override
-                public void callbackMessageReceiver(String message) {
-                    publishProgress(message);
-                }
-            });
-
-        }catch (NullPointerException e){
-            Log.d(TAG, "Caught null pointer exception");
-            e.printStackTrace();
-        }
-        tcpClient.run();
-        return null;
-    }   
-```	
-In this AsyncTask we are creating TCPClient object ( explained below ). In the TCPClient constructor we are passing Handler object for changing the UI, 
-COMMAND - the String with the "shutdown -s" command for shutting down the computer, IP number - the servers ip number; Callback object - when we are getting
-servers response, the callback method 'messageCallbackReceiver' is starting 'publishProgress' method, which is publishing progress to 'onProgressUpdate' AsyncTask's
-method.
-
-```java
-	/**
-     * Overridden method from AsyncTask class. Here we're checking if server answered properly.
-     * @param values If "restart" message came, the client is stopped and computer should be restarted.
-     *               Otherwise "wrong" message is sent and 'Error' message is shown in UI.
-     */
-    @Override
-    protected void onProgressUpdate(String... values) {
-        super.onProgressUpdate(values);
-        Log.d(TAG, "In progress update, values: " + values.toString());
-        if(values[0].equals("shutdown")){
-            tcpClient.sendMessage(COMMAND);
-            tcpClient.stopClient();
-            mHandler.sendEmptyMessageDelayed(MainActivity.SHUTDOWN, 2000);
-
-        }else{
-            tcpClient.sendMessage("wrong");
-            mHandler.sendEmptyMessageDelayed(MainActivity.ERROR, 2000);
-            tcpClient.stopClient();
-        }
-    }
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
 ```
 
-After receiving proper message, we are sending command, or if we received wrong message, we are sending message "wrong" and stopping client.
-After this we are being transferred to the 'onPostExecute' method:
+Two runtime constraints apply on every supported Android version:
 
-```java
- @Override
-    protected void onPostExecute(TCPClient result){
-        super.onPostExecute(result);
-        Log.d(TAG, "In on post execute");
-        if(result != null && result.isRunning()){
-            result.stopClient();
+* All blocking socket I/O must run off the UI thread. Calling `Socket(...)`, `readLine()`, or `OutputStream.write(...)` on the main thread raises [`NetworkOnMainThreadException`](https://developer.android.com/reference/android/os/NetworkOnMainThreadException); the StrictMode network policy enforces this on every release since API 11.
+* Cleartext (non-TLS) TCP is blocked by default on API 28+. For a plain-TCP server on a development LAN, either set `android:usesCleartextTraffic="true"` on `<application>` (development only) or whitelist the host through a [Network Security Configuration](https://developer.android.com/training/articles/security-config). For production, wrap the socket with `javax.net.ssl.SSLSocketFactory` so the link uses TLS.
+
+## TCP client with Kotlin coroutines (recommended)
+
+Coroutines are the officially recommended Android concurrency primitive — see the [Kotlin coroutines on Android](https://developer.android.com/kotlin/coroutines) guide. Use [`Dispatchers.IO`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-i-o.html) for the blocking socket call, expose the operation as a `suspend` function, and launch it from a lifecycle-aware scope such as `viewModelScope`.
+
+Add the dependencies:
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4")
+}
+```
+
+### The socket call
+
+`TcpClient` opens a connection, writes a single command, and returns the first line of the response. `Socket.use { ... }` closes the socket on every exit path, including cancellation.
+
+```kotlin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.io.PrintWriter
+import java.net.Socket
+
+class TcpClient(private val host: String, private val port: Int) {
+    /**
+     * Sends [command] to the server and returns the first line of the response.
+     * Main-safe: suspends on Dispatchers.IO and never blocks the caller's thread.
+     */
+    suspend fun send(command: String): String = withContext(Dispatchers.IO) {
+        Socket(host, port).use { socket ->
+            val writer = PrintWriter(socket.getOutputStream(), /* autoFlush = */ true)
+            val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
+            writer.println(command)
+            reader.readLine().orEmpty()
         }
-        mHandler.sendEmptyMessageDelayed(MainActivity.SENT, 4000);
-
     }
 }
 ```
 
- So step by step:
-* AsyncTask is creating TCPClient object
-* In TCPClient constructor we are passing Handler, Command, IP Number and Callback object
-* When TCPClient begins connection, it sends message "shutdown" to the server
-* When we are receiving message from server, the callback is passing it to 'onProgressUpdate'
-* If the received message ( response from server ) is equal to "shutdown", we are sending COMMAND to server
-* After sending it we are stopping client, which is transferring us to 'onPostExecute' method.
-* Meanwhile, the handler is receiving empty messages with 'msg.what' integers defined in MainActivity, which are responsible for updating the GUI
+`withContext(Dispatchers.IO)` moves the blocking work to the IO dispatcher's thread pool, which is sized for blocking I/O (64 threads or core count, whichever is larger). The function is *main-safe*: a caller on the main dispatcher can `await` it without freezing the UI.
 
-Example of how the widget UI is updated
-```java
-mHandler = new Handler(){
-            public void handleMessage(Message msg) {
-                switch(msg.what){
-                    case SHUTDOWN:
-                        Log.d(mTag, "In Handler's shutdown");
+### Driving it from a ViewModel
 
-                         views     = new RemoteViews(context.getPackageName(), R.layout.activity_main);
-                         widget    = new ComponentName(context, MainActivity.class);
-                         awManager = AppWidgetManager.getInstance(context);
-                                     views.setTextViewText(R.id.state, "Shutting PC...");
-                                     awManager.updateAppWidget(widget,views);
-                        break;
-```
+`viewModelScope` cancels the coroutine — and unwinds the `use { ... }` block, which closes the socket — when the `ViewModel` is cleared.
 
-### TCPClient
+```kotlin
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
-This class is responsible for maintaining the connection. I will explain it step by step:
+class ShutdownViewModel : ViewModel() {
+    private val client = TcpClient(host = "192.168.1.1", port = 4444)
 
-In the first step we can see the objects passed from ShutdownAsyncTask and others. Additionally we can see the sendMessage and stopClient methods.
+    private val _state = MutableStateFlow<UiState>(UiState.Idle)
+    val state: StateFlow<UiState> = _state.asStateFlow()
 
-```java
-public class TCPClient {
-
-    private static final String            TAG             = "TCPClient"     ;
-    private final        Handler           mHandler                          ;
-    private              String            ipNumber, incomingMessage, command;
-                         BufferedReader    in                                ;
-                         PrintWriter       out                               ;
-    private              MessageCallback   listener        = null            ;
-    private              boolean           mRun            = false           ;
-
-
-    /**
-     * TCPClient class constructor, which is created in AsyncTasks after the button click.
-     * @param mHandler Handler passed as an argument for updating the UI with sent messages
-     * @param command  Command passed as an argument, e.g. "shutdown -r" for restarting computer
-     * @param ipNumber String retrieved from IpGetter class that is looking for ip number.
-     * @param listener Callback interface object
-     */
-    public TCPClient(Handler mHandler, String command, String ipNumber, MessageCallback listener) {
-        this.listener         = listener;
-        this.ipNumber         = ipNumber;
-        this.command          = command ;
-        this.mHandler         = mHandler;
-    }
-
-    /**
-     * Public method for sending the message via OutputStream object.
-     * @param message Message passed as an argument and sent via OutputStream object.
-     */
-    public void sendMessage(String message){
-        if (out != null && !out.checkError()) {
-            out.println(message);
-            out.flush();
-            mHandler.sendEmptyMessageDelayed(MainActivity.SENDING, 1000);
-            Log.d(TAG, "Sent Message: " + message);
-
-        }
-    }
-
-    /**
-     * Public method for stopping the TCPClient object ( and finalizing it after that ) from AsyncTask
-     */
-    public void stopClient(){
-        Log.d(TAG, "Client stopped!");
-        mRun = false;
-    }
-```
-
-The magic happens here - in 'run()' method. Here we are using 'try-catch' tools for handling exceptions ( server not enabled, ip not proper etc. ).
-As you can see below, we have infinite while() loop for listening to the incoming messages. We can simply stop it and finalize with 'stopClient()' method ( used in ShutdownAsyncTask's 'onProgressUpdate' method)
-
-```java
-public void run() {
-
-        mRun = true;
-
-        try {
-            // Creating InetAddress object from ipNumber passed via constructor from IpGetter class.
-            InetAddress serverAddress = InetAddress.getByName(ipNumber);
-
-            Log.d(TAG, "Connecting...");
-
-            /**
-             * Sending empty message with static int value from MainActivity
-             * to update UI ( 'Connecting...' ).
-             *
-             * @see com.example.turnmeoff.MainActivity.CONNECTING
-             */
-            mHandler.sendEmptyMessageDelayed(MainActivity.CONNECTING,1000);
-
-            /**
-             * Here the socket is created with hardcoded port.
-             * Also the port is given in IpGetter class.
-             *
-             * @see com.example.turnmeoff.IpGetter
-             */
-            Socket socket = new Socket(serverAddress, 4444);
-
-
-            try {
-
-                // Create PrintWriter object for sending messages to server.
-                out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(socket.getOutputStream())), true);
-
-                //Create BufferedReader object for receiving messages from server.
-                in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-                Log.d(TAG, "In/Out created");
-
-                //Sending message with command specified by AsyncTask
-                this.sendMessage(command);
-
-                //
-                mHandler.sendEmptyMessageDelayed(MainActivity.SENDING,2000);
-
-                //Listen for the incoming messages while mRun = true
-                while (mRun) {
-                    incomingMessage = in.readLine();
-                    if (incomingMessage != null && listener != null) {
-
-                        /**
-                         * Incoming message is passed to MessageCallback object.
-                         * Next it is retrieved by AsyncTask and passed to onPublishProgress method.
-                         *
-                         */
-                        listener.callbackMessageReceiver(incomingMessage);
-
-                    }
-                    incomingMessage = null;
-
-                }
-
-                Log.d(TAG, "Received Message: " +incomingMessage);
-
-            } catch (Exception e) {
-
-                Log.d(TAG, "Error", e);
-                mHandler.sendEmptyMessageDelayed(MainActivity.ERROR, 2000);
-
-            } finally {
-
-                out.flush();
-                out.close();
-                in.close();
-                socket.close();
-                mHandler.sendEmptyMessageDelayed(MainActivity.SENT, 3000);
-                Log.d(TAG, "Socket Closed");
+    fun sendShutdown() {
+        viewModelScope.launch {
+            _state.value = UiState.Connecting
+            _state.value = try {
+                val response = client.send("shutdown")
+                if (response == "ok") UiState.Sent else UiState.Error(response)
+            } catch (t: Throwable) {
+                UiState.Error(t.message ?: "unknown error")
             }
-
-        } catch (Exception e) {
-
-            Log.d(TAG, "Error", e);
-            mHandler.sendEmptyMessageDelayed(MainActivity.ERROR, 2000);
-
         }
-
     }
+}
+
+sealed interface UiState {
+    data object Idle : UiState
+    data object Connecting : UiState
+    data object Sent : UiState
+    data class Error(val reason: String) : UiState
+}
 ```
 
-The last thing in the client is the Callback interface. We have it in the TCPClient class in the end:
+Collect the `state` flow from your `Activity`/`Fragment` (with `collectAsStateWithLifecycle()` in Compose, or `repeatOnLifecycle(STARTED)` in a View-based UI) to drive the UI. Configuration changes do not interrupt the in-flight request because the `ViewModel` outlives them.
+
+### Long-lived bidirectional connections
+
+For a connection that stays open and pushes messages from the server, expose the input stream as a `Flow` and let the collector's lifecycle drive cancellation:
+
+```kotlin
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.isActive
+
+fun TcpClient.receive(): Flow<String> = flow {
+    Socket(host, port).use { socket ->
+        val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
+        while (currentCoroutineContext().isActive) {
+            val line = reader.readLine() ?: break
+            emit(line)
+        }
+    }
+}.flowOn(Dispatchers.IO)
+```
+
+Cancelling the collector cancels the coroutine, which unwinds `Socket.use` and closes the connection.
+
+## TCP client with `ExecutorService` (Java)
+
+For Java-only modules the [official Android threading guide](https://developer.android.com/guide/background/threading) recommends a shared `ExecutorService` plus a `Handler` bound to `Looper.getMainLooper()` for delivering results back to the UI thread.
 
 ```java
-/**
-     * Callback Interface for sending received messages to 'onPublishProgress' method in AsyncTask.
-     *
-     */
-    public interface MessageCallback {
-        /**
-         * Method overridden in AsyncTask 'doInBackground' method while creating the TCPClient object.
-         * @param message Received message from server app.
-         */
-        public void callbackMessageReceiver(String message);
+import android.os.Handler;
+import android.os.Looper;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.Socket;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class TcpClient {
+    public interface Callback {
+        void onResult(String response);
+        void onError(Throwable error);
     }
+
+    private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool();
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private final String host;
+    private final int port;
+
+    public TcpClient(String host, int port) {
+        this.host = host;
+        this.port = port;
+    }
+
+    public void send(final String command, final Callback callback) {
+        EXECUTOR.execute(() -> {
+            try (Socket socket = new Socket(host, port);
+                 PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+                 BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+                out.println(command);
+                final String response = in.readLine();
+                MAIN.post(() -> callback.onResult(response == null ? "" : response));
+            } catch (Exception e) {
+                MAIN.post(() -> callback.onError(e));
+            }
+        });
+    }
+}
 ```
 
-## Android Server
+Key differences from the deprecated `AsyncTask` form:
 
-### Soon! 
+* One shared executor handles every request instead of a fresh subclass per call.
+* Result delivery is a `Callback` posted with `Handler.post(...)` rather than `onPostExecute`.
+* Try-with-resources closes the `Socket`, `PrintWriter`, and `BufferedReader` on every exit path.
 
-## References:
+If the `Callback` is held by an `Activity` or `Fragment`, invalidate it in `onDestroy` so a slow request cannot deliver into a torn-down view. A `ViewModel` caller does not have this problem because it survives configuration changes.
 
-* [Strict Mode Policy](http://blog.vogella.com/2012/02/22/android-strictmode-networkonmainthreadexception/) - Vogella's blog post about this exception
-* [Sockets](http://developer.android.com/reference/java/net/Socket.html) - Android Developers API about Sockets implementation in Android
-* [TurnMeOffMobile](https://github.com/panwrona/TurnMeOffMobile) - The post was based on this app. Simple TCP Client as Android widget with connection handled by AsyncTasks + IP number finding dynamically.
+## A note on Android servers
 
-Read about sockets generally on the [Oracle Sockets Tutorial](http://docs.oracle.com/javase/tutorial/networking/sockets/index.html).
+`ServerSocket` works on Android, but a server in an app process is rarely a good fit: the OS can kill the process whenever the app is backgrounded, the device's IP changes as it roams Wi-Fi networks, and a long-lived listener is hostile to battery. If you need a listener for testing, run the `ServerSocket` from inside a [foreground service](https://developer.android.com/develop/background-work/services/fgs) so the OS will not reclaim it. For production, terminate the connection on a server you control and have the device act as the client.
 
+## References
 
-
-### Socket Programming (Client)
-
-We need a way to send data to a computer from our android device. Easiest way is given the local ip address of the computer on the network to simply send data via a socket:
-
-* http://android-er.blogspot.com/2011/01/simple-communication-using.html - Guide to sending data via a socket
-* http://stackoverflow.com/a/20131985/313399 - stackoverflow snippet which connects to a host, and can send data to it via an asynctask
-* http://stackoverflow.com/questions/6309201/sending-tcp-data-from-android-as-client-no-data-being-sent - stackoverflow snippet sending data to an ip address via a socket
-* http://thinkandroid.wordpress.com/2010/03/27/incorporating-socket-programming-into-your-applications/ (client piece is phone, server piece needs to be on computer)
-* [TurnMeOffMobile](https://github.com/panwrona/TurnMeOffMobile) - Simple TCP Client as Android widget with connection handled by AsyncTasks + IP number finding dynamically.
-
-## Socket Programming (Server)
-
-To send messages between an Android phone and a computer, the computer needs to be running a program that listens for messages sent on the socket coming from the phone:
-
-* http://tutorials.jenkov.com/java-networking/sockets.html
-* http://www.journaldev.com/741/java-socket-server-client-read-write-example
-* http://www.java2s.com/Code/Java/Network-Protocol/StringbasedcommunicationbetweenSocket.htm
+* [Threading in Android](https://developer.android.com/guide/background/threading) — official background-work guide.
+* [Kotlin coroutines on Android](https://developer.android.com/kotlin/coroutines) — recommended replacement for `AsyncTask`.
+* [`AsyncTask`](https://developer.android.com/reference/android/os/AsyncTask) — deprecation notice and recommended alternatives.
+* [`Dispatchers.IO`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-i-o.html) — coroutine dispatcher for blocking I/O.
+* [`java.net.Socket`](https://developer.android.com/reference/java/net/Socket) — TCP socket reference.
+* [`NetworkOnMainThreadException`](https://developer.android.com/reference/android/os/NetworkOnMainThreadException) — runtime guard against network calls on the UI thread.
+* [Network security configuration](https://developer.android.com/training/articles/security-config) — controls cleartext traffic on API 28+.
+* [Oracle: Custom Networking](https://docs.oracle.com/javase/tutorial/networking/sockets/index.html) — generic Java socket tutorial.
