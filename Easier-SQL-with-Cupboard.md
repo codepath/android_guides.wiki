@@ -32,7 +32,7 @@ implementation 'nl.qbusict:cupboard:(insert latest version)'
 
 to the dependencies section of your app's build.gradle file.
 
-You can locate the latest version easily with the [gradleplease web tool](http://gradleplease.appspot.com/#cupboard). 
+You can locate the latest version on [Maven Central](https://central.sonatype.com/artifact/nl.qbusict/cupboard) (the `gradleplease.appspot.com` lookup tool referenced in older versions of this guide is no longer online). 
 
 You should now have ahold of the files you need for Cupboard.
 

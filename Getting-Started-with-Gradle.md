@@ -181,9 +181,7 @@ android {
 }
 ```
 
-You can also add dependencies based on the [Maven Central Repository](http://search.maven.org/). The best tool for finding packages is actually the [Gradle Please](http://gradleplease.appspot.com/) utility that takes care of helping you locate the correct package and version to add to your gradle file for any library:
-
-<a href="http://gradleplease.appspot.com#picasso"><img src="https://i.imgur.com/PmeUfhE.png" title="Gradle Please Utility" /></a>
+You can also add dependencies hosted on [Maven Central](https://central.sonatype.com/) or [Google's Maven repository](https://maven.google.com/). The recommended way to look up the latest coordinates of a library is the Maven Central search UI or Android Studio's built-in dependency picker (`File > Project Structure > Dependencies`). The legacy `gradleplease.appspot.com` tool referenced in older versions of this guide has been taken offline.
 
 ### How to setup the Gradle wrapper
 
