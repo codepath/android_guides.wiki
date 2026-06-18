@@ -1,5 +1,7 @@
 ## Overview
 
+> **Modern alternative:** Google recommends [Jetpack DataStore](https://developer.android.com/topic/libraries/architecture/datastore) for new code instead of `SharedPreferences`. The official [SharedPreferences training page](https://developer.android.com/training/data-storage/shared-preferences) carries a "Caution" stating that DataStore "is a modern data storage solution that you should use instead of `SharedPreferences`" — it builds on Kotlin coroutines and `Flow` and avoids the disk-I/O-on-the-UI-thread pitfalls of `SharedPreferences.Editor.commit()` and the silent error-swallowing of `apply()`. `SharedPreferences` itself is not deprecated, and the guidance below remains accurate for maintaining existing code.
+
 Often you'll find it is necessary to store certain options persistently throughout the lifetime of the application. Using the SharedPreferences interface is the perfect way to do this! This tutorial will cover storing and accessing data using the SharedPreferences interface. 
 
 ### Storing Data with SharedPreferences
@@ -15,7 +17,7 @@ SharedPreferences sharedPreferences = getSharedPreferences("Settings", Context.M
 val sharedPreferences = getSharedPreferences("Settings", Context.MODE_PRIVATE)
 ```
 
-The string `Settings` is the name of the preference file you wish to access. If it does not exist, it will be created. The mode value of 0 designates the default behavior, which is to allow read access to only to the application.  There are other read/write permissions that can be specified, but are no longer encouraged for [security reasons](https://developer.android.com/reference/android/content/Context.html#MODE_WORLD_READABLE).
+The string `Settings` is the name of the preference file you wish to access. If it does not exist, it will be created. `Context.MODE_PRIVATE` (value `0`) is the default behavior, which restricts read/write access to the owning application. The legacy `MODE_WORLD_READABLE` and `MODE_WORLD_WRITEABLE` constants were deprecated in API level 17 and, for apps targeting Android 7.0 (API 24) or higher, [trigger a `SecurityException` when used](https://developer.android.com/about/versions/nougat/android-7.0-changes) — share files via `FileProvider` instead.
 
 #### Using a Default Preferences File
 
@@ -100,4 +102,6 @@ This will either grab the value that was previously set with the key of "keyName
 
 ## References
 
-* <https://developer.android.com/reference/android/content/SharedPreferences.html>
+* <https://developer.android.com/reference/android/content/SharedPreferences>
+* <https://developer.android.com/training/data-storage/shared-preferences>
+* <https://developer.android.com/topic/libraries/architecture/datastore>
