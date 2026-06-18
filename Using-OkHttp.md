@@ -26,21 +26,21 @@ dependencies {
 
 **Note**: If you are upgrading from an older version of OkHttp, your imports will also need to be changed from `import com.squareup.okhttp.XXXX` to `import okhttp3.XXXX`.
 
-**Note**: If you are intending to use Picasso with OkHttp3, you can either [[upgrade Picasso|Displaying-Images-with-the-Picasso-Library#setup-picasso]] to the latest snapshot version or use this custom downloader.  This change is necessary until the next release of Picasso as described [here](https://github.com/square/picasso/issues/1256).  
-
-```gradle
-dependencies {
-  implementation 'com.jakewharton.picasso:picasso2-okhttp3-downloader:1.1.0'
-}
-```
-
-You will then wrap the `OkHttpClient` with this `OkHttp3Downloader`.  **Note**: as of `OkHttp3`, it is recommended you declare this object as a singleton because changes in OkHttp3 no longer require a global connection pool.  See [this changelog](https://github.com/square/okhttp/blob/master/CHANGELOG.md#version-300-rc1) for more details.
+**Note**: If you are still using [Picasso](https://github.com/square/picasso) and want it to share an `OkHttpClient`, no extra artifact is needed on modern versions. Picasso has shipped a built-in `com.squareup.picasso.OkHttp3Downloader` since [version 2.71828](https://github.com/square/picasso/releases/tag/2.71828) (released 2018-03-07); the latest published release is [2.8](https://github.com/square/picasso/releases/tag/2.8) (2020-08-10). Wrap the client when building the singleton `Picasso` instance:
 
 ```java
-// Use OkHttpClient singleton
+// Singleton OkHttpClient and Picasso instance
 OkHttpClient client = new OkHttpClient();
-Picasso picasso = new Picasso.Builder(context).downloader(new OkHttp3Downloader(client)).build();
+Picasso picasso = new Picasso.Builder(context)
+    .downloader(new com.squareup.picasso.OkHttp3Downloader(client))
+    .build();
 ```
+
+The older standalone [`com.jakewharton.picasso:picasso2-okhttp3-downloader:1.1.0`](https://github.com/JakeWharton/picasso2-okhttp3-downloader) artifact is only required for Picasso 2.5.2 and earlier — its README states "Use only with Picasso 2.5.2 or lower. In Picasso 2.71828 and higher, there's now built-in equivalent `com.squareup.picasso.OkHttp3Downloader`," and the repository has since been archived. Do not add it alongside Picasso 2.71828+.
+
+As of OkHttp 3, it is recommended you declare the `OkHttpClient` as a singleton because OkHttp 3 no longer relies on a global connection pool; see the [3.0 changelog](https://square.github.io/okhttp/changelogs/changelog_3x/#version-300) for details.
+
+**Note**: Square's Picasso README marks the library as deprecated and recommends [Coil](https://coil-kt.github.io/coil/) for new projects. If you are starting a new image-loading integration, prefer Coil (which speaks OkHttp natively via `coil-network-okhttp`) over wiring Picasso to OkHttp3 yourself.
 
 ## Sending and Receiving Network Requests
 
