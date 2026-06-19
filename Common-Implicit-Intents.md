@@ -199,19 +199,33 @@ if (intent.resolveActivity(packageManager) != null) {
 Images or binary data:
 
 ```java
+// `EXTRA_STREAM` expects a `Uri` value, not a `String`.
+// `Uri.fromFile(...)` of a path in your app's private storage will throw
+// `FileUriExposedException` on Android 7.0+ (API 24+) and the receiving app
+// has no permission to read it anyway, so wrap the file with a `FileProvider`
+// (see [[Sharing-Content-with-Intents#sharing-files-with-api-24-or-higher]]).
 Intent sharingIntent = new Intent(Intent.ACTION_SEND);
-sharingIntent.setType("image/jpg");
-Uri uri = Uri.fromFile(new File(getFilesDir(), "foo.jpg"));
-sharingIntent.putExtra(Intent.EXTRA_STREAM, uri.toString());
+sharingIntent.setType("image/jpeg");
+Uri uri = FileProvider.getUriForFile(this,
+        getApplicationContext().getPackageName() + ".fileprovider",
+        new File(getFilesDir(), "foo.jpg"));
+sharingIntent.putExtra(Intent.EXTRA_STREAM, uri);
+sharingIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 if (sharingIntent.resolveActivity(getPackageManager()) != null) {
     startActivity(Intent.createChooser(sharingIntent, "Share image using"));
 }
 ```
 ```kotlin
-val sharingIntent = Intent(Intent.ACTION_SEND)
-sharingIntent.type = "image/jpg"
-val uri = Uri.fromFile(File(filesDir, "foo.jpg"))
-sharingIntent.putExtra(Intent.EXTRA_STREAM, uri.toString())
+val sharingIntent = Intent(Intent.ACTION_SEND).apply {
+    type = "image/jpeg"
+    val uri = FileProvider.getUriForFile(
+        this@MainActivity,
+        "${applicationContext.packageName}.fileprovider",
+        File(filesDir, "foo.jpg")
+    )
+    putExtra(Intent.EXTRA_STREAM, uri)
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+}
 if (sharingIntent.resolveActivity(packageManager) != null) {
     startActivity(Intent.createChooser(sharingIntent, "Share image using"))
 }

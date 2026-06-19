@@ -27,7 +27,7 @@ A shape is simply a collection of properties that are combined to describe a bac
 
 #### Solid Color Shapes
 
-Here's an example of drawing a rounded rectangle with a border in `res/layout/drawable/solid_color_shape.xml`:
+Here's an example of drawing a rounded rectangle with a border in `res/drawable/solid_color_shape.xml`:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -62,7 +62,7 @@ Note that **drawables can be applied to any view** and are usually set with the 
 
 Shapes also support [gradients backgrounds](http://developer.android.com/guide/topics/resources/drawable-resource.html#gradient-element) as well as supporting properties such as `startColor`, `centerColor`, `endColor`, `angle`. Different gradients such as radial, linear or sweep can be selected using the `type` property. 
 
-Here's an example of a simple linear gradient shape specified in `res/layout/drawable/gradient_shape.xml`:
+Here's an example of a simple linear gradient shape specified in `res/drawable/gradient_shape.xml`:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -558,7 +558,7 @@ We've now successfully customized the appearance of our ListView and it's items 
 
 ## Drawables at Runtime
 
-We can access drawables at runtime within our Java code by accessing the background of a view that has the drawable applied. For example, given this layer list at `res/drawables/message_bubble.xml`:
+We can access drawables at runtime within our Java code by accessing the background of a view that has the drawable applied. For example, given this layer list at `res/drawable/message_bubble.xml`:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
