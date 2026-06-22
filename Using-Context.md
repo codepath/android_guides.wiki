@@ -228,7 +228,7 @@ public class MyRecyclerAdapter extends RecyclerView.Adapter<MyRecyclerAdapter.Vi
         // Dynamically add a view using the context provided.
         if(position == 0) {
             TextView tvMessage = new TextView(context);
-            tvMessage.setText("Only displayed for the first item.")
+            tvMessage.setText("Only displayed for the first item.");
 
             viewHolder.customViewGroup.addView(tvMessage);
         }
