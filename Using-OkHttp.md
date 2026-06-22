@@ -241,14 +241,41 @@ client.newCall(request).enqueue(new Callback() {
 
 ### Sending Authenticated Requests
 
-OkHttp has a mechanism to modify outbound requests using [interceptors](https://github.com/square/okhttp/wiki/Interceptors).
-A common use case is the OAuth protocol, which requires requests to be signed using a private key.  The [OkHttp signpost library](https://github.com/pakerfeldt/okhttp-signpost) works with the [SignPost library](https://github.com/mttkay/signpost) to use an interceptor to sign each request.  This way, the caller does not need to remember to sign each request:
+OkHttp ships two complementary mechanisms for authenticating outbound requests:
+
+* An [`Interceptor`](https://square.github.io/okhttp/features/interceptors/) is the right hook when every request needs the same credential up front — for example, attaching a Bearer token or API key header.
+* An [`Authenticator`](https://square.github.io/okhttp/recipes/#handling-authentication-kt-java) is the right hook when the server gates the request behind an `HTTP 401` (or `407` for proxies) challenge and you need to supply or refresh credentials lazily. OkHttp automatically retries the original call once the authenticator returns a new `Request`.
+
+To attach a Bearer token (or any static `Authorization` header) to every request, install an interceptor on the builder:
 
 ```java
-OkHttpOAuthConsumer consumer = new OkHttpOAuthConsumer(CONSUMER_KEY, CONSUMER_SECRET);
-consumer.setTokenWithSecret(token, secret);
-okHttpClient.interceptors().add(new SigningInterceptor(consumer));
+OkHttpClient client = new OkHttpClient.Builder()
+    .addInterceptor(chain -> {
+        Request authenticated = chain.request().newBuilder()
+            .header("Authorization", "Bearer " + accessToken)
+            .build();
+        return chain.proceed(authenticated);
+    })
+    .build();
 ```
+
+If the server may reject the request with `401`, prefer an `Authenticator` so OkHttp can re-issue the call once with the new credential. Return `null` from `authenticate()` to give up — for example, if a retry has already been attempted on the same response chain:
+
+```java
+OkHttpClient client = new OkHttpClient.Builder()
+    .authenticator((route, response) -> {
+        if (response.request().header("Authorization") != null) {
+            return null; // already retried; give up
+        }
+        String credential = Credentials.basic(username, password);
+        return response.request().newBuilder()
+            .header("Authorization", credential)
+            .build();
+    })
+    .build();
+```
+
+For OAuth 2.0, combining the two — an interceptor that attaches the current access token and an authenticator that refreshes the token when the server returns `401` — is the canonical pattern. OAuth 1.0a request signing (the protocol the older [`okhttp-signpost`](https://github.com/pakerfeldt/okhttp-signpost) artifact targeted) is rarely needed today; both `okhttp-signpost` and the upstream [`signpost`](https://github.com/mttkay/signpost) library have not seen a code commit on `master` since September 2018 and August 2020 respectively, so for the unusual case where OAuth 1.0a is still required, sign each request inside a custom interceptor using a maintained signing implementation provided by the API you are calling.
 
 ### Caching Network Responses
 

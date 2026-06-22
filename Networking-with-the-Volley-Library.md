@@ -57,7 +57,7 @@ A Request object comes in three major types:
 All requests in Volley are placed in a queue first and then processed, here is how you will be creating a request queue:
 
 ```java
-public MainActivity extends Activity {
+public class MainActivity extends Activity {
 	private RequestQueue mRequestQueue;
 
 	protected void onCreate(Bundle savedInstanceState) {
@@ -199,7 +199,7 @@ Follow this [gist](https://gist.github.com/JakeWharton/5616899) for more informa
 
 ### Troubleshooting
 
-You can enable verbose logging by simplify setting `VolleyLog.DEBUG` to be true before issuing network requests:
+You can enable verbose logging by simply setting `VolleyLog.DEBUG` to be true before issuing network requests:
 
 ```java
 VolleyLog.DEBUG = true;
