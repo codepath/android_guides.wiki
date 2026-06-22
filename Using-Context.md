@@ -243,7 +243,7 @@ public class MyRecyclerAdapter extends RecyclerView.Adapter<MyRecyclerAdapter.Vi
            super(imageView);
            
            // Perform other view lookups.
-           customViewGroup = (FrameLayout) imageView.findById(R.id.customViewGroup);
+           customViewGroup = (FrameLayout) imageView.findViewById(R.id.customViewGroup);
        }
    }
 }

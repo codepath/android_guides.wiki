@@ -82,23 +82,23 @@ view.requestLayout()
 We can also set these dimensions in `dp` rather than pixels with:
 
 ```java
-int newDimensionInPixels = 50;
-// convert to 50dp
-int dimensionInDp = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, newDimensionInPixels, 
+int newDimensionInDp = 50;
+// convert 50dp to the equivalent number of pixels for this device's density
+int dimensionInPixels = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, newDimensionInDp,
     getResources().getDisplayMetrics());
-view.getLayoutParams().width = newDimensionInPixels;
-view.getLayoutParams().height = dimensionInDp;
+view.getLayoutParams().width = dimensionInPixels;
+view.getLayoutParams().height = dimensionInPixels;
 // Trigger invalidation of the view to force adjustment
 view.requestLayout();
 ```
 
 ```kotlin
-val newDimensionInPixels = 50
-// convert to 50dp
-val dimensionInDp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
-	newDimensionInPixels.toFloat(),resources.displayMetrics)
-view.layoutParams.width = newDimensionInPixels
-view.layoutParams.height = dimensionInDp
+val newDimensionInDp = 50
+// convert 50dp to the equivalent number of pixels for this device's density
+val dimensionInPixels = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
+	newDimensionInDp.toFloat(), resources.displayMetrics).toInt()
+view.layoutParams.width = dimensionInPixels
+view.layoutParams.height = dimensionInPixels
 // Trigger invalidation of the view to force adjustment
 view.requestLayout()
 ```
