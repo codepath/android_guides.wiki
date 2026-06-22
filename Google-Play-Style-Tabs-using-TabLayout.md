@@ -160,7 +160,7 @@ public class MainActivity extends AppCompatActivity {
 }
 ``` 
 
-Heres the output:
+Here's the output:
 
 ![Screen 1](https://i.imgur.com/rhRXjLIl.png)
 
