@@ -94,7 +94,7 @@ If you wish to convert the JSON model directly to a Java object that corresponds
 client.get(url, params, new TextHttpResponseHandler() {
 
     @Override
-    public void onSuccess(int statusCode, Header[] headers, String r
+    public void onSuccess(int statusCode, Header[] headers, String responseString) {
         Gson gson = new GsonBuilder().create();
         // Define Response class to correspond to the JSON response returned
         gson.fromJson(responseString, Response.class);

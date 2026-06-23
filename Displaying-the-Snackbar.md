@@ -4,7 +4,7 @@ Snackbars are shown on the bottom of the screen and contain text with an optiona
 
 <img src="https://imgur.com/jKq7grX.png" width="200" />
 
-Note the snackbar at the bottom with an embedded **UNDO** text on the right side. See [this design guide](http://www.google.com/design/spec/components/snackbars-toasts.html) or more details.
+Note the snackbar at the bottom with an embedded **UNDO** text on the right side. See [this design guide](http://www.google.com/design/spec/components/snackbars-toasts.html) for more details.
 
 ### Setup
 
