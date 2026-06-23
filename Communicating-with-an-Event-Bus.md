@@ -1,38 +1,38 @@
-**Attention**: This guide reflects an older era of Android app architecture. [Otto](https://github.com/square/otto) is deprecated, and the third-party [greenrobot/EventBus](https://github.com/greenrobot/EventBus) library has had no published releases since 3.3.1 in December 2021. More importantly, Google's current guidance does **not** treat a global pub/sub bus as the default mechanism for cross-`Activity` / cross-`Fragment` communication. The official [Communicate with fragments](https://developer.android.com/guide/fragments/communicate) page recommends:
+**Attention**: This guide reflects an older era of Android app architecture. [Otto](https://github.com/square/otto) was archived in April 2019, and the third-party [greenrobot/EventBus](https://github.com/greenrobot/EventBus) library has had no published releases since 3.3.1 in December 2021. More importantly, Google's current guidance does **not** treat a global pub/sub bus as the default mechanism for cross-`Activity` / cross-`Fragment` communication. The official [Communicate with fragments](https://developer.android.com/guide/fragments/communicate) page recommends:
 
 * A shared [`ViewModel`](https://developer.android.com/topic/libraries/architecture/viewmodel) exposing [`StateFlow` / `SharedFlow`](https://developer.android.com/kotlin/flow/stateflow-and-sharedflow) (or `LiveData` in existing codebases) for state shared between fragments and their host activity.
 * The [Fragment Result API](https://developer.android.com/guide/fragments/communicate#fragment-result) (`setFragmentResult` / `setFragmentResultListener`) for one-time `Bundle`-shaped results between fragments under the same `FragmentManager`.
 * For Navigation-based flows, returning results to a previous destination via `NavBackStackEntry.savedStateHandle` (e.g. `navController.previousBackStackEntry?.savedStateHandle?.set(...)`).
 
-The rest of this page is kept as a historical reference for projects already wired up to `EventBus`. New code should reach for the patterns above unless there is a concrete reason a global bus is a better fit.
+Android's [UI events architecture guide](https://developer.android.com/topic/architecture/ui-layer/events) reinforces this by explicitly recommending against modelling one-off events through a separate event stream alongside UI state — such events are not guaranteed to be delivered when the consumer is paused. New code should reach for the patterns above unless there is a concrete reason a global bus is a better fit.
 
-## Overview
+The rest of this page is kept as a historical reference for projects already wired up to `EventBus`. New code should follow the modern guidance linked above.
 
-By now, you should be familiar with the various ways the Android framework relies on passing data between the various abstractions used:
+## Background
 
- * Activities uses [[Intents|Using-Intents-to-Create-Flows]] to pass data between screens.
- * Fragments use [[multiple ways|Creating and Using-Fragments#communicating-with-fragments]] to communicate: Bundles to construct fragments, methods by the containing Activity to call, and the listener pattern for the Fragment to fire events.
+The Android framework offers several first-party mechanisms for moving data between components:
+
+ * Activities use [[Intents|Using-Intents-to-Create-Flows]] to pass data between screens.
+ * Fragments [[communicate with their host|Creating and Using-Fragments#communicating-with-fragments]] through `Bundle` arguments, methods on the containing Activity, and listener interfaces.
  * Services rely on [[Broadcast Managers|Starting-Background-Services#communicating-from-a-service-to-an-application]] to send data to Applications.
 
-One of primary issues of these current approaches is that they can create strong dependencies between each component, making it difficult to change one part of the system without impacting another area.  This [blog post](https://corner.squareup.com/2012/07/otto.html) describes the challenges of creating unmanageable dependencies with the current Android framework.  Instead of encouraging more modular designs, the communication patterns can sometimes do the exact opposite.
+Earlier-generation Android projects sometimes wrapped these patterns in a global publish/subscribe bus to decouple producers from consumers: publishers post events in response to a state change, and subscribers respond to those events without holding a direct reference to the publisher. This [2012 Square blog post](https://corner.squareup.com/2012/07/otto.html) introduced [Otto](https://github.com/square/otto) (now archived) as one such bus; [greenrobot/EventBus](https://github.com/greenrobot/EventBus) was a contemporary alternative, and reactive libraries like [RxJava](https://github.com/ReactiveX/RxJava) were sometimes used to build a custom "RxBus" on the same principle.
 
-Publish/subscribe models try to avoid this tight integration by relying on an event bus model.  In this type of model, there are publishers and subscribers.  Publishers are responsible for posting events in response to some type of state change, while subscribers respond to these events.  The event acts as an intermediary for exchanging information, isolating and minimizing the dependencies between each side.  In this way, message buses create a communication pipeline that is intended to help make your app more maintainable and scalable.  
+Modern Android architecture takes a different approach: state is owned by a `ViewModel` and exposed as an observable stream (`StateFlow`, `SharedFlow`, or `LiveData`), and Fragments and Activities subscribe to that stream rather than to a process-wide bus. The remainder of this page documents how `EventBus` was wired up in projects that pre-date this architecture, for codebases that still maintain that style — not as a recommendation for new work.
 
-One additional benefit of using these pub/sub frameworks is that they help facilitate passing Java objects between Activities, Fragments, or Services.  You don't need to spend time serializing and deserializing data, which can often creates the tight bindings between these components.   It also helps enforce more type-safety across complex Java objects.  
+### Considerations when maintaining EventBus code
 
-There are many different libraries which attempt to enable the event bus model, including [EventBus](https://github.com/greenrobot/EventBus), [RxJava](https://github.com/ReactiveX/RxJava), and [Otto](https://github.com/square/otto).   Otto has been deprecated in favor of RxJava/RxAndroid approaches.  EventBus has a few more advanced features than in Otto described in this [comparison chart](https://github.com/greenrobot/EventBus/blob/master/COMPARISON.md) and recently has become the more supported Java library.
+When working in a codebase that already uses an event bus, keep these constraints in mind:
 
-### Considerations
+  * *A bus is not a drop-in replacement for every form of communication.* If an event is meant for a single subscriber and shouldn't trigger changes elsewhere, prefer a direct 1-to-1 channel — an [[Intent|Using Intents to Create Flows]] or a [[listener interface|Creating Custom Listeners]] — so the event isn't broadcast to unrelated components. See this [article](http://timnew.me/blog/2014/12/06/typical-eventbus-design-patterns/) for typical event-bus design patterns.
 
-Event buses are especially helpful include notifying activities or fragments when tasks are completed, such as when a AsyncTask or a Background Service finishes.  When using an event bus model, there are several considerations:
+  * *Register and unregister subscribers in lock-step with the lifecycle of the Activity or Fragment that owns them.* Holding a subscription past `onPause`/`onDestroy` is a common source of memory leaks and crashes from stale references.
 
-  * *Don't assume you should replace every communication pattern with an event bus model*.  If you publish an event meant only for one subscriber that shouldn't trigger changes in other subscribers, rely on 1-to-1 communication patterns such as the [[Intents|Using Intents to Create Flows]] or [[listener pattern|Creating Custom Listeners]].  For instance, a date picker fragment that could be reused in multiple components of your app should probably expose a listener interface since using a event bus model could cause this event to be published to many components waiting to respond to changes in the date selection.    Consider the design patterns described in this [article](http://timnew.me/blog/2014/12/06/typical-eventbus-design-patterns/) too.
+  * *Events posted while a Fragment is not running may be dropped.* If a Fragment publishes an event to another Fragment that isn't currently attached, the event will not necessarily be delivered. `EventBus`'s [sticky events](http://greenrobot.org/eventbus/documentation/configuration/sticky-events/) feature can re-deliver the most recent value to a new subscriber, but this is a workaround for the fundamental ordering issue — a shared `ViewModel` exposing a `StateFlow` solves the same problem more cleanly in new code.
 
-  * *If you are using publishing or subscribers within an Activity of Fragment they should be registered and unregistered with their lifecycle.*  Otherwise, it's likely you will encounter memory leaks or dangling references that can cause your app to crash.
+## Historical reference: setting up greenrobot EventBus
 
-  * *Be wary about publishing events between Fragments.*  Events cannot be published or received when a Fragment is not running.  If you have a Fragment publishing a message to another Fragment that isn't currently executing and then swap one for the other, it's likely the event will not be processed correctly.   The EventBus library has a way to replay this event, but the Otto framework does not.
-
-## Setting up an Event Bus with EventBus
+> The snippets below describe setup against `greenrobot/EventBus` 3.3.1, the project's most recent release ([December 2021](https://github.com/greenrobot/EventBus/releases/tag/V3.3.1)). They are kept here only as a reference for codebases that already depend on EventBus. For new code, follow the modern guidance in the banner at the top of this page.
 
 Add this Gradle dependency to your `app/build.gradle` file:
 
@@ -42,9 +42,9 @@ dependencies {
 }
 ```
 
-### Replacing Local Broadcast Managers with EventBus
+### Historical use case: replacing LocalBroadcastManager
 
-One primary use case that the event bus model works well is replacing it lieu of the [[LocalBroadcastManager|Starting-Background-Services#communicating-with-a-broadcastreceiver]] when communicating from a service to the application.   One advantage is that you can simplify a lot of code that normally is used to serialize or deserialize the data by avoiding the need to pass Intents.
+In pre-Architecture-Components codebases, one common motivation for adopting EventBus was to avoid the boilerplate around `LocalBroadcastManager` (itself [deprecated in `androidx.localbroadcastmanager` 1.1.0-alpha01](https://developer.android.com/jetpack/androidx/releases/localbroadcastmanager#1.1.0-alpha01)) when relaying data from a Service to an Activity. Using the bus removed the serialization/deserialization step that `Intent` extras forced. Today, the recommended modern equivalent is a shared `ViewModel` (or a repository) exposing a `Flow`/`SharedFlow` that the Service writes to and the Activity collects.
 
 ### Registering on the Bus
 

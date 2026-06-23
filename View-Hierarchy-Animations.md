@@ -97,7 +97,7 @@ ChangeBounds changeBounds = new ChangeBounds();
 changeBounds.setInterpolator(new BounceInterpolator());
 
 transitionSet.addTransition(slide);
-transition.addTransition(changeBounds);
+transitionSet.addTransition(changeBounds);
 ```
 
 Next, we need to create snapshots of the current layout.  The IDs of the elements that need to be changed should be the same:
@@ -119,7 +119,7 @@ TransitionManager.go(scene2, transitionSet);
 There are also other ways to create scenes, such as passing a view to an inflated container:
 
 ```java
-Scene scene2 = Scene(sceneRoot, view); 
+Scene scene2 = new Scene(sceneRoot, view); 
 ```
 
 If you need to perform any additional animation changes, you can also use the `setEnterAction()` and `setExitAction()`.  
@@ -128,7 +128,7 @@ Check out this [example project](https://github.com/lgvalle/Material-Animations)
 
 ## References
 
-* http://code.tutsplus.com/tutorials/an-introduction-to-android-transitions--cms-21640>
+* http://code.tutsplus.com/tutorials/an-introduction-to-android-transitions--cms-21640
 * https://medium.com/@andkulikov/animate-all-the-things-transitions-in-android-914af5477d50#.c93tot4td
 * https://www.bignerdranch.com/blog/building-animations-android-transition-framework-part-1/
 * https://www.bignerdranch.com/blog/building-animations-android-transition-framework-part-2/
