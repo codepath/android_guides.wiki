@@ -2,12 +2,15 @@
 
 > **Deprecated:** The Firebase Crash Reporting SDK (`com.google.firebase:firebase-crash`) described on this page has been replaced by **Firebase Crashlytics** (`com.google.firebase:firebase-crashlytics`). The original Crash Reporting dashboard and SDK are no longer supported — see Google's [upgrade guide](https://firebase.google.com/docs/crashlytics/upgrade-from-crash-reporting) and the Firebase blog post [It's Time to Upgrade to the New Firebase Crashlytics SDK!](https://firebase.googleblog.com/2020/10/its-time-to-upgrade-to-new-firebase.html). For new code, follow the [[Crash Reporting with Crashlytics|Crash-Reporting-with-Crashlytics]] guide instead. The content below is preserved for historical context only.
 
-Crash reporting is one of the features of the new Firebase that were announced at Google I/O, 2016. In this guide, you'll learn how to implement crash reporting with the new firebase.
+Crash reporting was announced as one of the original features of the rebranded Firebase at Google I/O 2016. This guide preserved the original setup walkthrough for the standalone Firebase Crash Reporting SDK. New projects must use Firebase Crashlytics — the steps below will not produce a working integration today.
 
-## Setup
-  1. To use firebase crash reporting, you have to do the basic setup for Firebase first. Check this [[guide|Building-Data-driven-Apps-with-Firebase]] for basic setup for Firebase.
+## Historical reference: setting up Firebase Crash Reporting
 
-  2. Next, is to add the Firebase crash Android library to your app module's `build.gradle` file:
+> The Firebase Crash Reporting SDK's last published artifact was `com.google.firebase:firebase-crash:16.2.1`. The dashboard and ingestion endpoints have since been retired (the original docs pages at `firebase.google.com/docs/crash/android` now redirect to the Crashlytics product page). The version pins below are the values that were current when this page was written; they are documented for archival purposes only.
+
+  1. To use firebase crash reporting, you had to do the basic setup for Firebase first. See the [[Building Data-driven Apps with Firebase|Building-Data-driven-Apps-with-Firebase]] guide for that setup.
+
+  2. Next was to add the Firebase Crash Android library to the app module's `build.gradle` file:
 
 ```gradle
 implementation 'com.google.firebase:firebase-crash:9.0.0'
@@ -37,23 +40,24 @@ dependencies {
 apply plugin: 'com.google.gms.google-services'
 ```
 
-## Sending a crash report.
-This step assumes you have completed the basic setup for Firebase.
+## Sending a crash report
 
-To send a crash report, you need to add a line like:
+This step assumed the basic Firebase setup had been completed.
+
+To send a crash report, the app added a line like:
 
 ```java
 FirebaseCrash.report(new Exception("My first Firebase non-fatal error on Android"));
 ```
-After a few minutes (about 20 minutes according to the Firebase [docs](https://firebase.google.com/docs/crash/android#set_up_crash_reporting)), the crash will appear on the console dashboard like:
+After a few minutes (about 20 minutes per the original Firebase Crash Reporting docs — the URL now redirects to the Crashlytics product page), the crash appeared on the console dashboard like:
 
 ![](https://i.imgur.com/VNM6a4p.png)
 
-From the dashboard shown above, you'll notice that there is something called **"Clusters"**, and basically, that is Firebase helping to group exceptions with similar stack traces.
+The dashboard surfaced a feature called **"Clusters"**, which grouped exceptions with similar stack traces.
 
-Unlike many other crash reporting libraries that only require one line to initialize crash reporting all through the app, Firebase doesn't provide such utility methods. 
+Unlike many crash reporting libraries that required only a single line to initialize crash reporting throughout the app, Firebase Crash Reporting did not ship such a utility method.
 
-You may consider adding this block of code in your main application class to handle your uncaught exceptions:
+Apps typically added the following block in the main application class to forward uncaught exceptions:
 
 ```java
 Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler(){
@@ -64,52 +68,51 @@ Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler(){
 });
 ```
 
-## Send custom logs.
+## Send custom logs
 
-You can also send custom logs with Firebase. To send a custom log, you can use the following line:
+Custom logs could also be sent. The SDK exposed:
 
 ```java
 FirebaseCrash.log("MainActivity started");
 ```
 
-There's also an option of creating a logcat output. You can do that by using the *`FirebaseCrash.logcat()`* function like:
+A logcat-aware variant existed via `FirebaseCrash.logcat()`:
 
 ```java
 FirebaseCrash.logcat(Log.DEBUG, "My tag", "My message");
 ```
 
-## Deobfuscate Proguard labels.
+## Deobfuscate ProGuard labels
 
-Firebase also allows you to deobfuscate Proguard label. If you have Proguard enabled in your project, a mapping.txt file is generated for the obfuscated labels. 
+Firebase Crash Reporting accepted a ProGuard mapping upload for symbolicated stack traces. When ProGuard was enabled, a `mapping.txt` file was generated at:
 
-Check your `<project-root>/<app-module>/build/outputs/mapping/<build-type>/<appname>-proguard-mapping.txt` for the file and upload to Firebase.
+`<project-root>/<app-module>/build/outputs/mapping/<build-type>/<appname>-proguard-mapping.txt`
 
-An example of the mapping.txt location is:
+For example: `app/build/outputs/mapping/debug/app-proguard-mapping.txt`.
 
-`app/build/outputs/mapping/debug/app-proguard-mapping.txt`
+For more on ProGuard, see the [[Configuring ProGuard|Configuring-ProGuard]] guide.
 
-For more information on Proguard, check the guide on [Configuring Proguard](http://guides.codepath.com/android/Configuring-ProGuard).
-
-To upload the proguard mapping, click on the **"Mapping files"** tab from the dashboard. You'll see a view like this:
+The mapping was uploaded from the **"Mapping files"** tab of the dashboard:
 
 ![](https://i.imgur.com/yVJp72F.png)
 
 
 ## Issues
 
-Firebase crash reporting is in beta, and work is still going on with it.
+At the time this page was written, Firebase Crash Reporting was a Beta product with active development still ongoing.
 
-Firebase crash reporting seems to be a separate process, as seen below:
+The reporter ran in a separate process, as seen below:
 ![](https://i.imgur.com/FUvytFS.png)
 
-This may give rise to concurrency issues and it's logged as an issue on the [Firebase docs](https://firebase.google.com/docs/crash/android#known-issues).
-	
+The original "Known issues" anchor on `firebase.google.com/docs/crash/android` is no longer reachable — Firebase Crashlytics is the supported successor.
+
 ## Attribution
 
 This guide was originally drafted by [Segun Famisa](segunfamisa).
 
-## References and further reading:
+## References and further reading
 
-  * [https://firebase.google.com/docs/crash/android](https://firebase.google.com/docs/crash/android)
-  * [https://firebase.google.com/docs/reference/android/com/google/firebase/crash/package-summary](https://firebase.google.com/docs/reference/android/com/google/firebase/crash/package-summary)
-  * [[Configuring-ProGuard]]
+  * [Firebase Crashlytics — Get started (Android)](https://firebase.google.com/docs/crashlytics/get-started?platform=android) — the supported successor
+  * [Upgrade from Firebase Crash Reporting to Firebase Crashlytics](https://firebase.google.com/docs/crashlytics/upgrade-from-crash-reporting)
+  * Original docs at `firebase.google.com/docs/crash/android` and `firebase.google.com/docs/reference/android/com/google/firebase/crash/package-summary` now redirect to the Crashlytics product page.
+  * [[Configuring ProGuard|Configuring-ProGuard]]
