@@ -132,7 +132,7 @@ The same call in Kotlin passes each argument as its own lambda inside the parent
 Observable.just("1", "2", "3")
     .subscribe(
         { value -> Log.d("debug", value) },
-        { throwable -> Log.d("debug", throwable.message) },
+        { throwable -> Log.d("debug", throwable.message ?: throwable.toString()) },
         { Log.d("debug", "complete") }
     )
 ```
