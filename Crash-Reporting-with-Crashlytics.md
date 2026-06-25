@@ -2,9 +2,12 @@
 
 # Overview
 
-Crashlytics is a part of Fabric.io and gives mobile app developers insight into their apps’ performance, so you can pinpoint and fix issues quickly and easily. It is **free to use for everybody.**
+Crashlytics was originally part of the Fabric.io platform. After Google acquired Fabric, Crashlytics was rebuilt as **Firebase Crashlytics**; the legacy Fabric SDK stopped sending crash reports on November 15, 2020 per the Firebase blog post [It's Time to Upgrade to the New Firebase Crashlytics SDK!](https://firebase.blog/posts/2020/10/its-time-to-upgrade-to-new-firebase/). The setup walkthrough below is preserved for historical context only — new code must follow the [Firebase Crashlytics getting-started guide](https://firebase.google.com/docs/crashlytics/get-started?platform=android) instead.
 
-# How to start, step by step guide
+# Historical reference: setting up Fabric Crashlytics
+
+> The Fabric platform (`fabric.io`, the `io.fabric.tools:gradle` plugin, the `https://maven.fabric.io/public` Maven repo, and the `com.crashlytics.sdk.android:crashlytics` artifact) was retired on November 15, 2020. The Fabric console at `fabric.io` redirects to Firebase, and the `maven.fabric.io` repository is no longer reachable. The steps below will not produce a working integration today; they document the original setup for archival purposes only.
+
 
 1. Register on [Fabric.io](https://fabric.io)
 2. Download Android Studio plugin **Fabric for Android**
@@ -27,7 +30,7 @@ Crashlytics is a part of Fabric.io and gives mobile app developers insight into 
 
 # How to manually configure Crashlytics 
 > build.gradle
- ```javascript
+ ```gradle
 buildscript {
   repositories {
     maven { url 'https://maven.fabric.io/public' }
@@ -55,7 +58,7 @@ dependencies {
 
 ```
 > AndroidManifest.xml
-```xml=
+```xml
 <application
 ...
   <meta-data
@@ -129,7 +132,7 @@ void Crashlytics.setUserEmail(String email);
 If you don’t need Crashlytics crash reporting or beta distribution for debug builds, you can safely speed up your debug-builds by disabling the plugin entirely with these two steps:
 
 First, add this to your app’s build.gradle:
-```javascript
+```gradle
 android {
     buildTypes {
         debug {

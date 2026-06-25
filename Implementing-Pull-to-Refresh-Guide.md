@@ -9,7 +9,7 @@ In Android, the common "pull to refresh" UX concept is not built in to a ListVie
 
 [SwipeRefreshLayout](https://developer.android.com/reference/androidx/swiperefreshlayout/widget/SwipeRefreshLayout.html) is a ViewGroup that can hold only one scrollable view as a child. This can be either a `ScrollView` or an `AdapterView` such as a `ListView` or a `RecyclerView`. 
 
-Edit your `app/build.gradle` file to include a  library:
+Edit your `app/build.gradle` file to include the library:
 
 ```gradle
 apply plugin: 'com.android.application'
@@ -22,7 +22,7 @@ dependencies {
 }
 ```
 
-Make sure your libraries is up to date by adding to your root `gradle.file`:
+Make sure your libraries are up to date by adding the Google Maven repository to your root `build.gradle`:
 
 ```gradle
 allprojects {
