@@ -6,7 +6,7 @@ Crashlytics was originally part of the Fabric.io platform. After Google acquired
 
 # Historical reference: setting up Fabric Crashlytics
 
-> The Fabric platform (`fabric.io`, the `io.fabric.tools:gradle` plugin, the `https://maven.fabric.io/public` Maven repo, and the `com.crashlytics.sdk.android:crashlytics` artifact) was retired on November 15, 2020. The Fabric console at `fabric.io` redirects to Firebase, and the `maven.fabric.io` repository is no longer reachable. The steps below will not produce a working integration today; they document the original setup for archival purposes only.
+> The Fabric platform (the console at <https://fabric.io>, the `io.fabric.tools:gradle` plugin, the Maven repo at <https://maven.fabric.io/public>, and the `com.crashlytics.sdk.android:crashlytics` artifact) was retired on November 15, 2020. The console at <https://fabric.io> redirects to Firebase, and the Maven repo at <https://maven.fabric.io/public> is no longer reachable. The steps below will not produce a working integration today; they document the original setup for archival purposes only.
 
 
 1. Register on [Fabric.io](https://fabric.io)
