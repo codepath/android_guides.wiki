@@ -40,6 +40,54 @@ public void logError(View v) {
 }
 ```
 
+### Lambdas in Kotlin
+
+Most newer CodePath guides are Kotlin-first. The Kotlin lambda syntax is similar to Java's but with two notable differences: the lambda is always wrapped in curly braces, and the `->` lives *inside* those braces rather than between the parameter list and the body. The same click listener written in Kotlin is:
+
+```kotlin
+myButton.setOnClickListener { view ->
+    Log.d("debug", "Button clicked")
+}
+```
+
+This works because Kotlin performs a [SAM conversion](https://kotlinlang.org/docs/java-interop.html#sam-conversions) when the Java method's parameter is a single-abstract-method interface — here `View.OnClickListener`. Per the official docs, "Kotlin function literals can be automatically converted into implementations of Java interfaces with a single non-default method, as long as the parameter types of the interface method match the parameter types of the Kotlin function." See the matching Android example in the official [input events guide](https://developer.android.com/develop/ui/views/touch-and-input/input-events).
+
+A few Kotlin-specific conventions from the [Kotlin lambda reference](https://kotlinlang.org/docs/lambdas.html) shape how Kotlin lambdas read in practice:
+
+* **Full form.** Parameters and types live inside the braces; the body comes after `->`:
+
+  ```kotlin
+  val sum: (Int, Int) -> Int = { x: Int, y: Int -> x + y }
+  ```
+
+* **The `it` implicit parameter.** When a lambda has exactly one parameter, you can drop both the parameter declaration and the `->`. Kotlin exposes the parameter as `it`:
+
+  ```kotlin
+  myButton.setOnClickListener { Log.d("debug", "Clicked view id=${it.id}") }
+  ```
+
+* **Trailing lambda convention.** When the last parameter of a function is itself a function, the lambda goes *outside* the parentheses. When the lambda is the only argument the parentheses are dropped entirely — which is why `setOnClickListener { ... }` reads as a block rather than a call with one argument.
+
+#### Method references in Kotlin
+
+Kotlin uses the same `::` syntax as Java for [function references](https://kotlinlang.org/docs/reflection.html#function-references), with two flavours:
+
+```kotlin
+class MyActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        myButton.setOnClickListener(::logError)
+    }
+
+    private fun logError(v: View) {
+        Log.d("debug", "Button clicked")
+    }
+}
+```
+
+* `::name` references a top-level function or a member of the enclosing class (an *unbound* reference).
+* `instance::name` is a *bound* reference whose receiver is fixed to that instance — for example `regex::matches` is a value of type `(CharSequence) -> Boolean` that calls `regex.matches(...)`.
+
 ### RxJava
 
 Lambda expressions are especially helpful in [[RxJava|RxJava]] as well.  Take a look at the code below for creating an Observable and subscribing an Observer to it.
@@ -77,6 +125,17 @@ Observable.just("1", "2", "3")
 ```
 
 Lambda expressions rely on type inference to fill in the blanks. Notice that the right-hand side of the arrow does not require a return statement if you do not surround the block with `{` and `}`.  Also notice that a function with zero or multiple arguments need parenthesis enclosing them.
+
+The same call in Kotlin passes each argument as its own lambda inside the parentheses (trailing-lambda placement only applies when the lambda is the final argument):
+
+```kotlin
+Observable.just("1", "2", "3")
+    .subscribe(
+        { value -> Log.d("debug", value) },
+        { throwable -> Log.d("debug", throwable.message ?: throwable.toString()) },
+        { Log.d("debug", "complete") }
+    )
+```
 
 You can look to the left of Android Studio to see how it is inferring which type to use:
 
