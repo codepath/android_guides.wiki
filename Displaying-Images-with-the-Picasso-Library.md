@@ -103,12 +103,14 @@ Note that this is not generally a good idea, but can be used temporarily to trig
 If you experience errors loading images, you can attach a listener to the `Builder` object to print the stack trace.
 
 ```java
-Picasso.Builder builder = new Picasso.Builder(getApplicationContext());
-builder.listener(new Picasso.Listener() {
-     @Override
-     public void onImageLoadFailed(Picasso picasso, Uri uri, Exception exception) {
-         exception.printStackTrace();
-    });
+Picasso picasso = new Picasso.Builder(getApplicationContext())
+    .listener(new Picasso.Listener() {
+        @Override
+        public void onImageLoadFailed(Picasso picasso, Uri uri, Exception exception) {
+            exception.printStackTrace();
+        }
+    })
+    .build();
 ```
 
 ## Advanced Usages
@@ -144,16 +146,21 @@ If we wish to readjust the ImageView size after the image has been retrieved, we
 ```java
 private Target target = new Target() {
     @Override
-    public void onBitmapLoaded(Bitmap bitmap, Picasso.LoadedFrom from) {  
-       // Bitmap is loaded, use image here
-       imageView.setImageBitmap(bitmap);
+    public void onBitmapLoaded(Bitmap bitmap, Picasso.LoadedFrom from) {
+        // Bitmap is loaded, use image here
+        imageView.setImageBitmap(bitmap);
     }
 
     @Override
-    public void onBitmapFailed() {
+    public void onBitmapFailed(Exception e, Drawable errorDrawable) {
         // Fires if bitmap couldn't be loaded.
     }
-}
+
+    @Override
+    public void onPrepareLoad(Drawable placeHolderDrawable) {
+        // Fires before the load is dispatched.
+    }
+};
 ```
 
 Next, we can use the `Target` with a Picasso call with:
