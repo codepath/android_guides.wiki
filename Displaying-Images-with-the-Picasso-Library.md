@@ -1,6 +1,6 @@
 ## Usage
 
-> **Note:** Picasso is no longer actively maintained — its last release ([2.8](https://github.com/square/picasso/releases)) shipped in August 2019. For new projects, prefer [[Glide|Displaying-Images-with-the-Glide-Library]] or Coil, both of which are actively maintained.
+> **Note:** Picasso is no longer actively maintained — its last release ([2.8](https://github.com/square/picasso/releases/tag/2.8)) shipped in August 2020. For new projects, prefer [[Glide|Displaying-Images-with-the-Glide-Library]] or Coil, both of which are actively maintained.
 
 Displaying images is easiest using a third party library such as [Picasso](http://square.github.io/picasso/) from Square which will download and cache remote images and abstract the complexity behind an easy to use DSL.
 
@@ -103,12 +103,14 @@ Note that this is not generally a good idea, but can be used temporarily to trig
 If you experience errors loading images, you can attach a listener to the `Builder` object to print the stack trace.
 
 ```java
-Picasso.Builder builder = new Picasso.Builder(getApplicationContext());
-builder.listener(new Picasso.Listener() {
-     @Override
-     public void onImageLoadFailed(Picasso picasso, Uri uri, Exception exception) {
-         exception.printStackTrace();
-    });
+Picasso picasso = new Picasso.Builder(getApplicationContext())
+    .listener(new Picasso.Listener() {
+        @Override
+        public void onImageLoadFailed(Picasso picasso, Uri uri, Exception exception) {
+            exception.printStackTrace();
+        }
+    })
+    .build();
 ```
 
 ## Advanced Usages
@@ -144,16 +146,21 @@ If we wish to readjust the ImageView size after the image has been retrieved, we
 ```java
 private Target target = new Target() {
     @Override
-    public void onBitmapLoaded(Bitmap bitmap, Picasso.LoadedFrom from) {  
-       // Bitmap is loaded, use image here
-       imageView.setImageBitmap(bitmap);
+    public void onBitmapLoaded(Bitmap bitmap, Picasso.LoadedFrom from) {
+        // Bitmap is loaded, use image here
+        imageView.setImageBitmap(bitmap);
     }
 
     @Override
-    public void onBitmapFailed() {
+    public void onBitmapFailed(Exception e, Drawable errorDrawable) {
         // Fires if bitmap couldn't be loaded.
     }
-}
+
+    @Override
+    public void onPrepareLoad(Drawable placeHolderDrawable) {
+        // Fires before the load is dispatched.
+    }
+};
 ```
 
 Next, we can use the `Target` with a Picasso call with:

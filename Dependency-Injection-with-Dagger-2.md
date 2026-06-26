@@ -68,12 +68,12 @@ Note that the `compileOnly` keyword refers to dependencies that are only needed 
 The simplest example is to show how to centralize all your singleton creation with Dagger 2.  Suppose you weren't using any type of dependency injection framework and wrote code in your Twitter client similar to the following:
 
 ```java
-OkHttpClient client = new OkHttpClient();
-
 // Enable caching for OkHttp
 int cacheSize = 10 * 1024 * 1024; // 10 MiB
 Cache cache = new Cache(getApplication().getCacheDir(), cacheSize);
-client.setCache(cache);
+OkHttpClient client = new OkHttpClient.Builder()
+        .cache(cache)
+        .build();
 
 // Used for caching authentication tokens
 SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
@@ -275,15 +275,14 @@ If we need two different objects of the same return type, we can use the `@Named
 @Provides @Named("cached")
 @Singleton
 OkHttpClient provideOkHttpClient(Cache cache) {
-    OkHttpClient client = new OkHttpClient();
-    client.setCache(cache);
-    return client;
+    return new OkHttpClient.Builder()
+            .cache(cache)
+            .build();
 }
 
 @Provides @Named("non_cached") @Singleton
 OkHttpClient provideOkHttpClient() {
-    OkHttpClient client = new OkHttpClient();
-    return client;
+    return new OkHttpClient.Builder().build();
 }
 ```
 
