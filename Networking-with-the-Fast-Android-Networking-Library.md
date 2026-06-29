@@ -1,16 +1,20 @@
 ### About Fast Android Networking Library
 
-[Fast Android Networking](https://github.com/amitshekhariitbhu/Fast-Android-Networking) Library is a powerful library for doing any type of networking in Android applications which is made on top of [OkHttp Networking Layer](http://square.github.io/okhttp/).
+[Fast Android Networking](https://github.com/amitshekhariitbhu/Fast-Android-Networking) is a third-party library that wraps [OkHttp](https://square.github.io/okhttp/) with fluent builders for GET/POST, file upload/download, image loading, and JSON parsing.
 
-Fast Android Networking Library takes care of each and everything. So you don't have to do anything, just make the request and listen for the response. This library provides you the simplest way to do any type of networking in android including downloading files, uploading files, consuming REST API, etc.
+> **Historical reference — prefer a modern, Kotlin-first stack for new code.** The library's last source-code release was [v1.0.2 on 2018-07-10](https://github.com/amitshekhariitbhu/Fast-Android-Networking/releases/tag/v1.0.2); the [1.0.3 and 1.0.4 tags published on 2024-08-18](https://github.com/amitshekhariitbhu/Fast-Android-Networking/releases) bundle only Gradle/JitPack republishing changes — a [`git compare`](https://github.com/amitshekhariitbhu/Fast-Android-Networking/compare/v1.0.2...1.0.4) shows zero files under `android-networking/src/` changed across the six-year gap. Every API on this page is a Java SAM-interface callback (`JSONObjectRequestListener`, `DownloadListener`, etc.) — there is [no Kotlin or coroutine source in the repository](https://github.com/amitshekhariitbhu/Fast-Android-Networking/tree/master), so the snippets below cannot be translated into idiomatic `suspend`-function form without reverting to the same callback shape. For new networking work on Android, prefer:
+>
+> - **Retrofit with `suspend` functions** — native coroutine support since [Retrofit 2.6.0 on 2019-06-05](https://github.com/square/retrofit/blob/master/CHANGELOG.md); current stable [3.0.0](https://github.com/square/retrofit/releases/tag/3.0.0). See [Consuming APIs with Retrofit](https://github.com/codepath/android_guides/wiki/Consuming-APIs-with-Retrofit).
+> - **OkHttp directly + coroutines** — the optional [`okhttp-coroutines`](https://square.github.io/okhttp/changelogs/changelog/) artifact ships with [OkHttp 5.x](https://github.com/square/okhttp/releases). See [Using OkHttp](https://github.com/codepath/android_guides/wiki/Using-OkHttp).
+> - **Ktor Client** — JetBrains' Kotlin-first HTTP client, [current stable 3.5.0 (2026-05-18)](https://github.com/ktorio/ktor/releases/tag/3.5.0). Designed around coroutines and multiplatform from the start.
+>
+> The remainder of this page is preserved as a reference for codebases that still depend on Fast Android Networking. Some snippets use `try { ... } catch (JSONException e) { e.printStackTrace(); }` — that pattern is illustrative of upstream sample code, not a recommended error-handling style; log via `Log.e(...)` or surface the failure to the caller in real code.
 
 ## Requirements
 
-Fast Android Networking Library can be included in any Android application. 
+The 1.0.4 module declares `minSdkVersion 14` (Android 4.0, Ice Cream Sandwich) and `compileSdkVersion 27` — see the pinned `ext` block in [the root `build.gradle` at tag 1.0.4](https://github.com/amitshekhariitbhu/Fast-Android-Networking/blob/1.0.4/build.gradle), unchanged since v1.0.2. Apps consuming it today are still bound by their own `minSdkVersion` and `compileSdk`.
 
-Fast Android Networking Library supports Android 2.3 (Gingerbread) and later. 
-
-## Using Fast Android Networking Library in your application
+## Historical reference: using Fast Android Networking Library in your application
 
 The library is distributed via [JitPack](https://jitpack.io). Add the JitPack repository to your top-level `settings.gradle` (or `build.gradle` if you still configure repositories there):
 
