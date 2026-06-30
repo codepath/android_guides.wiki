@@ -47,7 +47,7 @@ public class ItemTypeDescriptor {
 }
 ```
 
-The same constructor call from the last example will now show an error in Android Studio because now it knows what values to expect. Refer to the [official Android annotations guide](https://developer.android.com/studio/write/annotations.html#enum-annotations) for more details.
+The same constructor call from the last example will now show an error in Android Studio because now it knows what values to expect. Refer to the [official Android annotations guide](https://developer.android.com/studio/write/annotations#typedef-annotations) for more details.
 
 ## StringDef
 
@@ -90,10 +90,10 @@ public class FilterColorDescriptor {
 }
 ```
 
-The same constructor call from the last example will now show an error in Android Studio because now it knows what values to expect. Refer to the [official Android annotations guide](https://developer.android.com/studio/write/annotations.html#enum-annotations) for more details.
+The same constructor call from the last example will now show an error in Android Studio because now it knows what values to expect. Refer to the [official Android annotations guide](https://developer.android.com/studio/write/annotations#typedef-annotations) for more details.
 
 ## References
 
-* <https://developer.android.com/studio/write/annotations.html#enum-annotations>
+* <https://developer.android.com/studio/write/annotations#typedef-annotations>
 * <https://infinum.co/the-capsized-eight/articles/magic-constants-in-android-development>
 * <http://blog.shamanland.com/2016/02/int-string-enum.html>
