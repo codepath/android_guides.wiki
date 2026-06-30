@@ -12,7 +12,7 @@ Any SQLite database can also be inspected using the `Resources` -> `Web SQL` tab
 
 ### Caveats
 
-Troubleshooting networking issues works best with [[OkHttp|Using OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]].   Older third-party libraries based on the old Apache HTTP client such as [[this one|Using-Android-Async-Http-Client]] library are not currently supported by Stetho as noted in this [issue](https://github.com/facebook/stetho/issues/116). 
+Troubleshooting networking issues works best with [[OkHttp|Using OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]].   Older third-party libraries based on the old Apache HTTP client such as [[this one|Using-Android-Async-Http-Client]] are not currently supported by Stetho as noted in this [issue](https://github.com/facebook/stetho/issues/116). 
 
 ## Setup
 
