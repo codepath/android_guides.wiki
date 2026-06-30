@@ -126,8 +126,8 @@ CompoundButton.OnCheckedChangeListener checkListener = new CompoundButton.OnChec
 // This actually applies the listener to the checkboxes 
 // by calling `setOnCheckedChangeListener` on each one
 public void setupCheckboxes() {
-    Checkbox checkCheese = (Checkbox) findViewById(R.id.checkbox_cheese);
-    Checkbox checkMeat = (Checkbox) findViewById(R.id.checkbox_meat);
+    CheckBox checkCheese = (CheckBox) findViewById(R.id.checkbox_cheese);
+    CheckBox checkMeat = (CheckBox) findViewById(R.id.checkbox_meat);
     checkCheese.setOnCheckedChangeListener(checkListener);
     checkMeat.setOnCheckedChangeListener(checkListener);
 }
@@ -198,7 +198,7 @@ Spinners provide a quick way to select one value from a set of options. Create a
 
 and then specify the string array of options in `res/values/planets_array.xml`:
 
-```java
+```xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string-array name="planets_array">
@@ -219,14 +219,14 @@ Changing text size on the `<Spinner>` tag has no effect on the actual dropdown i
     android:id="@android:id/text1"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    style:"@style/spinner_dropdown_style1"
+    style="@style/spinner_dropdown_style1"
     android:textColor="#ff0000" />
 ```
 
 Define your style to inherit from `Widget.AppCompat.DropDownItem.Spinner` so that it will inherit the correct spacing for dropdown items.  Otherwise, you may notice the dropdown items are too closely spaced or not enough margin to the left-hand side:
 
 ```xml
-<style name="spinner_dropdown_style_theme1" parent="Widget.AppCompat.DropDownItem.Spinner">
+<style name="spinner_dropdown_style1" parent="Widget.AppCompat.DropDownItem.Spinner">
      <item name="android:textColor">@android:color/white</item>
      <item name="android:background">#507B91</item>
 </style>
@@ -276,7 +276,7 @@ Spinner spinner = (Spinner) findViewById(R.id.spinner);
 ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
         R.array.planets_array, android.R.layout.simple_spinner_dropdown_item);
 // Specify the layout to use when the list of choices appears
-adapter.setDropDownViewResource(android.R.layout.simple_spinner_custom_layout);
+adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 // Apply the adapter to the spinner
 spinner.setAdapter(adapter);
 ```
