@@ -1,18 +1,18 @@
 ## Overview
 
-Facebook's [Stetho](http://facebook.github.io/stetho/) project enables you to use Chrome debugging tools to troubleshoot network traffic, database files, and view layouts.  With this library, you need to have an active emulator or device running, and you use will Chrome to connect to the device by typing `chrome://inspect`.
+Facebook's [Stetho](https://facebook.github.io/stetho/) project enables you to use Chrome debugging tools to troubleshoot network traffic, database files, and view layouts.  With this library, you need to have an active emulator or device running, and you will use Chrome to connect to the device by typing `chrome://inspect`.
 
 For network traffic, you can use the Network Inspector:
 
-<img src="http://facebook.github.io/stetho/static/images/inspector-network.png" width="400"/>
+<img src="https://facebook.github.io/stetho/static/images/inspector-network.png" width="400"/>
 
 Any SQLite database can also be inspected using the `Resources` -> `Web SQL` tab:
 
-<img src="http://facebook.github.io/stetho/static/images/inspector-sqlite.png" width="400"/>
+<img src="https://facebook.github.io/stetho/static/images/inspector-sqlite.png" width="400"/>
 
 ### Caveats
 
-Troubleshooting networking issues works best with [[OkHttp|Using OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]].   Older third-party libraries based on the old Apache HTTP client such as [[this one|Using-Android-Async-Http-Client]] libraryis not currently supported by Stetho as noted in this [issue](https://github.com/facebook/stetho/issues/116). 
+Troubleshooting networking issues works best with [[OkHttp|Using OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]].   Older third-party libraries based on the old Apache HTTP client such as [[this one|Using-Android-Async-Http-Client]] library are not currently supported by Stetho as noted in this [issue](https://github.com/facebook/stetho/issues/116). 
 
 ## Setup
 
@@ -63,6 +63,6 @@ OkHttpClient client = new OkHttpClient.Builder()
 
 Start your emulator or device.  Then visit `chrome://inspect` on your Chrome desktop and your emulator device should appear.  Click on `Inspect` to launch a new window.  
 
-<img src="http://facebook.github.io/stetho/static/images/inspector-discovery.png"/>
+<img src="https://facebook.github.io/stetho/static/images/inspector-discovery.png"/>
 
 Click on the `Network` tab.  Now you can start watching network traffic between your emulator or device in real-time!
