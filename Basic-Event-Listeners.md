@@ -30,9 +30,8 @@ btnExample.setOnClickListener(new View.OnClickListener() {
 ```
 
 ```kotlin
-// Kotlin Android extensions allow findViewById() lookups
-val btnExample = btnExample
-// No parenthesis is needed for lambda expression -- https://kotlinlang.org/docs/reference/coding-conventions.html#lambda-formatting
+// No parenthesis is needed for lambda expression -- https://kotlinlang.org/docs/coding-conventions.html#lambdas
+val btnExample = findViewById<Button>(R.id.btnExample)
 btnExample.setOnClickListener { v ->
   // do something
 }
@@ -58,7 +57,7 @@ class MyClass extends Fragment implements View.OnClickListener {
 class MyClass : Fragment(), View.OnClickListener {
 
      // Elsewhere in a method in the class that sets up the Button ...
-        val btnExample = btnExample
+        val btnExample = view.findViewById<Button>(R.id.btnExample)
         btnExample.setOnClickListener(this)
     
     override fun onClick(v: View) {

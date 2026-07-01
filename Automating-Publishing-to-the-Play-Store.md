@@ -91,8 +91,7 @@ This section mainly shows how to setup the [Google Play Android Publisher plugin
 
 5. Add a post-build step to your existing Jenkins project.  
 
-![](https://i.imgur.com/nfc4xDA.png)</a>
-[link to img](https://i.imgur.com/nfc4xDA.png)
+![](https://i.imgur.com/nfc4xDA.png)
 
        a. Make sure to choose the credential name from the drop-down list.  It should belong to the Google Play account that manages the app.
 
@@ -116,4 +115,4 @@ This section mainly shows how to setup the [Google Play Android Publisher plugin
 
 3. You can also control which GitHub events should fire these Jenkins build jobs:
 
-![](https://i.imgur.com/JpwMRTn.png/)
+![](https://i.imgur.com/JpwMRTn.png)
