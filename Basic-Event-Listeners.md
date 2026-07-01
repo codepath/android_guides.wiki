@@ -30,7 +30,7 @@ btnExample.setOnClickListener(new View.OnClickListener() {
 ```
 
 ```kotlin
-// No parenthesis is needed for lambda expression -- https://kotlinlang.org/docs/coding-conventions.html#lambdas
+// No parentheses are needed for lambda expression -- https://kotlinlang.org/docs/coding-conventions.html#lambdas
 val btnExample = findViewById<Button>(R.id.btnExample)
 btnExample.setOnClickListener { v ->
   // do something
