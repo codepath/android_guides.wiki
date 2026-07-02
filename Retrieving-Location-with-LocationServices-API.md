@@ -32,7 +32,7 @@ Add the following permissions to the `AndroidManifest.xml`:
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 ```
 
-This provides the ability to access location information at coarse and fine granularities. You can remove `ACCESS_FINE_LOCATION` this will still work with less precision. 
+This provides the ability to access location information at coarse and fine granularities. You can remove `ACCESS_FINE_LOCATION` and this will still work with less precision. 
 
 **Note:** The permissions model has changed starting in Marshmallow. If your `targetSdkVersion` >= `23` and you are running on a Marshmallow (or later) device, you may need to [[enable runtime permissions|Managing-Runtime-Permissions-with-PermissionsDispatcher]]. You can also read more about the [[runtime permissions changes here|Understanding-App-Permissions#runtime-permissions]].
 
@@ -176,8 +176,8 @@ With this, you should have location updates working as expected.
 
 ## References
 
-* <http://developer.android.com/training/location/retrieve-current.html>
-* <https://developer.android.com/training/location/receive-location-updates.html>
+* <https://developer.android.com/training/location/retrieve-current>
+* <https://developer.android.com/training/location/receive-location-updates>
 * <http://www.vogella.com/articles/AndroidLocationAPI/article.html>
 * <http://www.vogella.com/articles/AndroidGoogleMaps/article.html>
 * <https://github.com/googlesamples/android-play-location/blob/master/LocationUpdates/app/src/main/java/com/google/android/gms/location/sample/locationupdates/MainActivity.java>

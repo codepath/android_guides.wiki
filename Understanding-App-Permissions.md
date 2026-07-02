@@ -169,12 +169,12 @@ can be requested later in context, such as a geotagging app when asking for a lo
 
 ### Storage permissions
 
-Rethink about whether you need read/write storage permissions (i.e. `android.permission.WRITE_EXTERNAL_STORAGE` or `android.permission.READ_EXTERNAL_STORAGE`), which give you all files on the SD card.  Instead, you should use methods on Context to access package-specific directories on external storage.  Your app always have access to read/write to these directories,so there is no need to permissions to request it:
+Rethink about whether you need read/write storage permissions (i.e. `android.permission.WRITE_EXTERNAL_STORAGE` or `android.permission.READ_EXTERNAL_STORAGE`), which give you all files on the SD card.  Instead, you should use methods on Context to access package-specific directories on external storage.  Your app always has access to read/write to these directories, so there is no need to request permissions for it:
 
 ```java
 // Application-specific call that doesn't require external storage permissions
 // Can be Environment.DIRECTORY_PICTURES, Environment.DIRECTORY_PODCASTS, Environment.DIRECTORY_RINGTONES, 
-// Environment.DIRECTORY_NOTIFICATIONS, Environment.DIRECTORY_PICTURES, or Environment.MOVIES
+// Environment.DIRECTORY_NOTIFICATIONS, Environment.DIRECTORY_MUSIC, or Environment.DIRECTORY_MOVIES
 File dir = MyActivity.this.getExternalFilesDir(Environment.DIRECTORY_PICTURES);
 ```
 
