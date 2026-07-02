@@ -10,7 +10,7 @@ Don't worry though! This is totally normal and there's a specific set of steps y
 
 As an Android developer, you'll need to cultivate a "debugging mindset" as well as build up defensive programming practices that make writing error-prone code less likely. In addition, you'll often find yourself in the role of a coding investigator in order to understand where and why an app is crashing or not working as expected. A few key principles about debugging are captured below:
 
-* Just because a program runs, **doesn’t mean it’s going to work as you expected**.  This class of issues are known as **runtime errors**. This is contrast to compile-time errors which prevent an app from running and are often easier to catch.  
+* Just because a program runs, **doesn’t mean it’s going to work as you expected**.  This class of issues is known as **runtime errors**. This is in contrast to compile-time errors which prevent an app from running and are often easier to catch.  
 * Think of debugging as an **opportunity to fill gaps in knowledge**. Debugging is an opportunity to understand your app better than you did before and hopefully sharpen your ability to write correct code in the future by programming defensively. 
 * Debugging is a vital part of the software development process. Often you may find yourself on some days spending **more time debugging crashes or unexpected behavior than writing new code**. This is entirely normal as a mobile engineer.
 
@@ -319,7 +319,7 @@ The [Android logger](https://developer.android.com/reference/android/util/Log.ht
 | Warn    | `Log.w()` |
 | Error   | `Log.e()` |
 
-They are sorted by priority with `Log.v()` being the least important (lowest priority) and `Log.e()` being the most important (highest priority). The first parameter of these methods is the category string (can be any label we choose) and the second is the actual message to display. 
+They are sorted by priority, with `Log.v()` being the least important (lowest priority) and `Log.e()` being the most important (highest priority). The first parameter of these methods is the category string (can be any label we choose) and the second is the actual message to display. 
 
 We can use the logger by adding two lines to the code: one at the top before the network call and one inside `onSuccess` to see if they both display:
 
