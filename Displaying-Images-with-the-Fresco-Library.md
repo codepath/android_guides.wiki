@@ -17,7 +17,7 @@ dependencies {
     implementation 'com.facebook.fresco:fresco:1.10.0'
 }
 ```
-Then, in your `AndroidManifest.xml` make you have the Internet permission if you plan to fetch any images from the network:
+Then, in your `AndroidManifest.xml` make sure you have the Internet permission if you plan to fetch any images from the network:
 ```xml
 <uses-permission android:name="android.permission.INTERNET"/>
 ```
