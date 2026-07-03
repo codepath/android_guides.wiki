@@ -207,7 +207,7 @@ and with that, we have a very basic painting app that looks like:
 
 ### Efficient Drawing with Bitmap Cache
 
-When drawing onto a canvas, you can often significantly improve render times by caching the image into a bitmap as outlined [in this stackoverflow post](http://stackoverflow.com/a/3408641).
+When drawing onto a canvas, you can often significantly improve render times by caching the image into a bitmap as outlined [in this stackoverflow post](https://stackoverflow.com/a/3408641).
 
 `Bitmap` has no public constructor — use one of the [`Bitmap.createBitmap(...)`](https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(int,%20int,%20android.graphics.Bitmap.Config)) factory methods — and [`Canvas.drawBitmap`](https://developer.android.com/reference/android/graphics/Canvas#drawBitmap(android.graphics.Bitmap,%20float,%20float,%20android.graphics.Paint)) always takes at least a position or matrix in addition to the bitmap:
 
