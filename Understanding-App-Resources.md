@@ -97,16 +97,16 @@ In addition to string resources shown above, the following common resource types
 The colors can be accessed in Java code with:
 
 ```java
-// Use ContextCompatResources instead of getColor()
+// Use ContextCompat.getColor() instead of the deprecated Resources.getColor(int)
 int color = ContextCompat.getColor(context, R.color.yellow);
 ```
 
 ```kotlin
-// Use ContextCompatResources instead of getColor()
+// Use ContextCompat.getColor() instead of the deprecated Resources.getColor(int)
 val color = ContextCompat.getColor(applicationContext, R.color.yellow)
 ```
 
-It is important to note that the most current way of accessing color resources (since API 24) requires providing context in order to resolve any custom [[theme|Styles and Themes]] attributes.  See [this article](http://www.androiddesignpatterns.com/2016/08/contextcompat-getcolor-getdrawable.html) for more context.
+The one-argument [`Resources.getColor(int)`](https://developer.android.com/reference/android/content/res/Resources#getColor(int)) was deprecated in API 23 (Marshmallow) in favor of the theme-aware [`Resources.getColor(int, Resources.Theme)`](https://developer.android.com/reference/android/content/res/Resources#getColor(int,%20android.content.res.Resources.Theme)) overload — resolving a custom [[theme|Styles and Themes]] attribute needs a `Theme` to interpret the reference against. [`ContextCompat.getColor(Context, int)`](https://developer.android.com/reference/androidx/core/content/ContextCompat#getColor(android.content.Context,int)) is the compatibility shim: it delegates to the theme-aware overload on API 23+ and falls back on older releases.
 
 and referenced within any view in the XML using:
 

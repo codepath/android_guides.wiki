@@ -19,7 +19,7 @@ plugins {
 android {
     // ...
     buildFeatures {
-        dataBinding true
+        dataBinding = true
     }
 }
 ```
@@ -257,7 +257,7 @@ First, make sure to define the `res-auto` namespace in your layout.  You cannot 
 and:
 
 ```xml
-<ImageView app:imageUrl=“@{mymodel.imageUrl}”>
+<ImageView app:imageUrl="@{mymodel.imageUrl}" />
 ```
 
 You then need to annotate a static method that maps the custom attribute:
