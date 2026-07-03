@@ -209,20 +209,21 @@ and with that, we have a very basic painting app that looks like:
 
 When drawing onto a canvas, you can often significantly improve render times by caching the image into a bitmap as outlined [in this stackoverflow post](http://stackoverflow.com/a/3408641).
 
-```java
-Bitmap mField = null;
+`Bitmap` has no public constructor — use one of the [`Bitmap.createBitmap(...)`](https://developer.android.com/reference/android/graphics/Bitmap#createBitmap(int,%20int,%20android.graphics.Bitmap.Config)) factory methods — and [`Canvas.drawBitmap`](https://developer.android.com/reference/android/graphics/Canvas#drawBitmap(android.graphics.Bitmap,%20float,%20float,%20android.graphics.Paint)) always takes at least a position or matrix in addition to the bitmap:
 
-public void init()
-{
-  mField = new Bitmap(...dimensions...);
+```java
+Bitmap mField;
+
+public void init(int width, int height) {
+  mField = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
   Canvas c = new Canvas(mField);
-  c.drawRect(...);
-  ...
+  // draw your expensive scene once into mField
+  // c.drawRect(...);
 }
 
-public void onDraw(Canvas c)
-{
-  c.drawBitmap(mField);
+@Override
+protected void onDraw(Canvas canvas) {
+  canvas.drawBitmap(mField, 0f, 0f, null);
 }
 ```
 
