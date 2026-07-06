@@ -23,7 +23,7 @@ Once you have enabled this option, make sure to click `Rebuild Project`.  You wi
 
 ## Activity View Lookups
 
-Once you have enabled and recompiled your project, the binding classes should be available to you.  In this example, a `ActivitySimpleBinding` class should have been generated for a `activity_simple.xml` file.  Instead of using `setContentView(activity_simple.xml)`, we replace that line with a call with `ActivitySimpleBinding.inflate()`:
+Once you have enabled and recompiled your project, the binding classes should be available to you.  In this example, an `ActivitySimpleBinding` class should have been generated for an `activity_simple.xml` file.  Instead of using `setContentView(R.layout.activity_simple)`, we replace that line with a call to `ActivitySimpleBinding.inflate()`:
 
 ```java
 class ExampleActivity extends AppCompatActivity {

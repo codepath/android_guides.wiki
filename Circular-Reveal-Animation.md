@@ -1,6 +1,6 @@
 ## Overview
 
-Reveal is a new animation introduced in Android L that animates the view's clipping boundaries. Reveal animations provide users visual continuity when you show or hide a group of UI elements. This animation is often times used in conjunction with a floating action button.
+Reveal is an animation introduced in Android 5.0 Lollipop (API level 21) that animates the view's clipping boundaries. Reveal animations provide users visual continuity when you show or hide a group of UI elements. This animation is often used in conjunction with a floating action button.
 
 ![reveal](https://i.imgur.com/8jzWpX1.gif)
 
@@ -205,7 +205,7 @@ circular_button.xml:
     android:layout_height="@dimen/button_size"
     android:background="@drawable/circular_button">
 	<Button
-		android:id:@"+id/my_view"
+		android:id="@+id/my_view"
 		android:layout_width="match_parent"
     android:layout_height="match_parent"
 	    ...
@@ -238,5 +238,5 @@ public boolean onTouch(View view, MotionEvent motionEvent) {
 
 ## References
 
-* <https://developer.android.com/training/material/animations.html>
+* <https://developer.android.com/develop/ui/views/animations/reveal-or-hide-view>
 * <http://trickyandroid.com/simple-ripple-reveal-elevation-tutorial/>
