@@ -30,7 +30,11 @@ toast.setGravity(Gravity.CENTER_VERTICAL, 0, 0)
 toast.show()
 ```
 
-### Custom Toast (Deprecated)
+> **Note:** For apps targeting Android 11 (API 30) or higher, [`setGravity()` and `setMargin()` are no-ops on text toasts](https://developer.android.com/about/versions/11/behavior-changes-11#text-toast-api-changes) (the ones created with `Toast.makeText()`); the system positions the toast. Use a [`Snackbar`](https://developer.android.com/reference/com/google/android/material/snackbar/Snackbar) if you need to control placement of an in-app message.
+
+### Custom Toast (Deprecated in API 30)
+
+[`Toast.setView()` was deprecated in API level 30](https://developer.android.com/reference/android/widget/Toast#setView(android.view.View)); apps targeting Android 11 (API 30) or higher that try to post a custom toast from the background have the toast silently blocked by the system. For a foreground in-app message with rich content (including actions), use a [`Snackbar`](https://developer.android.com/reference/com/google/android/material/snackbar/Snackbar) instead. The pattern below is retained for reference on legacy code.
 
 You can also create a Toast that uses a custom XML layout rather than just displaying plain text. First, simply define the XML view in `res/layout` in a file such as `toast_layout.xml`:
 
