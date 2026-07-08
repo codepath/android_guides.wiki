@@ -94,15 +94,15 @@ intent.setType("text/plain");
 intent.putExtra(Intent.EXTRA_TEXT, "http://www.codepath.com");
 ```
 
-Next, you need to create a pending intent (see this [YouTube clip](https://www.youtube.com/watch?v=URcVZybzMUI#t=925) for more info), which is used to wake up your app when the user clicks on the icon.  This pending intent needs to be passed to the Chrome Tabs intent builder:
+Next, you need to create a pending intent (see this [YouTube clip](https://www.youtube.com/watch?v=URcVZybzMUI#t=925) for more info), which is used to wake up your app when the user clicks on the icon.  This pending intent needs to be passed to the Chrome Tabs intent builder. Apps whose `targetSdkVersion` is 31 or higher, when running on Android 12 (API 31) or higher, must specify one of [`FLAG_IMMUTABLE` or `FLAG_MUTABLE`](https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability) — the share intent is fully populated up front so `FLAG_IMMUTABLE` is the correct choice:
 
 ```java
 int requestCode = 100;
 
-PendingIntent pendingIntent = PendingIntent.getActivity(this, 
-                                                        requestCode, 
-                                                        intent, 
-                                                        PendingIntent.FLAG_UPDATE_CURRENT);
+PendingIntent pendingIntent = PendingIntent.getActivity(this,
+                                                        requestCode,
+                                                        intent,
+                                                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 ```
 
 Finally, we need to pass the bitmap, text, and pending intent created:
