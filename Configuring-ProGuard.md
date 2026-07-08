@@ -9,7 +9,7 @@ android {
    buildTypes {
       dev {
           minifyEnabled true  // enables code shrinking/obfuscation
-          proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+          proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
       }
    }
 }
@@ -17,7 +17,7 @@ android {
 
 **Note:** Since Android Gradle Plugin 3.4.0, **R8** is the default code shrinker and replaces ProGuard. R8 understands the same `-keep` rules as ProGuard, so the configuration below still applies, but the standalone ProGuard tool is no longer integrated into AGP (ProGuard support was fully removed in AGP 8.0). See the [AGP 3.4.0 release notes](https://developer.android.com/build/releases/past-releases/agp-3-4-0-release-notes) for details.
 
-The default rules file ([`proguard-android.txt`](https://android.googlesource.com/platform/sdk/+/master/files/proguard-android.txt), or the optimization-enabled `proguard-android-optimize.txt`) ships with the Android tooling and contains baseline keep rules — for example, ensuring View getter and setter methods are not stripped. On modern AGP, the underlying shrinker is R8 rather than ProGuard, but R8 consumes the same rule-file syntax, so this default is still pulled in via `getDefaultProguardFile(...)`. The `proguard-rules.pro` file is where you add project-specific rules.
+The default rules file (`proguard-android-optimize.txt`) ships with the Android tooling and contains baseline keep rules — for example, ensuring View getter and setter methods are not stripped. The [Shrink, obfuscate, and optimize your app](https://developer.android.com/build/shrink-code) guide recommends `proguard-android-optimize.txt` because the non-optimizing `proguard-android.txt` variant includes `-dontoptimize`; AGP 9.0 dropped `getDefaultProguardFile` support for the non-optimizing file entirely. On modern AGP, the underlying shrinker is R8 rather than ProGuard, but R8 consumes the same rule-file syntax, so this default is still pulled in via `getDefaultProguardFile(...)`. The `proguard-rules.pro` file is where you add project-specific rules.
 
 ### Caveats
 
