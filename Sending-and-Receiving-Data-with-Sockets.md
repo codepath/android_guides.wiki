@@ -24,10 +24,12 @@ Add the dependencies:
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel:2.11.0")
 }
 ```
+
+The `lifecycle-viewmodel-ktx` artifact has [been empty since Lifecycle 2.8.0](https://developer.android.com/jetpack/androidx/releases/lifecycle#version_28_2), with `viewModelScope` and other Kotlin extensions folded into the base `lifecycle-viewmodel` artifact — depend on the base artifact directly for new projects.
 
 ### The socket call
 
