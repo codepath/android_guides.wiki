@@ -111,7 +111,7 @@ Next, we must make the Toolbar responsive to scroll events using a container lay
  </android.support.design.widget.AppBarLayout>
 ```
 
-**Note**: AppBarLayout currently expects to be the direct child nested within a CoordinatorLayout according to the official [Google docs] (https://developer.android.com/reference/com/google/android/material/appbar/AppBarLayout.html).
+**Note**: AppBarLayout currently expects to be the direct child nested within a CoordinatorLayout according to the official [Google docs](https://developer.android.com/reference/com/google/android/material/appbar/AppBarLayout.html).
 
 Next, we need to define an association between the AppBarLayout and the View that will be scrolled.  Add an `app:layout_behavior` to a RecyclerView or any other View capable of nested scrolling such as [NestedScrollView](http://stackoverflow.com/questions/25136481/what-are-the-new-nested-scrolling-apis-for-android-l).  The support library contains a special string resource `@string/appbar_scrolling_view_behavior` that maps to [AppBarLayout.ScrollingViewBehavior](https://developer.android.com/reference/com/google/android/material/appbar/AppBarLayout.ScrollingViewBehavior.html), which is used to notify the `AppBarLayout` when scroll events occur on this particular view.  The behavior must be established on the view that triggers the event.
 
@@ -291,7 +291,7 @@ There are two ways you can create persistent modal sheets.  The first way is to 
         android:id="@+id/design_bottom_sheet"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_behavior="@string/bottom_sheet_behavior">
+        app:layout_behavior="@string/bottom_sheet_behavior" />
 </CoordinatorLayout>
 ```
 
