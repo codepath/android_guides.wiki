@@ -39,12 +39,13 @@ public class MyCustomApplication extends Application {
 	    super.onConfigurationChanged(newConfig);
 	}
 
-        // This is called when the overall system is running low on memory, 
-        // and would like actively running processes to tighten their belts.
+        // Called by the framework via ComponentCallbacks2 when the system is running low on memory
+        // and requests that actively running processes trim unused resources. This replaces the
+        // deprecated onLowMemory() callback (superseded since API 14; never called since API 34).
         // Overriding this method is totally optional!
 	@Override
-	public void onLowMemory() {
-	    super.onLowMemory();
+	public void onTrimMemory(int level) {
+	    super.onTrimMemory(level);
 	}
 }
 ```
@@ -61,15 +62,16 @@ class MyCustomApplication : Application() {
 
         // Called by the system when the device configuration changes while your component is running.
         // Overriding this method is totally optional!
-	override fun onConfigurationChanged ( newConfig : Configuration ) {
+	override fun onConfigurationChanged(newConfig: Configuration) {
 	    super.onConfigurationChanged(newConfig)
 	}
 
-        // This is called when the overall system is running low on memory, 
-        // and would like actively running processes to tighten their belts.
+        // Called by the framework via ComponentCallbacks2 when the system is running low on memory
+        // and requests that actively running processes trim unused resources. This replaces the
+        // deprecated onLowMemory() callback (superseded since API 14; never called since API 34).
         // Overriding this method is totally optional!
-	override fun onLowMemory() {
-	    super.onLowMemory()
+	override fun onTrimMemory(level: Int) {
+	    super.onTrimMemory(level)
 	}
 }
 ```
