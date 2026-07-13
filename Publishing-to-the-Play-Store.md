@@ -18,7 +18,7 @@ By configuring [[Proguard|Configuring-Proguard]], statements to strip calls to a
 Firstly, Proguard needs to be enabled in the module's `build.gradle` file. Also, change the standard default proguard settings file to `proguard-android-optimize.txt`, which is better suited for optimizing the apk file.
 
 
-```bash
+```groovy
 buildTypes {
         release {
             minifyEnabled true
@@ -29,7 +29,7 @@ buildTypes {
 
 Next, add the following lines to the `proguard-rules.pro` file:
 
-```java
+```proguard
 -assumenosideeffects class android.util.Log {
     public static boolean isLoggable(java.lang.String, int);
     public static int v(...);
@@ -82,7 +82,7 @@ Finally, pick the folder in which the apk file will be saved. Make sure the Buil
 
 At the same page you can also find instructions on **Setting Up a Google Wallet Merchant Account**, if there's the case of selling apps, providing in app purchases or subscriptions. 
  
-1. Go to [Google Play Developer Console](https://play.google.com/apps/publish/) which enables developers to easily publish and distribute their applications.
+1. Go to the [Google Play Console](https://play.google.com/console/) which enables developers to easily publish and distribute their applications.
 2. Enter basic information about your developer identity.
 3. Read and accept the Developer Distribution Agreement for your country or region.
 4. Pay the $25 USD registration fee.

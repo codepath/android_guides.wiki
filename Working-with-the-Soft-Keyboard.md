@@ -66,7 +66,7 @@ In the keyboard, you can hide the "Next" key and add "Done" instead by adding th
 </EditText>
 ```
 
-or in Java:
+or programmatically:
 
 ```java
 myEditText.setImeOptions(EditorInfo.IME_ACTION_DONE);

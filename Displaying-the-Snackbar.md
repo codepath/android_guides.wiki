@@ -12,7 +12,7 @@ Add to your `app/build.gradle`:
 
 ```gradle
 dependencies {
-  implementation "com.google.android.material:material:1.12.0"
+  implementation "com.google.android.material:material:1.14.0"
 }
 ```
 
@@ -29,7 +29,7 @@ The first string (`R.string.snackbar_text`) is shown on the left in the above im
 
 One difference from using [[Toasts|Displaying-Toasts]] from Snackbars is that the first parameter `parentView` requires a `View` instead of a [[Context|Using Context]].  The snackbar uses this `parentView` parameter to walk up the parent's hierarchy searching for a `CoordinatorLayout`, `FrameLayout`, or the top-most container layout, whichever comes first.  Adding a `CoordinatorLayout` in the view hierarchy is helpful in cases where the floating action button needs to moved to make room for displaying the Snackbar as discussed in [[this guide|Handling-Scrolls-with-CoordinatorLayout#floating-action-buttons-and-snackbars]].
 
-In a [recent update](https://plus.google.com/+AndroidDevelopers/posts/XTtNCPviwpj) of the support library, you can now specify `LENGTH_INDEFINITE` that will continue to show the Snackbar until it is dismissed or another one is shown:
+You can also specify [`LENGTH_INDEFINITE`](https://developer.android.com/reference/com/google/android/material/snackbar/Snackbar#LENGTH_INDEFINITE), which continues to show the Snackbar until it is dismissed or another one is shown:
 
 ```java
 Snackbar.make(parentView, R.string.snackbar_text, Snackbar.LENGTH_INDEFINITE).show();
@@ -63,9 +63,11 @@ Additional options can be used to configure the snackbar such a `setActionTextCo
 ```java
 Snackbar.make(parentView, R.string.snackbar_text, Snackbar.LENGTH_LONG)
  .setAction(R.string.snackbar_action, myOnClickListener)  // action text on the right side
- .setActionTextColor(R.color.green)
+ .setActionTextColor(ContextCompat.getColor(context, R.color.green))
  .setDuration(3000).show();
 ```
+
+**Note:** [`Snackbar.setActionTextColor(int)`](https://developer.android.com/reference/com/google/android/material/snackbar/Snackbar#setActionTextColor(int)) takes a `@ColorInt` (a packed ARGB value), not a resource ID. Passing `R.color.green` directly would compile but render an arbitrary color at runtime — resolve the resource first via `ContextCompat.getColor(...)` or use a literal like `Color.GREEN`.
 
 
 That's all!
