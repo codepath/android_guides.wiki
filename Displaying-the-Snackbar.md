@@ -63,11 +63,11 @@ Additional options can be used to configure the snackbar such a `setActionTextCo
 ```java
 Snackbar.make(parentView, R.string.snackbar_text, Snackbar.LENGTH_LONG)
  .setAction(R.string.snackbar_action, myOnClickListener)  // action text on the right side
- .setActionTextColor(ContextCompat.getColor(context, R.color.green))
+ .setActionTextColor(ContextCompat.getColor(parentView.getContext(), R.color.green))
  .setDuration(3000).show();
 ```
 
-**Note:** [`Snackbar.setActionTextColor(int)`](https://developer.android.com/reference/com/google/android/material/snackbar/Snackbar#setActionTextColor(int)) takes a `@ColorInt` (a packed ARGB value), not a resource ID. Passing `R.color.green` directly would compile but render an arbitrary color at runtime — resolve the resource first via `ContextCompat.getColor(...)` or use a literal like `Color.GREEN`.
+**Note:** [`Snackbar.setActionTextColor(int)`](https://developer.android.com/reference/com/google/android/material/snackbar/Snackbar#setActionTextColor(int)) takes a `@ColorInt` (a packed ARGB value), not a resource ID. Passing `R.color.green` directly would compile but render an arbitrary color at runtime — resolve the resource first via `ContextCompat.getColor(parentView.getContext(), ...)` or use a literal like `Color.GREEN`.
 
 
 That's all!
