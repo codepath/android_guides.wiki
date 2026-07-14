@@ -170,7 +170,7 @@ The other approach to modifying the task stack is to [set flags](https://develop
 You can alter the task stack behavior by appending various flags when launching an intent. For example, to clear the task stack when starting a new activity, we can do:
 
 ```java
-Intent i = new Intent(this, SecondActivity.this);
+Intent i = new Intent(this, SecondActivity.class);
 // Add flags into the intent to alter behavior
 i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK |
 Intent.FLAG_ACTIVITY_CLEAR_TASK);

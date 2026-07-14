@@ -135,6 +135,9 @@ lvItems.setOnItemLongClickListener(new OnItemLongClickListener() {
     @Override
     public boolean onItemLongClick(AdapterView<?> adapter, View item, int pos, long rowId) {
         // Do something here
+
+        // return true if you consumed the long-click; false to allow other handlers
+        return true;
     }
 });
 ```
