@@ -12,7 +12,7 @@ dependencies {
 
 ## Generating the Palette
 
-The [Palette.Builder](https://developer.android.com/reference/android/support/v7/graphics/Palette.Builder.html) allows for creation of a [Palette](https://developer.android.com/reference/android/support/v7/graphics/Palette.html). It provides methods to set the maximum number of colors in the generated palette and to generate the palette synchronously or asynchronously.
+The [Palette.Builder](https://developer.android.com/reference/androidx/palette/graphics/Palette.Builder) allows for creation of a [Palette](https://developer.android.com/reference/androidx/palette/graphics/Palette). It provides methods to set the maximum number of colors in the generated palette and to generate the palette synchronously or asynchronously. (The support-library form `android.support.v7.graphics.Palette` predates the AndroidX migration; the current package is `androidx.palette.graphics.Palette`.)
 
 ### Synchronously
 
@@ -37,11 +37,11 @@ if (vibrant != null) {
 }
 ```
 
-Note that this synchronous method is deprecated as the asynchronous method is now preferred. 
+Because `generate()` blocks the calling thread, invoke it from a background thread — a coroutine on `Dispatchers.Default`, an `ExecutorService`, or an image-loading callback — and never from the main thread.
 
-### Asynchronously
+### Asynchronously (deprecated `PaletteAsyncListener`)
 
-By passing in a [PaletteAsyncListener](https://developer.android.com/reference/android/support/v7/graphics/Palette.PaletteAsyncListener.html) to the `generate` method, it will now generate the palette asynchronously using an `AsyncTask` to gather the Palette swatch information from the bitmap:
+The `Palette.Builder.generate(PaletteAsyncListener)` overload accepts a [PaletteAsyncListener](https://developer.android.com/reference/androidx/palette/graphics/Palette.PaletteAsyncListener) and dispatches the work through an `AsyncTask` internally. The overload has been [`@Deprecated`](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-main/palette/palette/src/main/java/androidx/palette/graphics/Palette.java) since AndroidX Palette 1.0.0 in favor of "the standard `java.util.concurrent` or [Kotlin concurrency utilities](https://developer.android.com/topic/libraries/architecture/coroutines) to call `generate()` instead." The example below is retained for reference on legacy code:
 
 ```java
 // This is the quick and easy integration path. 
@@ -66,7 +66,7 @@ Good values for `numberOfColors` depend on the source image type. For landscapes
 
 ### Palette Properties
 
-When a palette is generated, it tries to pick [six swatches](https://developer.android.com/reference/android/support/v7/graphics/Palette.html) which match certain criteria:
+When a palette is generated, it tries to pick [six swatches](https://developer.android.com/reference/androidx/palette/graphics/Palette) which match certain criteria:
 
  * Vibrant. `Palette.getVibrantSwatch()`
  * Vibrant dark. `Palette.getDarkVibrantSwatch()`
