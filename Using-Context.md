@@ -169,7 +169,6 @@ public class MainActivity extends AppCompatActivity {
                   Toast.makeText(MainActivity.this, "hello", Toast.LENGTH_SHORT).show();
               }
           });
-        }
     }
 }
 ```
@@ -184,6 +183,7 @@ class MainActivity : AppCompatActivity() {
         val tvTest = abc
         
         tvTest.setOnClickListener({ view -> Toast.makeText(this@MainActivity, "hello", Toast.LENGTH_SHORT).show()}) 
+    }
 }
 ```
 
