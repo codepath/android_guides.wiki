@@ -9,7 +9,7 @@ Think of an intent as a way for an Activity to communicate with the outside Andr
  * Take the user to the camera to have them take a picture
  * Initiate a call for the user to a given number
 
-As you can see, the Intent is a core part of user flows in Android development. The [Intent](http://developer.android.com/reference/android/content/Intent.html) object itself is a class that represents a particular "request" including the topic of the request and any request "parameters" which are called the [Bundle](http://developer.android.com/reference/android/os/Bundle.html).
+As you can see, the Intent is a core part of user flows in Android development. The [Intent](https://developer.android.com/reference/android/content/Intent) object itself is a class that represents a particular "request" including the topic of the request and any request "parameters" which are called the [Bundle](https://developer.android.com/reference/android/os/Bundle).
 
 ## Explicit Intents
 
@@ -234,9 +234,9 @@ tvUser.setText(u.getFirstName() + " " + u.getLastName());
 ```
 ```kotlin
 // SecondActivity.kt
-val u: User? = intent.getSerializableExtra("user") as User?
+val u = intent.getSerializableExtra("user") as? User
 val tvUser = findViewById<TextView>(R.id.tvUser)
-tvUser.text = "${u?.firstName} ${u?.lastName}"
+tvUser.text = "${u?.firstName.orEmpty()} ${u?.lastName.orEmpty()}".trim()
 ```
 
 A faster and more reliable approach is to use [Parcelable as a replacement](http://guides.codepath.com/android/Using-Parcelable) for Serializable. Parcelable is about 10x faster than Serializable and thanks to libraries like [Parceler](http://guides.codepath.com/android/Using-Parceler) not very hard to implement.
