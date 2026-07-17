@@ -9,7 +9,7 @@ Think of an intent as a way for an Activity to communicate with the outside Andr
  * Take the user to the camera to have them take a picture
  * Initiate a call for the user to a given number
 
-As you can see, the Intent is a core part of user flows in Android development. The [Intent](http://developer.android.com/reference/android/content/Intent.html) object itself is a class that represents a particular "request" including the topic of the request and any request "parameters" which are called the [Bundle](http://developer.android.com/reference/android/os/Bundle.html)..
+As you can see, the Intent is a core part of user flows in Android development. The [Intent](https://developer.android.com/reference/android/content/Intent) object itself is a class that represents a particular "request" including the topic of the request and any request "parameters" which are called the [Bundle](https://developer.android.com/reference/android/os/Bundle).
 
 ## Explicit Intents
 
@@ -96,10 +96,11 @@ protected void onCreate(Bundle savedInstanceState) {
 ```
 ```kotlin
 // ActivityTwo.kt (subactivity) can access any extras passed in
-fun onCreate(savedInstanceState: Bundle) {
-   val username = getIntent().getStringExtra("username")
-   val inReplyTo = getIntent().getStringExtra("in_reply_to")
-   val code = getIntent().getIntExtra("code", 0)
+override fun onCreate(savedInstanceState: Bundle?) {
+   super.onCreate(savedInstanceState)
+   val username = intent.getStringExtra("username")
+   val inReplyTo = intent.getStringExtra("in_reply_to")
+   val code = intent.getIntExtra("code", 0)
 }
 ```
 
@@ -202,11 +203,10 @@ public class User implements Serializable {
 }
 ```
 ```kotlin
-class User : Serializable {
-	val serialVersionUID: Long = 5177222050535318633L
-        var firstName: String
-	var String lastName: String
-	var int age: String
+data class User(val firstName: String, val lastName: String, val age: Int) : Serializable {
+    companion object {
+        private const val serialVersionUID: Long = 5177222050535318633L
+    }
 }
 ```
 Then you can pass arbitrary user objects into an intent as an extra:
@@ -234,9 +234,15 @@ tvUser.setText(u.getFirstName() + " " + u.getLastName());
 ```
 ```kotlin
 // SecondActivity.kt
-val u: User? = intent.getSerializableExtra("user") as User?
-val tvUser = findViewById<View>(R.id.tvUser) as TextView
-tvUser.setText(u.getFirstName() + " " + u.getLastName())
+// Prefer the API 33 (Tiramisu) typed overload; fall back to the deprecated form on older devices.
+val u: User? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    intent.getSerializableExtra("user", User::class.java)
+} else {
+    @Suppress("DEPRECATION")
+    intent.getSerializableExtra("user") as? User
+}
+val tvUser = findViewById<TextView>(R.id.tvUser)
+tvUser.text = "${u?.firstName.orEmpty()} ${u?.lastName.orEmpty()}".trim()
 ```
 
 A faster and more reliable approach is to use [Parcelable as a replacement](http://guides.codepath.com/android/Using-Parcelable) for Serializable. Parcelable is about 10x faster than Serializable and thanks to libraries like [Parceler](http://guides.codepath.com/android/Using-Parceler) not very hard to implement.
@@ -311,8 +317,8 @@ public void onCreate(Bundle savedInstanceState) {
   }
 ```
 ```kotlin
-override fun onCreate(Bundle savedInstanceState) {
-  super.onCreate(savedInstanceState);
+override fun onCreate(savedInstanceState: Bundle?) {
+  super.onCreate(savedInstanceState)
 
   val intent = intent
   val action = intent.action
@@ -378,7 +384,7 @@ If you wish for your app to be considered the default handler for a link (only w
 ```xml
 <intent-filter android:autoVerify="true">
 
-</intent>
+</intent-filter>
 ```
 
 You would then need to host an `assetlinks.json` file at `https://domain[:optional_port]/.well-known/assetlinks.json` that uses the following format:
