@@ -234,7 +234,13 @@ tvUser.setText(u.getFirstName() + " " + u.getLastName());
 ```
 ```kotlin
 // SecondActivity.kt
-val u = intent.getSerializableExtra("user") as? User
+// Prefer the API 33 (Tiramisu) typed overload; fall back to the deprecated form on older devices.
+val u: User? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    intent.getSerializableExtra("user", User::class.java)
+} else {
+    @Suppress("DEPRECATION")
+    intent.getSerializableExtra("user") as? User
+}
 val tvUser = findViewById<TextView>(R.id.tvUser)
 tvUser.text = "${u?.firstName.orEmpty()} ${u?.lastName.orEmpty()}".trim()
 ```
