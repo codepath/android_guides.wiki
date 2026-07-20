@@ -19,7 +19,7 @@ Go into Preferences for Android Studio. On a Mac through `Android Studio => Pref
 
 ### Creating our Layout
 
-Next, we need to define the layout of our views. In particular, we want to add `Button`, a `EditText` and a `ListView` to our Activity in `app/src/main/res/layout/activity_main.xml`:
+Next, we need to define the layout of our views. In particular, we want to add `Button`, an `EditText` and a `ListView` to our Activity in `app/src/main/res/layout/activity_main.xml`:
 
 ```xml
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"

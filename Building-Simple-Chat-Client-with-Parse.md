@@ -98,7 +98,7 @@ Let's setup Parse into a brand new Android app following the steps below.
 
 ## 3. Design Messages Layout
 
-Let's create an XML layout which allows us to post messages by typing into a text field. Open your layout file `activity_chat.xml`, add an `EditText` and a `ImageButton` to compose and send text messages. 
+Let's create an XML layout which allows us to post messages by typing into a text field. Open your layout file `activity_chat.xml`, add an `EditText` and an `ImageButton` to compose and send text messages. 
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>

@@ -43,7 +43,7 @@ There are four steps to using a custom listener to manage callbacks in your code
          
 3. **Owner passes in a listener** which implements the interface and handles the events from the child object.
 
-4. **Trigger events on the defined listener** when the object wants to communicate events to it's owner
+4. **Trigger events on the defined listener** when the object wants to communicate events to its owner
 
 The sample code below will demonstrate this process step-by-step.
 
