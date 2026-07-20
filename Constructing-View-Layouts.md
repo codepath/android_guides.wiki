@@ -277,6 +277,8 @@ The only way to fulfill this requirement is to expand the height of the second b
 
 `PercentRelativeLayout` enables the ability to specify not only elements relative to each other but also the total percentage of available space.  In the past, in order to position two elements next to each other with equal height, you would normally have to create a `LinearLayout` within a `RelativeLayout`.  `PercentRelativeLayout` helps solves this issue.
 
+> **Deprecated:** the `androidx.percentlayout:percentlayout` artifact and all its classes (including `PercentRelativeLayout` and `PercentFrameLayout`) are deprecated. The [official release notes](https://developer.android.com/jetpack/androidx/releases/percentlayout) direct new code to use [`ConstraintLayout`](https://developer.android.com/develop/ui/views/layout/constraint-layout) instead — see the "Building via ConstraintLayout" section below. The legacy setup is preserved further down for readers maintaining existing code.
+
 ### Building via ConstraintLayout
 
 You can use ConstraintLayout to build these types of layouts by creating guidelines and defining ConstraintLayout attributes, `app:layout_widthPercent` or `app:layout_heightPercent`.  See [this guide](https://constraintlayout.com/layouts/percentlayout.html) for more information.  
