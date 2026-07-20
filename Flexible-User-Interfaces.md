@@ -84,7 +84,7 @@ This item defines the fields and a simple constructor. We've also added a simple
 
 #### Creating the Fragments
 
-Next, let's setup our fragments for use in this application. First, there will be a `ItemsListFragment` which displays the list of item titles to be viewed. Let's create the associated view first in `res/layout/fragment_items_list.xml`:
+Next, let's setup our fragments for use in this application. First, there will be an `ItemsListFragment` which displays the list of item titles to be viewed. Let's create the associated view first in `res/layout/fragment_items_list.xml`:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -292,7 +292,7 @@ public class ItemDetailActivity extends AppCompatActivity {
 }
 ```
 
-This code grabs the item passed into this activity and then inserts a `ItemDetailFragment` within the `FrameLayout` we setup earlier. At this point, we need to make the `Item` serializable so we can add that to the bundle later:
+This code grabs the item passed into this activity and then inserts an `ItemDetailFragment` within the `FrameLayout` we setup earlier. At this point, we need to make the `Item` serializable so we can add that to the bundle later:
 
 ```java
 public class Item implements Serializable {

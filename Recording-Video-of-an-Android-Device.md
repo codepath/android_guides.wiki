@@ -23,7 +23,7 @@ Open Android Studio. First, go to your menu and `View` -> `Tool Windows` -> `Log
 5. Copy the video from the device to your computer:
 
   ```
-  ./adb pull /sdcard/myapp.mp4 \local\path
+  ./adb pull /sdcard/myapp.mp4 ~/local/path
   ```
 
 Additional resources and options can be reviewed:

@@ -125,7 +125,7 @@ Read more on the [Recreating an Activity](http://developer.android.com/training/
 
 ## Saving and Restoring Fragment State
 
-Fragments also have a `onSaveInstanceState()` method which is called when their state needs to be saved:
+Fragments also have an `onSaveInstanceState()` method which is called when their state needs to be saved:
 
 ```java
 public class MySimpleFragment extends Fragment {

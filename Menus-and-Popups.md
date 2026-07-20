@@ -158,7 +158,7 @@ public class MainActivity extends Activity {
 }
 ```
 
-This will trigger the contextual action menu whenever a list item is long-clicked. Notice that we also store the `currentListItemIndex` so we can act directly on the correct item after an action is selected. For example, the `modeCallback` might have a `onActionItemClicked` defined as:
+This will trigger the contextual action menu whenever a list item is long-clicked. Notice that we also store the `currentListItemIndex` so we can act directly on the correct item after an action is selected. For example, the `modeCallback` might have an `onActionItemClicked` defined as:
 
 ```java
 private ActionMode.Callback modeCallBack = new ActionMode.Callback() {
