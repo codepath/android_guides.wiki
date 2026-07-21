@@ -6,7 +6,7 @@ In this guide, we will take a look at how to use an ImageView, how to manipulate
 
 ## Usage
 
-At the simplest level, an [ImageView](https://developer.android.com/reference/android/widget/ImageView.html) is simply a view you embed within an XML layout that is used to display an image (or any drawable) on the screen. The ImageView looks like this in `res/layout/activity_main.xml`:
+At the simplest level, an [ImageView](https://developer.android.com/reference/android/widget/ImageView) is simply a view you embed within an XML layout that is used to display an image (or any drawable) on the screen. The ImageView looks like this in `res/layout/activity_main.xml`:
 
 ```xml
 <ImageView
@@ -17,7 +17,7 @@ At the simplest level, an [ImageView](https://developer.android.com/reference/an
     android:src="@drawable/my_image" />
 ```
 
-The ImageView handles all the loading and scaling of the image for you. Note the [scaleType attribute](https://developer.android.com/reference/android/widget/ImageView.ScaleType.html) which defines how the images will be scaled to fit in your layout. In the example, using scaleType "center", the image will be displayed at its native resolution and centered in the view, regardless of how much space the view consumes.
+The ImageView handles all the loading and scaling of the image for you. Note the [scaleType attribute](https://developer.android.com/reference/android/widget/ImageView.ScaleType) which defines how the images will be scaled to fit in your layout. In the example, using scaleType "center", the image will be displayed at its native resolution and centered in the view, regardless of how much space the view consumes.
 
 ### Sizing ImageView Controls
 
@@ -34,7 +34,7 @@ By default, contents of an ImageView control are of a certain size -- usually th
 
 The `scaleType` above has been set to `fitXY` which sets the height and the width up or down to fit the maximum dimensions specified. 
 
-Fixing the width and height however means that the proportions of the width and height of the original image, known as the aspect ratio, will be altered.  We can take advantage of the [adjustViewBounds](https://developer.android.com/reference/android/widget/ImageView.html#attr_android:adjustViewBounds) parameter to preserve this aspect ratio.  However, we must either allow the height and/or width to be adjustable (i.e. by using `maxWidth` and using `wrap_content` for the dimension).  Otherwise, the dimensions cannot be readjusted to meet the required aspect ratio.
+Fixing the width and height however means that the proportions of the width and height of the original image, known as the aspect ratio, will be altered.  We can take advantage of the [adjustViewBounds](https://developer.android.com/reference/android/widget/ImageView#attr_android:adjustViewBounds) parameter to preserve this aspect ratio.  However, we must either allow the height and/or width to be adjustable (i.e. by using `maxWidth` and using `wrap_content` for the dimension).  Otherwise, the dimensions cannot be readjusted to meet the required aspect ratio.
 
 ```xml
 <ImageView
@@ -112,7 +112,7 @@ This handy utility allows us to select a resources directory, choose an extra hi
 
 <img src="https://i.imgur.com/obCEvBY.png" width="250">&nbsp;<img src="https://i.imgur.com/XJAzEu6.png" width="250">
 
-Refer to the [screens support](https://developer.android.com/guide/practices/screens_support.html) reference for a more detailed look at supporting a wide range of devices. Also check out the [iconography](https://developer.android.com/design/style/iconography.html) guide for more details.
+Refer to the [screens support](https://developer.android.com/guide/practices/screens_support) reference for a more detailed look at supporting a wide range of devices. Also check out the [iconography](https://developer.android.com/design/style/iconography.html) guide for more details.
 
 ### Mipmaps and Drawables
 
@@ -150,7 +150,7 @@ image.setImageBitmap(bMap)
 
 ### Scaling a Bitmap
 
-If we need to resize a Bitmap, we can call the [createScaledBitmap](https://developer.android.com/reference/android/graphics/Bitmap.html#createScaledBitmap(android.graphics.Bitmap,%20int,%20int,%20boolean)) method to resize any bitmap to our desired width and height:
+If we need to resize a Bitmap, we can call the [createScaledBitmap](https://developer.android.com/reference/android/graphics/Bitmap#createScaledBitmap(android.graphics.Bitmap,%20int,%20int,%20boolean)) method to resize any bitmap to our desired width and height:
 
 ```java
 // Load a bitmap from the drawable folder
@@ -263,8 +263,8 @@ Android can print images using the `PrintHelper` class. The following method sen
 
 * <https://www.peachpit.com/articles/article.aspx?p=1846580&seqNum=2>
 * <https://code.tutsplus.com/tutorials/android-user-interface-design-basic-image-controls--mobile-6846>
-* <https://developer.android.com/reference/android/widget/ImageView.html>
-* <https://developer.android.com/guide/practices/screens_support.html>
+* <https://developer.android.com/reference/android/widget/ImageView>
+* <https://developer.android.com/guide/practices/screens_support>
 * <https://code.google.com/p/svg-android/wiki/Tutorial>
 * <https://github.com/android/platform_frameworks_base/blob/master/core/java/android/widget/ImageView.java#L903-L907>
 * <https://robots.thoughtbot.com/android-imageview-scaletype-a-visual-guide>
