@@ -1,6 +1,6 @@
 ## Overview
 
-When an app has layout content that might be longer than the height of the device and that content should be vertically scrollable, then we need to use a [ScrollView](http://developer.android.com/reference/android/widget/ScrollView.html).
+When an app has layout content that might be longer than the height of the device and that content should be vertically scrollable, then we need to use a [ScrollView](https://developer.android.com/reference/android/widget/ScrollView).
 
 <img src="https://i.imgur.com/1TaIN6g.gif" width="350" />
 
@@ -38,7 +38,7 @@ To make any content vertically scrollable, simply wrap that content in a `Scroll
 
 **Note** that a ScrollView can only contain a **single child element** so if you need multiple things to be scrollable, you need to wrap that content into a layout as shown above. 
 
-In certain situations, you want to position content beneath the end of the scrollable content area. For example for a "terms of service" where you can only accept once you've scrolled through all the content. In this case, you might need to apply the [android:fillViewport](http://developer.android.com/reference/android/widget/ScrollView.html#attr_android:fillViewport) property to "true". Read [this post by Romain Guy](http://www.curious-creature.org/2010/08/15/scrollviews-handy-trick/) for a detailed look at this use case.
+In certain situations, you want to position content beneath the end of the scrollable content area. For example for a "terms of service" where you can only accept once you've scrolled through all the content. In this case, you might need to apply the [android:fillViewport](https://developer.android.com/reference/android/widget/ScrollView#attr_android:fillViewport) property to "true". Read [this post by Romain Guy](http://www.curious-creature.org/2010/08/15/scrollviews-handy-trick/) for a detailed look at this use case.
 
 ### Scrollable TextView
 
@@ -65,7 +65,7 @@ Now the TextView will automatically scroll vertically.
 
 ### Horizontally Scrolling
 
-In other cases, we want content to horizontally scroll in which case we need to use the [HorizontalScrollView](http://developer.android.com/reference/android/widget/HorizontalScrollView.html) instead like this:
+In other cases, we want content to horizontally scroll in which case we need to use the [HorizontalScrollView](https://developer.android.com/reference/android/widget/HorizontalScrollView) instead like this:
 
 ```xml
 <HorizontalScrollView
@@ -91,6 +91,6 @@ Adding a ScrollView within another ScrollView can be difficult. Most of the time
 * <http://examples.javacodegeeks.com/android/core/ui/scrollview/android-scrollview-example/>
 * <http://www.curious-creature.org/2010/08/15/scrollviews-handy-trick/>
 * <http://www.androidhub4you.com/2013/05/simple-scroll-view-example-in-android.html>
-* <http://developer.android.com/reference/android/widget/ScrollView.html>
-* <http://developer.android.com/reference/android/widget/HorizontalScrollView.html>
+* <https://developer.android.com/reference/android/widget/ScrollView>
+* <https://developer.android.com/reference/android/widget/HorizontalScrollView>
 * <http://www.whitesof.com/?q=tutorials/android/android-scroll-view-tutorial>

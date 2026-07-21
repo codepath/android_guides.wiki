@@ -112,5 +112,5 @@ Similarly, to change the background color of a CardView, you need to use a new a
 
 ## References
 
-* <https://developer.android.com/reference/androidx/cardview/widget/CardView.html>
-* <http://www.google.com/design/spec/components/cards.html#cards-usage>
+* <https://developer.android.com/reference/androidx/cardview/widget/CardView>
+* <https://m3.material.io/components/cards>

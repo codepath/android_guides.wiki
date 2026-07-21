@@ -233,7 +233,7 @@ The [NumberProgressBar](https://github.com/daimajia/NumberProgressBar) is featur
 
 ## References
 
- * <http://developer.android.com/reference/android/widget/ProgressBar.html>
+ * <https://developer.android.com/reference/android/widget/ProgressBar>
  * <http://pivotallabs.com/android-tidbits-6-22-2011-hiding-header-views/>
  * <http://www.mkyong.com/android/android-progress-bar-example/>
- * [Activity ProgressBar](http://developer.android.com/reference/android/app/Activity.html#setProgressBarIndeterminateVisibility\(boolean\))
+ * [Activity ProgressBar](https://developer.android.com/reference/android/app/Activity#setProgressBarIndeterminateVisibility\(boolean\))
