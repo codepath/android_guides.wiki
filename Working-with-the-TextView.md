@@ -234,7 +234,7 @@ For more advanced cases, you can also check out the [html-textview](https://gith
 
 ## Autolinking URLs
 
-TextView has [native support](http://developer.android.com/reference/android/widget/TextView.html#attr_android:autoLink) for automatically locating URLs within the their text content and making them clickable links which can be opened in the browser. To do this, enable the `android:autolink` property:
+TextView has [native support](http://developer.android.com/reference/android/widget/TextView.html#attr_android:autoLink) for automatically locating URLs within their text content and making them clickable links which can be opened in the browser. To do this, enable the `android:autolink` property:
 
 ```xml
 <TextView
@@ -261,7 +261,7 @@ In addition, review these alternate solutions which may be effective as well:
 
 ## Displaying Images within a TextView
 
-A TextView is actually surprisingly powerful and actually supports having images displayed as a part of it's content area. Any images stored in the "drawable" folders can actually be embedded within a TextView at several key locations in relation to the text using the [android:drawableRight](http://developer.android.com/reference/android/widget/TextView.html#attr_android:drawableRight) and the `android:drawablePadding` property. For example:
+A TextView is actually surprisingly powerful and actually supports having images displayed as a part of its content area. Any images stored in the "drawable" folders can actually be embedded within a TextView at several key locations in relation to the text using the [android:drawableRight](http://developer.android.com/reference/android/widget/TextView.html#attr_android:drawableRight) and the `android:drawablePadding` property. For example:
 
 ```xml
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -302,7 +302,7 @@ Note that if you want to be able to better control the size or scale of the draw
 
 The easiest way to add font support is to upgrade to Android Studio 3.0, which provides the ability to use other fonts provided by Google.  You can visit [https://fonts.google.com/](https://fonts.google.com/) to see the ones that are free to use.  See the [FAQ](https://fonts.google.com/about) section for more information.
 
-Android Studio v3.0 provides built-in support for these fonts and will automatically handles generating the XML and necessary metadata.  Next to the `Attributes` section of a `TextView`, look for the `fontFamily` and click on `More Fonts`:
+Android Studio v3.0 provides built-in support for these fonts and will automatically handle generating the XML and necessary metadata.  Next to the `Attributes` section of a `TextView`, look for the `fontFamily` and click on `More Fonts`:
 
 ![More fonts](https://i.imgur.com/OpbUtSj.png)
 

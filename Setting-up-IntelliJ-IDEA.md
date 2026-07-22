@@ -24,8 +24,8 @@ IntelliJ IDEA contains all the features found in Android Studio.  Setup for Andr
   * Add Android SDK
     * Click `+ > Android SDK`
     * Note: Press `Cmd+Shift+.` to show hidden files in the file chooser dialog.
-    * Navigate to the Android SDK location.  E.g., for Homebrew installations, use `/usr/local/Cellar/android-sdk/<sdk-tools-version>`
-    * Select the Android SDK version folder and accept the defaults presented
+    * Navigate to the Android SDK location. E.g., for Homebrew installations via the `android-commandlinetools` cask, use `$HOMEBREW_PREFIX/share/android-commandlinetools` — typically `/opt/homebrew/share/android-commandlinetools` on Apple Silicon or `/usr/local/share/android-commandlinetools` on Intel. (The older `android-sdk` cask was discontinued upstream and has been disabled in Homebrew since late 2024.)
+    * Select the folder and accept the defaults presented
   * Click **OK**
 
 ## Create an Android Project

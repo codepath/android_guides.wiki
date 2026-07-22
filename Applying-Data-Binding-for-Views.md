@@ -289,7 +289,7 @@ We first need to modify the ViewHolder class to include a reference to the data 
 public class SamplesViewHolder extends RecyclerView.ViewHolder {
   final ItemUserBinding binding;  // this will be used by onBindViewHolder()
 
-  public ItemViewHolder(View rootView) {
+  public SamplesViewHolder(View rootView) {
      super(rootView);
    
      // Since the layout was already inflated within onCreateViewHolder(), we 
