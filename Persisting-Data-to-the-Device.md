@@ -108,7 +108,7 @@ Check out our [[managing databases with SQLiteOpenHelper|Local-Databases-with-SQ
 
 Instead of accessing the SQLite database directly, there is no shortage of higher-level wrappers for managing SQL persistence. 
 
-**Google's new [[Room library|Room-Guide]] is now the recommended way of persisting data.  It now provides a layer of abstraction around `SQLiteOpenHelper`.**
+**Google's [[Room library|Room-Guide]] is the recommended way to persist structured data locally. The [official training guide](https://developer.android.com/training/data-storage/room) describes Room as providing "an abstraction layer over SQLite" — Google "highly recommends" it over using the SQLite APIs directly.**
 
 There are many popular open-source third-party ORMs for Android, including:
 
