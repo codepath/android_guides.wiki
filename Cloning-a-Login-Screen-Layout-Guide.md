@@ -16,7 +16,7 @@ Download those and import the images one by one into the drawable folder as show
 
 <img width="500" src="https://i.imgur.com/OiIeLdK.gif" />
 
-Note that in production applications you would multiple sizes of these images for [different image densities](http://developer.android.com/guide/practices/screens_support.html#DesigningResources).
+Note that in production applications you would want multiple sizes of these images for [different image densities](http://developer.android.com/guide/practices/screens_support.html#DesigningResources).
 
 ### Create Project
 
