@@ -296,7 +296,7 @@ See the full source code on the official [ActiveAndroid ContentProviders guide](
 
 #### Migrations
 
-If you need to add a field to your an existing model, you'll need to write a migration to add the column to the table that represents your model. Here's how:
+If you need to add a field to an existing model, you'll need to write a migration to add the column to the table that represents your model. Here's how:
 
 1. Add a new field to your existing model:
   ```java
@@ -489,7 +489,7 @@ This is because ActiveAndroid needs you to **save all objects separately**. Befo
 
 #### Problem: `SQLiteConstraintException: foreign key constraint failed (code 19)` when saving an object
 
-This error means that you are **attempting to save a object** which would create a duplicate row in the database. This means that the object you are trying to save has the same `remoteId` (or other unique column) as an object already in the database. 
+This error means that you are **attempting to save an object** which would create a duplicate row in the database. This means that the object you are trying to save has the same `remoteId` (or other unique column) as an object already in the database. 
 
 With ActiveAndroid, be sure to avoid attempting to save duplicate data. Instead, you can check to ensure the data has not already been saved before saving a new object:
 
