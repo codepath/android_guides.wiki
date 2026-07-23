@@ -487,9 +487,9 @@ This is because ActiveAndroid only generates the schema if there is no existing 
 
 This is because ActiveAndroid needs you to **save all objects separately**. Before saving a tweet for example, be sure to save the associated user object first. So when you have a tweet that references a user be sure to `user.save()` before you call `tweet.save()` since storing the user requires the local id to be set and assigned as the foreign key for the tweet.
 
-#### Problem: `SQLiteConstraintException: foreign key constraint failed (code 19)` when saving an object
+#### Problem: `SQLiteConstraintException: UNIQUE constraint failed` when saving an object
 
-This error means that you are **attempting to save an object** which would create a duplicate row in the database. This means that the object you are trying to save has the same `remoteId` (or other unique column) as an object already in the database. 
+This error means that you are **attempting to save an object** which would create a duplicate row in the database. This means that the object you are trying to save has the same `remoteId` (or other unique column) as an object already in the database. (An older, generic form of this error surfaces as `SQLiteConstraintException` with `code 19` / `SQLITE_CONSTRAINT`; the extended form `SQLITE_CONSTRAINT_UNIQUE` is the specific case documented here. A separate `foreign key constraint failed` message indicates a foreign-key violation instead — see the previous section on saving parent objects first.)
 
 With ActiveAndroid, be sure to avoid attempting to save duplicate data. Instead, you can check to ensure the data has not already been saved before saving a new object:
 
