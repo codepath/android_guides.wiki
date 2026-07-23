@@ -246,7 +246,7 @@ We can add icons instead of text to each our tabs by implementing the `IconTabPr
 ```java
 public class SampleFragmentPagerAdapter extends FragmentPagerAdapter implements IconTabProvider {
     final int PAGE_COUNT = 3;
-    private int tabIcons[] = {R.drawable.ic_tab_one, R.drawable.ic_tab_two, R.drawable.ic_tab_three}
+    private int tabIcons[] = {R.drawable.ic_tab_one, R.drawable.ic_tab_two, R.drawable.ic_tab_three};
 
     public SampleFragmentPagerAdapter(FragmentManager fm) {
         super(fm);
