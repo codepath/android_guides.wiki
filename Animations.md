@@ -740,7 +740,7 @@ With the introduction of the Transitions API framework, the animation sequences 
 
 ## Animated Images
 
-In certain cases, we want to be able to display animated images such as an simple animated GIF. The underlying class for making this happen is called [AnimationDrawable](http://developer.android.com/reference/android/graphics/drawable/AnimationDrawable.html) which is an XML format for describing a sequence of images to display. 
+In certain cases, we want to be able to display animated images such as a simple animated GIF. The underlying class for making this happen is called [AnimationDrawable](http://developer.android.com/reference/android/graphics/drawable/AnimationDrawable.html) which is an XML format for describing a sequence of images to display. 
 
 One of the simplest ways to display an animated gif is to use a third-party library. [Glide](https://github.com/bumptech/glide) is an easy way to display a local or remote gif into an `ImageView`. First, let's add Glide to our `app/build.gradle` file:
 

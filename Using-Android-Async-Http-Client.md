@@ -73,7 +73,7 @@ params.put("rsz", "8");
 client.get(url, params, new JsonHttpResponseHandler() {    	    
     @Override
     public void onSuccess(int statusCode, Header[] headers, JSONObject response) {
-       // Root JSON in response is an dictionary i.e { "data : [ ... ] }
+       // Root JSON in response is a dictionary i.e. { "data": [ ... ] }
        // Handle resulting parsed JSON response here
     }
 

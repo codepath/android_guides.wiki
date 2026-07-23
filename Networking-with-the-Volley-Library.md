@@ -5,7 +5,7 @@ It was first used by the Play Store team in Play Store Application and then they
 
 ## Why Volley?
 
-* Volley can pretty much do everything with that has to do with Networking in Android.
+* Volley can pretty much do everything that has to do with Networking in Android.
 * Volley automatically schedules all network requests such as fetching responses for image from web.
 * Volley provides transparent disk and memory caching.
 * Volley provides powerful cancellation request API for canceling a single request or you can set blocks of requests to cancel.
@@ -43,7 +43,7 @@ And add the internet permission in `AndroidManifest.xml`:
 Volley has two classes that you will have to deal with:
 
 1. `RequestQueue` - Requests are queued up here to be executed
-2. `Request` (and any extension of it) - Constructing an network request
+2. `Request` (and any extension of it) - Constructing a network request
 
 A Request object comes in three major types:
 

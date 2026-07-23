@@ -51,7 +51,7 @@ The same constructor call from the last example will now show an error in Androi
 
 ## StringDef
 
-`StringDef` is similarly a way of replacing an string enum where there's a parameter that should only accept explicit string values. For example, suppose we want to record the value for a setting as shown below:
+`StringDef` is similarly a way of replacing a string enum where there's a parameter that should only accept explicit string values. For example, suppose we want to record the value for a setting as shown below:
 
 ```java
 public class FilterColorDescriptor {
