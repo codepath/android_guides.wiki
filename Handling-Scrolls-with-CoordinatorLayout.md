@@ -28,7 +28,7 @@ Add the CoordinatorLayout to your dependency list in `app/build.gradle`:
 
 ```gradle
 dependencies {
-    implementation "androidx.coordinatorlayout:coordinatorlayout:1.1.0"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:1.3.0"
 }
 ```
 
@@ -95,7 +95,7 @@ Next, we must make the Toolbar responsive to scroll events using a container lay
 [AppBarLayout](https://developer.android.com/reference/com/google/android/material/appbar/AppBarLayout.html):
 
 ```xml
-<android.support.design.widget.AppBarLayout
+<com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appbar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/detail_backdrop_height"
@@ -108,7 +108,7 @@ Next, we must make the Toolbar responsive to scroll events using a container lay
                 android:layout_height="?attr/actionBarSize"
                 app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
 
- </android.support.design.widget.AppBarLayout>
+ </com.google.android.material.appbar.AppBarLayout>
 ```
 
 **Note**: AppBarLayout currently expects to be the direct child nested within a CoordinatorLayout according to the official [Google docs](https://developer.android.com/reference/com/google/android/material/appbar/AppBarLayout.html).
@@ -128,7 +128,7 @@ When a CoordinatorLayout notices this attribute declared in the RecyclerView, it
 Scroll events in the RecyclerView trigger changes inside views declared within `AppBarLayout` by using the `app:layout_scrollFlags` attribute:
 
 ```xml
-    <android.support.design.widget.AppBarLayout
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fitsSystemWindows="true"
@@ -140,7 +140,7 @@ Scroll events in the RecyclerView trigger changes inside views declared within `
                 android:layout_height="?attr/actionBarSize"
                 app:layout_scrollFlags="scroll|enterAlways"/>
 
- </android.support.design.widget.AppBarLayout>
+ </com.google.android.material.appbar.AppBarLayout>
 ```
 
 The `scroll` flag used within the attribute `app:layout_scrollFlags` must be enabled for any scroll effects to take into effect.  This flag must be enabled along with `enterAlways`, `enterAlwaysCollapsed`, `exitUntilCollapsed`, or `snap`:
@@ -183,7 +183,7 @@ At this point, you should notice that the Toolbar responds to scroll events.
 If we want to create the collapsing toolbar effect, we must wrap the Toolbar inside CollapsingToolbarLayout:
 
 ```xml
-<android.support.design.widget.AppBarLayout
+<com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fitsSystemWindows="true"
@@ -205,7 +205,7 @@ If we want to create the collapsing toolbar effect, we must wrap the Toolbar ins
                 app:layout_scrollFlags="scroll|enterAlways"></androidx.appcompat.widget.Toolbar>
  
     </com.google.android.material.appbar.CollapsingToolbarLayout>
-</android.support.design.widget.AppBarLayout>
+</com.google.android.material.appbar.AppBarLayout>
 ```
 
 Your result should now appears as:
@@ -469,7 +469,7 @@ There's a lot of ways coordinating layouts can go wrong. Add tips here as you di
 
 One example of a custom behavior is discussed in using [[CoordinatorLayout with Floating Action Buttons|Floating-Action-Buttons#using-coordinatorlayout]].  
 
-CoordinatorLayout works by searching through any child view that has a [CoordinatorLayout Behavior](http://developer.android.com/reference/android/support/design/widget/CoordinatorLayout.Behavior.html) defined either statically as XML with a `app:layout_behavior` tag or programmatically with the View class annotated with the `@DefaultBehavior` decorator.  When a scroll event happens, CoordinatorLayout attempts to trigger other child views that are declared as dependencies.
+CoordinatorLayout works by searching through any child view that has a [CoordinatorLayout Behavior](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior) defined either statically as XML with a `app:layout_behavior` tag or programmatically with the View class annotated with the `@DefaultBehavior` decorator.  When a scroll event happens, CoordinatorLayout attempts to trigger other child views that are declared as dependencies.
 
 To define your own a CoordinatorLayout Behavior, the layoutDependsOn() and onDependentViewChanged() should be implemented.  For instance, AppBarLayout.Behavior has these two key methods defined.  This behavior is used to trigger a change on the AppBarLayout when a scroll event happens. 
  
