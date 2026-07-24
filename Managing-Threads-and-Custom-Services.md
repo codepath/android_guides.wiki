@@ -331,7 +331,7 @@ Each service needs to be **registered in the manifest** for your app in `Android
         <service
           android:name=".MyCustomService"
           android:exported="false"/>
-<application/>
+</application>
 ```
 
 Notice that we specify this in the manifest file with the `name` and `exported` properties set. `exported` determines whether or not the service can be executed by other applications.
