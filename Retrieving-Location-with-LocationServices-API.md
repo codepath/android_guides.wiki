@@ -161,7 +161,7 @@ For using maps check out the [[Cliffnotes for Maps|Google Maps Fragment Guide]] 
 
 ### Troubleshooting Location Updates
 
-Location updates should always be done using the `FusedLocationProviderClient` leveraging the `LocationServices.API` as shown above. Do not use the older [Location APIs](https://developer.android.com/develop/sensors-and-location/location) which are much less reliable. Even when using the correct `FusedLocationApi`, there are a lot of things that can go wrong. Consider the following potential issues:
+Location updates should always be done using the `FusedLocationProviderClient` as shown above. Do not use the platform framework's older [`android.location.LocationManager`](https://developer.android.com/reference/android/location/LocationManager) API directly — the fused provider aggregates GPS, Wi-Fi, and cell signals and is much more reliable. Even when using `FusedLocationProviderClient`, there are a lot of things that can go wrong. Consider the following potential issues:
 
  * **Did you add the necessary permissions?** Make sure your app has `INTERNET` and `ACCESS_COARSE_LOCATION` permissions to ensure that location can be accessed as illustrated in the guide above.
  * **Are you trying to get location on the genymotion emulator?** Ensure you've enabled GPS and configured a lat/lng properly. Try restarting the emulator if needed and re-enabling GPS or **trying a device** (or the official emulator) instead to rule out Genymotion specific issues.
