@@ -1,6 +1,6 @@
 ## Overview
 
-As of API 23 (Marshmallow), the permission model for Android [[has changed significantly|Understanding-App-Permissions]]. Now, rather than all being setup at install-time, certain [dangerous permissions](http://developer.android.com/guide/topics/security/permissions.html#normal-dangerous) must be checked and activated at runtime instead. 
+As of API 23 (Marshmallow), the permission model for Android [[has changed significantly|Understanding-App-Permissions]]. Now, rather than all being setup at install-time, certain [dangerous permissions](https://developer.android.com/guide/topics/permissions/overview) must be checked and activated at runtime instead. 
 
 For a full breakdown of how runtime permissions work, check out the [[understanding app permissions|Understanding-App-Permissions#permission-updates-in-marshmallow]] guide. This guide is focused on the practical approach for managing runtime permissions, requesting access to a feature, and managing error cases where the permission is denied.
 
@@ -8,7 +8,7 @@ The easiest way to manage runtime permissions is by using third-party libraries.
 
 ### Dangerous Permissions
 
-First, we need to recognize the [dangerous permissions](http://developer.android.com/guide/topics/security/permissions.html#normal-dangerous) that require us to request runtime permissions. This includes but is not limited to the following common permissions:
+First, we need to recognize the [dangerous permissions](https://developer.android.com/guide/topics/permissions/overview) that require us to request runtime permissions. This includes but is not limited to the following common permissions:
 
 | Name                                         | Description              |
 | --------------------------------             | --------------------     |
@@ -24,7 +24,7 @@ First, we need to recognize the [dangerous permissions](http://developer.android
 | `Manifest.permission.READ_EXTERNAL_STORAGE`  | Read external or SD      |
 | `Manifest.permission.WRITE_EXTERNAL_STORAGE` | Write to external or SD  |
 
-The full list of [dangerous permissions](http://developer.android.com/guide/topics/security/permissions.html#normal-dangerous) contains all permissions that require runtime management. Please note that permissions in the [normal permission group](http://developer.android.com/guide/topics/security/normal-permissions.html) **do not require run-time checks** as [[outlined here|Understanding-App-Permissions#normal-permissions]].
+The full list of [dangerous permissions](https://developer.android.com/guide/topics/permissions/overview#runtime) contains all permissions that require runtime management. Please note that permissions in the [normal permission group](https://developer.android.com/guide/topics/permissions/overview#install-time) **do not require runtime checks** as [[outlined here|Understanding-App-Permissions#normal-permissions]].
 
 ### Installation
 

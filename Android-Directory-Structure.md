@@ -24,6 +24,6 @@ Other less edited folders include:
 
 ## References
 
- * <http://developer.android.com/tools/projects/index.html#ApplicationProjects>
+ * <https://developer.android.com/studio/projects>
  * <http://www.codeproject.com/Articles/395614/Basic-structure-of-an-Android-project>
  * <http://mobile.tutsplus.com/tutorials/android/android-sdk-app-structure/>
