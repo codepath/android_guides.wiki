@@ -24,7 +24,7 @@ First, we need to recognize the [dangerous permissions](https://developer.androi
 | `Manifest.permission.READ_EXTERNAL_STORAGE`  | Read external or SD      |
 | `Manifest.permission.WRITE_EXTERNAL_STORAGE` | Write to external or SD  |
 
-The full list of [dangerous permissions](https://developer.android.com/guide/topics/permissions/overview) contains all permissions that require runtime management. Please note that permissions in the [normal permission group](https://developer.android.com/guide/topics/permissions/overview) **do not require runtime checks** as [[outlined here|Understanding-App-Permissions#normal-permissions]].
+The full list of [dangerous permissions](https://developer.android.com/guide/topics/permissions/overview#runtime) contains all permissions that require runtime management. Please note that permissions in the [normal permission group](https://developer.android.com/guide/topics/permissions/overview#install-time) **do not require runtime checks** as [[outlined here|Understanding-App-Permissions#normal-permissions]].
 
 ### Installation
 
