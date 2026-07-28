@@ -14,7 +14,7 @@ When working with Fresco, it's helpful to be familiar with the following terms:
 First, make sure to add the Fresco dependency in your app/build.gradle file:
 ```gradle
 dependencies {
-    implementation 'com.facebook.fresco:fresco:1.10.0'
+    implementation 'com.facebook.fresco:fresco:3.7.0'
 }
 ```
 Then, in your `AndroidManifest.xml` make sure you have the Internet permission if you plan to fetch any images from the network:
@@ -150,6 +150,8 @@ Make sure to add the following permissions to your `AndroidManifest.xml`:
 **Note:** The permissions model has changed starting in Marshmallow. If your `targetSdkVersion` >= `23` and you are running on a Marshmallow (or later) device, you may need to [[enable runtime permissions|Managing-Runtime-Permissions-with-PermissionsDispatcher]]. You can also read more about the [[runtime permissions changes here|Understanding-App-Permissions#runtime-permissions]].
 
 To share an image from Fresco, you first need to [get the bitmap](#getting-the-underlying-bitmap-out-of-a-draweeview) from the `ImagePipeline`. Then you can use the following code to save the bitmap to the Media image store and pass the path into a share intent.
+
+> **Deprecated:** `MediaStore.Images.Media.insertImage(...)` was [deprecated in API level 29](https://developer.android.com/reference/android/provider/MediaStore.Images.Media#insertImage(android.content.ContentResolver,%20android.graphics.Bitmap,%20java.lang.String,%20java.lang.String)) (Android 10). For apps whose `targetSdkVersion` is 29 or higher, when running on Android 10 (API 29) or higher, insert media entries via `ContentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)` with `ContentValues` (including `MediaStore.MediaColumns.RELATIVE_PATH` and `IS_PENDING`) instead — see the [MediaStore reference](https://developer.android.com/reference/android/provider/MediaStore) for the modern scoped-storage flow.
 
 ```java
 public void shareBitmap(Bitmap bitmap) {
