@@ -41,7 +41,7 @@ On top of the core ORM functionality of JDX, we have created many Android platfo
 
 ### [**Download JDXA ORM SDK**](http://softwaretree.com/v1/products/jdxa/download-jdxa.php)
 
-The JDXA SDK ships with plenty of documentation including the JDXA User Manual and Javadocs. The SDK also ships with many readymade sample application projects exemplifying the typicla ORM-related structure of Android applications, ORM specification files, usage of Android-specific utility classes, and JDXA API calls.
+The JDXA SDK ships with plenty of documentation including the JDXA User Manual and Javadocs. The SDK also ships with many readymade sample application projects exemplifying the typical ORM-related structure of Android applications, ORM specification files, usage of Android-specific utility classes, and JDXA API calls.
 
 The following discussions provide some details about installing and using JDXA ORM SDK for Android app development.
 
@@ -100,7 +100,7 @@ public class Employee {
     private String name;
     private Date DOB;
     private boolean exempt;
-    private float**compensation;
+    private float compensation;
 
     // A no-arg constructor needed for JDX
     public Employee() {
@@ -137,7 +137,7 @@ The following code gives an example of how the core and utility JDXA classes des
 
 ```java
 public class JDXAndroidExampleActivity extends Activity {
-    JDXSetupjdxSetup = null;
+    JDXSetup jdxSetup = null;
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout._main_);
