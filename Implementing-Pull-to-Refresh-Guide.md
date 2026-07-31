@@ -153,7 +153,7 @@ public class TimelineActivity extends Activity {
 class TimelineActivity: Activity() {
     lateinit var swipeContainer: SwipeRefreshLayout
 
-    override fun onCreate(savedInstanceState: Bundle) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Only ever call `setContentView` once right at the top
         setContentView(R.layout.activity_main)

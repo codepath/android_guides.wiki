@@ -64,12 +64,12 @@ CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder()
 
 <img src="https://i.imgur.com/e3rNTqM.png"/>
 
-By default, a Chrome tab does not include share action in the toolbar.  However, you can add a default one to the menu item list:
+By default (`SHARE_STATE_DEFAULT`), whether a share option appears is left up to the browser.  To explicitly request one, set the share state on the builder.  The older `addDefaultShareMenuItem()` (and its successor `setDefaultShareMenuItemEnabled(boolean)`) were [deprecated in the `androidx.browser` 1.3.0 release line](https://developer.android.com/jetpack/androidx/releases/browser#1.3.0-alpha01) in favor of `setShareState(int)`:
 
 ```java
 CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
-// add share action to menu list
-builder.addDefaultShareMenuItem();
+// explicitly show a share option in the tab
+builder.setShareState(CustomTabsIntent.SHARE_STATE_ON);
 ```
 
 ### Adding custom icons
@@ -91,7 +91,7 @@ Next, create the intent:
 ```java
 Intent intent = new Intent(Intent.ACTION_SEND);
 intent.setType("text/plain");
-intent.putExtra(Intent.EXTRA_TEXT, "http://www.codepath.com");
+intent.putExtra(Intent.EXTRA_TEXT, "https://www.codepath.com");
 ```
 
 Next, you need to create a pending intent (see this [YouTube clip](https://www.youtube.com/watch?v=URcVZybzMUI#t=925) for more info), which is used to wake up your app when the user clicks on the icon.  This pending intent needs to be passed to the Chrome Tabs intent builder. Apps whose `targetSdkVersion` is 31 or higher, when running on Android 12 (API 31) or higher, must specify one of [`FLAG_IMMUTABLE` or `FLAG_MUTABLE`](https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability) — the share intent is fully populated up front so `FLAG_IMMUTABLE` is the correct choice:
