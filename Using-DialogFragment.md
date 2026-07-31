@@ -447,7 +447,7 @@ public void onResume() {
 }
 ```
 
-See [this stackoverflow post](http://stackoverflow.com/questions/12478520/how-to-set-dialogfragments-width-and-height) for more information. Using this approach we could set the dialog's width as a percentage of the screen within the `DialogFragment`. Note that `WindowManager#getDefaultDisplay()` and `Display#getSize(Point)` were both deprecated in API 30 — the deprecation note on [`Display#getSize`](https://developer.android.com/reference/android/view/Display#getSize(android.graphics.Point)) says to obtain a `WindowMetrics` instance via [`WindowManager#getCurrentWindowMetrics()`](https://developer.android.com/reference/android/view/WindowManager#getCurrentWindowMetrics()) and call `WindowMetrics#getBounds()` for the dimensions of the application window:
+See [this stackoverflow post](https://stackoverflow.com/questions/12478520/how-to-set-dialogfragments-width-and-height) for more information. Using this approach we could set the dialog's width as a percentage of the screen within the `DialogFragment`. Note that `WindowManager#getDefaultDisplay()` and `Display#getSize(Point)` were both deprecated in API 30 — the deprecation note on [`Display#getSize`](https://developer.android.com/reference/android/view/Display#getSize(android.graphics.Point)) says to obtain a `WindowMetrics` instance via [`WindowManager#getCurrentWindowMetrics()`](https://developer.android.com/reference/android/view/WindowManager#getCurrentWindowMetrics()) and call `WindowMetrics#getBounds()` for the dimensions of the application window:
 
 ```java
 public void onResume() {
@@ -473,7 +473,7 @@ public void onResume() {
 }
 ```
 
-One behavioral difference to be aware of: [`WindowMetrics#getBounds()`](https://developer.android.com/reference/android/view/WindowMetrics#getBounds()) reports the window size *including* all system bar areas, while the legacy `Display#getSize()` could exclude navigation bars and display cutouts depending on the calling context and target SDK level — for a proportional dialog width this rarely matters, but if you need the exact legacy value, subtract the insets returned by `WindowMetrics#getWindowInsets()` as shown in the `getBounds()` reference documentation. See [this stackoverflow post](http://stackoverflow.com/a/28596836/313399) for the original source reference.
+One behavioral difference to be aware of: [`WindowMetrics#getBounds()`](https://developer.android.com/reference/android/view/WindowMetrics#getBounds()) reports the window size *including* all system bar areas, while the legacy `Display#getSize()` could exclude navigation bars and display cutouts depending on the calling context and target SDK level — for a proportional dialog width this rarely matters, but if you need the exact legacy value, subtract the insets returned by `WindowMetrics#getWindowInsets()` as shown in the `getBounds()` reference documentation. See [this stackoverflow post](https://stackoverflow.com/a/28596836/313399) for the original source reference.
 
 ### Sizing Adjustments for Soft Keyboard
 
