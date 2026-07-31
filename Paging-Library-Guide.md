@@ -216,7 +216,7 @@ public abstract class MyActivity extends AppCompatActivity {
 
 ### Adding multiple data sources
 
-The Paging Library requires that the data used in the RecyclerView, regardless of whether they are pulled from the network, database, or memory, be defined as **data sources**.  It also allows the flexibility to first pull data from the database or memory, and if there is no more data, to pull additional segments of data from the network.   To help showcase how the Paging Library works, you can also try out [this sample code](https://github.com/googlesamples/android-architecture-components/tree/master/PagingWithNetworkSample) from Google.
+The Paging Library requires that the data used in the RecyclerView, regardless of whether they are pulled from the network, database, or memory, be defined as **data sources**.  It also allows the flexibility to first pull data from the database or memory, and if there is no more data, to pull additional segments of data from the network.   To help showcase how the Paging Library works, you can also try out [this sample code](https://github.com/android/architecture-components-samples/tree/master/PagingWithNetworkSample) from Google (the repository was archived in December 2024, consistent with the Paging 2 era this page describes).
 
 ### Using with SwipeRefreshLayout
 
