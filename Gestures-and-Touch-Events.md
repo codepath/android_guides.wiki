@@ -391,7 +391,7 @@ In addition to the `onTouchEvent`, there is also a separate [onInterceptTouchEve
 * Next the DOWN event is passed to "View C" `onTouchEvent` which can return true to handle the event.
 * Additional touch events within the same gesture are still passed to A and B's `onInterceptTouchEvent` before being called on "View C" `onTouchEvent` even if the ancestors chose not to previously intercept.
 
-The takeaway here is that **any viewgroup can choose to implement `onInterceptTouchEvent`** and effectively decide to steal touch events from any of the child views. If the children choose not to respond to the touch once received, then the touch event is propagated back upwards through the `onTouchEvent` of each of the containing `ViewGroup` as described in the previous section.
+The takeaway here is that **any `ViewGroup` can choose to implement `onInterceptTouchEvent`** and effectively decide to steal touch events from any of the child views. If the children choose not to respond to the touch once received, then the touch event is propagated back upwards through the `onTouchEvent` of each of the containing `ViewGroup` as described in the previous section.
 
 ### Touch Dispatch
 
