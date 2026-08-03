@@ -35,7 +35,7 @@ Let's take a look at how to create a contextual action mode for a view which wil
 </menu>
 ```
 
-Next, let's define a [ActionMode.Callback](http://developer.android.com/reference/android/view/ActionMode.Callback.html) which will be manage the behavior of our contextual action menu:
+Next, let's define an [ActionMode.Callback](https://developer.android.com/reference/android/view/ActionMode.Callback) which will manage the behavior of our contextual action menu:
 
 ```java
 public class MainActivity extends Activity {

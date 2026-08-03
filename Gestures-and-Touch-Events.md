@@ -318,7 +318,7 @@ viewDropZone.setOnDragListener(new OnDragListener() {
 });
 ```
 
-Check out the [vogella dragging tutorial](http://www.vogella.com/articles/AndroidDragAndDrop/article.html) or [the javapapers dragging tutorial](http://javapapers.com/android/android-drag-and-drop/) for a detailed look at handling dragging and dropping. Read the official [drag and drop](http://developer.android.com/guide/topics/ui/drag-drop.html) guide for a more detail overview. 
+Check out the [vogella dragging tutorial](https://www.vogella.com/articles/AndroidDragAndDrop/article.html) or [the javapapers dragging tutorial](https://javapapers.com/android/android-drag-and-drop/) for a detailed look at handling dragging and dropping. Read the official [drag and drop](https://developer.android.com/guide/topics/ui/drag-drop.html) guide for a more detailed overview. 
 
 ### Shake Detection
 
@@ -391,17 +391,17 @@ In addition to the `onTouchEvent`, there is also a separate [onInterceptTouchEve
 * Next the DOWN event is passed to "View C" `onTouchEvent` which can return true to handle the event.
 * Additional touch events within the same gesture are still passed to A and B's `onInterceptTouchEvent` before being called on "View C" `onTouchEvent` even if the ancestors chose not to previously intercept.
 
-The takeaway here is that **any viewgroup can choose to implement `onInterceptTouchEvent`** and effectively decide to steal touch events from any of the child views. If the children choose not respond to the touch once received, then the touch event is propagated back upwards through the `onTouchEvent` of each of the containing `ViewGroup` as described in the previous section.
+The takeaway here is that **any viewgroup can choose to implement `onInterceptTouchEvent`** and effectively decide to steal touch events from any of the child views. If the children choose not to respond to the touch once received, then the touch event is propagated back upwards through the `onTouchEvent` of each of the containing `ViewGroup` as described in the previous section.
 
 ### Touch Dispatch
 
-As the chart much earlier shows, all of this above behavior of touch and interception is being managed by "dispatchers" via the [dispatchTouchEvent](http://developer.android.com/reference/android/view/ViewGroup.html#dispatchTouchEvent%28android.view.MotionEvent%28) method invoked on each view. Revealing this behavior, as soon as a touch event occurs on top of "View C", the following dispatching occurs:
+As the chart much earlier shows, all of this above behavior of touch and interception is being managed by "dispatchers" via the [dispatchTouchEvent](https://developer.android.com/reference/android/view/ViewGroup#dispatchTouchEvent%28android.view.MotionEvent%29) method invoked on each view. Revealing this behavior, as soon as a touch event occurs on top of "View C", the following dispatching occurs:
 
 1. The `Activity.dispatchTouchEvent()` is called for the current activity containing the view. 
 2. If the activity chooses not to "consume" the event (and stop propagation), the event is passed to the "ViewGroup A" `dispatchTouchEvent` since A is the outermost viewgroup affected by the touch.
 3. "ViewGroup A" `dispatchTouchEvent` will trigger the "ViewGroup A" `onInterceptTouchEvent` first and if that method chooses not to intercept, the touch event is then sent to the "ViewGroup B" `dispatchTouchEvent`.
-4. In turn, the "ViewGroup B" `dispatchTouchEvent` will trigger the "ViewGroup B" `onInterceptTouchEvent` and if that method chooses not to intercept, the touch event is then sent to the "ViewGroup C" `dispatchTouchEvent`.
-5. "ViewGroup C" `dispatchTouchEvent` then invokes the "ViewGroup C" `onTouchEvent`.
+4. In turn, the "ViewGroup B" `dispatchTouchEvent` will trigger the "ViewGroup B" `onInterceptTouchEvent` and if that method chooses not to intercept, the touch event is then sent to the "View C" `dispatchTouchEvent`.
+5. "View C" `dispatchTouchEvent` then invokes the "View C" `onTouchEvent`.
 
 To recap, the `dispatchTouchEvent` is called at every level of the way starting with the `Activity`. The dispatcher is responsible for identifying which methods to invoke next. On a `ViewGroup`, the dispatcher triggers the `onInterceptTouchEvent`, before triggering the `dispatchTouchEvent` on the next child in the view hierarchy. 
 

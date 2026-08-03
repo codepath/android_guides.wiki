@@ -69,7 +69,7 @@ It's also important to note that this example uses the `onResume()` and `onPause
 
 ### Require Sensors
 
-If you are publishing your application on Google Play you can use the <uses-feature> element in your manifest file to filter your application from devices that do not have the appropriate sensor configuration for your application. 
+If you are publishing your application on Google Play you can use the `<uses-feature>` element in your manifest file to filter your application from devices that do not have the appropriate sensor configuration for your application. 
 
 ```xml
 <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="true" />
