@@ -215,7 +215,7 @@ gsonBuilder.setDateFormat(ISO_FORMAT);
 Gson gson = gsonBuilder.create();
 ```
 
-In the event that Date fields need to mapped depending on the format, you are likely to need to use the custom deserializer approach described in the next section.
+In the event that Date fields need to be mapped depending on the format, you are likely to need to use the custom deserializer approach described in the next section.
 
 #### Mapping custom Java types
 
