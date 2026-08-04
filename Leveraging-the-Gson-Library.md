@@ -388,7 +388,7 @@ RottenTomatoesService service = retrofit.create(RottenTomatoesService.class);
 Call<BoxOfficeMovieResponse> call = service.listMovies();
 call.enqueue(new Callback<BoxOfficeMovieResponse>() {
             @Override
-            public void onResponse(Call<BoxOfficeMovieResponse> call, Response<BoxOfficeMovieResponse> response) {
+            public void onResponse(Call<BoxOfficeMovieResponse> call, retrofit2.Response<BoxOfficeMovieResponse> response) {
                 // handle response here
                 BoxOfficeMovieResponse boxOfficeMovieResponse = response.body();
             }
