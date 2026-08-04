@@ -1,6 +1,6 @@
 ## Overview
 
-Google's [Gson](https://github.com/google/gson) library provides a powerful framework for converting between JSON strings and Java objects.  This library helps to avoid needing to write boilerplate code to parse JSON responses yourself.   It can be used with any networking library, including the [Android Async HTTP Client](https://github.com/loopj/android-async-http) and [OkHttp](http://square.github.io/okhttp/).
+Google's [Gson](https://github.com/google/gson) library provides a powerful framework for converting between JSON strings and Java objects.  This library helps to avoid needing to write boilerplate code to parse JSON responses yourself.   It can be used with any networking library, including the [Android Async HTTP Client](https://github.com/loopj/android-async-http) and [OkHttp](https://lysine.dev/okhttp/).
 
 ### Setup
 
@@ -14,7 +14,7 @@ dependencies {
 
 ### Auto-generating Model Classes
 
-You can [auto-generate much of the model code](http://www.jsonschema2pojo.org/) as described in [[this guide|https://github.com/codepath/android_guides/wiki/Consuming-APIs-with-Retrofit#automated-approach---auto-generating-the-java-classes]].   The generator will generated a large number of files that may be a bit overwhelming but the key is to parse the JSON to elements that you need.  You can also see how a class is created for each nested layer in order to understand the manual process.
+You can [auto-generate much of the model code](https://www.jsonschema2pojo.org/) as described in [[this guide|https://github.com/codepath/android_guides/wiki/Consuming-APIs-with-Retrofit#automated-approach---auto-generating-the-java-classes]].   The generator will generate a large number of files that may be a bit overwhelming but the key is to parse the JSON to elements that you need.  You can also see how a class is created for each nested layer in order to understand the manual process.
 
 ### Generating Models Manually
 
@@ -186,7 +186,7 @@ public class BoxOfficeMovieResponse {
 }
 ```
 
-An alternate way, especially if we have many cases similar to this one, is to set the field naming policy in the Gson library.  We can specify that all field names should be converted to lower cases and separated with underscores, which would caused camel case field names to be converted from `mpaaRating` to `mpaa_rating`:
+An alternate way, especially if we have many cases similar to this one, is to set the field naming policy in the Gson library.  We can specify that all field names should be converted to lower cases and separated with underscores, which would cause camel case field names to be converted from `mpaaRating` to `mpaa_rating`:
 
 ```java
 GsonBuilder gsonBuilder = new GsonBuilder();
@@ -215,7 +215,7 @@ gsonBuilder.setDateFormat(ISO_FORMAT);
 Gson gson = gsonBuilder.create();
 ```
 
-In the event that Date fields need to mapped depending on the format, you are likely to need to need to use the custom deserializer approach described in the next section.
+In the event that Date fields need to be mapped depending on the format, you are likely to need to use the custom deserializer approach described in the next section.
 
 #### Mapping custom Java types
 
@@ -303,7 +303,7 @@ gsonBuilder.registerTypeAdapter(collectionType, new MultimediaDeserializer());
 Gson gson = gsonBuilder.create();
 ```
 
-If are deserializing the string directly, we can use this custom type using the `fromJson()` method:
+If we are deserializing the string directly, we can use this custom type using the `fromJson()` method:
 
 ```java
 Type collectionType = new TypeToken<List<ImageResult>>(){}.getType();
@@ -339,38 +339,43 @@ Be sure to use the `TextHttpResponseHandler` rather than `JsonHttpResponseHandle
 
 #### Retrofit 2
 
-Retrofit uses [OkHttp](http://square.github.io/okhttp/) for the underlying networking library and can use the Gson library to decode API-based responses.  To use it, we first need to define an interface file called `RottenTomatoesService.java`.  To ensure that the API call will be made asynchronously, we also define a callback interface.  Note that if this API call required other parameters, we should always make sure that the `Callback` declaration is last.
-    
+Retrofit uses [OkHttp](https://lysine.dev/okhttp/) for the underlying networking library and can use the Gson library to decode API-based responses.  To use it, we first need to define an interface file called `RottenTomatoesService.java`.  Each endpoint returns a `Call` object that can be run asynchronously by enqueuing a callback.  Note that the relative endpoint path should not start with a `/`, since Retrofit 2 resolves it against the base URL.
+
 ```java
  public interface RottenTomatoesService {
-        @GET("/lists/movies/box_office.json")
+        @GET("lists/movies/box_office.json")
         public Call<BoxOfficeMovieResponse> listMovies();
     }
 ```
 
-Then we can make sure to always inject the API key for each request by defining a `RequestInterceptor`.  class.  In this way, we can avoid needing to have it be defined for each API call.
+Then we can make sure to always inject the API key for each request by defining an OkHttp [interceptor](https://lysine.dev/okhttp/features/interceptors/).  In this way, we can avoid needing to have it be defined for each API call.
 
 ```java
 String apiKey = "YOUR-API-KEY-HERE";
 
-RequestInterceptor requestInterceptor = new RequestInterceptor() {
+Interceptor requestInterceptor = new Interceptor() {
    @Override
-   public void intercept(RequestFacade request) {
-       request.addQueryParam("apikey", apiKey);
+   public okhttp3.Response intercept(Interceptor.Chain chain) throws IOException {
+       HttpUrl url = chain.request().url().newBuilder()
+               .addQueryParameter("apikey", apiKey)
+               .build();
+       Request request = chain.request().newBuilder().url(url).build();
+       return chain.proceed(request);
    }
 };
 ```
 
-Next, we need to create a `Retrofit` instance with a Gson converter and make sure to associate the adapter to this `RequestInterceptor`:
+Next, we need to create a `Retrofit` instance with a Gson converter and make sure to associate this interceptor with the `OkHttpClient`.  Note that Retrofit 2 requires the base URL to end with a trailing `/` and throws an `IllegalArgumentException` otherwise:
 
 ```java
 // Add the interceptor to OkHttpClient 
-OkHttpClient client = new OkHttpClient();
-client.interceptors().add(requestInterceptor);
+OkHttpClient client = new OkHttpClient.Builder()
+        .addInterceptor(requestInterceptor)
+        .build();
 
 Retrofit retrofit = new Retrofit.Builder()
                .client(client)
-               .baseUrl("http://api.rottentomatoes.com/api/public/v1.0")
+               .baseUrl("https://api.rottentomatoes.com/api/public/v1.0/")
                .addConverterFactory(GsonConverterFactory.create())
                .build();
 ```
@@ -383,13 +388,13 @@ RottenTomatoesService service = retrofit.create(RottenTomatoesService.class);
 Call<BoxOfficeMovieResponse> call = service.listMovies();
 call.enqueue(new Callback<BoxOfficeMovieResponse>() {
             @Override
-            public void onResponse(Call<BoxOfficeMovieResponse> call, Response response) {
+            public void onResponse(Call<BoxOfficeMovieResponse> call, retrofit2.Response<BoxOfficeMovieResponse> response) {
                 // handle response here
                 BoxOfficeMovieResponse boxOfficeMovieResponse = response.body();
             }
 
             @Override
-            public void onFailure(Throwable t) {
+            public void onFailure(Call<BoxOfficeMovieResponse> call, Throwable t) {
 
             }
         });
