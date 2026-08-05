@@ -102,12 +102,14 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     // Creates a local notification based on the title and body received
     private fun createNotification(notification: RemoteMessage.Notification) {
         val channelId = "fcm_default_channel"
-        // Android 8.0+ requires a notification channel
-        val channel = NotificationChannel(
-            channelId, "Messages", NotificationManager.IMPORTANCE_DEFAULT
-        )
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(channel)
+        // Android 8.0+ (API 26) requires a notification channel
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId, "Messages", NotificationManager.IMPORTANCE_DEFAULT
+            )
+            manager.createNotificationChannel(channel)
+        }
 
         val builder = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.mipmap.ic_launcher)
