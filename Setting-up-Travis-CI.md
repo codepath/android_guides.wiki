@@ -1,16 +1,89 @@
 ## Overview
 
-> **⚠️ Heads up:** Travis CI is no longer free for most open source projects — in [November 2020 it moved OSS builds to a limited trial-credit model](https://www.travis-ci.com/blog/2020-11-02-travis-ci-new-billing), and the original travis-ci.org platform was [shut down in June 2021](https://docs.travis-ci.com/user/migrate/open-source-repository-migration/). Most Android open-source projects now use [GitHub Actions](https://docs.github.com/en/actions) for CI instead. The configuration below also pins old SDK/build-tools versions, so treat this page as a legacy reference.
+> **⚠️ Heads up:** Travis CI is no longer free for most open source projects — in [November 2020 it moved OSS builds to a limited trial-credit model](https://www.travis-ci.com/blog/2020-11-02-travis-ci-new-billing), and the original travis-ci.org platform was [shut down in June 2021](https://docs.travis-ci.com/user/migrate/open-source-repository-migration/). Most Android open-source projects now use [GitHub Actions](https://docs.github.com/en/actions) for CI instead, and that is the approach this page covers. A short historical Travis CI reference remains at the bottom.
 
-[Travis](https://travis-ci.com/) is a continuous integration service that enables you to run tests against your latest Android builds.  You can setup your projects to run both unit and integration tests, which can also include launching an emulator.  
+Continuous integration (CI) runs your unit and instrumentation tests against every push and pull request, so regressions surface before they land. For projects hosted on GitHub, [GitHub Actions](https://docs.github.com/en/actions) is the built-in CI service: it is free for public repositories, requires no separate sign-up, and has first-class support for Gradle and the Android SDK (the SDK comes preinstalled on GitHub-hosted Ubuntu runners, so there is no SDK component list to manage like Travis required).
 
-### Signing Up
+## Setting up GitHub Actions
 
-Login to [Travis CI](https://travis-ci.com/) and sign-in with your GitHub credentials.  You will need to grant access to any repositories that will be used.  If you are using a private repository and don't intend for the source code to be shared, you will need to signup for a paid subscription plan.
+Workflows live in your repository under `.github/workflows/`. Create a file such as `.github/workflows/android.yml`:
 
-### Setup
+```yaml
+name: Android CI
 
-You simply need to create a `.travis.yml` file in the root directory.  The simplest configuration to install the Build Tools and Android SDK 24.   You can launch the [[Gradle wrapper|Getting Started with Gradle]] to build and run emulator tests.    Make sure the `tools` line is first to ensure that Build Tools (esp for versions above API 24).  It also needs to be included twice.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build and run unit tests
+        run: ./gradlew build
+```
+
+The pieces:
+
+* [`actions/setup-java`](https://github.com/actions/setup-java) installs the JDK — `temurin` 17 satisfies the Java requirement of current Android Gradle Plugin versions.
+* [`gradle/actions/setup-gradle`](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md) validates the Gradle wrapper against known checksums and caches the Gradle user home between runs, which substantially speeds up repeat builds.
+* `./gradlew build` compiles the app and runs lint plus local unit tests. Reports land under `app/build/reports/`.
+
+See GitHub's [Building and testing Java with Gradle](https://docs.github.com/en/actions/tutorials/build-and-test-code/java-with-gradle) guide for the canonical version of this workflow.
+
+### Running instrumentation tests on an emulator
+
+Instrumentation tests (see [[UI Testing with Espresso]]) need a device. On GitHub-hosted Linux runners the community-standard approach is the [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner) action, which boots a hardware-accelerated emulator via KVM:
+
+```yaml
+jobs:
+  instrumentation-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Run instrumentation tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          script: ./gradlew connectedCheck
+```
+
+The action's README recommends Ubuntu runners for emulator jobs — they are "2-3 times faster than the macOS ones which are also a lot more expensive."
+
+### Troubleshooting
+
+* **Out-of-memory failures**: large dependency graphs can exhaust the default Gradle JVM heap. Raise it in `gradle.properties` (`org.gradle.jvmargs=-Xmx4g`) rather than in the workflow, so local and CI builds behave the same.
+* **Play Services bloat**: if you use [Google Play Services](https://developers.google.com/android/guides/setup), depend on the specific split artifacts you need (e.g. `com.google.android.gms:play-services-maps`) instead of the monolithic `play-services` artifact — this keeps both build times and method counts down.
+* **Inspecting lint results**: upload `app/build/reports/` as a workflow artifact, or view the lint summary directly in the failed step's log.
+
+## Historical reference: Travis CI setup
+
+> The configuration below is preserved for teams maintaining a legacy `.travis.yml`. It targets tooling that has since been removed (SDK components pinned to `android-27` / `build-tools-27.0.3`, `oraclejdk8`, and workarounds like `dexOptions { preDexLibraries }`, which was removed entirely in [Android Gradle Plugin 8.0](https://developer.android.com/build/releases/gradle-plugin)). Do not copy it into a new project.
+
+Travis CI was configured through a `.travis.yml` file in the repository root, which named the SDK components to install and the Gradle command to run:
 
 ```yaml
 language: android
@@ -27,92 +100,4 @@ script:
    - ./gradlew build connectedCheck
 ```
 
-See the [docs](http://docs.travis-ci.com/user/languages/android/) here for more information.  By default, all SDK license agreements are accepted but you can also dictate which ones to accept.
-
-#### Design Support Library
-
-If you are intending to use the new [[Design Support Library]], you will need to make sure to include the Maven repo in your root `build.gradle` file:
-
-```
-repositories {
-    maven {
-        url 'https://maven.google.com'
-    }
-}
-```
-
-Because of this change announced in Google I/O 2017, the use of `extra-android-m2repository` in `travis.yml` is no longer needed:
-
-```yaml
-language: android
-android:
-  components:
-
-     - extra-android-m2repository
-```
-
-#### Google Play Services
-
-If you intend to use Google Play Services with Travis, make sure you also use the Maven support library.
-
-### Lambda expressions support
-
-To add support for [[lambda expressions|Lambda Expressions]], make sure to specify JDK 8 or higher:
-
-```yaml
-jdk:
-  - oraclejdk8
-```
-
-### Troubleshooting
-
-If you see an error code 137, chances are that the Travis build has ran out of memory trying to load all your dependencies.
-
-```bash
-com.android.ide.common.process.ProcessException: org.gradle.process.internal.ExecException: Process 'command '/usr/lib/jvm/java-7-oracle/bin/java'' finished with non-zero exit value 137
-```
-
-Here are a few ways to try to resolve:
-
-- If you are using [Google Play Services](https://developers.google.com/android/guides/setup), try to be more selective about the modules you import.  In prior versions before 6.5, you had to include all packages which often caused the 65K method limit to be reached.  If you only wish to use the Google Cloud Messaging package and not Google Fitness or Google Wear, you do not need to import 
-`com.google.android.gms:play-services:8.3.0`.  Instead, you can simply specify the libraries explicitly:
-
-  ```gradle
-  implementation 'com.google.android.gms:play-services-gcm:8.3.0'
-  ```
-
-- If you are still having issues, you will likely need to disable predexing, which compiles each dependency individually into Android bytecode and turns each module into a `.dex` file.  The problem is that this process is more memory intensive and takes longer and provides benefits only when doing incremental builds.  See  [this section](http://tools.android.com/tech-docs/new-build-system/tips#TOC-Improving-Build-Server-performance.) for more information.
-
-  To disable pre-dexing, add this line to your root `build.gradle` to detect whether Travis is currently running:
-
-  ```java
-  ext {
-      travisBuild = System.getenv("TRAVIS") == "true"
-      // allows for -Dpre-dex=false to be set
-      preDexEnabled = "true".equals(System.getProperty("pre-dex", "true"))
-  }
-  ```
-
-  Then add this line to your `app/build.gradle`:
-
-   ```gradle
-   android {
-     dexOptions {
-        // Skip pre-dexing when running on Travis CI or when disabled via -Dpre-dex=false.
-        preDexLibraries = preDexEnabled && !travisBuild
-      }
-    }
-   ```
-
-
-- Disable container-based builds, which currently only have a maximum of 4GB of memory, whereas standard versions have a max of 7.5GB of memory (according to this [doc](https://docs.travis-ci.com/user/ci-environment/)):
-
-  ```yaml
-  sudo: required
-  ```
-
-- If you want to print any lint error issues, add this line:
-
-  ```yaml
-  after_failure: "cat $TRAVIS_BUILD_DIR/app/build/outputs/lint-results-debug.xml"
-  ```
+Builds signed in with GitHub credentials at travis-ci.com, and private repositories required a paid plan. The [Travis Android docs](https://docs.travis-ci.com/user/languages/android/) describe the remaining options for teams still on the platform.

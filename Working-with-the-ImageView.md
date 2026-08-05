@@ -81,13 +81,13 @@ An ImageView can display an image differently based on the `scaleType` provided.
 
 <img src="https://images.thoughtbot.com/blog-vellum-image-uploads/wDbiaqGSQyyErtXGSh6w_scaletype.png" width="600"/>
 
-Refer to this [ImageView ScaleType visual guide](https://robots.thoughtbot.com/android-imageview-scaletype-a-visual-guide) for additional reference. **Remember** that if you wish to match the aspect ratio of the actual drawable, `adjustViewBounds=true` must be declared along with not defining an explicit width and/or height.
+Refer to this [ImageView ScaleType visual guide](https://thoughtbot.com/blog/android-imageview-scaletype-a-visual-guide) for additional reference. **Remember** that if you wish to match the aspect ratio of the actual drawable, `adjustViewBounds=true` must be declared along with not defining an explicit width and/or height.
 
 ### Supporting Multiple Densities
 
 Since Android has so many different screen sizes, resolutions and densities, there is a [[powerful system for selecting the correct image asset|Understanding-App-Resources#introducing-alternate-resources]] for the correct device. There are specific drawable folders for each device density category including: ldpi (low), mdpi (medium), hdpi (high), and xhdpi (extra high). Notice that every app has folders for image drawables such as `drawable-mdpi` which is for "medium dots per inch". 
 
-To create alternative bitmap drawables for different densities, you should follow the 3:4:6:8 scaling ratio between the four generalized densities. Refer to the chart below:
+To create alternative bitmap drawables for different densities, you should follow the 3:4:6:8:12:16 scaling ratio between the six primary densities, per the [official screen densities guide](https://developer.android.com/training/multiscreen/screendensities). Refer to the chart below:
 
 | Density  | DPI  | Example Device  | Scale  | Pixels        | 
 |--------- |----  | ----------------| ------ | ----------   | 
@@ -98,27 +98,21 @@ To create alternative bitmap drawables for different densities, you should follo
 | xxhdpi   | 480  | Nexus 5         | 3.0x   | 1dp = 3px    |
 | xxxhdpi  | 640  | Nexus 6         | 4.0x   | 1dp = 4px    |
 
-This means that if you generate a 100x100 for mdpi (1x baseline), then you should generate the same resource in 150x150 for hdpi (1.5x), 200x200 image for xhdpi devices (2.0x), 300x300 image for xxhdpi (3.0x) and a 75x75 image for ldpi devices (0.75x). See [these density guidelines](https://iconhandbook.co.uk/reference/chart/android/) for additional details. 
+This means that if you generate a 100x100 for mdpi (1x baseline), then you should generate the same resource in 150x150 for hdpi (1.5x), 200x200 image for xhdpi devices (2.0x), 300x300 image for xxhdpi (3.0x) and a 75x75 image for ldpi devices (0.75x). For icons and other illustrations, the official guide recommends [preferring vector drawables](https://developer.android.com/training/multiscreen/screendensities#vector-graphics), which scale to any density from a single file.
 
 ![Densities](https://developer.android.com/images/screens_support/screens-densities.png)
 
-#### Final Android Resizer
+#### Generating density buckets
 
-To resize images more easily, check out the [Final Android Resizer](https://github.com/asystat/Final-Android-Resizer) by [downloading and running this JAR](https://github.com/asystat/Final-Android-Resizer/blob/master/Executable%20Jar/Final%20Android%20Resizer.jar?raw=true). 
+For app icons, Android Studio's built-in [Image Asset Studio](https://developer.android.com/studio/write/create-app-icons) generates the full set of density-specific icons from a single source image, and its [Vector Asset Studio](https://developer.android.com/studio/write/vector-asset-studio) imports SVGs as density-independent vector drawables. Older third-party tools such as the [Final Android Resizer](https://github.com/asystat/Final-Android-Resizer) can still batch-resize arbitrary bitmaps into density subfolders, but note that the project has been unmaintained since 2017.
 
-<a href="https://github.com/asystat/Final-Android-Resizer/blob/master/Executable%20Jar/Final%20Android%20Resizer.jar?raw=true"><img src="https://i.imgur.com/Usx4iXH.png" alt="final resizer" width="350" /></a>
-
-This handy utility allows us to select a resources directory, choose an extra high density image and the tool will automatically generate the corresponding lower size images for us and place the subfolders inside the generated `res-drawable` directory within the actual `res` folder in your project as the example shows below in "Project" view (left) and the default "Android" view (right):
-
-<img src="https://i.imgur.com/obCEvBY.png" width="250">&nbsp;<img src="https://i.imgur.com/XJAzEu6.png" width="250">
-
-Refer to the [screens support](https://developer.android.com/guide/practices/screens_support) reference for a more detailed look at supporting a wide range of devices. Also check out the [iconography](https://developer.android.com/design/style/iconography.html) guide for more details.
+Refer to the [screens support](https://developer.android.com/guide/practices/screens_support) reference for a more detailed look at supporting a wide range of devices. Also check out the [Material icons](https://m3.material.io/styles/icons/overview) guide for icon design details.
 
 ### Mipmaps and Drawables
 
-Starting with Android 4.3, there is now an option to use the `res/mipmap` folder to store "mipmap" images. Mipmaps are most **commonly used for application icons** such as the launcher icon. To learn more about the benefits of mipmaps be sure to check out the [mipmapping for drawables post](https://programmium.wordpress.com/2014/03/20/mipmapping-for-drawables-in-android-4-3/). 
+Starting with Android 4.3, there is now an option to use the `res/mipmap` folder to store "mipmap" images. Mipmaps are most **commonly used for application icons** such as the launcher icon. To learn more, see the [put app icons in mipmap directories](https://developer.android.com/training/multiscreen/screendensities#mipmap) section of the official screen densities guide.
 
-Mipmap image resources can then be accessed using the `@mipmap/ic_launcher` notation in place of `@drawable`. Placing icons in mipmap folders (rather than drawable) is considered a best practice because they can often be used at resolutions different from the device’s current density. For example, an `xxxhdpi` app icon might be used on the launcher for an `xxhdpi` device. Review this [post about preparing for the Nexus 6](https://android-developers.blogspot.com/2014/10/getting-your-apps-ready-for-nexus-6-and.html) which explains in more detail.
+Mipmap image resources can then be accessed using the `@mipmap/ic_launcher` notation in place of `@drawable`. Placing icons in mipmap folders (rather than drawable) is considered a best practice because they can often be used at resolutions different from the device’s current density. For example, an `xxxhdpi` app icon might be used on the launcher for an `xxhdpi` device. Review this [post about preparing for the Nexus 6](https://android-developers.googleblog.com/2014/10/getting-your-apps-ready-for-nexus-6-and.html) which explains in more detail.
 
 ### Working with Bitmaps
 
@@ -231,9 +225,7 @@ val screenWidth = DeviceDimensionsHelper.getDisplayWidth(this)
 BitmapScaler.scaleToFitWidth(bitmap, screenWidth)
 ```
 
-Check out [this source](https://androidsnippets.wordpress.com/2012/10/25/how-to-scale-a-bitmap-as-per-device-width-and-height/) for more information on how to scale a bitmap based instead on relative device width and height.
-
-**Note**: Doing any type of scaling of images results in the loss of [EXIF](https://en.wikipedia.org/wiki/Exchangeable_image_file_format) metadata that includes info such as camera, rotation, date/time of the photo taken.  While there are [workarounds](https://bricolsoftconsulting.com/copying-exif-metadata-using-sanselan/) to transfer this data after the image has been copied, there are current limitations.   If you need this info or wish to upload it to some site, you should send the original file and not the downsampled version.
+**Note**: Doing any type of scaling of images results in the loss of [EXIF](https://en.wikipedia.org/wiki/Exchangeable_image_file_format) metadata that includes info such as camera, rotation, date/time of the photo taken. The [`ExifInterface`](https://developer.android.com/reference/androidx/exifinterface/media/ExifInterface) class from the `androidx.exifinterface` library can read tags from the original file and write them onto the copy, but if you need this info or wish to upload it to some site, you should send the original file and not the downsampled version.
 
 ### Displaying SVG Images
 
@@ -261,10 +253,7 @@ Android can print images using the `PrintHelper` class. The following method sen
 
 ## References
 
-* <https://www.peachpit.com/articles/article.aspx?p=1846580&seqNum=2>
-* <https://code.tutsplus.com/tutorials/android-user-interface-design-basic-image-controls--mobile-6846>
 * <https://developer.android.com/reference/android/widget/ImageView>
 * <https://developer.android.com/guide/practices/screens_support>
-* <https://code.google.com/p/svg-android/wiki/Tutorial>
-* <https://github.com/android/platform_frameworks_base/blob/master/core/java/android/widget/ImageView.java#L903-L907>
-* <https://robots.thoughtbot.com/android-imageview-scaletype-a-visual-guide>
+* <https://developer.android.com/training/multiscreen/screendensities>
+* <https://thoughtbot.com/blog/android-imageview-scaletype-a-visual-guide>

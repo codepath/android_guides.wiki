@@ -41,7 +41,7 @@ There are at least three major third-party networking libraries you should consi
 * See the [[OkHttp guide|Using-OkHttp]] for making synchronous and asynchronous calls.  
     - See also the [[Retrofit guide|Consuming-APIs-with-Retrofit]], which uses OkHttp and makes it easier to make more RESTful API calls.  Read through [[this guide|Leveraging-the-Gson-Library]] to understand how the Gson library works with Retrofit.
 
-* Check out the [[Volley guide|Networking-with-the-Volley-Library]], a library built by Google that has fallen out of favor for OkHttp.   It was one of the first networking libraries released for Android and provides a more convenient way to make networking requests than using `AsyncTask`.
+* Check out the [[Volley guide|Networking-with-the-Volley-Library]], a library built by Google that has fallen out of favor for OkHttp.   It was one of the first networking libraries released for Android and provides a more convenient way to make networking requests than using bare `HttpURLConnection` on hand-managed background threads.
 
 There can be a bit of a learning curve when using these libraries, so your best bet when first learning is to use Android Async Http Client or Volley.  With OkHttp you also have to deal with the complexity of whether your callbacks need to be run on the main thread to update the UI, as explained in the guide.
 
@@ -67,12 +67,12 @@ Another important point is that OkHttp is not only a standalone networking libra
 
 ### Sending an HTTP Request (The "Hard" Way)
 
-Sending an HTTP Request involves the following conceptual steps:
+Sending an HTTP Request with only the built-in [HttpURLConnection](https://developer.android.com/reference/java/net/HttpURLConnection) involves the following conceptual steps:
 
 1. Declare a URL Connection
 2. Open InputStream to connection
 3. Download and decode based on data type
-4. Wrap in AsyncTask and execute in background thread
+4. Execute the request on a background thread and deliver the result back to the main thread
 
 This would translate to the following networking code to send a simple request (with try-catch structured exceptions not shown here for brevity):
 
@@ -92,29 +92,36 @@ while ((line = reader.readLine()) != null) {
 }
 ```
 
-The fourth step requires this networking request to be executed in a background task using [[AsyncTasks|Creating-and-Executing-Async-Tasks]] such as shown below:
+The fourth step is required because Android throws a [NetworkOnMainThreadException](https://developer.android.com/reference/android/os/NetworkOnMainThreadException) if you perform network I/O on the main thread. Earlier versions of this guide used `AsyncTask` for this step, but [AsyncTask was deprecated in API level 30](https://developer.android.com/reference/android/os/AsyncTask) with the guidance to "Use the standard `java.util.concurrent` or Kotlin concurrency utilities instead". In Java, that means running the request on an [ExecutorService](https://developer.android.com/reference/java/util/concurrent/ExecutorService) and posting the result back to the main thread with a `Handler`:
 
 ```java
-// The types specified here are the input data type, the progress type, and the result type
-// Subclass AsyncTask to execute the network request
-// String == URL, Void == Progress Tracking, String == Response Received
-private class NetworkAsyncTask extends AsyncTask<String, Void, Bitmap> {
-     protected String doInBackground(String... strings) {
-         // Some long-running task like downloading an image.
-         // ... code shown above to send request and retrieve string builder
-         return stringBuilder.toString();
-     }
-
-     protected void onPostExecute(String result) {
-         // This method is executed in the UIThread
-         // with access to the result of the long running task
-         // DO SOMETHING WITH STRING RESPONSE
-     }
-}
+private final ExecutorService executor = Executors.newSingleThreadExecutor();
+private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
 private void downloadResponseFromNetwork() {
-    // 4. Wrap in AsyncTask and execute in background thread
-    new NetworkAsyncTask().execute("https://google.com");
+    // 4. Execute the request on a background thread
+    executor.execute(() -> {
+        // ... code shown above to send request and build the string response
+        String response = stringBuilder.toString();
+        // ... and deliver the result back to the main thread
+        mainHandler.post(() -> {
+            // This runs on the main thread with access to the result
+            // DO SOMETHING WITH STRING RESPONSE
+        });
+    });
+}
+```
+
+In Kotlin, the same step is a [coroutine](https://developer.android.com/kotlin/coroutines) scoped to the screen's lifecycle (via `lifecycleScope` from the `androidx.lifecycle:lifecycle-runtime-ktx` artifact), with the blocking I/O shifted onto `Dispatchers.IO`:
+
+```kotlin
+lifecycleScope.launch {
+    val response = withContext(Dispatchers.IO) {
+        // ... code shown above to send request and build the string response
+        stringBuilder.toString()
+    }
+    // Back on the main thread with access to the result
+    // DO SOMETHING WITH STRING RESPONSE
 }
 ```
 
@@ -149,70 +156,46 @@ ImageView imageView = (ImageView) findViewById(R.id.imageView);
 imageView.setImageBitmap(bitmap);
 ```
 
-Here's the complete code needed to construct an `AsyncTask` that downloads a remote image and displays the image in an `ImageView` using just the official Google Android SDK. See the [[Creating and Executing Async Tasks]] for more information about executing asynchronous background tasks: 
+Here's the complete code needed to download a remote image off the main thread and display it in an `ImageView` using just the official Google Android SDK, written with [Kotlin coroutines](https://developer.android.com/kotlin/coroutines):
 
-```java
-public class MainActivity extends Activity {
-    private ImageView ivBasicImage;
+```kotlin
+class MainActivity : AppCompatActivity() {
+    private lateinit var ivBasicImage: ImageView
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        ivBasicImage = (ImageView) findViewById(R.id.ivBasicImage);
-        String url = "https://i.imgur.com/tGbaZCY.jpg";
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        ivBasicImage = findViewById(R.id.ivBasicImage)
+        val url = "https://i.imgur.com/tGbaZCY.jpg"
         // Download image from URL and display within ImageView
-        new ImageDownloadTask(ivBasicImage).execute(url);
+        lifecycleScope.launch {
+            val bitmap = withContext(Dispatchers.IO) { downloadBitmap(url) }
+            bitmap?.let { ivBasicImage.setImageBitmap(it) }
+        }
     }
 
-    // Defines the background task to download and then load the image within the ImageView
-    private class ImageDownloadTask extends AsyncTask<String, Void, Bitmap> {
-        ImageView imageView;
-
-        public ImageDownloadTask(ImageView imageView) {
-            this.imageView = imageView;
-        }
-
-        protected Bitmap doInBackground(String... addresses) {
-            Bitmap bitmap = null;
-            InputStream in = null;
-            try {
-                // 1. Declare a URL Connection
-                URL url = new URL(addresses[0]);
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                // 2. Open InputStream to connection
-                conn.connect();
-                in = conn.getInputStream();
-                // 3. Download and decode the bitmap using BitmapFactory
-                bitmap = BitmapFactory.decodeStream(in);
-            } catch (IOException e) {
-                e.printStackTrace();
-            } finally {
-              if(in != null)
-                 try {
-                   in.close();
-                 } catch (IOException e) {
-                   Log.e(TAG, "Exception while closing inputstream"+ e);
-                 }
-            }
-            return bitmap;
-        }
-
-        // Fires after the task is completed, displaying the bitmap into the ImageView
-        @Override
-        protected void onPostExecute(Bitmap result) {
-            // Set bitmap image for the result
-            imageView.setImageBitmap(result);
+    // Runs on Dispatchers.IO; returns null if the download fails
+    private fun downloadBitmap(address: String): Bitmap? {
+        return try {
+            // 1. Declare a URL Connection
+            val conn = URL(address).openConnection() as HttpURLConnection
+            // 2. Open InputStream to connection
+            conn.connect()
+            // 3. Download and decode the bitmap using BitmapFactory
+            conn.inputStream.use { BitmapFactory.decodeStream(it) }
+        } catch (e: IOException) {
+            Log.e("MainActivity", "Exception downloading image", e)
+            null
         }
     }
 }
 ```
 
-We could even create our own basic version of a library for loading images by wrapping up this logic into an object as [outlined here](https://gist.github.com/nesquena/d84f30b14288c786772b). 
+The Java equivalent follows the same shape as the request example above: run steps 1–3 on an `ExecutorService`, then post `imageView.setImageBitmap(bitmap)` back to the main thread through a `Handler(Looper.getMainLooper())`.
 
-Of course, doing this the "hard" way is not recommended. In most cases, to avoid having to manually manage caching and download management, we are better off creating your own libraries or in most cases utilizing existing [third-party libraries](http://square.github.io/picasso/). 
+Of course, doing this the "hard" way is not recommended. In most cases, to avoid having to manually manage caching and download management, we are better off utilizing existing [third-party libraries](https://square.github.io/picasso/). 
 
-**Note:** If you use the approach above to download and display many images within a ListView, you might run into some threading issues that cause buggy loading of images. The blog post [Multithreading for Performance](http://android-developers.blogspot.com/2010/07/multithreading-for-performance.html) offers a solution in which you manage the active remote downloading background tasks to ensure that too many tasks are not being spun up at once. 
+**Note:** If you use the approach above to download and display many images within a ListView or RecyclerView, you can end up spinning up an unbounded number of concurrent downloads, and recycled views whose downloads finish late will display the wrong image. Managing a bounded pool of downloads and canceling stale requests when a view is recycled is exactly the complexity that libraries such as [[Glide|Displaying-Images-with-the-Glide-Library]] handle for you.
 
 ### Checking for Network Connectivity
 

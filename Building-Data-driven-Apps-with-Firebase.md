@@ -1,111 +1,139 @@
-# Setting up the new Firebase
+# Setting up Firebase
 
-At this year's [Google I/O](https://events.google.com/io2016/), Google announced a number of interesting new features in Firebase. The new Firebase is said to be a “Unified app platform for mobile developers” adding new tools to help develop faster, improve app quality, engage users and monetize apps.
+[Firebase](https://firebase.google.com/) is Google's app development platform. It bundles a set of backend services and SDKs — a realtime NoSQL database, authentication, cloud messaging, crash reporting, analytics, and more — so you can build data-driven apps without running your own server.
 
-For a quick intro to what the new Firebase is about, you can watch [this video](https://www.youtube.com/watch?v=fgT6r4f9Apc&feature=youtu.be).
+Firebase products you are likely to reach for first:
 
-<p align="center">
-	<a href="http://www.youtube.com/watch?feature=player_embedded&v=fgT6r4f9Apc
-	" target="_blank"><img src="http://img.youtube.com/vi/fgT6r4f9Apc/0.jpg" 
-	alt="Introducing the new Firebase" width="560" height="315" border="10" /></a>
-</p>
+1. [Realtime Database](https://firebase.google.com/docs/database) and [Cloud Firestore](https://firebase.google.com/docs/firestore) — cloud-hosted NoSQL databases that sync data to clients in realtime
+2. [Authentication](https://firebase.google.com/docs/auth) — email/password, phone, and federated sign-in (Google, etc.)
+3. [[Cloud Messaging|Google-Cloud-Messaging]] — push notifications via FCM
+4. [[Crashlytics|Crash-Reporting-with-Crashlytics]] — crash reporting
+5. [Analytics](https://firebase.google.com/docs/analytics) — usage and event reporting
+6. [Cloud Storage](https://firebase.google.com/docs/storage) — user-generated file storage
+7. [Remote Config](https://firebase.google.com/docs/remote-config) — server-side feature flags and configuration
 
-The new features that are included in this new Firebase include:
+## Prerequisites
 
-1. [[Crash Reporting|Crash-Reporting-with-Firebase]]
-2. [[Cloud Messaging|Google-Cloud-Messaging]]
-3. Realtime database and storage
-4. Analytics.
-5. Notifications.
-6. Dynamic Links.
-7. App Indexing.
-8. AdWords.
-9. Firebase Invites etc
+Per the [official setup guide](https://firebase.google.com/docs/android/setup), your app needs to:
+
+  * Target API level 23 (Marshmallow) or higher, running on Android 6.0 or higher
+  * Use Jetpack (AndroidX), with `compileSdkVersion` 28 or later
+  * Use the Android Gradle plugin (`com.android.tools.build:gradle`) v7.3.0 or later
+  * Be built with a recent version of [Android Studio](https://developer.android.com/studio)
 
 ## Registration
-First point to get started with Firebase, is to create an account [here][firebase-console] if you don't have one already.
+
+To get started, sign into the [Firebase console][firebase-console] with a Google account.
 
 ## Setup
 
-### Prerequisites
-Before you can begin to enjoy the new Firebase, please ensure your development machine satisfies these prerequisites:
+### 1. Create a Firebase project
 
-  * A device running Android 2.3 (Gingerbread) or newer, and Google Play services 9.0.1 or newer
-  * The Google Play services SDK from the Android SDK Manager
-  * Android Studio 1.5 or higher
-  * An Android Studio project and its package name
+In the [Firebase console][firebase-console], click **Add project** (or **Create a project**) and follow the prompts. A Firebase project is the top-level container — one project can hold your Android, iOS, and web apps.
 
-### Add Firebase to your app
-Next step is to add Firebase to your app on the [Firebase console][firebase-console]. Follow the following steps to add firebase to your app.
+### 2. Register your Android app
 
+Inside the project dashboard, click the **Android** icon to register your app. You need at least your app's package name (the `applicationId` in your module-level Gradle file). If you plan to use Google Sign-In with Firebase Authentication, also add your debug signing key's SHA-1 fingerprint.
 
-#### 1. Create project
-Navigate to the [console][firebase-console]. If you don't already have an existing Firebase project, click on "**Create new project**" and follow through the steps as shown in the gif below. Else, if you have an existing Google project, click on "**Import Google Project**"
-
-![](https://i.imgur.com/knbrZ4X.gif)
-
-#### 2. Add Firebase to your app
-Now that you've created the project, in the dashboard, click on "**Add Firebase to your Android app**". 
-
-To proceed, you need at least a package name unique to your app. If you plan on using Dynamic Links, Invites, and Google Sign-In support in Auth, you have to include a debug signing key SHA1 fingerprint.
-
-To see your debug key SHA1 fingerprint, run the following command if you use Linux or Mac:
+To print your debug key's SHA-1 fingerprint, run the following on Linux or macOS (see [Authenticating Your Client](https://developers.google.com/android/guides/client-auth) for details):
 
 ```shell
-keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android 
-```
-If you're running Windows, use this command:
-
-```
-keytool -list -v -keystore C:\Documents and Settings\[User Name]\.android\debug.keystore -alias androiddebugkey -storepass android -keypass android 
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
 ```
 
-The whole process is as shown below:
+On Windows:
 
-![](https://i.imgur.com/qf8d55l.gif)
+```shell
+keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android -keypass android
+```
 
+### 3. Add the configuration file
 
-#### 3. Configure your app
-Clicking add app will download a `google-services.json` file. You should move this file to your projects app module directory. Usually `<project>/app` directory. Click continue and follow these instructions:  
+Registering the app lets you download a `google-services.json` file. Move this file into your app's **module (app-level) root directory** — usually `<project>/app/`.
 
-  1. In your project-level build.gradle file, add the following lines (`<project>/build.gradle`):
+### 4. Configure Gradle
 
-```gradle
-buildscript {
-  dependencies {
-    // Add this line
-    classpath 'com.google.gms:google-services:3.0.0'
-  }
-}
-```  
+Firebase ships its Android libraries through the [Google Maven repository](https://maven.google.com/), versioned together via the **Firebase Android BoM** (Bill of Materials). With the BoM on the classpath you declare individual Firebase libraries *without* version numbers and the BoM picks compatible versions for you.
 
-  2. In your app-level build.gradle (`<project>/<app-module>/build.gradle`):
+In your **root-level** `build.gradle.kts`, add the `google-services` Gradle plugin:
 
-```gradle
-apply plugin: 'com.android.application'
-
-android {
+```kotlin
+plugins {
   // ...
+  id("com.google.gms.google-services") version "4.5.0" apply false
+}
+```
+
+In your **module-level** `app/build.gradle.kts`, apply the plugin and import the BoM:
+
+```kotlin
+plugins {
+  id("com.android.application")
+  // Reads google-services.json and wires up your Firebase config
+  id("com.google.gms.google-services")
 }
 
 dependencies {
-  // ...
-  implementation 'com.google.firebase:firebase-core:9.0.0'
-}
+  // Import the Firebase BoM — individual Firebase libraries below omit versions
+  implementation(platform("com.google.firebase:firebase-bom:34.17.0"))
 
-// Add to the bottom of the file
-apply plugin: 'com.google.gms.google-services'
+  // Analytics (recommended baseline)
+  implementation("com.google.firebase:firebase-analytics")
+
+  // Realtime Database, for the data-driven examples below
+  implementation("com.google.firebase:firebase-database")
+}
 ```
 
+If your project still uses the Groovy DSL (`build.gradle`), the equivalents are `id 'com.google.gms.google-services' version '4.5.0' apply false` in the root file and `implementation platform('com.google.firebase:firebase-bom:34.17.0')` in the module file.
 
-Sync your gradle files with the project and you're ready to go with firebase.
+The plugin version (`4.5.0`) and BoM version (`34.17.0`) above are current as of the [official setup guide](https://firebase.google.com/docs/android/setup); check that page and the [Android release notes](https://firebase.google.com/support/release-notes/android) for the latest versions.
 
+Sync your Gradle files and you're ready to use Firebase.
+
+## Writing and reading data with the Realtime Database
+
+The [Realtime Database getting-started guide](https://firebase.google.com/docs/database/android/start) walks through the full flow; the short version follows. Grab a `DatabaseReference` for the path you want:
+
+```kotlin
+val database = Firebase.database
+val myRef = database.getReference("message")
+```
+
+If your database instance is not in the default `us-central1` region, pass its URL explicitly, e.g. `Firebase.database("https://DATABASE_NAME.REGION.firebasedatabase.app")`.
+
+Write a value with `setValue()`:
+
+```kotlin
+myRef.setValue("Hello, World!")
+```
+
+Read it back — and get called again whenever it changes — with a `ValueEventListener`:
+
+```kotlin
+myRef.addValueEventListener(object : ValueEventListener {
+    override fun onDataChange(dataSnapshot: DataSnapshot) {
+        // Called once with the initial value and again whenever the data changes
+        val value = dataSnapshot.getValue(String::class.java)
+        Log.d("MyApp", "Value is: $value")
+    }
+
+    override fun onCancelled(error: DatabaseError) {
+        Log.w("MyApp", "Failed to read value.", error.toException())
+    }
+})
+```
+
+New Realtime Database instances default to locked-down [security rules](https://firebase.google.com/docs/database/security), so configure rules (or use the emulator suite) before expecting reads and writes to succeed.
 
 ## Attribution
 
-This guide was originally drafted by [Segun Famisa](segunfamisa).
+This guide was originally drafted by [Segun Famisa](https://github.com/segunfamisa).
 
 ## References and further reading
-  1. [https://firebase.google.com/docs/android/setup](https://firebase.google.com/docs/android/setup)
 
-[firebase-console]: https://firebase.google.com/console/
+  1. [Add Firebase to your Android project](https://firebase.google.com/docs/android/setup)
+  2. [Get started with Realtime Database on Android](https://firebase.google.com/docs/database/android/start)
+  3. [Firebase Android SDK release notes](https://firebase.google.com/support/release-notes/android)
+
+[firebase-console]: https://console.firebase.google.com/

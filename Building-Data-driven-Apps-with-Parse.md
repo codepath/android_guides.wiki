@@ -982,11 +982,9 @@ The official step by step instructions for integrating Parse with Facebook SDK i
 You will first need to create a [Facebook app](https://developers.facebook.com/apps) and get an Application ID.
 If you are using open source Parse, make sure to set the `FACEBOOK_APP_ID` environment variable too.
 
-You will also need to get access to your keystore hash and make sure to include it:
+You will also need to get access to your keystore hash and make sure to include it in your Facebook app's settings:
 
-<img src="https://scontent.fsnc1-1.fna.fbcdn.net/hphotos-xaf1/t39.2178-6/851568_627654437290708_1803108402_n.png"/>
-
-OS X:
+macOS:
 
 ```bash
 keytool -exportcert -alias androiddebugkey -keystore ~/.android/debug.keystore | openssl sha1 -binary | openssl base64
@@ -998,17 +996,17 @@ keytool -exportcert -alias androiddebugkey -keystore %HOMEPATH%\.android\debug.k
 base64
 ```
 
-Next, you will need to include Parse's [FacebookUtils](https://github.com/ParsePlatform/ParseFacebookUtils-Android/) library, which provides an easy-to-use wrapper to work with the Facebook SDK, as well as Facebook's SDK:
+Next, you will need to include `ParseFacebookUtils`, which provides an easy-to-use wrapper to work with the Facebook SDK. It ships as the [`facebook` module](https://github.com/parse-community/Parse-SDK-Android/tree/master/facebook) of the Parse SDK (via JitPack, same as the core `parse` dependency above), alongside Facebook's own login SDK:
 
 ```gradle
 dependencies {
   // add other parse dependencies
-  implementation 'com.facebook.android:facebook-android-sdk:4.33.0'
-  implementation 'com.parse:parsefacebookutils-v4-android:X.X.X'
+  implementation 'com.facebook.android:facebook-login:18.3.0'
+  implementation 'com.github.parse-community.Parse-SDK-Android:facebook:4.4.0'
 }
 ```
 
-where `X.X.X` is the latest version: <img src="https://api.bintray.com/packages/parse/maven/ParseFacebookUtils-Android/images/download.svg">
+Check [JitPack](https://jitpack.io/#parse-community/Parse-SDK-Android) for the latest Parse SDK version and the [facebook-android-sdk releases](https://github.com/facebook/facebook-android-sdk/releases) for the latest Facebook login SDK version.
 
 You will then need to make sure to initialize these libraries by doing so in your `MainApplication.java` file:
 
@@ -1071,45 +1069,92 @@ For your `LoginActivity.java`, add this code to trigger a login.  If you wish to
         android:layout_height="wrap_content"/>
 ```
 
-You can then attach a button click handler.
+Next, wire up the login flow. The current Facebook SDK delivers login results through the AndroidX [Activity Result API](https://developer.android.com/training/basics/intents/result): when you pass [`LoginManager`](https://github.com/facebook/facebook-android-sdk/blob/main/facebook-common/src/main/java/com/facebook/login/LoginManager.kt) a `CallbackManager` together with an `ActivityResultRegistryOwner` (any AndroidX `ComponentActivity`, including `AppCompatActivity`), the SDK registers its own activity-result launcher internally, so there is no `onActivityResult()` override to write. Launch the login with `LoginManager` directly, then hand the resulting `AccessToken` to `ParseFacebookUtils.logInInBackground()` to create or log in the linked `ParseUser`. In your activity, create the `CallbackManager` as a field, register the callback in `onCreate()`, and launch from the button's click handler:
 
-```java
-button.setOnClickListener(new View.OnClickListener() {
-                                      @Override
-                                      public void onClick(View v) {
+```kotlin
+// Field: create once per activity
+private val callbackManager = CallbackManager.Factory.create()
 
-            ArrayList<String> permissions = new ArrayList();
-            permissions.add("email");
-            ParseFacebookUtils.logInWithReadPermissionsInBackground(MainActivity.this, permissions,
-                    new LogInCallback() {
-                        @Override
-                        public void done(ParseUser user, ParseException err) {
-                            if (err != null) {
-                                Log.d("MyApp", "Uh oh. Error occurred" + err.toString());
-                            } else if (user == null) {
-                                Log.d("MyApp", "Uh oh. The user cancelled the Facebook login.");
-                            } else if (user.isNew()) {
-                                Log.d("MyApp", "User signed up and logged in through Facebook!");
-                            } else {
-                                Toast.makeText(MainActivity.this, "Logged in", Toast.LENGTH_SHORT)
-                                        .show();
-                                Log.d("MyApp", "User logged in through Facebook!");
-                            }
-                        }
-                    });
-        }
-});
-```
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    // ...
 
-You must also override the `onActivityResult()` to capture the result after a user signs into Facebook:
+    LoginManager.getInstance().registerCallback(callbackManager,
+        object : FacebookCallback<LoginResult> {
+            override fun onSuccess(result: LoginResult) {
+                // Link the Facebook session to Parse
+                ParseFacebookUtils.logInInBackground(result.accessToken) { user, err ->
+                    when {
+                        err != null -> Log.d("MyApp", "Uh oh. Error occurred: $err")
+                        user == null -> Log.d("MyApp", "Uh oh. Facebook login did not produce a user.")
+                        user.isNew -> Log.d("MyApp", "User signed up and logged in through Facebook!")
+                        else -> Log.d("MyApp", "User logged in through Facebook!")
+                    }
+                }
+            }
 
-```java
-@Override
-protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-    super.onActivityResult(requestCode, resultCode, data);
-    ParseFacebookUtils.onActivityResult(requestCode, resultCode, data);
+            override fun onCancel() {
+                Log.d("MyApp", "Uh oh. The user cancelled the Facebook login.")
+            }
+
+            override fun onError(error: FacebookException) {
+                Log.d("MyApp", "Uh oh. Error occurred: $error")
+            }
+        })
+
+    // `this` works because ComponentActivity implements ActivityResultRegistryOwner
+    button.setOnClickListener {
+        LoginManager.getInstance().logInWithReadPermissions(this, callbackManager, listOf("email"))
+    }
 }
 ```
+
+```java
+// Field: create once per activity
+private final CallbackManager callbackManager = CallbackManager.Factory.create();
+
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    // ...
+
+    LoginManager.getInstance().registerCallback(callbackManager,
+            new FacebookCallback<LoginResult>() {
+                @Override
+                public void onSuccess(LoginResult loginResult) {
+                    // Link the Facebook session to Parse
+                    ParseFacebookUtils.logInInBackground(loginResult.getAccessToken(), (user, err) -> {
+                        if (err != null) {
+                            Log.d("MyApp", "Uh oh. Error occurred: " + err);
+                        } else if (user == null) {
+                            Log.d("MyApp", "Uh oh. Facebook login did not produce a user.");
+                        } else if (user.isNew()) {
+                            Log.d("MyApp", "User signed up and logged in through Facebook!");
+                        } else {
+                            Log.d("MyApp", "User logged in through Facebook!");
+                        }
+                    });
+                }
+
+                @Override
+                public void onCancel() {
+                    Log.d("MyApp", "Uh oh. The user cancelled the Facebook login.");
+                }
+
+                @Override
+                public void onError(FacebookException exception) {
+                    Log.d("MyApp", "Uh oh. Error occurred: " + exception);
+                }
+            });
+
+    // `this` works because ComponentActivity implements ActivityResultRegistryOwner
+    button.setOnClickListener(v ->
+            LoginManager.getInstance().logInWithReadPermissions(
+                    this, callbackManager, Collections.singletonList("email")));
+}
+```
+
+Note that Facebook's own [login walkthrough](https://developers.facebook.com/docs/facebook-login/android) still shows the older flow where `ParseFacebookUtils.logInWithReadPermissionsInBackground(Activity, ...)` (or `LoginManager.logIn(Activity, ...)`) launches the login and the result comes back through the deprecated `onActivityResult()`. That path still works — if you use it, you must forward the result with `ParseFacebookUtils.onActivityResult(requestCode, resultCode, data)` — but the SDK logs a warning steering AndroidX activities toward the `CallbackManager` + `ActivityResultRegistryOwner` overload shown above.
 
 ### Using with Android Paging Library
 

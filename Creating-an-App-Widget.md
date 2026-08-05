@@ -1,21 +1,24 @@
 ## Overview
-This guide covers how to create an app Widget.
+This guide covers how to create an app widget.
 A widget is a small gadget or control of your android application placed on the home screen. Widgets can be very handy as they allow you to put your favourite applications on your home screen in order to quickly access them. You have probably seen some common widgets, such as music widget, weather widget, clock widget e.t.c
 
-Widgets could be of many types such as information widgets, collection widgets, control widgets and hybrid widgets. Android provides us a complete framework to develop our own widgets.
+Widgets could be of many types such as information widgets, collection widgets, control widgets and hybrid widgets. Android provides us a complete framework to develop our own widgets — see the official [App widgets overview](https://developer.android.com/develop/ui/views/appwidgets/overview). This guide covers the classic View-based (`RemoteViews`) approach; for Compose-style widget development, check out [Jetpack Glance](https://developer.android.com/develop/ui/compose/glance/create-app-widget).
+
 ## Basics
 To create an App Widget, you need the following:
 * `AppWidgetProviderInfo` **object**
 Describes the metadata for an App Widget, such as the App Widget's layout, update frequency, and the AppWidgetProvider class. This should be defined in XML.
 * `AppWidgetProvider` **class implementation**
 Defines the basic methods that allow you to programmatically interface with the App Widget, based on broadcast events. Through it, you will receive broadcasts when the App Widget is updated, enabled, disabled and deleted.
-* **View layout** 
-Defines the initial layout for the App Widget, defined in XML.
+* **View layout**
+Defines the initial layout for the App Widget, defined in XML. Widget layouts are based on [`RemoteViews`](https://developer.android.com/reference/android/widget/RemoteViews), which supports only a subset of layouts and views — no custom views.
 
 ### Declaring an App Widget in the Manifest
-First, declare the AppWidgetProvider class in your application's AndroidManifest.xml file. For example:
-```xml 
-<receiver android:name="ExampleAppWidgetProvider" >
+First, declare the `AppWidgetProvider` subclass as a `<receiver>` in your application's `AndroidManifest.xml` file. Note that apps targeting Android 12 (API level 31) or higher must declare `android:exported` explicitly on any component that has an `<intent-filter>`; the system can still deliver the `APPWIDGET_UPDATE` broadcast with `android:exported="false"`, which is the value the [official manifest example](https://developer.android.com/develop/ui/compose/glance/create-app-widget#Manifest) uses:
+
+```xml
+<receiver android:name=".ExampleAppWidgetProvider"
+          android:exported="false">
     <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
     </intent-filter>
@@ -23,151 +26,136 @@ First, declare the AppWidgetProvider class in your application's AndroidManifest
                android:resource="@xml/example_appwidget_info" />
 </receiver>
 ```
-### Widget - XML file
-In order to create an application widget, the first thing you need is the `AppWidgetProviderInfo` object, which you will define in a separate widget XML file. In order to do that, right-click on your project and create a new folder called XML. Now right-click on the newly created folder and create a new XML file. The resource type of the XML file should be set to AppWidgetProvider. In the XML file, define some properties which are as follows −
+
+### Widget - XML metadata file
+The `AppWidgetProviderInfo` object is defined in a separate XML file under `res/xml` (create the folder if it doesn't exist). Since Android 12, the default widget size is expressed in home-screen grid cells via `targetCellWidth` / `targetCellHeight`; those attributes are ignored on Android 11 and lower, so Google recommends declaring **both** the cell-based attributes and the older dp-based `minWidth` / `minHeight` so older devices can fall back to them. `minResizeWidth`/`minResizeHeight` and `maxResizeWidth`/`maxResizeHeight` (the latter pair introduced in Android 12) bound how far the user can resize the widget, and `previewLayout`/`description` improve how the widget appears in the widget picker. See the [widget sizing attributes documentation](https://developer.android.com/develop/ui/compose/glance/create-app-widget#AppWidgetProviderInfo) for the full attribute reference.
+
 ```xml
-<appwidget-provider 
-   xmlns:android="http://schemas.android.com/apk/res/android" 
-   android:minWidth="146dp" 
-   android:updatePeriodMillis="0" 
-   android:minHeight="146dp" 
-   android:initialLayout="@layout/activity_main">
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="80dp"
+    android:minHeight="80dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
+    android:maxResizeWidth="250dp"
+    android:maxResizeHeight="250dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="86400000"
+    android:description="@string/example_appwidget_description"
+    android:previewLayout="@layout/example_appwidget"
+    android:initialLayout="@layout/example_appwidget"
+    android:widgetCategory="home_screen">
 </appwidget-provider>
 ```
+
+Note that `updatePeriodMillis` cannot be less than 30 minutes (1800000); `86400000` requests one update per day. A value of `0` disables periodic updates entirely.
+
 ### Widget - Layout file
-Now you have to define the layout of your widget in your default XML file. You can drag components to generate auto XML.
-### Widget - Java file
-After defining the layout, now create a new JAVA file or use an existing one, and extend it with the `AppWidgetProvider` class and override its update method as follows.
-```java
-PendingIntent pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
-RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.activity_main);
+Define the widget's layout as its **own** file under `res/layout` (don't reuse an activity layout — the widget renders through `RemoteViews`, which only supports `FrameLayout`, `LinearLayout`, `RelativeLayout`, `GridLayout` and a fixed set of views such as `TextView`, `Button`, `ImageView`, and list containers). For example, `res/layout/example_appwidget.xml`:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center">
+
+    <TextView
+        android:id="@+id/appwidget_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/appwidget_text" />
+
+    <Button
+        android:id="@+id/appwidget_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/appwidget_button" />
+
+</LinearLayout>
+```
+
+### Widget - Provider class
+Create a class that extends [`AppWidgetProvider`](https://developer.android.com/reference/android/appwidget/AppWidgetProvider) (a specialized `BroadcastReceiver` — it is **not** an `Activity`, so don't mix it into your `MainActivity`) and override `onUpdate()`. This example makes the widget's button open a web page when tapped:
+
+```kotlin
+class ExampleAppWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray
+    ) {
+        // Perform this loop for each widget instance that belongs to this provider.
+        for (appWidgetId in appWidgetIds) {
+            // Create an Intent to open a website when the button is tapped.
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://codepath.com"))
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                /* requestCode = */ 0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            // Get the layout for the widget and attach a click listener to the button.
+            val views = RemoteViews(context.packageName, R.layout.example_appwidget)
+            views.setOnClickPendingIntent(R.id.appwidget_button, pendingIntent)
+
+            // Tell the AppWidgetManager to perform an update on the current widget.
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+    }
+}
 ```
 
 Apps targeting Android 12 (API level 31) or higher must specify either `PendingIntent.FLAG_IMMUTABLE` or `PendingIntent.FLAG_MUTABLE` when creating a `PendingIntent`; omitting the flag throws `IllegalArgumentException` at runtime. Prefer `FLAG_IMMUTABLE` unless the receiver needs to fill in the intent (e.g., inline replies, bubbles).
-In the end, you have to call an update method updateAppWidget() of the AppWidgetManager class. Its syntax is −
-```java 
-appWidgetManager.updateAppWidget(currentWidgetId,views); 
-```
-A part from the updateAppWidget method, there are other methods defined in this class to manipulate widgets. They are as follows −
+
+Apart from `onUpdate()`, there are other lifecycle callbacks defined on `AppWidgetProvider`:
+
 | Sr.No | Method & Description                                                                                              |
 |:-----:|-------------------------------------------------------------------------------------------------------------------|
 | 1     | `onDeleted(Context context, int[] appWidgetIds)` This is called when an instance of AppWidgetProvider is deleted. |
 | 2     | `onDisabled(Context context)` This is called when the last instance of AppWidgetProvider is deleted               |
-| 3     | `onEnabled(Context context)` This is called when an instance of AppWidgetProvider is created.                     |
+| 3     | `onEnabled(Context context)` This is called when the first instance of AppWidgetProvider is created.              |
 | 4     | `onReceive(Context context, Intent intent)` It is used to dispatch calls to the various methods of the class      |
 
-## Example
-Following is the content of the modified `MainActivity.java`.
-```java
-import android.app.PendingIntent;
-import android.appwidget.AppWidgetManager;
-import android.appwidget.AppWidgetProvider;
-import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
-import android.widget.RemoteViews;
-import android.widget.Toast;
+## Responsive layouts (Android 12+)
+On Android 12 and higher, instead of supplying a single layout, `onUpdate()` can map exact widget sizes to different `RemoteViews` so the launcher can swap layouts without waking your app when the user resizes the widget:
 
-public class MainActivity extends AppWidgetProvider{
-   public void onUpdate(Context context, AppWidgetManager appWidgetManager,int[] appWidgetIds) {
-      for(int i=0; i<appWidgetIds.length; i++){
-         int currentWidgetId = appWidgetIds[i];
-         String url = "http://www.tutorialspoint.com";
-         
-         Intent intent = new Intent(Intent.ACTION_VIEW);
-         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-         intent.setData(Uri.parse(url));
-         
-         PendingIntent pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
-         RemoteViews views = new RemoteViews(context.getPackageName(),R.layout.activity_main);
-         
-         views.setOnClickPendingIntent(R.id.button, pending);
-         appWidgetManager.updateAppWidget(currentWidgetId,views);
-         Toast.makeText(context, "widget added", Toast.LENGTH_SHORT).show();
-      }
-   }
+```kotlin
+override fun onUpdate(
+    context: Context,
+    appWidgetManager: AppWidgetManager,
+    appWidgetIds: IntArray
+) {
+    for (appWidgetId in appWidgetIds) {
+        val smallView: RemoteViews = ...
+        val tallView: RemoteViews = ...
+        val wideView: RemoteViews = ...
+
+        val viewMapping: Map<SizeF, RemoteViews> = mapOf(
+            SizeF(150f, 100f) to smallView,
+            SizeF(150f, 200f) to tallView,
+            SizeF(215f, 100f) to wideView
+        )
+        appWidgetManager.updateAppWidget(appWidgetId, RemoteViews(viewMapping))
+    }
 }
 ```
 
-Following is the modified content of the xml `res/layout/activity_main.xml`.
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-   xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent"
-   android:layout_height="match_parent" android:paddingLeft="@dimen/activity_horizontal_margin"
-   android:paddingRight="@dimen/activity_horizontal_margin"
-   android:paddingTop="@dimen/activity_vertical_margin"
-   android:paddingBottom="@dimen/activity_vertical_margin"
-   tools:context=".MainActivity"
-   android:transitionGroup="true">
-   
-   <TextView
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:text="Tutorials point"
-      android:id="@+id/textView"
-      android:layout_centerHorizontal="true"
-      android:textColor="#ff3412ff"
-      android:textSize="35dp" />
-      
-   <Button
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:text="Widget"
-      android:id="@+id/button"
-      android:layout_centerHorizontal="true"
-      android:layout_marginTop="61dp"
-      android:layout_below="@+id/textView" />
+See [Provide responsive layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts) for the size-mapping rules and the pre-Android-12 fallback (`onAppWidgetOptionsChanged()`).
 
-</RelativeLayout>
-```
+## Collection widgets
+Widgets that display a scrollable list of items (like the Gmail widget) attach an adapter to a `ListView`, `GridView`, or `StackView` in the widget layout. Android 12 (API level 31) added [`RemoteViews.RemoteCollectionItems`](https://developer.android.com/reference/android/widget/RemoteViews.RemoteCollectionItems) and the `setRemoteAdapter(int viewId, RemoteViews.RemoteCollectionItems items)` overload, which passes the collection directly — with it you don't need to implement a `RemoteViewsService`/`RemoteViewsFactory` or call `notifyAppWidgetViewDataChanged()`, and Google documents it as the preferred approach for reasonably small collections. The older `setRemoteAdapter(int, Intent)` overload that binds to a `RemoteViewsService` is deprecated in favor of it, and remains only for large or slow-to-load data sets on older platform versions. On earlier API levels, `RemoteViewsCompat.setRemoteAdapter()` from `androidx.core:core-remoteviews` backports the direct-collection approach. See [Use collections with widgets](https://developer.android.com/develop/ui/views/appwidgets/collections) for complete examples.
 
-Following is the content of the `res/xml/mywidget.xml`.
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<appwidget-provider 
-   xmlns:android="http://schemas.android.com/apk/res/android" 
-   android:minWidth="146dp" 
-   android:updatePeriodMillis="0" 
-   android:minHeight="146dp" 
-   android:initialLayout="@layout/activity_main">
-</appwidget-provider>
-```
-
-Following is the content of the `res/values/string.xml`.
-```xml
-<resources>
-   <string name="app_name">My Application</string>
-</resources>
-```
-
-Following is the content of the `AndroidManifest.xml` file.
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-   package="com.example.sairamkrishna.myapplication" >
-   
-   <application
-      android:allowBackup="true"
-      android:icon="@mipmap/ic_launcher"
-      android:label="@string/app_name"
-      android:theme="@style/AppTheme" >
-      <receiver android:name=".MainActivity">
-      
-      <intent-filter>
-         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"></action>
-      </intent-filter>
-      
-      <meta-data android:name="android.appwidget.provider"
-         android:resource="@xml/mywidget"></meta-data>
-      
-      </receiver>
-   
-   </application>
-</manifest>
-```
-**NOTE**:- By just changing the URL in the java file, your widget will open your desired website in the browser.
+## Stateful widgets (Android 12+)
+Android 12 also adds stateful `CheckBox`, `Switch`, and `RadioButton` support in widget layouts via `RemoteViews.setCompoundButtonChecked(...)` and `setOnCheckedChangeResponse(...)` — see [Create a simple widget](https://developer.android.com/develop/ui/views/appwidgets) for details.
 
 ## Reference
-* <https://www.tutorialspoint.com/android/android_widgets.htm>
-* <https://developer.android.com/guide/topics/appwidgets/index.html>
+* <https://developer.android.com/develop/ui/views/appwidgets>
+* <https://developer.android.com/develop/ui/views/appwidgets/overview>
+* <https://developer.android.com/develop/ui/views/appwidgets/layouts>
+* <https://developer.android.com/develop/ui/views/appwidgets/collections>
+* <https://developer.android.com/develop/ui/compose/glance/create-app-widget>

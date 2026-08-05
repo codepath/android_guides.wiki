@@ -18,45 +18,45 @@ We can use a similar approach with the [[RecyclerView|Using-the-RecyclerView]] b
 
 Implementing endless pagination for `RecyclerView` requires the following steps:
 
-1. Copy over the [EndlessRecyclerViewScrollListener.java](https://gist.github.com/nesquena/d09dc68ff07e845cc622) into your application.
+1. Copy over the [EndlessRecyclerViewScrollListener.java](https://gist.github.com/nesquena/d09dc68ff07e845cc622) into your application. It is a Java class, but it can be subclassed from Kotlin code as shown below thanks to Kotlin's Java interop.
 2. Call `addOnScrollListener(...)` on a `RecyclerView` to enable endless pagination. Pass in an instance of `EndlessRecyclerViewScrollListener` and implement the `onLoadMore` which fires whenever a new page needs to be loaded to fill up the list.
 3. Inside the aforementioned `onLoadMore` method, load additional items into the adapter either by sending out a network request or by loading from another source. 
 
 To start handling the scroll events for steps 2 and 3, we need to use the `addOnScrollListener()` method in our `Activity` or `Fragment` and pass in the instance of the `EndlessRecyclerViewScrollListener` with the layout manager as shown below:
 
-```java
-public class MainActivity extends Activity {
+```kotlin
+class MainActivity : AppCompatActivity() {
     // Store a member variable for the listener
-    private EndlessRecyclerViewScrollListener scrollListener;
+    private lateinit var scrollListener: EndlessRecyclerViewScrollListener
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-       // Configure the RecyclerView
-       RecyclerView rvItems = (RecyclerView) findViewById(R.id.rvContacts);
-       LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this);
-       rvItems.setLayoutManager(linearLayoutManager);
-       // Retain an instance so that you can call `resetState()` for fresh searches
-       scrollListener = new EndlessRecyclerViewScrollListener(linearLayoutManager) {
-           @Override
-           public void onLoadMore(int page, int totalItemsCount, RecyclerView view) {
-               // Triggered only when new data needs to be appended to the list
-               // Add whatever code is needed to append new items to the bottom of the list
-               loadNextDataFromApi(page);
-           }
-      };
-      // Adds the scroll listener to RecyclerView
-      rvItems.addOnScrollListener(scrollListener);
-  }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        // Configure the RecyclerView
+        val rvItems = findViewById<RecyclerView>(R.id.rvContacts)
+        val linearLayoutManager = LinearLayoutManager(this)
+        rvItems.layoutManager = linearLayoutManager
+        // Retain an instance so that you can call `resetState()` for fresh searches
+        scrollListener = object : EndlessRecyclerViewScrollListener(linearLayoutManager) {
+            override fun onLoadMore(page: Int, totalItemsCount: Int, view: RecyclerView) {
+                // Triggered only when new data needs to be appended to the list
+                // Add whatever code is needed to append new items to the bottom of the list
+                loadNextDataFromApi(page)
+            }
+        }
+        // Adds the scroll listener to RecyclerView
+        rvItems.addOnScrollListener(scrollListener)
+    }
 
-  // Append the next page of data into the adapter
-  // This method probably sends out a network request and appends new data items to your adapter. 
-  public void loadNextDataFromApi(int offset) {
-      // Send an API request to retrieve appropriate paginated data 
-      //  --> Send the request including an offset value (i.e `page`) as a query parameter.
-      //  --> Deserialize and construct new model objects from the API response
-      //  --> Append the new data objects to the existing set of items inside the array of items
-      //  --> Notify the adapter of the new items made with `notifyItemRangeInserted()`
-  }
+    // Append the next page of data into the adapter
+    // This method probably sends out a network request and appends new data items to your adapter.
+    fun loadNextDataFromApi(offset: Int) {
+        // Send an API request to retrieve appropriate paginated data 
+        //  --> Send the request including an offset value (i.e `page`) as a query parameter.
+        //  --> Deserialize and construct new model objects from the API response
+        //  --> Append the new data objects to the existing set of items inside the array of items
+        //  --> Notify the adapter of the new items made with `notifyItemRangeInserted()`
+    }
 }
 ```
 
@@ -64,13 +64,13 @@ public class MainActivity extends Activity {
 
 When you intend to perform a new search, make sure to clear the existing contents from the list and notify the adapter the contents have changed **as soon as possible**.  Make sure also to reset the state of the `EndlessRecyclerViewScrollListener` with the `resetState` method:
 
-```java
+```kotlin
 // 1. First, clear the array of data
-listOfItems.clear();
+listOfItems.clear()
 // 2. Notify the adapter of the update
-recyclerAdapterOfItems.notifyDataSetChanged(); // or notifyItemRangeRemoved
+recyclerAdapterOfItems.notifyDataSetChanged() // or notifyItemRangeRemoved
 // 3. Reset endless scroll listener when performing a new search
-scrollListener.resetState();
+scrollListener.resetState()
 ```
 
 You can refer to this [code sample for usage](https://gist.github.com/rogerhu/17aca6ad4dbdb3fa5892) and [this code sample](https://gist.github.com/nesquena/d09dc68ff07e845cc622) for the full endless scroll source code. 
@@ -83,22 +83,19 @@ If you are running into problems, please carefully consider the following sugges
 
 * For the ListView, make sure to setup the `setOnScrollListener` listener in the `onCreate` method of the `Activity` or `onCreateView` in a Fragment and not much later otherwise you may encounter unexpected issues. 
 
-* In order for the pagination system to continue working reliably, you should make sure to **clear the adapter** of items (or notify adapter after clearing the array) before appending new items to the list.  For RecyclerView, it is highly recommended to make more granular updates when notifying the adapter.  See this [video talk] (https://youtu.be/imsr8NrIAMs?t=8m27s) for more context.
+* In order for the pagination system to continue working reliably, you should make sure to **clear the adapter** of items (or notify adapter after clearing the array) before appending new items to the list.  For RecyclerView, it is highly recommended to make more granular updates when notifying the adapter.  See this [video talk](https://youtu.be/imsr8NrIAMs?t=8m27s) for more context.
 
 * In order for this pagination system to trigger, keep in mind that as `loadNextDataFromApi` is called, new data needs to be **appended to the existing data source**. In other words, only clear items from the list when on the initial "page". Subsequent "pages" of data should be appended to the existing data.
 
-* If you see `Cannot call this method in a scroll callback. Scroll callbacks might be run during a measure & layout pass where you cannot change the RecyclerView data.`, you need to do the following inside your `onLoadMore()` method as outlined in [this Stack Overflow](http://stackoverflow.com/questions/39445330/cannot-call-notifyiteminserted-method-in-a-scroll-callback-recyclerview-v724-2) article to delay the adapter update:
+* If you see `Cannot call this method in a scroll callback. Scroll callbacks might be run during a measure & layout pass where you cannot change the RecyclerView data.`, you need to do the following inside your `onLoadMore()` method as outlined in [this Stack Overflow](https://stackoverflow.com/questions/39445330/cannot-call-notifyiteminserted-method-in-a-scroll-callback-recyclerview-v724-2) article to delay the adapter update:
 
-    ```java
-    // Delay before notifying the adapter since the scroll listeners 
+    ```kotlin
+    // Delay before notifying the adapter since the scroll listeners
     // can be called while RecyclerView data cannot be changed.
-    view.post(new Runnable() {
-        @Override
-        public void run() {
-            // Notify adapter with appropriate notify methods
-            adapter.notifyItemRangeInserted(curSize, allContacts.size() - 1);
-        }
-    });
+    view.post {
+        // Notify adapter with appropriate notify methods
+        adapter.notifyItemRangeInserted(curSize, allContacts.size - 1)
+    }
     ```
 
 ## Displaying Progress with Custom Adapter
@@ -107,13 +104,13 @@ To display the last row as a ProgressBar indicating that the ListView is loading
 
 ## Using Uncover library
 
-> **Warning:** the Uncover library is unmaintained — its last release on Maven Central was `2.0.1` in June 2017. For new projects, prefer the Jetpack [Paging library](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) covered in the [[Paging Library Guide]] (see also the NOTE at the top of this page). This section is kept for legacy reference only.
+> **Warning:** the Uncover library is unmaintained — its last release on Maven Central was `2.0.1` in June 2017. For new projects, prefer the Jetpack [Paging library](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) covered in the [[Paging Library Guide]] (see also the NOTE at the top of this page). This section is kept for legacy reference only, and its snippets remain in Java since the library exposes a Java callback API.
 
 If you use RecyclerView to implement 'infinite scrolling' over output of the web service, or some other resource that requires slow background calls with multiple items at once, it may be reasonable to try the [Uncover library](https://github.com/andviane/google-books-android-viewer) from Maven central:
 
-```java
+```gradle
 dependencies {
-    compile ('io.github.andviane:uncover:2.0.1@aar')
+    implementation ('io.github.andviane:uncover:2.0.1@aar')
 }    
 ```
 This library requires you to implement the primary data fetcher, mediating between fast single item UI-thread calls on model and slow chunked calls on the background on your fetcher:
@@ -149,107 +146,91 @@ The `model.install` glues model, view and adapter into working implementation. W
 
 See [Implementing with RecyclerView](https://guides.codepath.org/android/Endless-Scrolling-with-AdapterViews-and-RecyclerView#implementing-with-recyclerview) section for the most recent and relevant instructions. ListView is no longer used in modern Android applications.
 
-Every `AdapterView` (such as `ListView` and `GridView`) has support for binding to the `OnScrollListener` events which are triggered whenever a user scrolls through the collection. Using this system, we can define a basic `EndlessScrollListener` which supports most use cases by creating our own class that extends `OnScrollListener`:
+Every `AdapterView` (such as `ListView` and `GridView`) has support for binding to the `OnScrollListener` events which are triggered whenever a user scrolls through the collection. Using this system, we can define a basic `EndlessScrollListener` which supports most use cases by creating our own class that implements `OnScrollListener`:
 
-```java
-import android.widget.AbsListView; 
+```kotlin
+import android.widget.AbsListView
 
-public abstract class EndlessScrollListener implements AbsListView.OnScrollListener {
-  // The minimum number of items to have below your current scroll position
-  // before loading more.
-  private int visibleThreshold = 5;
-  // The current offset index of data you have loaded
-  private int currentPage = 0;
-  // The total number of items in the dataset after the last load
-  private int previousTotalItemCount = 0;
-  // True if we are still waiting for the last set of data to load.
-  private boolean loading = true;
-  // Sets the starting page index
-  private int startingPageIndex = 0;
+abstract class EndlessScrollListener(
+    // The minimum number of items to have below your current scroll position
+    // before loading more.
+    private val visibleThreshold: Int = 5,
+    // Sets the starting page index
+    private val startingPageIndex: Int = 0
+) : AbsListView.OnScrollListener {
+    // The current offset index of data you have loaded
+    private var currentPage = startingPageIndex
+    // The total number of items in the dataset after the last load
+    private var previousTotalItemCount = 0
+    // True if we are still waiting for the last set of data to load.
+    private var loading = true
 
-  public EndlessScrollListener() {
-  }
+    override fun onScroll(view: AbsListView, firstVisibleItem: Int, visibleItemCount: Int, totalItemCount: Int) {
+        // If the total item count is zero and the previous isn't, assume the
+        // list is invalidated and should be reset back to initial state
+        if (totalItemCount < previousTotalItemCount) {
+            currentPage = startingPageIndex
+            previousTotalItemCount = totalItemCount
+            if (totalItemCount == 0) {
+                loading = true
+            }
+        }
+        // If it's still loading, we check to see if the dataset count has
+        // changed, if so we conclude it has finished loading and update the current page
+        // number and total item count.
+        if (loading && totalItemCount > previousTotalItemCount) {
+            loading = false
+            previousTotalItemCount = totalItemCount
+            currentPage++
+        }
 
-  public EndlessScrollListener(int visibleThreshold) {
-    this.visibleThreshold = visibleThreshold;
-  }
-
-  public EndlessScrollListener(int visibleThreshold, int startPage) {
-    this.visibleThreshold = visibleThreshold;
-    this.startingPageIndex = startPage;
-    this.currentPage = startPage;
-  }
-
-  
-  @Override
-  public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) 
-        {
-    // If the total item count is zero and the previous isn't, assume the
-    // list is invalidated and should be reset back to initial state
-    if (totalItemCount < previousTotalItemCount) {
-      this.currentPage = this.startingPageIndex;
-      this.previousTotalItemCount = totalItemCount;
-      if (totalItemCount == 0) { this.loading = true; } 
+        // If it isn't currently loading, we check to see if we have breached
+        // the visibleThreshold and need to reload more data.
+        // If we do need to reload some more data, we execute onLoadMore to fetch the data.
+        if (!loading && firstVisibleItem + visibleItemCount + visibleThreshold >= totalItemCount) {
+            loading = onLoadMore(currentPage + 1, totalItemCount)
+        }
     }
-    // If it's still loading, we check to see if the dataset count has
-    // changed, if so we conclude it has finished loading and update the current page
-    // number and total item count.
-    if (loading && (totalItemCount > previousTotalItemCount)) {
-      loading = false;
-      previousTotalItemCount = totalItemCount;
-      currentPage++;
-    }
-    
-    // If it isn't currently loading, we check to see if we have breached
-    // the visibleThreshold and need to reload more data.
-    // If we do need to reload some more data, we execute onLoadMore to fetch the data.
-    if (!loading && (firstVisibleItem + visibleItemCount + visibleThreshold) >= totalItemCount ) {
-        loading = onLoadMore(currentPage + 1, totalItemCount);
-    }
-  }
 
-  // Defines the process for actually loading more data based on page
-  // Returns true if more data is being loaded; returns false if there is no more data to load.
-  public abstract boolean onLoadMore(int page, int totalItemsCount);
+    // Defines the process for actually loading more data based on page
+    // Returns true if more data is being loaded; returns false if there is no more data to load.
+    abstract fun onLoadMore(page: Int, totalItemsCount: Int): Boolean
 
-  @Override
-  public void onScrollStateChanged(AbsListView view, int scrollState) {
-    // Don't take any action on changed
-  }
+    override fun onScrollStateChanged(view: AbsListView, scrollState: Int) {
+        // Don't take any action on changed
+    }
 }
 ```
 
-Notice that this is an abstract class, and that in order to use this, you must extend this base class and define the `onLoadMore` method to actually retrieve the new data. We can define now an anonymous class within any activity that extends `EndlessScrollListener` and bind that to the AdapterView. For example:
+Notice that this is an abstract class, and that in order to use this, you must subclass this base class and define the `onLoadMore` method to actually retrieve the new data. The three overloaded Java constructors from the original version are expressed here as constructor parameters with default values. We can define an anonymous object that extends `EndlessScrollListener` within any activity and bind that to the AdapterView. For example:
 
-```java
-public class MainActivity extends Activity {
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        // ... the usual 
-        ListView lvItems = (ListView) findViewById(R.id.lvItems);
+```kotlin
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // ... the usual
+        val lvItems = findViewById<ListView>(R.id.lvItems)
         // Attach the listener to the AdapterView onCreate
-        lvItems.setOnScrollListener(new EndlessScrollListener() {
-          @Override
-          public boolean onLoadMore(int page, int totalItemsCount) {
-              // Triggered only when new data needs to be appended to the list
-              // Add whatever code is needed to append new items to your AdapterView
-              loadNextDataFromApi(page); 
-              // or loadNextDataFromApi(totalItemsCount); 
-              return true; // ONLY if more data is actually being loaded; false otherwise.
-          }
-        });
+        lvItems.setOnScrollListener(object : EndlessScrollListener() {
+            override fun onLoadMore(page: Int, totalItemsCount: Int): Boolean {
+                // Triggered only when new data needs to be appended to the list
+                // Add whatever code is needed to append new items to your AdapterView
+                loadNextDataFromApi(page)
+                // or loadNextDataFromApi(totalItemsCount)
+                return true // ONLY if more data is actually being loaded; false otherwise.
+            }
+        })
     }
-    
 
-   // Append the next page of data into the adapter
-   // This method probably sends out a network request and appends new data items to your adapter. 
-   public void loadNextDataFromApi(int offset) {
-      // Send an API request to retrieve appropriate paginated data 
-      //  --> Send the request including an offset value (i.e `page`) as a query parameter.
-      //  --> Deserialize and construct new model objects from the API response
-      //  --> Append the new data objects to the existing set of items inside the array of items
-      //  --> Notify the adapter of the new items made with `notifyDataSetChanged()`
-   }
+    // Append the next page of data into the adapter
+    // This method probably sends out a network request and appends new data items to your adapter.
+    fun loadNextDataFromApi(offset: Int) {
+        // Send an API request to retrieve appropriate paginated data 
+        //  --> Send the request including an offset value (i.e `page`) as a query parameter.
+        //  --> Deserialize and construct new model objects from the API response
+        //  --> Append the new data objects to the existing set of items inside the array of items
+        //  --> Notify the adapter of the new items made with `notifyDataSetChanged()`
+    }
 }
 ```
 

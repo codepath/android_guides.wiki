@@ -4,9 +4,9 @@ Due to Android's memory management scheme, you will often find yourself needing 
 
 Android uses Binder to facilitate such communication in a highly optimized way.  The Binder communicates with Parcels, which is a message container.  The Binder marshals the Parcel to be sent, sends and receives it, and then unmarshals it on the other side to reconstruct a copy of the original Parcel.  
 
-### Creating a Parcelable, The Easiest Way (In Kotlin)
+### Creating a Parcelable with `kotlin-parcelize` (Recommended)
 
-With the update to Kotlin, you can use the plugin [kotlin-parcelize](https://developer.android.com/kotlin/parcelize).
+The current recommended approach is the first-party [kotlin-parcelize](https://developer.android.com/kotlin/parcelize) Gradle plugin, which generates the entire `Parcelable` implementation for you at compile time.
 Add it to your app module's `build.gradle` using the `plugins { }` block:
 
 ```groovy
@@ -23,19 +23,22 @@ plugins {
 }
 ```
 
+Then annotate your class with `@Parcelize` and declare every property you want serialized in the primary constructor:
+
 ```kotlin
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
-class User(val firstName: String, val lastName: String, val age: Int): Parcelable
+data class User(val firstName: String, val lastName: String, val age: Int): Parcelable
 ```
-See [kotlin-parcelize](https://developer.android.com/kotlin/parcelize) for more examples of how to use @Parcelize annotation
 
-### Creating a Parcelable, The Easiest Way (In Java)
+See the [kotlin-parcelize documentation](https://developer.android.com/kotlin/parcelize) for more examples of how to use the `@Parcelize` annotation, including custom serialization with `Parceler` and skipping properties with `@IgnoredOnParcel`.
 
-The simplest way to create a Parcelable in Java is to use a third-party library called [Parceler](https://github.com/johncarl81/parceler).  See [[this guide on Parceler|Using-Parceler]] to see how to use it.  By annotating your Java classes that you intend to use, the library is able to create much of the boilerplate code needed as discussed in the manual steps below. 
+### Legacy Java helpers
 
-### Creating a Parcelable, The Manual Way
+Before Kotlin became the default language for Android, two third-party tools were popular for cutting the Java `Parcelable` boilerplate: the [Parceler](https://github.com/johncarl81/parceler) annotation library (last commit to `master` in October 2020 — see [[the archived Parceler guide|Using-Parceler]]) and the [android-parcelable-intellij-plugin](https://github.com/mcharmas/android-parcelable-intellij-plugin) code generator for IntelliJ/Android Studio (last commit in May 2016). Both are unmaintained, so avoid adding them to new projects — for Kotlin classes use `kotlin-parcelize` above, and for Java classes that cannot be converted, implement `Parcelable` manually as shown below.
+
+### Creating a Parcelable, The Manual Way (In Java)
 
 To allow for your class instances to be sent as a Parcel you must implement the `Parcelable` interface along with a static field called `CREATOR`, which itself requires a special constructor in your class.
 
@@ -173,34 +176,10 @@ There are a few common gotchas associated to Parcelable to consider below:
 
 * `Parcel.writeBoolean(boolean)` and `Parcel.readBoolean()` were added in API 29 (Android 10), so on a current `minSdk` you can write booleans directly: `out.writeBoolean(myBoolean);` and `myBoolean = in.readBoolean();`. If you still support older API levels, write a `byte` instead with `out.writeByte((byte) (myBoolean ? 1 : 0));` and read it back with `myBoolean = in.readByte() != 0;`.
 
-### Creating a Parcelable, The Easier but Still Manual Way (using IntelliJ or Android Studio)
-
-There is a [Parcelable plugin](https://github.com/mcharmas/android-parcelable-intellij-plugin) that can be imported directly into IntelliJ or Android Studio, which enables you to generate the boilerplate code for creating Parcelables.  You can install this plugin by going to `Android Studio` -> `File` -> `Settings` -> `Plugins` -> `Browse repositories`:
-
-<a href="https://i.imgur.com/jceThxd.gif" alt="Installing Parcelable"><img src="https://i.imgur.com/jceThxd.gif"></a>
-
-Here are all the Java types it supports:
-
- * Types implementing Parcelable
- * Custom support (avoids `Serializable`/`Parcelable` implementation) for: `Date`, `Bundle`
- * Types implementing Serializable
- * List of `Parcelable` objects
- * Enumerations
- * Primitive types: `long`, `int`, `float`, `double`, `boolean`, `byte`, `String`
- * Primitive type wrappers (written with `Parcel.writeValue(Object)`): `Integer`, `Long`, `Float`, `Double`, `Boolean`, `Byte`
- * Primitive type arrays: `boolean[]`, `byte[]`, `char[]`, `double[]`, `float[]`, `int[]`, `long[]`
- * List type of any object (**Warning: validation is not performed**)
-
-<img src="https://github.com/mcharmas/android-parcelable-intellij-plugin/raw/master/screenshot.png"/>
-
-
 ## References
 
-* <http://www.developerphil.com/parcelable-vs-serializable/>
-* <http://mobile.dzone.com/articles/using-android-parcel>
-* <http://developer.android.com/reference/android/os/Parcelable.html>
-* <http://developer.android.com/reference/android/os/Parcel.html>
-* <http://stackoverflow.com/questions/6201311/how-to-read-write-a-boolean-when-implementing-the-parcelable-interface>
-* <http://devk.it/proj/parcelabler/>
-* <https://github.com/mcharmas/android-parcelable-intellij-plugin>
-* <http://shri.blog.kraya.co.uk/2010/04/26/android-parcel-data-to-pass-between-activities-using-parcelable-classes/>
+* <https://developer.android.com/kotlin/parcelize>
+* <https://developer.android.com/reference/android/os/Parcelable>
+* <https://developer.android.com/reference/android/os/Parcel>
+* <https://www.developerphil.com/parcelable-vs-serializable/>
+* <https://stackoverflow.com/questions/6201311/how-to-read-write-a-boolean-when-implementing-the-parcelable-interface>

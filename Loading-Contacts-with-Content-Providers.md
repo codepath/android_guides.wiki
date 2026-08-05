@@ -1,10 +1,86 @@
 ## Overview
 
-The way to access data from content providers is to use the `LoaderManager` to execute the query and bind the cursor result to a list using `SimpleCursorAdapter`.  The loader manager is used to fetch the cursor asynchronously and the cursor is loaded directly into a `SimpleCursorAdapter`.
+This guide covers reading the device's contacts from the [Contacts Provider](https://developer.android.com/guide/topics/providers/contacts-provider), Android's central content provider for contact data, and showing them in a list.
 
-**NOTE: The following approach is considered deprecated.**  [Loaders are deprecated as of Android 9 (API level 28)](https://developer.android.com/guide/components/loaders) in favor of a combination of `ViewModel` and `LiveData`.  For paged loading, consider using the [[Paging Library Guide]] with Content Providers — see the official [Paging 3 overview](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) for the current version of the library.
+**NOTE: The `CursorLoader` walkthrough in the second half of this page is deprecated.** [Loaders were deprecated in Android 9 (API level 28)](https://developer.android.com/guide/components/loaders) in favor of a combination of `ViewModel` and `LiveData`. The current approach is to query the `ContentResolver` from a `ViewModel` on a [background coroutine](https://developer.android.com/topic/libraries/architecture/coroutines) and expose the results to the UI as observable state, as shown below. For loading very large result sets a page at a time, use the [Paging 3 library](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) — see the [[Paging Library Guide]].
 
-## Using CursorLoader and SimpleCursorAdapter
+## Modern Approach: ViewModel + Coroutines
+
+The recommended pattern queries `ContactsContract` through the `ContentResolver` on a background dispatcher inside a `ViewModel`, then exposes the results as a `StateFlow` the UI can collect. First, define a small model class:
+
+```kotlin
+data class Contact(val id: Long, val name: String?, val photoUri: String?)
+```
+
+Then perform the query inside a `ViewModel` so the loaded list survives configuration changes:
+
+```kotlin
+class ContactsViewModel(application: Application) : AndroidViewModel(application) {
+    private val _contacts = MutableStateFlow<List<Contact>>(emptyList())
+    val contacts: StateFlow<List<Contact>> = _contacts
+
+    fun loadContacts() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val projection = arrayOf(
+                ContactsContract.Contacts._ID,
+                ContactsContract.Contacts.DISPLAY_NAME,
+                ContactsContract.Contacts.PHOTO_URI
+            )
+            val loaded = mutableListOf<Contact>()
+            getApplication<Application>().contentResolver.query(
+                ContactsContract.Contacts.CONTENT_URI, // URI
+                projection,                            // projection fields
+                null,                                  // the selection criteria
+                null,                                  // the selection args
+                ContactsContract.Contacts.DISPLAY_NAME // the sort order
+            )?.use { cursor ->
+                val idCol = cursor.getColumnIndexOrThrow(ContactsContract.Contacts._ID)
+                val nameCol = cursor.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME)
+                val photoCol = cursor.getColumnIndexOrThrow(ContactsContract.Contacts.PHOTO_URI)
+                while (cursor.moveToNext()) {
+                    loaded.add(
+                        Contact(
+                            id = cursor.getLong(idCol),
+                            name = cursor.getString(nameCol),
+                            photoUri = cursor.getString(photoCol)
+                        )
+                    )
+                }
+            }
+            _contacts.value = loaded
+        }
+    }
+}
+```
+
+Finally, collect the flow in your Activity or Fragment and submit the list to a [[RecyclerView adapter|Using-the-RecyclerView]] (a `ListAdapter` with `DiffUtil` works well here):
+
+```kotlin
+class SampleActivity : AppCompatActivity() {
+    private val viewModel: ContactsViewModel by viewModels()
+    private val contactsAdapter = ContactsAdapter() // your ListAdapter<Contact, ...> subclass
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_sample)
+        findViewById<RecyclerView>(R.id.rvContacts).adapter = contactsAdapter
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.contacts.collect { contacts ->
+                    contactsAdapter.submitList(contacts)
+                }
+            }
+        }
+        viewModel.loadContacts() // after READ_CONTACTS permission is granted
+    }
+}
+```
+
+Remember that `READ_CONTACTS` is a runtime permission (see the Permissions section below) — only call `loadContacts()` once the permission has been granted. For deeper queries (phone numbers, emails, per-contact details), see the official [Retrieving a list of contacts](https://developer.android.com/training/contacts-provider/retrieve-names) training guide.
+
+## Historical Reference: CursorLoader and SimpleCursorAdapter
+
+> **Deprecated:** this section demonstrates the pre-API-28 `LoaderManager` / `CursorLoader` machinery and the `ListView`-based `SimpleCursorAdapter`. It is kept as a reference for maintaining older codebases; new code should use the `ViewModel` + coroutines approach above.
 
 In this example, we load the data directly from the ContentProvider using a [CursorLoader](https://developer.android.com/training/load-data-background/setup-loader.html) and then plugging the resulting dataset directly into a [SimpleCursorAdapter](http://developer.android.com/reference/android/widget/SimpleCursorAdapter.html).
 
@@ -169,7 +245,7 @@ There is yet to be a standard place to find what data is exposed by various Cont
 
 ## Cursors and RecyclerView
 
-This guide demonstrates the use of `Cursor` based data loading with `ListView` leveraging the built-in `SimpleCursorAdapter`. RecyclerView does not have built-in cursor-based adapters but [Arnaud Frugier wrote a great post](http://quanturium.github.io/2015/04/19/using-cursors-with-the-new-recyclerview/) providing the sample code for cursor-based RecyclerView adapters. To use cursors and loaders with RecyclerView, copy these files into your codebase:
+With the modern approach above there is no need for a cursor-based adapter at all — the cursor is read into a plain `List` on a background coroutine and handed to a regular `ListAdapter`. If you are maintaining legacy code that keeps a live `Cursor` bound to the UI, note that RecyclerView has no built-in cursor-based adapters, but [Arnaud Frugier wrote a great post](https://quanturium.github.io/2015/04/19/using-cursors-with-the-new-recyclerview/) providing the sample code for cursor-based RecyclerView adapters. To use cursors and loaders with RecyclerView, copy these files into your codebase:
 
  * [SimpleCursorRecyclerAdapter.java](https://gist.github.com/nesquena/609c409e50ad21332f6e5a5a7edb3476#file-simplecursorrecycleradapter-java)
  * [CursorRecyclerAdapter.java](https://gist.github.com/nesquena/609c409e50ad21332f6e5a5a7edb3476#file-cursorrecycleradapter-java)

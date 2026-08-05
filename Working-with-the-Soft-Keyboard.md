@@ -1,16 +1,10 @@
 The Android system shows an on-screen keyboard, known as a soft input method, when a text field in your UI receives focus. To provide the best user experience, you can specify characteristics about the type of input you expect (such as whether it's a phone number or email address) and how the input method should behave (such as whether it performs auto-correct for spelling mistakes).
 
-<img src="https://i.imgur.com/vIMWbX9.png" width="400" />
-
 ## Displaying the Soft Keyboard
 
-### AVD Manager
+### Device Manager
 
-By default, the soft keyboard may not appear on the emulator. If you want to test with the soft keyboard, be sure to open up the Android Virtual Device Manager (`Tools => Android => AVD Manager`) and **uncheck** "Enable Keyboard Input" for your emulator. 
-
-<img src="https://i.imgur.com/hlPAVYG.png" width="500" /> 
-
-Now restart the emulator. See [these screenshots](https://imgur.com/a/kf1s9) for a visual reference.
+By default, the emulator routes typing through your computer's hardware keyboard, so the soft keyboard may never appear on screen. If you want to test with the soft keyboard, open the Device Manager (`View => Tool Windows => Device Manager` with a project open, or **More Actions => Virtual Device Manager** from the Welcome screen), click the pencil (edit) icon for your virtual device, click **Show Advanced Settings**, and **uncheck** "Enable Keyboard Input" under the **Keyboard** heading. With hardware keyboard input disabled, the emulator shows the soft keyboard whenever a text field gains focus. Restart the emulator for the change to take effect. See the [managing AVDs guide](https://developer.android.com/studio/run/managing-avds) for the full list of AVD configuration properties.
 
 ## Showing Soft Keyboard Programmatically 
 

@@ -5,7 +5,7 @@
 This guide will show you how to configure an Android app to send and receive push notifications. There are several approaches to sending push notifications. The two most common are:
 
  - [Parse Push](#parse-push) - Push wrapper around FCM that makes push simple and easy
- - [Google Cloud Messaging](#google-cloud-messaging) - The foundation of push messaging in Android (now FCM)
+ - [Firebase Cloud Messaging](#firebase-cloud-messaging) - The foundation of push messaging in Android
 
 ## Parse Push
 
@@ -140,21 +140,18 @@ We have a full demo of Parse Push sending and receiving which [can be found on G
 
 A few quick things to help make implementing push notifications easier:
 
- * Review the official [parse push troubleshooting guide](http://docs.parseplatform.org/android/guide/#troubleshooting).
- * Make sure to register for the broadcasts using the [LocalBroadcastManager](http://developer.android.com/reference/android/support/v4/content/LocalBroadcastManager.html) with the `LocalBroadcastManager.getInstance(this).registerReceiver` method.
+ * Review the official [parse push troubleshooting guide](https://docs.parseplatform.org/android/guide/#troubleshooting).
+ * Older versions of this guide recommended relaying a received push to a foreground activity with `LocalBroadcastManager`, but the `androidx.localbroadcastmanager` library has been fully deprecated with no further releases — AndroidX's [release notes](https://developer.android.com/jetpack/androidx/releases/localbroadcastmanager) direct developers to "replace usages of `LocalBroadcastManager` with other implementations of the observable pattern," such as `LiveData` or reactive streams. In practice, have your receiver or messaging service write the incoming message into an observable holder that the activity already observes — a `LiveData` or a Kotlin `StateFlow`/`SharedFlow` exposed from a shared repository or singleton — so only a foregrounded, observing activity reacts to it.
  * If you need to communicate between a receiver and then a second activity that is not currently in the foreground, you may consider **persisting the notification** to disk in SQLite. This way we can easily access that from another Activity once that activity switches to the foreground.
 
-## Google Cloud Messaging
+## Firebase Cloud Messaging
 
-Second approach is the more manual way using GCM. Google Cloud Messaging for Android (GCM) is a service that allows you to send data from your server to your users' Android-powered device and also to receive messages from devices on the same connection.  Beneath the surface, Parse implements push notifications for Android with GCM.
+Second approach is the more manual way using Firebase Cloud Messaging (FCM) directly. FCM is a service that allows you to send data from your server to your users' Android-powered device and also to receive messages from devices on the same connection.  Beneath the surface, Parse implements push notifications for Android with FCM.
 
-Read our [[Google Cloud Messaging]] guide for specific implementation details.
+Read our [[Google Cloud Messaging]] guide (which now covers the current FCM APIs) for specific implementation details.
 
 ## References
 
-* [Google I/O 2012 Intro Talk](https://www.youtube.com/watch?v=YoaP6hcDctM)
-* <http://developer.android.com/google/gcm/index.html>
-* <https://pushbots.com/>
-* <http://www.push-notification.org/>
-* <https://mixpanel.com/docs/people-analytics/android-push>
-* <http://aws.amazon.com/sns/>
+* <https://firebase.google.com/docs/cloud-messaging>
+* <https://docs.parseplatform.org/android/guide/#push-notifications>
+* <https://aws.amazon.com/sns/>

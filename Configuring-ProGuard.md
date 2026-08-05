@@ -25,7 +25,7 @@ ProGuard can add a few minutes to your build cycle.  If you can avoid using ProG
 
 #### Checking method limit
 
-If you wish to check how close you are to the 64k limit, use the new APK Analyzer by going to `Build`=>`Analyze APK...`.  Click on the respective APK file and you can see a breakdown of the methods by package.
+If you wish to check how close you are to the 64k limit, use the APK Analyzer by going to `Build`=>`Analyze APK...`.  Click on the respective APK file and you can see a breakdown of the methods by package.
 
 ### Development
 
@@ -64,23 +64,17 @@ Then in `proguard-rules-debug.pro`, add `-dontobfuscate` (and `-dontoptimize` if
 
 ### Third-Party Libraries
 
-Before you start adding any ProGuard rules, you should also check whether any of the libraries you use already come packaged with a `consumer-proguard-rules.pro` file.  This file gets added to the ProGuard definition list automatically.  For instance, for the [LeakCanary](https://github.com/square/leakcanary) project, the definition listings are located [here](https://github.com/square/leakcanary/blob/master/leakcanary-android/consumer-proguard-rules.pro) and added whenever you use this library with ProGuard enabled.
+Before you start adding any ProGuard rules, check whether the libraries you use already ship their own shrinker rules — most actively maintained libraries do, and R8 picks them up automatically. Android libraries (`.aar` files) bundle them as a `consumer-proguard-rules.pro` file; plain Java/Kotlin libraries (`.jar` files) bundle them under `META-INF/proguard/`. For example, [OkHttp bundles its rules inside the published JAR](https://lysine.dev/okhttp/features/r8_proguard/) ("If you use OkHttp as a dependency in an Android project which uses R8 as a default compiler you don't have to do anything"), and [Gson ships `META-INF/proguard/gson.pro`](https://github.com/google/gson/blob/main/gson/src/main/resources/META-INF/proguard/gson.pro) — as does Retrofit (see below). Only add hand-written rules for libraries that do not bundle any.
 
-In addition, you can either check the GitHub source to see if this file exists, or you can navigate through Android Studio by clicking on the `Project` tab and navigating to `app` -> `build` -> `intermediates` -> `exploded-aar` and looking for the `proguard.txt` definition. 
-
-<img src="https://imgur.com/2ZY2aSG.png"/>
+To see the full merged rule set R8 actually applied (defaults + your files + every library's bundled rules), add `-printconfiguration ~/tmp/full-r8-config.txt` to `proguard-rules.pro` and inspect the output file — details in the [shrink-code guide](https://developer.android.com/build/shrink-code).
 
 #### Common ProGuard configs
 
-One limitation in ProGuard is that dynamically generated classes such as those used in Butterknife, Otto, or Dagger 2 need to be explicitly declared.  In many cases, compilation will not continue until these issues are resolved.  In other cases, if you do not specify it, ProGuard will often strip these methods from being used and your app will often crash at run-time.   
+Some annotation-processing and reflection-heavy libraries generate or look up classes at runtime that the shrinker cannot see, so they need explicit keep rules. This was common in the 2015-era library stack — ButterKnife (now [deprecated in favor of view binding](https://github.com/JakeWharton/butterknife)) and Square's Otto event bus (repository [archived since 2018](https://github.com/square/otto)) both required the hand-written rules that used to circulate in collections like [android-proguard-snippets](https://github.com/krschultz/android-proguard-snippets) (itself archived and predating R8). The per-library rules below are retained **for legacy projects only** — for anything actively maintained, prefer the library's own documentation and bundled rules.
 
-See [this link](https://github.com/krschultz/android-proguard-snippets/tree/master/libraries) for the standard set of library configs.  It's important to check the documentation of each third-party library to see the most updated settings.  You can often try to experiment too by incrementally adding the necessary lines to best understand the impact of each line configuration.
+#### ButterKnife (legacy)
 
-Here is an example of some of the ProGuard definitions for various popular libraries.  
-
-#### ButterKnife
-
-**Note**: The following ProGuard lines apply to ButterKnife v7.0.  If you are using an older version of ButterKnife, the ProGuard rules may be slightly different.
+**Note**: ButterKnife is deprecated — its README directs new code to [view binding](https://developer.android.com/topic/libraries/view-binding), which needs no keep rules. The following rules apply to ButterKnife v7.0 and are kept only for projects still carrying the library:
 
 ```
 -keep class butterknife.** { *; }
@@ -98,30 +92,15 @@ Here is an example of some of the ProGuard definitions for various popular libra
 
 #### Retrofit
 
-Retrofit 2 ships bundled R8/ProGuard rules under `META-INF/proguard/retrofit2.pro` that are picked up automatically. If you also obfuscate models used in request/response bodies, keep their fields explicitly (see the Gson / Moshi sections of your converter library). The rules below were appropriate for Retrofit 1 (`retrofit.*` package) only; Retrofit 2 uses the `retrofit2.*` package and the bundled rules cover it without further configuration.
+Retrofit 2 ships bundled R8/ProGuard rules under `META-INF/proguard/retrofit2.pro` that are picked up automatically. If you also obfuscate models used in request/response bodies, keep their fields explicitly (see the Gson / Moshi sections of your converter library). Hand-written rules were only needed for Retrofit 1 (`retrofit.*` package); Retrofit 2 uses the `retrofit2.*` package and the bundled rules cover it without further configuration.
 
 #### OkHttp3
 
-```
--keepattributes Signature
--keepattributes *Annotation*
--keep class okhttp3.** { *; }
--keep interface okhttp3.** { *; }
--dontwarn okhttp3.**
--dontnote okhttp3.**
-
-# Okio
--keep class sun.misc.Unsafe { *; }
--dontwarn java.nio.file.*
--dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
-```
+OkHttp bundles its shrinker rules inside the published JAR, so [no configuration is needed when building with R8](https://lysine.dev/okhttp/features/r8_proguard/) (the default on modern AGP). Only if you shrink with standalone ProGuard instead of R8 do you need to apply the rules from the library's [`okhttp3.pro`](https://github.com/square/okhttp/blob/master/okhttp/okhttp3.pro) file manually, plus the rules for its Okio dependency. Avoid the old blanket `-keep class okhttp3.** { *; }` rules that used to circulate — keeping the entire package defeats the point of shrinking.
 
 #### Gson
 
-```
--keep class sun.misc.Unsafe { *; }
--keep class com.google.gson.stream.** { *; }
-```
+Gson bundles baseline rules in its JAR under [`META-INF/proguard/gson.pro`](https://github.com/google/gson/blob/main/gson/src/main/resources/META-INF/proguard/gson.pro). You still need to keep the fields of your own model classes if you obfuscate, because Gson looks them up reflectively by name — see the [Code obfuscation](#code-obfuscation) section below.
 
 ### Parceler library
 
@@ -131,7 +110,9 @@ Retrofit 2 ships bundled R8/ProGuard rules under `META-INF/proguard/retrofit2.pr
 -keep class **$$Parcelable { *; }
 ```
 
-#### Retrolambda
+#### Retrolambda (legacy)
+
+Retrolambda predates the Android toolchain's built-in [Java 8+ language support](https://developer.android.com/studio/write/java8-support) — the Android Gradle Plugin has desugared lambdas and other Java 8 language features itself since AGP 3.0 — and it is no longer needed in modern builds. Projects still using it need:
 
 ```
 -dontwarn java.lang.invoke.*

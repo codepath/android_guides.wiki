@@ -1,10 +1,15 @@
 ## Overview
 
-[Bottom navigation](https://material.google.com/components/bottom-navigation.html) provide easy navigation for switching between 3 to 5 different views.  It was recently added to the [Material Design spec](https://material.google.com/components/bottom-navigation.html), which provides an alternative between [tabs](https://material.google.com/components/tabs.html) and [navigation drawers](https://material.google.com/patterns/navigation-drawer.html).  This widget was also added to v25 of the support design library.
+[Bottom navigation bars](https://m3.material.io/components/navigation-bar/overview) provide easy navigation for switching between 3 to 5 different views. Material 3 calls this component the **navigation bar**, and it provides an alternative to [tabs](https://m3.material.io/components/tabs/overview) and [navigation drawers](https://m3.material.io/components/navigation-drawer/overview).
+
+This guide covers both implementations:
+
+* **Views**: the [`BottomNavigationView`](https://developer.android.com/reference/com/google/android/material/bottomnavigation/BottomNavigationView) widget from the [[Material Components library|Design-Support-Library]], covered in the next section.
+* **Jetpack Compose**: the [`NavigationBar`](https://developer.android.com/develop/ui/compose/components/navigation-bar) composable, which Google recommends for new UI work — see the [[Compose section below|Bottom-Navigation-Views#jetpack-compose-navigationbar]].
 
 <center><img src="https://imgur.com/MN4szO6.png" height="400"></center>
 
-## Setup
+## Views: BottomNavigationView
 
 Simply declare a `BottomNavigationView` instance and make sure to set `alignParentBottom=true` to ensure that the view is placed on the bottom layout:
 
@@ -219,6 +224,43 @@ When a bottom navigation menu item is selected, it is in a `checked` state.  You
     <item android:state_checked="false" android:drawable="@drawable/instagram_home_outline_24" />
 </selector>
 ```
+## Jetpack Compose: NavigationBar
+
+In Jetpack Compose, the equivalent of `BottomNavigationView` is the Material 3 [`NavigationBar`](https://developer.android.com/develop/ui/compose/components/navigation-bar) composable from `androidx.compose.material3`. Instead of inflating an XML menu resource, you describe each destination as a [`NavigationBarItem`](https://developer.android.com/develop/ui/compose/components/navigation-bar) with `selected`, `onClick`, `icon`, and `label` parameters, typically inside the `bottomBar` slot of a `Scaffold`:
+
+```kotlin
+@Composable
+fun MainScreen(modifier: Modifier = Modifier) {
+    var selectedItem by rememberSaveable { mutableIntStateOf(0) }
+    val labels = listOf("Favorites", "Schedules", "Music")
+    val icons = listOf(Icons.Filled.Favorite, Icons.Filled.DateRange, Icons.Filled.PlayArrow)
+
+    Scaffold(
+        modifier = modifier,
+        bottomBar = {
+            NavigationBar {
+                labels.forEachIndexed { index, label ->
+                    NavigationBarItem(
+                        selected = selectedItem == index,
+                        onClick = { selectedItem = index },
+                        icon = { Icon(icons[index], contentDescription = label) },
+                        label = { Text(label) }
+                    )
+                }
+            }
+        }
+    ) { contentPadding ->
+        // Show the content for the selected destination here,
+        // applying contentPadding so it isn't drawn under the bar.
+    }
+}
+```
+
+In a real app, each item's `onClick` usually calls `navController.navigate(...)` to swap the displayed screen — see the official [navigation bar guide](https://developer.android.com/develop/ui/compose/components/navigation-bar) for a complete example wired up to a `NavHost`, and the [Material 3 navigation bar guidelines](https://m3.material.io/components/navigation-bar/overview) for design guidance. The selection state uses `rememberSaveable` so it survives configuration changes such as rotation.
+
 ## References
 
+* <https://m3.material.io/components/navigation-bar/overview>
+* <https://developer.android.com/develop/ui/compose/components/navigation-bar>
+* <https://github.com/material-components/material-components-android/blob/master/docs/components/BottomNavigation.md>
 * <https://medium.com/@hitherejoe/exploring-the-android-design-support-library-bottom-navigation-drawer-548de699e8e0>

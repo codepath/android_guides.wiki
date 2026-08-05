@@ -1,160 +1,165 @@
 ## Overview
 
-In Android apps, there are often settings pages that contain different options the user can tweak. The [`PreferenceFragment`](http://developer.android.com/reference/android/preference/PreferenceFragment.html) and [`PreferenceFragmentCompat`](https://developer.android.com/reference/android/support/v7/preference/PreferenceFragmentCompat.html) contains a hierarchy of preference objects displayed on screen in a list. These preferences will automatically save to SharedPreferences as the user interacts with them.
+In Android apps, there are often settings pages that contain different options the user can tweak. The AndroidX [Preference library](https://developer.android.com/develop/ui/views/components/settings) provides [`PreferenceFragmentCompat`](https://developer.android.com/reference/androidx/preference/PreferenceFragmentCompat), a fragment that displays a hierarchy of preference objects on screen as a list. These preferences automatically save to `SharedPreferences` as the user interacts with them.
 
-### What's your minimum API level?
+The framework's `android.preference.PreferenceFragment` and the old `android.support.v7.preference` support-library classes are historical: the framework classes were deprecated in API 28, and the support library was superseded by AndroidX. New code should use `androidx.preference` classes end-to-end.
 
-**Lollipop and below**: The suggested way of handling settings is through the `PreferenceFragment` for API 11 (Honeycomb) and above. You can avoid the original [`PreferenceActivity`](http://developer.android.com/reference/android/preference/PreferenceActivity.html), which has many _deprecated_ methods. Note, however, that the `PreferenceFragment` is **NOT** compatible with Android support v4. For alternatives:
+### Edit your Gradle dependencies
 
-
-* [https://github.com/Machinarius/PreferenceFragment-Compat](https://github.com/Machinarius/PreferenceFragment-Compat)
-* [https://github.com/kolavar/android-support-v4-preferencefragment](https://github.com/kolavar/android-support-v4-preferencefragment)
-
-**Marshmallow and above**: The support v7 library introduced the [`PreferenceFragmentCompat`](https://developer.android.com/reference/android/support/v7/preference/PreferenceFragmentCompat.html). We'll be using this for the rest of the tutorial.
-
-### Edit your gradle dependencies
-
-Open your app's gradle file (`Your-Project/app/build.gradle`) and add the following to the dependencies:
+Open your app module's Gradle file (`Your-Project/app/build.gradle`) and add the [AndroidX Preference library](https://developer.android.com/jetpack/androidx/releases/preference) (1.2.1 is the current stable release) to the dependencies:
 
 ```gradle
 dependencies {
     // your other dependencies...
-    implementation 'com.takisoft.fix:preference-v7:25.3.0.0'
+
+    // Kotlin projects
+    implementation "androidx.preference:preference-ktx:1.2.1"
+    // or, for Java-only projects
+    // implementation "androidx.preference:preference:1.2.1"
 }
 ```
 
-Note that due to a bug with using the Material design theme and the Preference Fragment compat, an open source project is used instead. See more details on this [StackOverflow post](http://stackoverflow.com/questions/32070670/preferencefragmentcompat-requires-preferencetheme-to-be-set/32325283).
+No theme workaround is needed: since version 1.1.0 the library falls back to the built-in `PreferenceThemeOverlay` style when your theme doesn't set the `preferenceTheme` attribute, so the third-party "preference-v7 fix" libraries that used to patch this are obsolete.
 
 ### Defining the XML
-First, define the preference object hierarchy by creating a new xml file in `res/xml`:
+
+First, define the preference object hierarchy by creating a new XML file in `res/xml` (for example `res/xml/preferences.xml`):
 
 ```xml
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-   
-    <PreferenceCategory
-        android:title="@string/title_first_section">
- 
-        <CheckBoxPreference
-            android:key="checkbox_preference"
-            android:title="@string/title_checkbox_preference"
-            android:defaultValue="@string/default_checkbox_preference"/>
-            
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="@string/title_first_section">
+
+        <SwitchPreferenceCompat
+            app:key="switch_preference"
+            app:title="@string/title_switch_preference"
+            app:defaultValue="true" />
+
         <EditTextPreference
-            android:key="edittext_preference"
-            android:title="@string/title_edittext_preference"
-            android:summary="@string/summary_edittext_preference"
-            android:dialogTitle="@string/dialog_title_edittext_preference"
-            android:dependency="checkbox_preference" />
- 
-        </PreferenceCategory>
- 
-    <PreferenceCategory
-        android:title="@string/title_second_section">
- 
+            app:key="edittext_preference"
+            app:title="@string/title_edittext_preference"
+            app:summary="@string/summary_edittext_preference"
+            app:dialogTitle="@string/dialog_title_edittext_preference"
+            app:dependency="switch_preference" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/title_second_section">
+
         <ListPreference
-            android:key="list_preference"
-            android:title="@string/title_list_preference"
-            android:dialogTitle="@string/dialog_title_list_preference"
-            android:entries="@array/entries_list_preference"
-            android:entryValues="@array/entryvalues_list_preference" />
- 
-        <Preference
-            android:title="@string/title_intent_preference">
+            app:key="list_preference"
+            app:title="@string/title_list_preference"
+            app:dialogTitle="@string/dialog_title_list_preference"
+            app:entries="@array/entries_list_preference"
+            app:entryValues="@array/entryvalues_list_preference" />
+
+        <Preference app:title="@string/title_intent_preference">
             <intent android:action="android.intent.action.VIEW"
-                android:data="http://codepath.com/" />
+                android:data="https://codepath.com/" />
         </Preference>
- 
-        </PreferenceCategory>
- 
+
+    </PreferenceCategory>
+
 </PreferenceScreen>
 ```
 
-All preferences are saved as key-value pairs in the default `SharedPreferences` with the key specified through the xml above. To retrieve an instance of those preferences, call the following with a context in the same package as the fragment:
-```java
-SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(android.content.Context);
+The root for the XML file must be a `<PreferenceScreen>`. Within this screen, you can either list all preferences or group them with `<PreferenceCategory>`. The grouped preferences appear together under the same section heading. See [Organize your settings](https://developer.android.com/develop/ui/views/components/settings/organize-your-settings) for more grouping options.
+
+All preferences are saved as key-value pairs in the default `SharedPreferences` with the key specified through the XML above. To retrieve an instance of those preferences, call the following with a context (note the import is `androidx.preference.PreferenceManager`):
+
+```kotlin
+val preferences = PreferenceManager.getDefaultSharedPreferences(context)
 ```
-
-The root for the XML file must be a `<PreferenceScreen>`. Within this screen, you can either list all preferences or group with `<PreferenceCategory>`. The grouped preferences will appear together under the same section heading. The XML above creates the following setting screen:
-
-![Settings Screen](https://i.imgur.com/qkE1W6H.png?1=200x)
 
 #### Preference Types
 
-There are several main types of preferences used for settings:
-* [ListPreference](http://developer.android.com/reference/android/preference/ListPreference.html): opens dialog with a list of options (see below for defining options); persists a __string__
-* [EditTextPreference](http://developer.android.com/reference/android/preference/EditTextPreference.html): opens a dialog with an EditText view for typed input; persists a __string__
-*  [CheckBoxPreference](http://developer.android.com/reference/android/preference/CheckBoxPreference.html): uses a checkbox to persist a __boolean__ (true when checked, false when unchecked)
-*  [SwitchPreference](http://developer.android.com/reference/android/preference/SwitchPreference.html) (min API 14): uses a switch to persist a __boolean__ (true when on, false when off)
+There are several main types of preferences used for settings, all in the `androidx.preference` package:
 
-Two of these preference types (`ListPreference` and `EditTextPreference`) descend from [`DialogPreference`](http://developer.android.com/reference/android/preference/DialogPreference.html) and can therefore define dialog-specific attributes in the XML (e.g. a `dialogTitle`).
+* [ListPreference](https://developer.android.com/reference/androidx/preference/ListPreference): opens a dialog with a list of options (see below for defining options); persists a __string__
+* [MultiSelectListPreference](https://developer.android.com/reference/androidx/preference/MultiSelectListPreference): opens a dialog with checkable options; persists a __string set__
+* [EditTextPreference](https://developer.android.com/reference/androidx/preference/EditTextPreference): opens a dialog with an EditText view for typed input; persists a __string__
+* [CheckBoxPreference](https://developer.android.com/reference/androidx/preference/CheckBoxPreference): uses a checkbox to persist a __boolean__ (true when checked, false when unchecked)
+* [SwitchPreferenceCompat](https://developer.android.com/reference/androidx/preference/SwitchPreferenceCompat): uses a switch to persist a __boolean__ (true when on, false when off)
+* [SeekBarPreference](https://developer.android.com/reference/androidx/preference/SeekBarPreference): uses a slider to persist an __int__
+* [DropDownPreference](https://developer.android.com/reference/androidx/preference/DropDownPreference): a `ListPreference` variant that shows the options in a spinner-style dropdown
 
-Note that the `SwitchPreference` type was introduced in API 14 as a subclass of [TwoStatePreference](http://developer.android.com/reference/android/preference/TwoStatePreference.html). At this time,`CheckBoxPreference` was also [implemented to also be a direct subclass of it](https://android.googlesource.com/platform/frameworks/base/+/d54f3f41c4b41955b7b4382a08b97a356b31fde4%5E2..d54f3f41c4b41955b7b4382a08b97a356b31fde4/) rather directly from`Preference`. To use `SwitchPreference`, your app needs to use either min API level 14 or the Android support v4 library.
+Preference types that open a dialog (`ListPreference`, `MultiSelectListPreference`, and `EditTextPreference`) descend from [`DialogPreference`](https://developer.android.com/reference/androidx/preference/DialogPreference) and can therefore define dialog-specific attributes in the XML (e.g. a `dialogTitle`).
 
 ##### Defining the ListPreference Options
-Two arrays must be specified when defining a list array. The first is under `android:entries`, which specifies  human-readable options to display to the user. Second is an array of the values for each corresponding option, which is defined by `android:entryValues`.
+
+Two arrays must be specified when defining a list preference. The first is under `app:entries`, which specifies human-readable options to display to the user. Second is an array of the values for each corresponding option, which is defined by `app:entryValues`.
 
 ```xml
     <ListPreference
-        android:key="list_preference"
-        android:title="@string/title_list_preference"
-        android:dialogTitle="@string/dialog_title_list_preference"
-        android:entries="@array/entries_list_preference"
-        android:entryValues="@array/entryvalues_list_preference" />
+        app:key="list_preference"
+        app:title="@string/title_list_preference"
+        app:dialogTitle="@string/dialog_title_list_preference"
+        app:entries="@array/entries_list_preference"
+        app:entryValues="@array/entryvalues_list_preference" />
 ```
 
 #### Intents in Preferences
+
 Preferences can also hold intents which can open a new activity or perform other intent actions. No data is persisted.
 
 ```xml
-    <Preference
-        android:title="@string/title_intent_preference">
+    <Preference app:title="@string/title_intent_preference">
         <intent android:action="android.intent.action.VIEW"
-            android:data="http://codepath.com/" />
+            android:data="https://codepath.com/" />
     </Preference>
 ```
-### Java Implementation
 
-Use [`PreferenceFragmentCompat`](https://developer.android.com/reference/android/support/v7/preference/PreferenceFragmentCompat.html) to programmatically handle preferences. To load the settings into the fragment, load the preferences in the `onCreatePreferences()` method. To get an instance of a preference, search for a preference using its key through the `PreferenceManager` within `onCreateView()`. You can use this instance to customize the preference, such as add a custom [OnPreferenceChangeListener](http://developer.android.com/reference/android/preference/Preference.OnPreferenceChangeListener.html).
-```java
-public class SettingsFragment extends PreferenceFragmentCompat {
-    
-    private ListPreference mListPreference;
-    
-    ...
-    
-    @Override
-    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+### Displaying the Settings Screen
+
+Create a fragment that extends [`PreferenceFragmentCompat`](https://developer.android.com/reference/androidx/preference/PreferenceFragmentCompat) and inflate your XML hierarchy in `onCreatePreferences()`. To customize a preference programmatically — for example to attach an [`OnPreferenceChangeListener`](https://developer.android.com/reference/androidx/preference/Preference.OnPreferenceChangeListener) — look it up by key with `findPreference()` after calling `setPreferencesFromResource()`:
+
+```kotlin
+class SettingsFragment : PreferenceFragmentCompat() {
+
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         // Indicate here the XML resource you created above that holds the preferences
-        setPreferencesFromResource(R.xml.settings, rootKey);
-    }
-    
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        
-        mListPreference = (ListPreference)  getPreferenceManager().findPreference("preference_key");
-        mListPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-            @Override
-            public boolean onPreferenceChange(Preference preference, Object newValue) {
-                // your code here
-            }
-        });
-        
-        return inflater.inflate(R.layout.fragment_settings, container, false);
+        setPreferencesFromResource(R.xml.preferences, rootKey)
+
+        val listPreference = findPreference<ListPreference>("list_preference")
+        listPreference?.setOnPreferenceChangeListener { preference, newValue ->
+            // your code here; return true to persist newValue
+            true
+        }
     }
 }
 ```
 
+Then host the fragment from an activity (the common `SettingsActivity` pattern) with a regular fragment transaction:
+
+```kotlin
+class SettingsActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_settings)
+        if (savedInstanceState == null) {
+            supportFragmentManager
+                .beginTransaction()
+                .replace(R.id.settings_container, SettingsFragment())
+                .commit()
+        }
+    }
+}
+```
+
+where `R.id.settings_container` is any container view (such as a `FrameLayout`) in the activity's layout. Register the activity in your manifest as usual and launch it with an `Intent` from wherever your app exposes its settings entry point.
+
 ### Custom Preferences
 
-If none of the previous preference types work for your needs, you can create a custom preference extending from [`DialogPreference`](http://developer.android.com/reference/android/preference/DialogPreference.html), [`TwoStatePreference`](http://developer.android.com/reference/android/preference/TwoStatePreference.html), or [`Preference`](http://developer.android.com/reference/android/preference/Preference.html) itself.
+If none of the previous preference types work for your needs, you can create a custom preference extending from [`DialogPreference`](https://developer.android.com/reference/androidx/preference/DialogPreference), [`TwoStatePreference`](https://developer.android.com/reference/androidx/preference/TwoStatePreference), or [`Preference`](https://developer.android.com/reference/androidx/preference/Preference) itself.
 
-For a detailed guide on implementing a custom preference, refer to the [Android Developer: Settings](http://developer.android.com/guide/topics/ui/settings.html#Custom) API guide.
+For a detailed guide on implementing a custom preference, refer to the [Customize your settings](https://developer.android.com/develop/ui/views/components/settings/customize-your-settings) guide.
 
 ## References
 
- * <https://developer.android.com/reference/android/support/v7/preference/PreferenceFragmentCompat.html>
- * <http://developer.android.com/guide/topics/ui/settings.html>
- * <http://www.mysamplecode.com/2011/11/android-shared-preferences-example_12.html>
- * <http://mobile.tutsplus.com/tutorials/android/android-user-interface-design-building-application-preference-screens/>
- * <https://storiesandroid.wordpress.com/2015/10/06/android-settings-using-preference-fragments/>
- * <http://stackoverflow.com/questions/32070670/preferencefragmentcompat-requires-preferencetheme-to-be-set/32325283/>
+ * <https://developer.android.com/develop/ui/views/components/settings>
+ * <https://developer.android.com/develop/ui/views/components/settings/organize-your-settings>
+ * <https://developer.android.com/develop/ui/views/components/settings/customize-your-settings>
+ * <https://developer.android.com/reference/androidx/preference/PreferenceFragmentCompat>
+ * <https://developer.android.com/jetpack/androidx/releases/preference>

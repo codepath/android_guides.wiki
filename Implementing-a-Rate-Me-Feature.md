@@ -7,28 +7,42 @@ When you have a published app on the Google Play Store, it is important that you
 
 This method is simpler to implement and is less annoying to users because it requires them to first, find your Rate Me `Button`, and second, actually click it and follow through. That said, it is also less likely to get users to actually rate your app. As with any feature that does not directly add to the user experience, you must weigh the negative impact of bugging the user to rate your app with the benefit that ratings have on your app's success.
 
-To implement this method, you just need a `Button` or `View` with an `onClick` handler. For instance, let's say you have the xml-defined `Button`:
+To implement this method, you just need a `Button` with a click listener attached in code. For instance, let's say you have the xml-defined `Button`:
 
 ```xml
 <Button
     android:id="@+id/btnRate"
-    android:text="Rate Me!"
-    android:onClick="rateMe" >
-</Button>
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Rate Me!" />
 ```
 
-The `onClick` handler points to a method called `rateMe`, so in the `Activity` file where this `Button` lives, you must define:
+Then attach the listener with `setOnClickListener` in your `Activity` (or use [[View Binding|Reducing-View-Boilerplate-with-ViewBinding]] to look up the button):
 
-```java
-public void rateMe(View view) {
+```kotlin
+val btnRate = findViewById<Button>(R.id.btnRate)
+btnRate.setOnClickListener {
     try {
-        startActivity(new Intent(Intent.ACTION_VIEW,
-                                 Uri.parse("market://details?id=" + this.getPackageName())));
-    } catch (android.content.ActivityNotFoundException e) {
-        startActivity(new Intent(Intent.ACTION_VIEW,
-                                 Uri.parse("https://play.google.com/store/apps/details?id=" + this.getPackageName())));
+        startActivity(Intent(Intent.ACTION_VIEW,
+            Uri.parse("market://details?id=$packageName")))
+    } catch (e: ActivityNotFoundException) {
+        startActivity(Intent(Intent.ACTION_VIEW,
+            Uri.parse("https://play.google.com/store/apps/details?id=$packageName")))
     }
 }
+```
+
+```java
+Button btnRate = findViewById(R.id.btnRate);
+btnRate.setOnClickListener(v -> {
+    try {
+        startActivity(new Intent(Intent.ACTION_VIEW,
+                                 Uri.parse("market://details?id=" + getPackageName())));
+    } catch (ActivityNotFoundException e) {
+        startActivity(new Intent(Intent.ACTION_VIEW,
+                                 Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
+    }
+});
 ```
 
 The `try/catch` block is necessary because the user may not have the Play Store installed, in which case we direct the user to a browser version of the Play Store. In either case, notice that this code block can actually be placed anywhere in your app. It's wisest, however, to play nice with the user and only launch this intent when they most expect it (like when they click on a Rate Me `Button`).
@@ -48,6 +62,30 @@ dependencies {
 ```
 
 Then request a `ReviewInfo` (this happens off the UI thread) and launch the flow when you reach a natural break point in your app:
+
+```kotlin
+import com.google.android.play.core.review.ReviewException
+import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.review.model.ReviewErrorCode
+
+val manager = ReviewManagerFactory.create(this)
+val request = manager.requestReviewFlow()
+request.addOnCompleteListener { task ->
+    if (task.isSuccessful) {
+        val reviewInfo = task.result
+        val flow = manager.launchReviewFlow(this, reviewInfo)
+        flow.addOnCompleteListener { _ ->
+            // The flow has finished. The API does not indicate whether
+            // the user reviewed or not, or even whether the review
+            // dialog was shown, so continue your app flow either way.
+        }
+    } else {
+        @ReviewErrorCode val reviewErrorCode =
+            (task.exception as ReviewException).errorCode
+        // Log or handle the error code.
+    }
+}
+```
 
 ```java
 import com.google.android.play.core.review.ReviewException;

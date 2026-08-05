@@ -11,25 +11,21 @@ The floating action button represents **the primary action** within a particular
 
 ## Usage
 
-Google made available during Google I/O 2015 a support library to create floating action buttons library.  In the past, third-party libraries such as [makovkastar/FloatingActionButton](https://github.com/makovkastar/FloatingActionButton) and [futuresimple/android-floating-action-button](https://github.com/futuresimple/android-floating-action-button) had to be used. Note that those libraries use old Support Library and you need to follow [AndroidX Migration guide](https://developer.android.com/jetpack/androidx/migrate) in order to use them in your apps.
+The `FloatingActionButton` widget ships in the [Material Components library](https://github.com/material-components/material-components-android) (`com.google.android.material:material`), which Google first released as the Design Support Library at I/O 2015. Before that, third-party libraries such as [makovkastar/FloatingActionButton](https://github.com/makovkastar/FloatingActionButton) and [futuresimple/android-floating-action-button](https://github.com/futuresimple/android-floating-action-button) had to be used; both are long unmaintained and should not be used in new code.
 
 ### Floating Action Icons
 
-The floating action button uses the **same menu icons** used for the App Bar at the top of the screen. This means the image should be single color and fit the material design guidelines. The best source for these icons is the [material design icons site](https://materialdesignicons.com/) or the official [google material icons](https://www.google.com/design/icons/):
+The floating action button uses the **same menu icons** used for the App Bar at the top of the screen. This means the image should be single color and fit the material design guidelines. The best source for these icons is the official [Google Fonts icon library](https://fonts.google.com/icons) or the community-sourced [Material Design Icons library at Pictogrammers](https://pictogrammers.com/library/mdi/).
 
-[<img src="https://i.imgur.com/XXoaV5g.png" height="300" />](https://materialdesignicons.com/)
-&nbsp;
-[<img src="https://i.imgur.com/Oznsogy.png" height="300" />](https://materialdesignicons.com/)
+The easiest way to import an icon is directly within Android Studio: right click on the `res/drawable` folder and choose `New` -> `Vector Asset`, then pick the icon from the bundled material set or import a downloaded `.svg` file. This creates a [[vector drawable|Drawables#vector-drawables]] XML that scales across all densities.
 
-Once you've selected the icon to use, download the image by selecting the icon and then "Icon Package" and choose the "Android" package. Note that Mac users may need to use the [Unarchiver](http://wakaba.c3.cx/s/apps/unarchiver.html) to properly unzip the icon package. Bring the various drawables into the `drawable` folders within your Android app.
-
-### Design Support Library
+### Material Components Library
 
 Add this to your `build.gradle` file: 
 
 ```gradle
 dependencies {
-  implementation 'com.google.android.material:material:1.13.0'
+  implementation 'com.google.android.material:material:1.14.0'
 }
 ```
 
@@ -43,7 +39,7 @@ You should now be able to add the `com.google.android.material.floatingactionbut
           android:layout_height="wrap_content" />
 ```
 
-In addition, assuming `xmlns:app="http://schemas.android.com/apk/res-auto` is declared as namespace the top of your layout, you can also define a custom attribute [`fabSize`](https://developer.android.com/reference/com/google/android/material/floatingactionbutton/FloatingActionButton#floatingactionbutton_fabsize) that can reference whether the button should be `normal` or `mini`. 
+In addition, assuming `xmlns:app="http://schemas.android.com/apk/res-auto"` is declared as namespace the top of your layout, you can also define a custom attribute [`fabSize`](https://developer.android.com/reference/com/google/android/material/floatingactionbutton/FloatingActionButton#floatingactionbutton_fabsize) that can reference whether the button should be `normal` or `mini`. 
 
 To place the floating action button, we will use [CoordinatorLayout](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.html).   A CoordinatorLayout helps facilitate interactions between views contained within it, which will be useful later to describe how to animate the button depending on scroll changes.  For now we can take advantage of a feature in CoordinatorLayout that allows us to hover one element over another.  We simply need to have the `ListView` and `FloatingActionButton` contained within the `CoordinatorLayout` and use the `layout_anchor` and `layout_anchorGravity` attributes. 
 
@@ -97,7 +93,7 @@ this [[guide|Using-the-RecyclerView]] to help make the transition.
 </androidx.recyclerview.widget.RecyclerView>
 ```
 
-You must AndroidX version of RecyclerView. Other versions (such as Support Library) will not work with CoordinatorLayout.  Make sure to bump your `build.gradle` file:
+You must use the AndroidX version of RecyclerView. Other versions (such as Support Library) will not work with CoordinatorLayout.  Make sure to bump your `build.gradle` file:
 
 ```gradle
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
@@ -107,7 +103,7 @@ You must AndroidX version of RecyclerView. Other versions (such as Support Libra
 
 Next, you must implement a [CoordinatorLayout Behavior](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior.html) for the Floating Action Button. This class will be used to define how the button should respond to other views contained within the same CoordinatorLayout.  
 
-Create a file called `ScrollAwareFABBehavior.java` that extends from [FloatingActionButton.Behavior](https://developer.android.com/reference/com/google/android/material/floatingactionbutton/FloatingActionButton.Behavior).  Currently, the default behavior is used for the Floating Action Button to make room for the Snackbar. We want to extend this behavior to signal that we wish to handle scroll events in the vertical direction:
+Create a class called `ScrollAwareFABBehavior` that extends from [FloatingActionButton.Behavior](https://developer.android.com/reference/com/google/android/material/floatingactionbutton/FloatingActionButton.Behavior).  Currently, the default behavior is used for the Floating Action Button to make room for the Snackbar. We want to extend this behavior to signal that we wish to handle scroll events in the vertical direction:
 
 ```java
 public class ScrollAwareFABBehavior extends FloatingActionButton.Behavior {
@@ -122,8 +118,25 @@ public class ScrollAwareFABBehavior extends FloatingActionButton.Behavior {
 
 }
 ```
+```kotlin
+class ScrollAwareFABBehavior(context: Context, attrs: AttributeSet) :
+    FloatingActionButton.Behavior(context, attrs) {
 
-Because scrolling will be handled by this class, a separate method [onNestedScroll()](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior.html#onNestedScroll(androidx.coordinatorlayout.widget.CoordinatorLayout,%20V,%20android.view.View,%20int,%20int,%20int,%20int,%20int,%20int%5B%5D)) will be called. We can check the Y position and determine whether to animate in or out the button.  
+    override fun onStartNestedScroll(
+        coordinatorLayout: CoordinatorLayout,
+        child: FloatingActionButton,
+        directTargetChild: View,
+        target: View,
+        axes: Int,
+        type: Int
+    ): Boolean {
+        return axes == ViewCompat.SCROLL_AXIS_VERTICAL ||
+            super.onStartNestedScroll(coordinatorLayout, child, directTargetChild, target, axes, type)
+    }
+}
+```
+
+Because scrolling will be handled by this class, a separate method [onNestedScroll()](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior#onNestedScroll(androidx.coordinatorlayout.widget.CoordinatorLayout,%20V,%20android.view.View,%20int,%20int,%20int,%20int,%20int,%20int%5B%5D)) will be called. We can check the Y position and determine whether to animate in or out the button. Note that the older overloads that omit the trailing `type` and `consumed` parameters are deprecated, so make sure to override the signature shown here:
 
 ```java
 public class ScrollAwareFABBehavior extends FloatingActionButton.Behavior {
@@ -131,9 +144,10 @@ public class ScrollAwareFABBehavior extends FloatingActionButton.Behavior {
 
     @Override
     public void onNestedScroll(CoordinatorLayout coordinatorLayout, FloatingActionButton child,
-            View target, int dxConsumed, int dyConsumed, int dxUnconsumed, int dyUnconsumed, int type) {
+            View target, int dxConsumed, int dyConsumed, int dxUnconsumed, int dyUnconsumed,
+            int type, int[] consumed) {
         super.onNestedScroll(coordinatorLayout, child, target, dxConsumed, dyConsumed, dxUnconsumed,
-                dyUnconsumed, type);
+                dyUnconsumed, type, consumed);
 
         if (dyConsumed > 0 && child.getVisibility() == View.VISIBLE) {
             child.hide(new FloatingActionButton.OnVisibilityChangedListener() {
@@ -151,6 +165,42 @@ public class ScrollAwareFABBehavior extends FloatingActionButton.Behavior {
     // ...
 }
 ```
+```kotlin
+class ScrollAwareFABBehavior(context: Context, attrs: AttributeSet) :
+    FloatingActionButton.Behavior(context, attrs) {
+    // ...
+
+    override fun onNestedScroll(
+        coordinatorLayout: CoordinatorLayout,
+        child: FloatingActionButton,
+        target: View,
+        dxConsumed: Int,
+        dyConsumed: Int,
+        dxUnconsumed: Int,
+        dyUnconsumed: Int,
+        type: Int,
+        consumed: IntArray
+    ) {
+        super.onNestedScroll(coordinatorLayout, child, target, dxConsumed, dyConsumed,
+            dxUnconsumed, dyUnconsumed, type, consumed)
+
+        if (dyConsumed > 0 && child.visibility == View.VISIBLE) {
+            child.hide(object : FloatingActionButton.OnVisibilityChangedListener() {
+                override fun onHidden(fab: FloatingActionButton) {
+                    super.onHidden(fab)
+                    fab.visibility = View.INVISIBLE
+                }
+            })
+        } else if (dyConsumed < 0 && child.visibility != View.VISIBLE) {
+            child.show()
+        }
+    }
+
+    // ...
+}
+```
+
+Why set the button to `View.INVISIBLE` instead of leaving it `GONE` after hiding? A view that is `GONE` no longer receives nested scroll callbacks, so the button would never reappear when scrolling back up.
    
 The final step is to associate this CoordinatorLayout Behavior to the Floating Action Button.  We can define it within the XML declaration as a custom attribute `app:layout_behavior`:
 
@@ -167,23 +217,25 @@ Replace the layout file's root element with a Coordinator Layout. This will ensu
     ... 
 ```
 
-Because we are defining this behavior statically within the XML, we must also implement a constructor to enable layout inflation to work correctly. 
+Because we are defining this behavior statically within the XML, we must also implement a `(Context, AttributeSet)` constructor to enable layout inflation to work correctly.
 
 ```java
 public class ScrollAwareFABBehavior extends FloatingActionButton.Behavior {
     // ...
 
     public ScrollAwareFABBehavior(Context context, AttributeSet attrs) {
-        super();
+        super(context, attrs);
     }
 
    // ...
 }
 ```
 
-If you forget to implement this last step, you will see `Could not inflate Behavior subclass` error messages. See this [example code](https://github.com/ianhanniballake/cheesesquare/blob/92bcf7c8b57459051424cd512a032c12d24a41b3/app/src/main/java/com/support/android/designlibdemo/ScrollAwareFABBehavior.java) for the full set of changes. Not that code uses old Support Library v4.
+In the Kotlin version, the primary constructor declared in the class header (`class ScrollAwareFABBehavior(context: Context, attrs: AttributeSet)`) already covers this step.
 
-*Note*: Normally when implementing `CoordinatorLayout` behaviors, we need to implement [layoutDependsOn()](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior.html#layoutDependsOn(androidx.coordinatorlayout.widget.CoordinatorLayout,%20V,%20android.view.View)) and [onDependentViewChanged()](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior.html#onDependentViewChanged(androidx.coordinatorlayout.widget.CoordinatorLayout,%20V,%20android.view.View)), which are used to track changes in other views contained within the CoordinatorLayout.  Since we only need to monitor scroll changes, we use the existing behavior defined for the Floating Action Button, which is currently implemented to track changes for Snackbars and AppBarLayout as discussed in this [blog post](http://android-developers.blogspot.com/2015/05/android-design-support-library.html).
+If you forget to implement this last step, you will see `Could not inflate Behavior subclass` error messages. See this [example code](https://github.com/ianhanniballake/cheesesquare/blob/92bcf7c8b57459051424cd512a032c12d24a41b3/app/src/main/java/com/support/android/designlibdemo/ScrollAwareFABBehavior.java) for the full set of changes. Note that code uses the old Support Library v4.
+
+*Note*: Normally when implementing `CoordinatorLayout` behaviors, we need to implement [layoutDependsOn()](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior.html#layoutDependsOn(androidx.coordinatorlayout.widget.CoordinatorLayout,%20V,%20android.view.View)) and [onDependentViewChanged()](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior.html#onDependentViewChanged(androidx.coordinatorlayout.widget.CoordinatorLayout,%20V,%20android.view.View)), which are used to track changes in other views contained within the CoordinatorLayout.  Since we only need to monitor scroll changes, we use the existing behavior defined for the Floating Action Button, which is currently implemented to track changes for Snackbars and AppBarLayout as discussed in this [blog post](https://android-developers.googleblog.com/2015/05/android-design-support-library.html).
 
 ### Embedding FloatingActionButton in Header
 
@@ -233,7 +285,7 @@ This can be achieved by using CoordinatorLayout as the root view. We need to spe
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
 ```
 
-For details check out [this stackoverflow post](http://stackoverflow.com/questions/24459352/how-can-i-add-the-new-floating-action-button-between-two-widgets-layouts). See the [[CoordinatorLayout guide|Handling-Scrolls-with-CoordinatorLayout]] for more details on that layout.
+For details check out [this stackoverflow post](https://stackoverflow.com/questions/24459352/how-can-i-add-the-new-floating-action-button-between-two-widgets-layouts). See the [[CoordinatorLayout guide|Handling-Scrolls-with-CoordinatorLayout]] for more details on that layout.
 
 ## Tinting the Floating Action Button
 
@@ -248,6 +300,5 @@ By default, the floating action button takes the color accent used for your them
 ## References
 
 * <https://m3.material.io/components/floating-action-button/overview>
-* <http://www.bignerdranch.com/blog/floating-action-buttons-in-android-l/>
-* <http://prolificinteractive.com/blog/2014/07/24/android-floating-action-button-aka-fab/>
-* <http://www.survivingwithandroid.com/2014/09/android-floating-action-button.html>
+* <https://github.com/material-components/material-components-android/blob/master/docs/components/FloatingActionButton.md>
+* <https://developer.android.com/reference/com/google/android/material/floatingactionbutton/FloatingActionButton>
