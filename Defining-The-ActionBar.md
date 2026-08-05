@@ -32,18 +32,18 @@ The ActionBar title displayed at the top of the screen is governed by the `Andro
 </application>
 ```
 
-Change the `android:label` or `android:icon` to modify the ActionBar title or icon for a given activity or for the application as a whole. In any Java activity, you can also call `getSupportActionBar()` to retrieve a reference to the [ActionBar](http://developer.android.com/reference/android/support/v7/app/ActionBar.html) and modify or access any properties of the ActionBar at runtime:
+Change the `android:label` or `android:icon` to modify the ActionBar title or icon for a given activity or for the application as a whole. In any activity, you can also use the `supportActionBar` property (Kotlin) or call `getSupportActionBar()` (Java) to retrieve a reference to the [ActionBar](https://developer.android.com/reference/androidx/appcompat/app/ActionBar) and modify or access any properties of the ActionBar at runtime:
 
+```kotlin
+supportActionBar?.title = "My new title" // set the top title
+val title: String? = supportActionBar?.title?.toString() // get the title (null if no ActionBar)
+supportActionBar?.hide() // or even hide the actionbar
+```
 ```java
 ActionBar actionBar = getSupportActionBar(); // or getActionBar();
 getSupportActionBar().setTitle("My new title"); // set the top title
 String title = actionBar.getTitle().toString(); // get the title
 actionBar.hide(); // or even hide the actionbar
-```
-```kotlin
-supportActionBar?.title = "My new title" // set the top title
-val title: String? = supportActionBar?.title?.toString() // get the title (null if no ActionBar)
-supportActionBar?.hide() // or even hide the actionbar
 ```
 
 You can also change many other properties of the ActionBar not covered here. See the [[Extended ActionBar Guide|Extended-ActionBar-Guide]] for more details.
@@ -52,15 +52,15 @@ You can also change many other properties of the ActionBar not covered here. See
 
 In the new Android 5.0 material design guidelines, the style guidelines have changed to **discourage the use of the icon** in the ActionBar. Although the icon can be added back with:
 
-```java
-getSupportActionBar().setDisplayShowHomeEnabled(true);
-getSupportActionBar().setLogo(R.mipmap.ic_launcher);
-getSupportActionBar().setDisplayUseLogoEnabled(true);
-```
 ```kotlin
 supportActionBar?.setDisplayShowHomeEnabled(true)
 supportActionBar?.setLogo(R.mipmap.ic_launcher)
 supportActionBar?.setDisplayUseLogoEnabled(true)
+```
+```java
+getSupportActionBar().setDisplayShowHomeEnabled(true);
+getSupportActionBar().setLogo(R.mipmap.ic_launcher);
+getSupportActionBar().setDisplayUseLogoEnabled(true);
 ```
 
 The above code results in:
@@ -75,6 +75,15 @@ When you want to add primary actions to the ActionBar, you add the items to the 
 
 An activity populates the ActionBar from within the `onCreateOptionsMenu()` method:
 
+```kotlin
+class MainActivity : AppCompatActivity() {
+    override fun onCreateOptionsMenu(menu: Menu) : Boolean {
+        // Inflate the menu; this adds items to the action bar if it is present.
+        menuInflater.inflate(R.menu.menu_main, menu)
+        return true
+    }
+}
+```
 ```java
 public class MainActivity extends AppCompatActivity {
     @Override
@@ -82,15 +91,6 @@ public class MainActivity extends AppCompatActivity {
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.menu_main, menu);
         return true;
-    }
-}
-```
-```kotlin
-class MainActivity : AppCompatActivity() {
-    override fun onCreateOptionsMenu(menu: Menu) : Boolean {
-        // Inflate the menu; this adds items to the action bar if it is present.
-        menuInflater.inflate(R.menu.menu_main, menu)
-        return true
     }
 }
 ```
@@ -144,13 +144,6 @@ There are two ways to handle the click for an ActionBar item. The first approach
 
 and then define the method `onComposeAction` in the parent activity before attempting to run the application or an exception will be thrown for the missing method:
 
-```java
-public class MainActivity extends AppCompatActivity {
-  public void onComposeAction(MenuItem mi) {
-     // handle click here
-  }
-}
-```
 ```kotlin
 class MainActivity : AppCompatActivity() {
   fun onComposeAction(mi: MenuItem) {
@@ -158,9 +151,33 @@ class MainActivity : AppCompatActivity() {
   }
 }
 ```
+```java
+public class MainActivity extends AppCompatActivity {
+  public void onComposeAction(MenuItem mi) {
+     // handle click here
+  }
+}
+```
 
 The second approach is to use the `onOptionsItemSelected()` method. Using the MenuItem passed to this method, you can identify the action by calling getItemId(). This returns the unique ID provided by the item tag's id attribute so you can perform the appropriate action:
 
+```kotlin
+override fun onOptionsItemSelected(item: MenuItem): Boolean {
+    // Handle presses on the action bar items
+    when (item.getItemId()) {
+        R.id.miCompose -> {
+            composeMessage()
+            return true
+        }
+        R.id.miProfile -> {
+            showProfileView()
+            return true
+        }
+        else ->
+            return super.onOptionsItemSelected(item)
+    }
+}
+```
 ```java
 @Override
 public boolean onOptionsItemSelected(MenuItem item) {
@@ -174,23 +191,6 @@ public boolean onOptionsItemSelected(MenuItem item) {
             return true;
         default:
             return super.onOptionsItemSelected(item);
-    }
-}
-```
-```kotlin
-override fun onOptionsItemSelected(item: MenuItem): Boolean {
-    // Handle presses on the action bar items
-    when (item.getItemId()) {
-        R.id.miCompose -> {
-            composeMessage();
-            return true
-        }
-        R.id.miProfile -> {
-            showProfileView()
-            return true
-        }
-        else ->
-            return super.onOptionsItemSelected(item)
     }
 }
 ```

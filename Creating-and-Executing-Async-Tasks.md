@@ -1,98 +1,187 @@
 ## Overview
 
-> **Deprecated:** `AsyncTask` was deprecated in API level 30 (Android 11). For new code, use [Kotlin coroutines](https://developer.android.com/kotlin/coroutines) with `viewModelScope` for UI-related background work, or [`java.util.concurrent`](https://developer.android.com/reference/java/util/concurrent/package-summary) executors for plain threading. See the [official AsyncTask reference](https://developer.android.com/reference/android/os/AsyncTask) for migration guidance.
+> **Legacy note:** This guide originally taught [`AsyncTask`](https://developer.android.com/reference/android/os/AsyncTask), which was **deprecated in API level 30 (Android 11)**. Its deprecation note reads: "Use the standard `java.util.concurrent` or Kotlin concurrency utilities instead." This guide now teaches the recommended replacement for app code — [Kotlin coroutines](https://developer.android.com/kotlin/coroutines) — and closes with a short summary of the legacy `AsyncTask` contract for anyone maintaining older code.
 
-AsyncTask is a mechanism for executing operations in a background thread without having to manually handle thread creation or execution. AsyncTasks were designed to be used for short operations (a few seconds at the most) and you might want to use a [[Service|Starting-Background-Services]] and/or [Executor](https://developer.android.com/reference/java/util/concurrent/Executor) for very long running tasks.
+Long-running operations such as downloading data from an API, decoding an image, or reading from disk cannot run on the main (UI) thread: blocking the main thread freezes the interface and can trigger an "Application Not Responding" (ANR) dialog. Such work needs to run in the background, with the results delivered back to the main thread to update the UI.
 
-This is typically used for long running tasks that cannot be done on UIThread, such as downloading network data from an API or indexing data from elsewhere on the device. An `AsyncTask` streamlines the following common background process:
+Regardless of the tool used, a typical background task follows the same arc:
 
-1. **Pre** - Execute code on the UI thread before starting a task (e.g show ProgressBar)
-2. **Task** - Run a background task on a thread given certain inputs (e.g fetch data)
+1. **Pre** - Execute code on the UI thread before starting the task (e.g. show a progress indicator)
+2. **Task** - Run the work on a background thread given certain inputs (e.g. fetch data)
 3. **Updates** - Display progress updates during the task (optional)
-4. **Post** - Execute code on UI thread following completion of the task (e.g show data)
+4. **Post** - Execute code on the UI thread following completion of the task (e.g. show data)
 
-See [[Displaying Remote Images the Hard Way|Sending-and-Managing-Network-Requests#displaying-remote-images-the-hard-way]] for an example of how AsyncTask can be used for retrieving a remote image.
+[Kotlin coroutines](https://developer.android.com/kotlin/coroutines) are Android's recommended tool for this. A coroutine can *suspend* instead of blocking a thread, and switching between the main thread and a background thread pool is a single function call rather than a class with four callbacks.
 
-### Defining an AsyncTask
+### Setup
 
-Creating an AsyncTask is as simple as defining a class that extends from `AsyncTask` such as: 
+Add the coroutines library and the lifecycle-aware coroutine scopes to your `app/build.gradle` dependencies (versions current as of this writing — check [Maven Central](https://central.sonatype.com/artifact/org.jetbrains.kotlinx/kotlinx-coroutines-android) and the [AndroidX Lifecycle releases page](https://developer.android.com/jetpack/androidx/releases/lifecycle) for the latest):
 
-```java
-// The types specified here are the input data type, the progress type, and the result type
-private class MyAsyncTask extends AsyncTask<String, Progress, Bitmap> {
-     protected void onPreExecute() {
-         // Runs on the UI thread before doInBackground
-         // Good for toggling visibility of a progress indicator
-         progressBar.setVisibility(ProgressBar.VISIBLE);
-     }
-
-     protected Bitmap doInBackground(String... strings) {
-         // Some long-running task like downloading an image.
-         Bitmap bitmap = downloadImageFromUrl(strings[0]);
-         return bitmap;
-     }
-
-     protected void onProgressUpdate(Progress... values) {
-        // Executes whenever publishProgress is called from doInBackground
-        // Used to update the progress indicator
-        progressBar.setProgress(values[0]);
-     }  
-
-     protected void onPostExecute(Bitmap result) {
-         // This method is executed in the UIThread
-         // with access to the result of the long running task
-         imageView.setImageBitmap(result);
-         // Hide the progress bar
-         progressBar.setVisibility(ProgressBar.INVISIBLE);
-     }
+```groovy
+dependencies {
+    // Coroutines support for Android (Dispatchers.Main, etc.)
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
+    // lifecycleScope for Activities and Fragments
+    implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.11.0"
 }
 ```
 
-### Executing the AsyncTask
+### Launching a Coroutine
 
-The worker once defined can be started anytime by creating an instance of the class and then invoke `.execute` to start the task:
+Inside an `Activity` or `Fragment`, launch coroutines from the built-in [`lifecycleScope`](https://developer.android.com/topic/libraries/architecture/views/coroutines-views): "Any coroutine launched in this scope is canceled when the `Lifecycle` is destroyed," so a finished screen never receives stray UI updates. The coroutine body runs on the main thread; wrap the blocking work in [`withContext(Dispatchers.IO)`](https://developer.android.com/kotlin/coroutines#use-coroutines-for-main-safety) to move just that part onto a background thread pool:
 
-```java
-public void onCreate(Bundle b) {
-   // ...
-   // Initiate the background task
-   downloadImageAsync();
-}
+```kotlin
+import android.graphics.Bitmap
+import android.os.Bundle
+import android.view.View
+import android.widget.ImageView
+import android.widget.ProgressBar
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-private void downloadImageAsync() {
-    // Now we can execute the long-running task at any time.
-    new MyAsyncTask().execute("http://images.com/image.jpg");
+class MainActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        // Initiate the background task
+        downloadImageAsync("https://images.com/image.jpg")
+    }
+
+    private fun downloadImageAsync(url: String) {
+        val progressBar = findViewById<ProgressBar>(R.id.progressBar)
+        val imageView = findViewById<ImageView>(R.id.imageView)
+
+        lifecycleScope.launch {
+            // 1. Pre: runs on the main thread before the work starts
+            progressBar.visibility = View.VISIBLE
+            // 2. Task: suspend while the download runs on the IO dispatcher
+            val bitmap: Bitmap = withContext(Dispatchers.IO) {
+                // downloadImageFromUrl is a plain blocking function, e.g. an
+                // HttpURLConnection or OkHttp call that decodes the response
+                downloadImageFromUrl(url)
+            }
+            // 4. Post: back on the main thread with the result
+            imageView.setImageBitmap(bitmap)
+            progressBar.visibility = View.INVISIBLE
+        }
+    }
 }
 ```
 
-### Understanding the AsyncTask
+Note how the "pre", "task", and "post" steps read top-to-bottom in one function: `launch` starts the block on the main thread, `withContext(Dispatchers.IO)` suspends it while the download runs on a background thread, and execution resumes on the main thread with the `Bitmap` result in hand.
 
-AsyncTask accepts three generic types to inform the background work being done:
+### Understanding Dispatchers
 
-* `AsyncTask<Params, Progress, Result>`
-  * `Params` - the type that is passed into the execute() method.
-  * `Progress` - the type that is used within the task to track progress.
-  * `Result` - the type that is returned by doInBackground().
+A [dispatcher](https://developer.android.com/kotlin/coroutines/coroutines-adv#main-safety) determines which thread pool a piece of coroutine code runs on:
 
-For example `AsyncTask<String, Void, Bitmap>` means that the task requires a string input to execute, does not record progress and returns a Bitmap after the task is complete.
+* `Dispatchers.Main` - The Android main thread. Use for UI updates and light work. `lifecycleScope.launch { }` uses this by default.
+* `Dispatchers.IO` - A pool optimized for disk and network I/O (reading files, network calls, database queries).
+* `Dispatchers.Default` - A pool optimized for CPU-intensive work (sorting large lists, parsing JSON, image processing).
 
-AsyncTask has multiple events that can be overridden to control different behavior:
+The Android coroutines guide calls a function *main-safe* "when it doesn't block UI updates on the main thread." When writing your own `suspend` functions, wrap the blocking part in `withContext` inside the function itself so every caller gets main-safety for free.
 
- * `onPreExecute` - executed in the main thread to do things like create the initial progress bar view.
- * `doInBackground` - executed in the background thread to do things like network downloads.
- * `onProgressUpdate` - executed in the main thread when `publishProgress` is called from doInBackground.
- * `onPostExecute` - executed in the main thread to do things like set image views.
+### Reporting Progress
 
-### Limitations
+Because code between suspension points runs on the main thread, progress updates need no special callback — split the work into chunks and update the UI between them:
 
-An `AsyncTask` is tightly bound to a particular `Activity`. In other words, if the `Activity` is destroyed or the configuration changes then the `AsyncTask` will not be able to update the UI on completion. As a result, for short one-off background tasks **tightly coupled to updating an Activity**, we should consider using an `AsyncTask` as outlined above. A good example is for a several second network request that will populate data into a `ListView` within an activity.
+```kotlin
+private fun downloadFileInChunks(totalChunks: Int) {
+    val progressBar = findViewById<ProgressBar>(R.id.progressBar)
 
-### Custom Thread Management
+    lifecycleScope.launch {
+        progressBar.progress = 0
+        progressBar.visibility = View.VISIBLE
+        for (chunkIndex in 1..totalChunks) {
+            // 2. Task: process one chunk off the main thread
+            withContext(Dispatchers.IO) {
+                // downloadChunk is a plain blocking function, like
+                // downloadImageFromUrl above
+                downloadChunk(chunkIndex)
+            }
+            // 3. Updates: back on the main thread between chunks
+            progressBar.progress = (chunkIndex * 100) / totalChunks
+        }
+        progressBar.visibility = View.INVISIBLE
+    }
+}
+```
 
-Using the `AsyncTask` is the easiest and most convenient way to manage background tasks from within an Activity. However, in cases where tasks need to be processed in parallel with more control, or the tasks **need to continue executing even when the activity leaves the screen**, you'll need to create a [[background service|Starting-Background-Services]] or [[manage threaded operations|Managing-Threads-and-Custom-Services]] more manually.
+### Cancelling a Task
+
+`launch` returns a [`Job`](https://kotlinlang.org/docs/coroutines-basics.html) handle that can be kept and cancelled — for example from a "Cancel" button:
+
+```kotlin
+class MainActivity : AppCompatActivity() {
+    private var downloadJob: Job? = null
+
+    private fun downloadImageAsync(url: String) {
+        val imageView = findViewById<ImageView>(R.id.imageView)
+        downloadJob = lifecycleScope.launch {
+            val bitmap = withContext(Dispatchers.IO) { downloadImageFromUrl(url) }
+            imageView.setImageBitmap(bitmap)
+        }
+    }
+
+    private fun cancelDownload() {
+        // Stops the coroutine if it is still running
+        downloadJob?.cancel()
+    }
+}
+```
+
+Two things to keep in mind:
+
+* Cancellation is cooperative: per the [Kotlin cancellation docs](https://kotlinlang.org/docs/cancellation-and-timeouts.html), "coroutine code has to cooperate to be cancellable." A blocking call already in flight inside `withContext` finishes its current call; the coroutine stops at the next suspension point.
+* You rarely need to cancel by hand for lifecycle reasons — `lifecycleScope` cancels its coroutines automatically when the `Activity` or `Fragment` is destroyed, which avoids the leaked-`Activity` problem that plagued `AsyncTask`.
+
+### Surviving Configuration Changes with a ViewModel
+
+A coroutine in `lifecycleScope` is cancelled when its screen is destroyed — including on a device rotation. For work that should continue across configuration changes, launch it from a [`ViewModel`](https://developer.android.com/topic/libraries/architecture/viewmodel)'s `viewModelScope` instead. Per the [Android coroutines guide](https://developer.android.com/kotlin/coroutines): "If the `ViewModel` is destroyed because the user is navigating away from the screen, `viewModelScope` is automatically cancelled, and all running coroutines are canceled as well."
+
+```kotlin
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class ImageViewModel(private val repository: ImageRepository) : ViewModel() {
+
+    fun loadImage(url: String) {
+        viewModelScope.launch {
+            val bitmap = withContext(Dispatchers.IO) {
+                repository.downloadImage(url)
+            }
+            // Expose the result to the UI, e.g. through LiveData or StateFlow
+        }
+    }
+}
+```
+
+### Longer-Running and Deferrable Work
+
+Coroutines live and die with your app's process. For background work that must run even if the user closes the app or reboots the device (periodic sync, log uploads), use [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) — see [[Repeating Periodic Tasks|Repeating-Periodic-Tasks]] for a worked example — or a [[background service|Starting-Background-Services]] for user-visible long-running work.
+
+### Legacy: The AsyncTask Contract
+
+Older codebases are full of `AsyncTask` subclasses, so it is worth recognizing the shape. An `AsyncTask<Params, Progress, Result>` declared three generic types (the input passed to `execute()`, the progress unit, and the background return type) and up to four callbacks, which map onto the coroutine pattern above:
+
+| `AsyncTask` callback | Thread | Coroutine equivalent |
+| --- | --- | --- |
+| `onPreExecute()` | Main | Code in `launch { }` before the first `withContext` |
+| `doInBackground(Params...)` | Background | The `withContext(Dispatchers.IO) { }` block; its last expression is the result |
+| `onProgressUpdate(Progress...)` | Main | Main-thread code between background chunks (see "Reporting Progress") |
+| `onPostExecute(Result)` | Main | Code in `launch { }` after `withContext` returns |
+
+When migrating, also note what `AsyncTask` did *not* handle: the task kept running (and could leak its `Activity`) after a configuration change, which is exactly what `lifecycleScope` and `viewModelScope` fix.
 
 ## References
 
- * <https://developer.android.com/reference/android/os/AsyncTask>
- * <http://www.vogella.com/articles/AndroidBackgroundProcessing/article.html>
- * <http://androidresearch.wordpress.com/2012/03/17/understanding-asynctask-once-and-forever/>
+* <https://developer.android.com/kotlin/coroutines>
+* <https://developer.android.com/topic/libraries/architecture/views/coroutines-views>
+* <https://kotlinlang.org/docs/coroutines-overview.html>
+* <https://developer.android.com/reference/android/os/AsyncTask>

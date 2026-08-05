@@ -4,56 +4,47 @@ This guide will show you how to configure an Android app to handle real-time mes
 
 ## PubNub
 
-One approach is to use the [PubNub](http://www.pubnub.com/docs/java/android/android-sdk.html) service to send and receive real-time messages. PubNub enables low-latency real-time apps that work across any number of platforms including Android, iOS, and Javascript. 
+One approach is to use the [PubNub](https://www.pubnub.com/docs/sdks/kotlin) service to send and receive real-time messages. PubNub enables low-latency real-time apps that work across any number of platforms including Android, iOS, and JavaScript.
 
 ### Setup
 
-PubNub can be setup very quickly using [this setup guide](http://www.pubnub.com/docs/java/android/tutorial/data-push.html#_step_1_install_the_code) for their Android SDK. In short, their SDK is contained within two JARs that need to be added to your app's `libs` folder. You can also [watch this setup video](https://vimeo.com/95542286) to get a better look.
+For Android, PubNub recommends its Kotlin SDK, distributed through Maven Central as a regular Gradle dependency (per the [official SDK docs](https://www.pubnub.com/docs/sdks/kotlin)) — no manual JARs are involved:
+
+```gradle
+dependencies {
+  implementation 'com.pubnub:pubnub-kotlin:13.4.1'
+}
+```
+
+Java codebases can use the separate [Java SDK](https://www.pubnub.com/docs/sdks/java), which has shared a unified codebase with the Kotlin SDK since version 9.0.0.
 
 ### Usage
 
 PubNub works by allowing any number of clients to subscribe and send **messages** to any number of different **channels**. All clients subscribed to a channel will get messages sent to that channel in real-time.
 
-![PubNub](http://pubnub.github.io/slides/workshop/pictures/broadcast.png)
+![PubNub](https://pubnub.github.io/slides/workshop/pictures/broadcast.png)
 
-To subscribe and send messages to a channel, we leverage the easy-to-use Android SDK. Check out [this step-by-step tutorial](http://www.pubnub.com/docs/java/android/tutorial/data-push.html#_step_2_access_the_api) as well as this [handy quickstart guide](http://www.pubnub.com/docs/java/android/tutorial/quick-start.html). We can also take a look at the [Android PubNub Code](https://github.com/pubnub/java/tree/master/android) which includes a detailed README. A complete example of using PubNub can be [found within this example](https://github.com/pubnub/java/tree/master/android/examples/PubnubExample/src/com/pubnub/examples/pubnubExample10).
+To subscribe and send messages to a channel, follow the configuration, publish, and subscribe walkthroughs in the [Kotlin SDK documentation](https://www.pubnub.com/docs/sdks/kotlin), which also covers Android-specific concerns such as ProGuard configuration and tearing the client down in `onDestroy()`. The SDK source and samples live in the [pubnub/kotlin repository](https://github.com/pubnub/kotlin).
 
-If we want to **use PubNub as a service** such that the messages are being received even when the app isn't open, we can check out [this simple example](https://github.com/pubnub/java/tree/master/android/examples/SubscribeAtBoot/src/com/pubnub/examples/subscribeAtBoot) which describes how to setup a `PubNubService` which subscribes to a channel and receives messages starting up as soon as the device boots. This solution is expanded on in [this stackoverflow post](http://stackoverflow.com/a/9608967/313399).
+If you want messages to keep arriving while the app is backgrounded or closed, pair PubNub's channels with push notifications via [[Firebase Cloud Messaging|Google-Cloud-Messaging]] rather than holding a long-lived socket open yourself — Android's background-execution limits make an always-on subscribe service unreliable on modern OS versions.
 
-## Mirrorfly
+## MirrorFly
 
-Mirrorfly is a power-packed real-time messaging solution has inbuilt [Chat API for web](https://www.mirrorfly.com/chat-api-solution.php) and messaging SDK for mobile apps (Android, iOS) that helps to integrate chat, audio, video functionality into any platforms. More secure, highly scalable & customize. 
-
-
-## Contus Fly
-
-Contus Fly, an instant chat app solution provide [chat API for a website](https://www.contus.com/messaging-solutions.php) and messaging SDK for Android & iOS, equipped with voice/video calling feature has set on a journey to create seamless connectivity in powering the video and voice functionality through WebRTC.
+MirrorFly is a real-time messaging solution with a [chat API and SDK](https://www.mirrorfly.com/chat/) for web and mobile apps (Android, iOS) that helps integrate chat, audio, and video functionality into any platform.
 
 ## Sinch
 
-Check out this [detailed guide](http://sinch.github.io/android-messaging-tutorial/) for creating a real-time messaging client using [Sinch](http://www.sinch.com/docs/android/user-guide/).
-
-## Applozic
-
-Applozic powers real time chat and messaging on android, iOS, phonegap and web apps. Applozic Chat SDK allows developers to add whatsapp like chat capabilities to their apps including group chat, image, file, location sharing, audio/video messages, contextual chat and a lot more. 
-
-Refer to the [Android Chat SDK](https://github.com/AppLozic/Applozic-Android-SDK) to get started. Check out this [detailed instruction](https://www.applozic.com/docs/) for adding a real time chat sdk into your Android, iOS, Phonegap and Web app.
+Sinch has consolidated its messaging products into the omnichannel [Conversation API](https://developers.sinch.com/docs/conversation), which covers SMS, WhatsApp, RCS, and other channels; its in-app SDKs now focus on [voice and video calling](https://developers.sinch.com/). The 2014-era Sinch Android instant-messaging tutorial this page previously linked is no longer maintained (its GitHub repository has been removed).
 
 ## EnableX.io
 EnableX offers developers a comprehensive channel of communications APIs (SMS, Messaging, Voice, Video and other collaborative tools) and all the necessary toolkits to develop innovative and engaging communication experience.
-Check out our [SDKs and detailed guides](https://developer.enablex.io/) for creating real-time messaging or [try it out for free](https://www.enablex.io/cpaas/).
+Check out the [SDKs and detailed guides](https://developer.enablex.io/) for creating real-time messaging or [try it out for free](https://www.enablex.io/cpaas/).
 
 
 ## References
 
-* <http://www.pubnub.com/docs/java/android/android-sdk.html>
-* <http://www.pubnub.com/docs/java/android/tutorial/quick-start.html>
-* <http://www.pubnub.com/docs/java/android/tutorial/data-push.html>
-* <http://www.pubnub.com/docs/java/android/overview/data-push.html>
-* <http://www.pubnub.com/docs/java/android/api/reference.html>
-* <https://www.contus.com/messaging-solutions.php>
-* <https://www.mirrorfly.com/chat-api-solution.php>
-* <https://www.mirrorfly.com/video-call-solution.php>
-* <https://www.mirrorfly.com/voice-call-solution.php>
-* <https://www.applozic.com/docs/android-chat-sdk.html>
-* <https://www.applozic.com>
+* <https://www.pubnub.com/docs/sdks/kotlin>
+* <https://www.pubnub.com/docs/sdks/java>
+* <https://github.com/pubnub/kotlin>
+* <https://www.mirrorfly.com/chat/>
+* <https://developers.sinch.com/docs/conversation>

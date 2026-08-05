@@ -231,58 +231,70 @@ public class DialogDemoActivity extends AppCompatActivity implements EditNameDia
 
 ### Passing Data to Parent Fragment
 
-In certain situations, the a dialog fragment may be invoked **within the context of another fragment**. For example, a screen has tabs with a form contained in a fragment. The form has an input for selecting dates using a date picker in a dialog. In this case, we may want to pass the date back not to the activity but instead to the parent fragment. This data can be passed back directly to the parent fragment:
+In certain situations, a dialog fragment may be invoked **within the context of another fragment**. For example, a screen has tabs with a form contained in a fragment. The form has an input for selecting dates using a date picker in a dialog. In this case, we may want to pass the date back not to the activity but instead to the parent fragment.
+
+The older `setTargetFragment()` / `getTargetFragment()` pattern for this is **deprecated in AndroidX Fragment**. Per the [`setTargetFragment` reference](https://developer.android.com/reference/androidx/fragment/app/Fragment#setTargetFragment(androidx.fragment.app.Fragment,int)): "Instead of using a target fragment to pass results, the fragment requesting a result should use `FragmentManager#setFragmentResultListener` to register a `FragmentResultListener` with a `requestKey` using its parent fragment manager. The fragment delivering a result should then call `FragmentManager#setFragmentResult` using the same `requestKey`."
+
+With the [Fragment Result API](https://developer.android.com/guide/fragments/communicate#fragment-result), the two fragments no longer need a listener interface or a direct reference to each other — the result travels through a shared `FragmentManager` as a `Bundle`. The parent fragment registers a listener on its **child** `FragmentManager`, shows the dialog on that same `FragmentManager`, and the dialog delivers the result with `setFragmentResult`:
 
 ```java
+import android.os.Bundle;
 import androidx.fragment.app.DialogFragment;
 
 public class EditNameDialogFragment extends DialogFragment {
-    // Defines the listener interface
-    public interface EditNameDialogListener {
-        void onFinishEditDialog(String inputText);
-    }
-
     // Call this method to send the data back to the parent fragment
     public void sendBackResult() {
-      // Notice the use of `getTargetFragment` which will be set when the dialog is displayed
-      EditNameDialogListener listener = (EditNameDialogListener) getTargetFragment();
-      listener.onFinishEditDialog(mEditText.getText().toString());
+      Bundle result = new Bundle();
+      result.putString("inputText", mEditText.getText().toString());
+      // getParentFragmentManager() here resolves to the FragmentManager the
+      // dialog was shown with -- the parent fragment's child FragmentManager
+      getParentFragmentManager().setFragmentResult("editNameRequestKey", result);
       dismiss();
     }
 }
 ```
 
-And then the dialog must be displayed within a parent fragment passing the target via `setTargetFragment` with:
+And then the parent fragment registers a result listener for the same `requestKey` **before** showing the dialog — registering in `onCreate` guarantees this:
 
 ```java
+import android.os.Bundle;
+import android.widget.Toast;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-public class MyParentFragment extends Fragment implements EditNameDialogListener {
-    // Call this method to launch the edit dialog
-    private void showEditDialog() {
-        FragmentManager fm = getFragmentManager();
-        EditNameDialogFragment editNameDialogFragment = EditNameDialogFragment.newInstance("Some Title");
-        // SETS the target fragment for use later when sending results
-        editNameDialogFragment.setTargetFragment(MyParentFragment.this, 300);
-        editNameDialogFragment.show(fm, "fragment_edit_name");
+public class MyParentFragment extends Fragment {
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Listen on the child FragmentManager, which will host the dialog
+        getChildFragmentManager().setFragmentResultListener(
+                "editNameRequestKey", this, (requestKey, bundle) -> {
+                    // This is called when the dialog is completed and the result has been passed
+                    String inputText = bundle.getString("inputText");
+                    Toast.makeText(requireContext(), "Hi, " + inputText, Toast.LENGTH_SHORT).show();
+                });
     }
 
-    // This is called when the dialog is completed and the results have been passed
-    @Override
-    public void onFinishEditDialog(String inputText) {
-        Toast.makeText(this, "Hi, " + inputText, Toast.LENGTH_SHORT).show();
+    // Call this method to launch the edit dialog
+    private void showEditDialog() {
+        EditNameDialogFragment editNameDialogFragment = EditNameDialogFragment.newInstance("Some Title");
+        // Show the dialog on the same child FragmentManager the listener is registered with
+        editNameDialogFragment.show(getChildFragmentManager(), "fragment_edit_name");
     }
 }
 ```
+
+Note that the [communication guide](https://developer.android.com/guide/fragments/communicate#fragment-result) states the listener callback executes "once the fragment is `STARTED`" — if the result is set while the parent fragment is in the background, delivery waits until the fragment returns to the foreground. Also, "you can have only a single listener and result for a given key."
 
 **Troubleshooting**
 
 If you are having any issues, be sure to use the checklist below:
 
- * In parent fragment, before calling `dialogFragment.show()`, are you calling `setTargetFragment` and passing in the correct fragment as the target?
- * In the dialog fragment, before calling `dismiss()`, are you calling `listener.someCallbackMethod()` on a listener casted from the `getTargetFragment()` passed in above? 
- * Have you correctly implemented the interface and callback method fired i.e `listener.someCallbackMethod()` inside of the parent fragment?
- * Try breakpointing each of those lines to make sure the target fragment is set property and the callback method is being executed. 
+ * Are the `requestKey` strings passed to `setFragmentResultListener` and `setFragmentResult` identical?
+ * Are both calls made on the **same** `FragmentManager`? Showing the dialog on `getChildFragmentManager()` while listening on a different `FragmentManager` (or vice versa) means the result never arrives.
+ * Is the listener registered before the dialog can deliver its result (e.g., in the parent fragment's `onCreate`)?
+ * Are the keys used to read values out of the result `Bundle` the same as the keys used to put them in?
+ * Try breakpointing the `setFragmentResult` call and the listener callback to make sure both are being executed. 
 
 With that, the two fragments are able to pass data back and forth. 
 
@@ -563,23 +575,59 @@ When using the `onCreateDialog` method there are many built-in Dialog types to t
 
 ### Displaying a ProgressDialog
 
-When running a long running background task, one easy way to notify users the app is loading is to display a [ProgressDialog](http://developer.android.com/intl/es/reference/android/app/ProgressDialog.html).
+This section previously demonstrated `ProgressDialog`, which was **deprecated in API level 26 (Android 8.0)**. Per the [ProgressDialog reference](https://developer.android.com/reference/android/app/ProgressDialog): "ProgressDialog is a modal dialog, which prevents the user from interacting with the app. Instead of using this class, you should use a progress indicator like ProgressBar, which can be embedded in your app's UI."
 
-<img src="https://i.imgur.com/apLzWt6.png" width="250" />
-
-A `ProgressDialog` can be created anytime with the following:
+For most loading flows, prefer an inline [ProgressBar](https://developer.android.com/reference/android/widget/ProgressBar) (or a Material [progress indicator](https://m3.material.io/components/progress-indicators)) placed in the layout and toggled around the long-running work:
 
 ```java
-ProgressDialog pd = new ProgressDialog(context);
-pd.setTitle("Loading...");
-pd.setMessage("Please wait.");
-pd.setCancelable(false);
+// In the layout: <ProgressBar android:id="@+id/pbLoading" ... />
+ProgressBar pbLoading = findViewById(R.id.pbLoading);
+// Show the indicator before starting the background work
+pbLoading.setVisibility(View.VISIBLE);
+// ... run the background work, then once it completes ...
+pbLoading.setVisibility(View.INVISIBLE);
+```
+
+See [[Handling ProgressBars|Handling-ProgressBars]] for a complete walkthrough. If the design genuinely calls for a modal progress overlay, wrap a `ProgressBar` in a custom `DialogFragment` rather than reaching for the deprecated class:
+
+```xml
+<!-- res/layout/fragment_progress.xml -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center" >
+
+    <ProgressBar
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Please wait." />
+</LinearLayout>
+```
+
+```java
+import androidx.fragment.app.DialogFragment;
+
+public class ProgressDialogFragment extends DialogFragment {
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
+        // Prevent the user from dismissing the modal while work is running
+        setCancelable(false);
+        return inflater.inflate(R.layout.fragment_progress, parent, false);
+    }
+}
 ```
 
 The dialog can be displayed with:
 
 ```java
-pd.show();
+ProgressDialogFragment pd = new ProgressDialogFragment();
+pd.show(getSupportFragmentManager(), "fragment_progress");
 ```
 
 and hidden anytime with:
@@ -588,9 +636,7 @@ and hidden anytime with:
 pd.dismiss();
 ```
 
-`ProgressDialog` can be safely paired with an [[AsyncTask|Creating-and-Executing-Async-Tasks]]. Refer to this [ProgressDialog tutorial](http://www.quicktips.in/show-progressdialog-android/) for a code sample. The dialog progress animation can be customized by supplying your own animation drawable [using this tutorial](http://islandofatlas.net/2014/03/29/android-custom-progress-dialog.html).
-
-Check out the CodePath [android-view-helpers](https://github.com/codepath/android-view-helpers) library for an easier way to create simple alert and progress modals.
+Pair either indicator with a modern background-work approach such as [Kotlin coroutines](https://developer.android.com/kotlin/coroutines) — see [[Creating and Executing Async Tasks|Creating-and-Executing-Async-Tasks]] for a worked example.
 
 ### Displaying Date or Time Picker Dialogs
 
@@ -599,7 +645,7 @@ The native date and time pickers for Android are another example of specialized 
 <img src="https://imgur.com/8YqcxA7.png" width="300"/>
 <img src="https://imgur.com/s358M0K.png" width="300"/>
 
-If you wish for the containing activity to receive the date or time selected by the dialog, you should ensure that the Activity implements the respective interface. If we want the date picker to be shown from within another dialog fragment, refer to [[setting a target fragment|Using-DialogFragment#passing-data-to-parent-fragment]]. For instance, for a date picker fragment, you will want to ensure that the activity implements the `OnDateSetListener` interface:
+If you wish for the containing activity to receive the date or time selected by the dialog, you should ensure that the Activity implements the respective interface. If we want the date picker to be shown from within another dialog fragment, refer to [[passing data to a parent fragment|Using-DialogFragment#passing-data-to-parent-fragment]]. For instance, for a date picker fragment, you will want to ensure that the activity implements the `OnDateSetListener` interface:
 
 ```java
 

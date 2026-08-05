@@ -1,8 +1,16 @@
 ## Overview
 
-Often your app will have secret credentials or API keys that you need to have in your app to function but you'd rather not have easily extracted from your app.  
+Often your app will have secret credentials or API keys that you need to have in your app to function but you'd rather not have easily extracted from your app.
 
-If you are using dynamically generated secrets, the most effective way to store this information is to use the [Android Keystore API](https://developer.android.com/training/articles/keystore.html).  You should not store them in [[shared preferences|Storing-and-Accessing-SharedPreferences]] without encrypting this data first because they can be extracted when performing a backup of your data.  
+Before choosing a strategy, understand the ground rule: **no key shipped inside your app is safe**. Anything embedded in the APK — a `BuildConfig` field, a string resource, even a value obfuscated in native code — [can be recovered by decompiling the app](https://rammic.github.io/2015/07/28/hiding-secrets-in-android-apps/). For anything truly sensitive, keep the secret on a backend server you control and have the app call your backend instead; that is the only approach that keeps the key out of the shipped binary entirely. See [this StackOverflow post](https://stackoverflow.com/a/14572051/313399) for a detailed breakdown of why client-side hiding schemes only raise the reverse-engineering effort.
+
+With that in mind, there are three distinct problems, each with a different tool:
+
+ * **Keeping fixed keys out of version control** (so a shared or leaked repository doesn't leak keys): use the [[Secrets Gradle Plugin|Storing-Secret-Keys-in-Android#keeping-keys-out-of-version-control-with-the-secrets-gradle-plugin]], or one of the manual equivalents ([[BuildConfig from a properties file|Storing-Secret-Keys-in-Android#hidden-in-buildconfigs]], [[a git-ignored resource file|Storing-Secret-Keys-in-Android#secrets-in-resource-files]]). This is the right tier for keys that are not critical to protect — for example, API keys that the vendor lets you restrict to your app's package name and signing certificate.
+ * **Keeping keys out of the shipped APK**: only a backend proxy can do this (see above). Obfuscation approaches such as [[hiding values in native libraries with the NDK|Storing-Secret-Keys-in-Android#secrets-in-native-libraries-with-ndk]] or [[ProGuard/R8 obfuscation|Configuring-ProGuard]] raise the bar but do not change the outcome.
+ * **Protecting dynamically generated secrets at rest** (session tokens, user-credential material, locally generated encryption keys): use the [[Android Keystore API|Storing-Secret-Keys-in-Android#using-the-android-keystore-api]], which keeps key material outside your app's process.
+
+You should not store secrets in [[shared preferences|Storing-and-Accessing-SharedPreferences]] without encrypting this data first because they can be extracted when performing a backup of your data.
 
 The alternative is to disable backups by setting `android:allowBackup` to `false` in your `AndroidManifest.xml` file:
 
@@ -14,18 +22,37 @@ The alternative is to disable backups by setting `android:allowBackup` to `false
 
 You can also specify which files to exclude from backups by reviewing this [doc](https://developer.android.com/guide/topics/data/autobackup.html#Files).
 
-### Storing Fixed Keys
+### Keeping Keys Out of Version Control with the Secrets Gradle Plugin
 
-For storing fixed API keys, the following common strategies exist for storing secrets in your source code:
+Google's [Secrets Gradle Plugin for Android](https://github.com/google/secrets-gradle-plugin) is the current first-party tooling for keeping fixed keys out of your repository. It reads keys from a properties file that stays on your machine — by default `local.properties`, which Android Studio projects already exclude from Git — and exposes each entry to your code as a `BuildConfig` field and to `AndroidManifest.xml` as a manifest placeholder. The project README is explicit about the limits of this approach: "This plugin is primarily for hiding your keys from version control. Since your key is part of the static binary, your API keys are still recoverable by decompiling an APK."
 
- * [[Hidden in BuildConfigs|Storing-Secret-Keys-in-Android#hidden-in-buildconfigs]]
- * [[Embedded in resource file|Storing-Secret-Keys-in-Android#secrets-in-resource-files]]
- * [[Obfuscating with Proguard|Configuring-ProGuard]]
- * [Disguised or Encrypted Strings](https://developer.android.com/training/articles/keystore.html)
- * [[Hidden in native libraries with NDK|Storing-Secret-Keys-in-Android#secrets-in-native-libraries-with-ndk]]
- * Hidden as constants in source code
+Register the plugin in your root-level `build.gradle`:
 
-The simplest approach for storing secrets is to keep them as resource files that are simply not checked into source control.   The approaches below describe two ways of accomplishing the same goal.
+```groovy
+buildscript {
+    dependencies {
+        classpath "com.google.android.libraries.mapsplatform.secrets-gradle-plugin:secrets-gradle-plugin:2.0.1"
+    }
+}
+```
+
+Apply it in your app-level `app/build.gradle`:
+
+```groovy
+plugins {
+    id 'com.google.android.libraries.mapsplatform.secrets-gradle-plugin'
+}
+```
+
+Then add your key to `local.properties`:
+
+```
+apiKey=XXXXXXX
+```
+
+After a Gradle sync, the value is available in code as `BuildConfig.apiKey` and in the manifest as `${apiKey}`. The plugin supports a checked-in defaults file and per-file overrides via its `secrets { }` configuration block — see the [README](https://github.com/google/secrets-gradle-plugin) for the options. (On AGP 8.0+, `BuildConfig` generation is opt-in; see the note in the next section.)
+
+The sections below show how to accomplish the same goal by hand, which is useful to understand what the plugin automates — and Google's build documentation recommends the same properties-file pattern for [keeping signing credentials out of build files](https://developer.android.com/build/gradle-tips#remove-private-signing-information-from-your-project).
 
 ### Hidden in BuildConfigs
 
@@ -130,15 +157,11 @@ echo "**/*/res/values/secrets.xml" >> .gitignore
 This process is not bulletproof. As resources, they are somewhat more vulnerable to decompilation of your application package, and so they are discoverable if somebody really wants to know them. This solution does, however, prevent your secrets just sitting in plaintext in source control waiting for someone to use, and also has the advantage of being simple to use, leveraging Android's resource management system, and requiring no extra libraries.
 
 
-However, **none of these strategies will ensure the protection of your keys** and [your secrets aren't safe](https://rammic.github.io/2015/07/28/hiding-secrets-in-android-apps/). The best way to protect secrets is to never reveal them in the code in the first place. Compartmentalizing sensitive information and operations on your own backend server/service should always be your first choice. 
-
-If you do have to consider a hiding scheme, you should do so with the realization that you can only make the reverse engineering process harder and may add significant complication to the development, testing, and maintenance of your app in doing so. Check out [this excellent StackOverflow post](https://stackoverflow.com/a/14572051/313399) for a detailed breakdown of the obfuscation options available.
-
-The simplest and most straightforward approach is outlined below which is to **store your secrets within a resource file**. Keep in mind that most of the other more complex approaches above are at best only marginally more secure.
+As with the plugin and `BuildConfig` approaches, **none of these strategies will ensure the protection of your keys** — they keep secrets out of source control, not out of the APK. Per the overview above, anything truly sensitive belongs on your own backend.
 
 ### Secrets in native libraries with NDK
 
-Another way to make your keys hard to reverse engineer is to save them in the NDK. A recommended implementation as done in [hidden-secrets-gradle-plugin](https://github.com/klaxit/hidden-secrets-gradle-plugin) :
+Another way to make your keys *harder* (not impossible) to reverse engineer is to compile them into a native library with the NDK — an obfuscation tactic, not a security boundary. One implementation of this idea was the [hidden-secrets-gradle-plugin](https://github.com/klaxit/hidden-secrets-gradle-plugin) (note: its repository was archived in March 2024 and is no longer maintained, so treat it as a reference for the technique rather than a dependency to adopt):
 - secret is obfuscated using the reversible XOR operator so it never appears in plain sight,
 - obfuscated secret is stored in a NDK binary as an hexadecimal array, so it is really hard to spot / put together from a disassembly,
 - the obfuscating string is not persisted in the binary to force runtime evaluation (ie : prevent the compiler from disclosing the secret by optimizing the de-obfuscation logic),
@@ -204,6 +227,8 @@ GCM generates a fresh 12-byte IV per `Cipher.init(ENCRYPT_MODE, ...)` call, so p
 
 ## Resources
 
+* <https://github.com/google/secrets-gradle-plugin> — Secrets Gradle Plugin for Android (keeps fixed keys out of version control)
+* <https://developer.android.com/build/gradle-tips#remove-private-signing-information-from-your-project> — Google's guidance on keeping signing credentials out of build files
 * <https://developer.android.com/privacy-and-security/keystore> — official Android Keystore guide
 * <https://developer.android.com/privacy-and-security/cryptography> — Android cryptography overview and current algorithm recommendations
 * <https://rammic.github.io/2015/07/28/hiding-secrets-in-android-apps/> — background on why client-side hiding schemes cannot fully protect secrets

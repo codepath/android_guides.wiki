@@ -149,62 +149,49 @@ class MainActivity : Activity() {
 }
 ```
 
-#### Displaying a ProgressDialog in a WebView
+#### Displaying a progress indicator while a page loads
 
-> **Note:** `ProgressDialog` has been [deprecated since API level 26](https://developer.android.com/reference/android/app/ProgressDialog) — the official recommendation is to embed a progress indicator such as [`ProgressBar`](https://developer.android.com/reference/android/widget/ProgressBar) in your layout instead of blocking the user with a modal dialog. The snippets below are kept for legacy code.
+> **Note:** Earlier versions of this guide showed a modal `ProgressDialog` here, but `ProgressDialog` has been [deprecated since API level 26](https://developer.android.com/reference/android/app/ProgressDialog) — the official recommendation is to use a progress indicator such as [`ProgressBar`](https://developer.android.com/reference/android/widget/ProgressBar) inline in your layout instead of blocking the user with a dialog.
 
-Create your `ProgressDialog` in the `setWebViewClient` method
+Add a horizontal `ProgressBar` above the `WebView` in your layout:
 
-You can dismiss the dialog in `onPageFinished` method or in `onPageCommitVisible`. Setting `dismiss` in the latter is convenient since your user won't have to wait for the whole page to load to proceed.
+```xml
+<ProgressBar
+    android:id="@+id/progressBar"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:max="100" />
+```
+
+Then drive it from [`WebChromeClient.onProgressChanged`](https://developer.android.com/reference/android/webkit/WebChromeClient#onProgressChanged(android.webkit.WebView,%20int)), which reports the current page-load progress as an integer between 0 and 100:
 
 ```java
-webView.setWebViewClient(new WebViewClient() {
-            ProgressDialog progressDialog = new ProgressDialog(webView.getContext());
-
-            @Override
-            public void onPageStarted(WebView view, String url, Bitmap favicon) {
-                super.onPageStarted(view, url, favicon);
-                progressDialog.setTitle("Loading...");
-                progressDialog.setMessage("Please wait...");
-                progressDialog.setCancelable(false);
-                progressDialog.show();
-            }
-
-            @Override
-            public void onPageCommitVisible(WebView view, String url) {
-                super.onPageCommitVisible(view, url);
-                if (progressDialog != null){
-                    progressDialog.dismiss();
-                }
-            }
-
-        });
-```        
+ProgressBar progressBar = findViewById(R.id.progressBar);
+webView.setWebChromeClient(new WebChromeClient() {
+    @Override
+    public void onProgressChanged(WebView view, int newProgress) {
+        super.onProgressChanged(view, newProgress);
+        progressBar.setProgress(newProgress);
+        // Hide the bar once the page has fully loaded
+        progressBar.setVisibility(newProgress == 100 ? View.GONE : View.VISIBLE);
+    }
+});
+```
 
 ```kotlin
-webView.setWebViewClient(object : WebViewClient() {
-            val progressDialog = ProgressDialog(webView.context)
-            override fun onPageStarted(
-                view: WebView,
-                url: String,
-                favicon: Bitmap
-            ) {
-                super.onPageStarted(view, url, favicon)
-                progressDialog.setTitle("Loading...")
-                progressDialog.setMessage("Please wait...")
-                progressDialog.setCancelable(false)
-                progressDialog.show()
-            }
-
-            override fun onPageCommitVisible(
-                view: WebView,
-                url: String
-            ) {
-                super.onPageCommitVisible(view, url)
-                progressDialog.dismiss()
-            }
-        })
+val progressBar = findViewById<ProgressBar>(R.id.progressBar)
+webView.webChromeClient = object : WebChromeClient() {
+    override fun onProgressChanged(view: WebView, newProgress: Int) {
+        super.onProgressChanged(view, newProgress)
+        progressBar.progress = newProgress
+        // Hide the bar once the page has fully loaded
+        progressBar.visibility = if (newProgress == 100) View.GONE else View.VISIBLE
+    }
+}
 ```
+
+Note that setting a `WebChromeClient` is independent of the `WebViewClient` configured earlier — the two can be used together.
 
 ### Sharing cookies between WebViews and networking clients
 
@@ -212,10 +199,7 @@ WebViews currently use their own cookie manager, which means that any network re
  
 ## References
 
-* <https://developer.android.com/guide/webapps/webview.html>
-* <https://developer.android.com/guide/webapps/best-practices.html>
-* <https://www.javacodegeeks.com/2013/06/fragment-in-android-tutorial-with-example-using-webview.html>
-* <https://www.tutorialspoint.com/android/android_webview_layout.htm>
-* <https://www.mkyong.com/android/android-webview-example/>
-* <https://stackoverflow.com/questions/16849347/adding-a-progress-dialog-in-a-webview>
-* <https://www.androidcoding.in/2016/03/17/android-tutorial-webview-beginners/>
+* <https://developer.android.com/develop/ui/views/layout/webapps/webview>
+* <https://developer.android.com/develop/ui/views/layout/webapps/best-practices>
+* <https://developer.android.com/reference/android/webkit/WebViewClient>
+* <https://developer.android.com/reference/android/webkit/WebChromeClient>

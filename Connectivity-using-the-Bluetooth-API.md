@@ -24,14 +24,23 @@ For apps that **target Android 12 (API level 31) or higher**, declare the runtim
   <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"
                    android:maxSdkVersion="30" />
 
-  <!-- Needed only if your app looks for Bluetooth devices. -->
-  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+  <!-- Needed only if your app looks for Bluetooth devices. The
+       neverForLocation flag strongly asserts that scan results are never
+       used to derive physical location; drop it (and declare
+       ACCESS_FINE_LOCATION without maxSdkVersion) if your app does. -->
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+                   android:usesPermissionFlags="neverForLocation" />
 
   <!-- Needed only if your app makes the device discoverable. -->
   <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
 
   <!-- Needed only if your app communicates with already-paired devices. -->
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+  <!-- Location permission is still required for Bluetooth scanning on
+       Android 11 and lower. -->
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"
+                   android:maxSdkVersion="30" />
 </manifest>
 ```
 
@@ -80,6 +89,90 @@ if (bluetoothAdapter == null) {
    A system dialog asks the user for permission to enable Bluetooth. When the user dismisses it (either by accepting or declining), the launcher's callback fires with an [`ActivityResult`](https://developer.android.com/reference/androidx/activity/result/ActivityResult): `RESULT_OK` if Bluetooth is now on, `RESULT_CANCELED` otherwise.
 
    On Android 12 (API level 31) and higher, you must hold the runtime [`BLUETOOTH_CONNECT`](https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_CONNECT) permission before launching `ACTION_REQUEST_ENABLE` — request it with a `RequestPermission` launcher first, then call `enableBtLauncher.launch(...)` from that permission callback.
+
+### Discover devices
+
+With Bluetooth enabled, you can find remote devices two ways: query the set of already-paired ("bonded") devices, or start discovery to scan for nearby devices. See [Find Bluetooth devices](https://developer.android.com/develop/connectivity/bluetooth/find-bluetooth-devices) for the full guide.
+
+Both operations are gated by runtime permissions. On devices running Android 12 (API level 31) or higher, apps that target API 31+ must hold [`BLUETOOTH_SCAN`](https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_SCAN) to start discovery and [`BLUETOOTH_CONNECT`](https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_CONNECT) to read device names or query paired devices; when the app requests them, the system shows a single "Nearby devices" prompt. On devices running Android 6.0 through 11, classic discovery instead requires the location permission (`ACCESS_FINE_LOCATION`) declared in the manifest section above. Request the right set with a `RequestMultiplePermissions` launcher before scanning:
+
+```java
+// androidx.activity.result.ActivityResultLauncher
+// androidx.activity.result.contract.ActivityResultContracts
+private final ActivityResultLauncher<String[]> btPermissionsLauncher = registerForActivityResult(
+        new ActivityResultContracts.RequestMultiplePermissions(),
+        grants -> {
+            if (!grants.containsValue(Boolean.FALSE)) {
+                startBluetoothDiscovery();
+            } else {
+                // Explain that scanning is unavailable without the permission.
+            }
+        });
+
+private void requestBluetoothPermissionsThenScan() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        btPermissionsLauncher.launch(new String[] {
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT });
+    } else {
+        // Classic discovery needs a location permission on Android 6.0–11.
+        btPermissionsLauncher.launch(new String[] {
+                Manifest.permission.ACCESS_FINE_LOCATION });
+    }
+}
+```
+
+#### Query paired devices
+
+Once the permissions are granted, fetching the devices the phone has already paired with is a synchronous call (it requires `BLUETOOTH_CONNECT` on Android 12+):
+
+```java
+Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
+for (BluetoothDevice device : pairedDevices) {
+    String deviceName = device.getName();
+    String deviceHardwareAddress = device.getAddress(); // MAC address
+}
+```
+
+#### Scan for nearby devices
+
+To find devices that aren't paired yet, call `startDiscovery()`. The process is asynchronous — the inquiry scan lasts about 12 seconds — and the system delivers one `BluetoothDevice.ACTION_FOUND` broadcast per device found, so register a `BroadcastReceiver` for it:
+
+```java
+private void startBluetoothDiscovery() {
+    registerReceiver(discoveryReceiver, new IntentFilter(BluetoothDevice.ACTION_FOUND));
+    bluetoothAdapter.startDiscovery();
+}
+
+private final BroadcastReceiver discoveryReceiver = new BroadcastReceiver() {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (BluetoothDevice.ACTION_FOUND.equals(intent.getAction())) {
+            // The untyped getParcelableExtra(String) overload was deprecated in
+            // API 33 in favor of the type-safe overload, which only exists on 33+.
+            BluetoothDevice device;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
+            } else {
+                device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+            }
+            if (device != null) {
+                String deviceName = device.getName();
+                String deviceHardwareAddress = device.getAddress(); // MAC address
+            }
+        }
+    }
+};
+
+@Override
+protected void onDestroy() {
+    super.onDestroy();
+    // Don't leak the receiver when the activity goes away.
+    unregisterReceiver(discoveryReceiver);
+}
+```
+
+Discovery is a heavyweight procedure: always call `bluetoothAdapter.cancelDiscovery()` before attempting a connection to a device, and never connect while discovery is in progress.
 
 ## Libraries
 

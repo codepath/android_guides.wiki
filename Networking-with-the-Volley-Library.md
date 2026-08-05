@@ -111,12 +111,12 @@ public class MainActivity extends Activity {
 
 	private void fetchJsonResponse() {
 		// Pass second argument as "null" for GET requests
-		JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, "http://ip.jsontest.com/", null,
+		JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, "https://api.github.com/users/octocat", null,
 		    new Response.Listener<JSONObject>() {
 		        @Override
 		        public void onResponse(JSONObject response) {
 		            try {
-		                String result = "Your IP Address is " + response.getString("ip");
+		                String result = "The user's name is " + response.getString("name");
 		                Toast.makeText(MainActivity.this, result, Toast.LENGTH_SHORT).show();
 		            } catch (JSONException e) {
 		                e.printStackTrace();
@@ -166,36 +166,9 @@ protected void onStop() {
 
 ### Using with OkHttp
 
-Although Volley uses the `HttpUrlConnection` interface for networking calls, the OkHttp library can be used instead since it also provides an implementation of this interface:
+An earlier version of this guide showed a `HurlStack` subclass whose `createConnection(URL url)` override returned `client.open(url)`. That integration no longer compiles: `OkHttpClient.open(URL)` was an OkHttp 1.x API removed in [OkHttp 2.0 (2014-06-21)](https://github.com/square/okhttp/blob/master/docs/changelogs/changelog_2x.md#version-200) in favor of `OkUrlFactory`, and `OkUrlFactory` was itself deleted in [OkHttp 3.14 (2019-03-14)](https://github.com/square/okhttp/blob/master/docs/changelogs/changelog_3x.md#version-3140) — no current OkHttp release exposes an `HttpURLConnection`-compatible surface for a `HurlStack` override to delegate to.
 
-```java
-public class OkHttpStack extends HurlStack {
-  private final OkHttpClient client;
-
-  public OkHttpStack() {
-    this(new OkHttpClient());
-  }
-
-  public OkHttpStack(OkHttpClient client) {
-    if (client == null) {
-      throw new NullPointerException("Client must not be null.");
-    }
-    this.client = client;
-  }
-
-  @Override protected HttpURLConnection createConnection(URL url) throws IOException {
-    return client.open(url);
-  }   
-}
-```
-
-You can then generate a request queue:
-
-```java
-Volley.newRequestQueue(context, new OkHttpStack());
-```
-
-Follow this [gist](https://gist.github.com/JakeWharton/5616899) for more information.
+Volley's supported extension point for a custom transport is [`BaseHttpStack`](https://github.com/google/volley/blob/master/core/src/main/java/com/android/volley/toolbox/BaseHttpStack.java), passed in via `Volley.newRequestQueue(Context, BaseHttpStack)` (the older `HttpStack` overload is deprecated). The [official Volley documentation](https://google.github.io/volley/) neither ships nor documents an OkHttp-backed stack, so wiring OkHttp underneath Volley today means writing and maintaining your own `BaseHttpStack` implementation. In practice, if you want OkHttp's features (HTTP/2, connection pooling, interceptors), use [[OkHttp|Using-OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]] directly rather than routing them through Volley.
 
 ### Troubleshooting
 

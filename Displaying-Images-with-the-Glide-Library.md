@@ -8,13 +8,31 @@ Add to your `app/build.gradle.kts (:app)` file:
 
 ```gradle
 dependencies {
-  implementation("com.github.bumptech.glide:glide:5.0.7")
-  // Glide uses this annotation processor for the generated API -- see https://bumptech.github.io/glide/doc/generatedapi.html
-  annotationProcessor("com.github.bumptech.glide:compiler:5.0.7")
+  implementation("com.github.bumptech.glide:glide:5.0.9")
 }
 ```
 
-Make sure to create a `MyAppGlideModule` that simply extends from `AppGlideModule` and has the `@GlideModule` annotation.  For now, the class is empty but later we will show how it can be used to set the default image resolution.  If you upgrading from Glide v3, make sure you follow this step too:
+This single dependency is all that basic `Glide.with(...).load(...).into(...)` usage requires — the [GitHub README's setup instructions](https://github.com/bumptech/glide#download) show only the `implementation` line. Glide's annotation processor is needed only if you define an `AppGlideModule` to configure Glide (as the Configuration and OkHttp sections below do) or register components. Per [Glide's download & setup docs](https://bumptech.github.io/glide/doc/download-setup.html), Java projects add it with `annotationProcessor`, while Kotlin projects should use [KSP](https://developer.android.com/build/migrate-to-ksp) with the dedicated `ksp` artifact (`annotationProcessor` does not process Kotlin sources; `kapt` with the `compiler` artifact also works but KSP is the current guidance):
+
+```gradle
+// Java sources only
+dependencies {
+  annotationProcessor("com.github.bumptech.glide:compiler:5.0.9")
+}
+```
+
+```gradle
+// Kotlin sources: apply the KSP plugin ...
+plugins {
+  id("com.google.devtools.ksp")
+}
+// ... and use the ksp configuration with Glide's ksp artifact
+dependencies {
+  ksp("com.github.bumptech.glide:ksp:5.0.9")
+}
+```
+
+To configure Glide, create a `MyAppGlideModule` that simply extends from `AppGlideModule` and has the `@GlideModule` annotation.  For now, the class is empty but later we will show how it can be used to set the default image resolution.  If you are upgrading from Glide v3, make sure you follow this step too:
 
 ```java
 import com.bumptech.glide.annotation.GlideModule;
@@ -287,9 +305,7 @@ Transformations are supported by an additional third-party library, [glide-trans
 
 ```gradle
 dependencies {
-    implementation 'com.github.bumptech.glide:glide:5.0.7'
-    // Glide uses this annotation processor for the generated API -- see https://bumptech.github.io/glide/doc/generatedapi.html
-    annotationProcessor 'com.github.bumptech.glide:compiler:5.0.7'
+    implementation 'com.github.bumptech.glide:glide:5.0.9'
     implementation 'jp.wasabeef:glide-transformations:4.3.0'
 }
 ```
@@ -377,7 +393,7 @@ There is a way to use Glide to use OkHttp instead, which may be useful if you ne
 ```gradle
 dependencies {
   implementation("com.squareup.okhttp3:okhttp:4.12.0")
-  implementation("com.github.bumptech.glide:okhttp3-integration:5.0.7")
+  implementation("com.github.bumptech.glide:okhttp3-integration:5.0.9")
 }
 ```
 

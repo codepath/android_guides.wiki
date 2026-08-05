@@ -4,24 +4,25 @@ The instructions below apply to the open source version of Parse, not hosted Par
 
 ### Parse Server Setup
 
-Make sure to take a look at [[Configuring a Parse Server]] to understand how to setup your own self-hosted Parse server.  If a server has already been setup and configured properly to support Firebase Cloud Messaging (FCM), you can skip this section. thanks
+Make sure to take a look at [[Configuring a Parse Server]] to understand how to setup your own self-hosted Parse server.  If a server has already been setup and configured properly to support Firebase Cloud Messaging (FCM), you can skip this section.
 
-#### Obtain FCM API Key
+#### Obtain a Firebase service account key
 
-First, you will need to obtain a Firebase API Key.  You can follow only step 1 of [this guide](https://github.com/codepath/android_guides/wiki/Google-Cloud-Messaging/b7ab0d3329898f147b2fe7a32c731f9ce251893c#step-1-register-with-google-developers-console) to obtain the API Key.  You do not need to follow the other steps because Parse provides much of code to handle FCM registration for you.  Remember the FCM API key provided.
+First, you will need a Firebase **service account key**, which the Parse server uses to authenticate against the FCM HTTP v1 API.  In the [Firebase console](https://console.firebase.google.com/), create (or select) your project, then download the service account key JSON file as described in the [Parse Server Push Adapter docs](https://github.com/parse-community/parse-server-push-adapter#android-push-options).  You do not need to implement the rest of Firebase's own setup flow because Parse provides much of the code to handle FCM registration for you.  Note that the older FCM *legacy* server keys (the `FCM_API_KEY` / `apiKey` config this guide used to describe) stopped working when Google decommissioned the legacy FCM API in June 2024 — see the [adapter's migration notes](https://github.com/parse-community/parse-server-push-adapter#migration-to-fcm-http-v1-api-june-2024).
 
 #### Update Parse Server Config
 
-Modify your `index.js` to add support for FCM.  See [this example](https://github.com/codepath/parse-server-example/blob/master/index.js#L15-L18):
+Modify your `index.js` to add support for FCM by pointing the push configuration at the service account key file, per the [Parse Server Push Adapter docs](https://github.com/parse-community/parse-server-push-adapter#android-push-options):
 
 ```javascript
-if (process.env.FCM_API_KEY) {
-   pushConfig['android'] = { 
-   apiKey: process.env.FCM_API_KEY || ''};
-}
+const pushConfig = {
+  android: {
+    firebaseServiceAccount: __dirname + '/firebase.json'
+  }
+};
 ```
 
-This repo has some additional environment variables configurations added that help facilitate sending push    notifications (i.e. see `FCM_API_KEY` in [index.js](https://github.com/codepath/parse-server-example/blob/master/index.js#L37-L40)).  You need to pass this configuration to the instantiation of the Parse server:
+You need to pass this configuration to the instantiation of the Parse server:
 
 ```javascript
 var api = new ParseServer({
@@ -32,13 +33,11 @@ var api = new ParseServer({
 
 #### Setup environment variables
 
-If you are using Heroku to configure the server, make sure to set the following environment variables:
+If you are deploying the server to a hosting platform, make sure the following configuration is in place:
 
-   * Set `FCM_API_KEY` environment variables to correspond to the API Key in the previous step.  
+   * Provide the service account credentials from the previous step.  If your platform makes file-based secrets awkward, `firebaseServiceAccount` can instead be [set to an object](https://github.com/parse-community/parse-server-push-adapter#google-cloud-service-account-key) with `projectId`, `clientEmail`, and `privateKey` fields, which you can populate from environment variables.
 
-      <img src="https://imgur.com/EBIfVaC.png"/>
-
-   * Confirm the `SERVER_URL` environment variable is set to the URL and Parse mount location (i.e. `http://yourappname.herokuapp.com/parse`).  
+   * Confirm the `SERVER_URL` environment variable is set to the URL and Parse mount location (i.e. `https://yourappname.example.com/parse`).  
 
    * Verify that `cloud/main.js` is the default value of `CLOUD_CODE_MAIN` environment variable.  
 
@@ -56,27 +55,35 @@ Next, redeploy the code.  If you are using Heroku, you need to connect your own 
 
 Before getting started, make sure you have Google Play installed on the emulator or device, since push notifications via [Firebase Cloud Messaging](Google-Cloud-Messaging) will only work for devices and emulators that have Google Play installed.
 
-Also verify that you have added the Parse Client SDK as shown in [[this guide|Building-Data-driven-Apps-with-Parse#setup]].   Extract out the Parse version used since the `parse-fcm-android` package will be the same as the Parse SDK:
+Also verify that you have added the Parse Client SDK as shown in [[this guide|Building-Data-driven-Apps-with-Parse#setup]].   The current [Parse-SDK-Android](https://github.com/parse-community/Parse-SDK-Android) (4.4.0 at the time of writing) is distributed through [JitPack](https://jitpack.io), so make sure the JitPack repository is declared:
 
 ```gradle
-ext {
-  parseVersion = "1.17.3"
+repositories {
+  maven { url 'https://www.jitpack.io' }
 }
 ```
 
-You will then need to add the `parse-fcm-android` package:
+Extract out the Parse version used since the `fcm` module version must match the Parse SDK:
+
+```gradle
+ext {
+  parseVersion = "4.4.0"
+}
+```
+
+You will then need to add the `fcm` module alongside the core SDK:
 
 ```gradle
 dependencies {
-  implementation "com.parse:parse-android:$parseVersion"
+  implementation "com.github.parse-community.Parse-SDK-Android:parse:$parseVersion"
   // Add this line
-  implementation "com.parse:parse-fcm-android:$parseVersion" 
+  implementation "com.github.parse-community.Parse-SDK-Android:fcm:$parseVersion"
 }
 ```
 
 ### Firebase setup
 
-Make sure to create a Firebase app at https://console.firebase.com.  Click on the option to add Firebase to your Android app:
+Make sure to create a Firebase app at https://console.firebase.google.com.  Click on the option to add Firebase to your Android app:
 
 <img src="https://imgur.com/pSDOxFt.png" height=350 />
 
@@ -86,25 +93,9 @@ Enter an Android package name (i.e. `com.codepath.pushtest`) used and download t
 
 Verify the applicationId in your `AndroidManifest.xml` matches the package name defined for your Firebase app.
 
-#### Create a Firebase Instance ID receiver
-
-You will also need to add a Firebase Instance ID service to listen for token updates.  This service will automatically send the updated device token to the Parse server:
-
-```xml
-<application>
-  <service
-    android:name="com.parse.fcm.ParseFirebaseInstanceIdService"
-    android:exported="true">
-    <intent-filter>
-        <action android:name="com.google.firebase.INSTANCE_ID_EVENT" />
-    </intent-filter>
-  </service>
-</application>
-```
-
 #### Create a service listening for push notifications
 
-Listen for Firebase push notification messages and decode them in the format that the Parse Server sends:
+Listen for Firebase push notification messages and decode them in the format that the Parse Server sends.  `ParseFirebaseMessagingService` also handles token registration: Firebase delivers new and refreshed registration tokens to its `onNewToken()` callback, and the service automatically sends the updated device token to the Parse server.  (The `ParseFirebaseInstanceIdService` / `com.google.firebase.INSTANCE_ID_EVENT` registration that earlier versions of this guide described was removed along with Firebase's deprecated Instance ID API — this one service is all that's needed now, per the [Parse FCM module docs](https://github.com/parse-community/Parse-SDK-Android/blob/master/fcm/README.md).)
 
 ```xml
 <application>
@@ -273,7 +264,7 @@ Instead, you need to write your own server-side Parse code and have the client i
 * Make sure to enable logging by using `Parse.setLogLevel(Parse.LOG_LEVEL_DEBUG);` to track down permission issues.  
 
 * Double-check your `<uses-permissions>` is outside the `<application>` tag.
-* Verify that you added `ParseFirebaseInstanceIdService` and `ParseFirebaseMessagingService` to your AndroidManifest.xml file.
+* Verify that you added `ParseFirebaseMessagingService` to your AndroidManifest.xml file.
 * If you are using Facebook's [[Stetho library|Debugging-with-Stetho]] with your Android client, you can see the LogCat statements and verify that FCM tokens (labeled as GCM push tokens) are being registered by API calls to the `/parse/classes/_Installation` endpoint:
 
 ```
@@ -317,9 +308,7 @@ You might also see an abbreviated version similar to the following if the FCM to
 
 * Make sure you are on latest open source Parse version: [![npm version](https://img.shields.io/npm/v/parse-server.svg?style=flat)](https://www.npmjs.com/package/parse-server)  You will want to verify what version is set in your `package.json` file (i.e. https://github.com/ParsePlatform/parse-server-example/blob/master/package.json#L15).  Make sure to update this file and redeploy.
 
-* Add the `VERBOSE=1` to the Heroku dashboard.  Also add `DEBUG=apn,node-gcm` to show specific FCM logs:
-
-     <img src="https://imgur.com/K1MU5gL.png"/>
+* Add `VERBOSE=1` to your server's environment variables — the push adapter writes detailed send/error information into the Parse Server logs.
 
 * You can use this curl command with your application key and master key to send a push to all Android devices:
 
@@ -336,6 +325,6 @@ https://parse-testing-port.herokuapp.com/parse/push/
 2016-03-03T09:26:50.032609+00:00 app[web.1]: #### PUSH OK
 ```
 
-If you see `Can not find sender for push type android`, it means you forgot to set the environment variables `FCM_API_KEY`.
+If you see `Can not find sender for push type android`, it means the push configuration is missing its `android` entry — verify the `firebaseServiceAccount` credentials are wired into the `push` config passed to the Parse server.
 
 

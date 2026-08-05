@@ -83,8 +83,10 @@ In some cases, we want to apply a consistent theme to all activities within our 
 
 #### Defining a Theme
 
+For a modern app using the [Material Components library](https://github.com/material-components/material-components-android), your theme should inherit from a [Material 3](https://m3.material.io/) parent such as `Theme.Material3.Light`, `Theme.Material3.Dark`, or `Theme.Material3.DayNight` (which follows the system dark theme setting), each also available with a `.NoActionBar` variant:
+
 ```xml
-<style name="LightThemeSelector" parent="android:Theme.AppCompat.Light">
+<style name="AppTheme" parent="Theme.Material3.DayNight">
     ...
 </style>
 ```
@@ -92,11 +94,13 @@ In some cases, we want to apply a consistent theme to all activities within our 
 This theme contains `item` nodes that often reference other styles or colors:
 
 ```xml
-<style name="LightThemeSelector" parent="android:Theme.AppCompat.Light">
+<style name="AppTheme" parent="Theme.Material3.DayNight">
     <item name="android:windowBackground">@color/custom_theme_color</item>
     <item name="android:colorBackground">@color/custom_theme_color</item>
 </style>
 ```
+
+> **Compatibility note:** Projects that haven't adopted the Material Components library can inherit from an AppCompat parent (e.g. `Theme.AppCompat.Light.DarkActionBar`) instead — the style and inheritance mechanics on this page are identical. AppCompat and library themes are referenced without the `android:` prefix; that prefix is only for themes built into the platform (e.g. `android:Theme.Material`). See the [[Material Design Primer|Material-Design-Primer#change-the-application-theme]] for the Material 3 color attributes to set on your theme.
 
 #### Customizing a Theme
 
@@ -125,7 +129,7 @@ In many cases, you will want to **customize the default appearance of views** wi
 </resources>
 ```
 
-Notice that we use the `AppTheme` generated for us to make modifications to [buttonStyle](http://developer.android.com/reference/android/R.attr.html#buttonStyle) and `textViewStyle` in order to determine the default styles for those controls. Next, we inherit from the default `Widget.Button` or `Widget.TextView` to take the default styles and make our changes. The result of this is the default text color is different for Button and TextView:
+Notice that we use the `AppTheme` generated for us to make modifications to [buttonStyle](https://developer.android.com/reference/android/R.attr#buttonStyle) and `textViewStyle` in order to determine the default styles for those controls. Next, we inherit from the default `Widget.Button` or `Widget.TextView` to take the default styles and make our changes. The result of this is the default text color is different for Button and TextView:
 
 ![Screen](https://i.imgur.com/fF7UiTo.png)
 
@@ -133,10 +137,9 @@ Notice that we use the `AppTheme` generated for us to make modifications to [but
 
 Having trouble figuring out which style attributes you can use when defining a theme?  Here are a few resources:
 
- * [themes_base.xml](https://github.com/android/platform_frameworks_support/blob/master/v7/appcompat/res/values/themes_base.xml)
- * [styles_base.xml](https://github.com/android/platform_frameworks_support/blob/master/v7/appcompat/res/values/styles_base.xml)
- * [R.attr](http://developer.android.com/reference/android/R.attr.html) documentation for a full rundown as well. 
- * [Useful holo theme generator tool](http://android-holo-colors.com/) for creating a theme that has a modified base color for certain widgets by default.  
+ * [Material theming guide](https://github.com/material-components/material-components-android/blob/master/docs/theming.md) for the theme-level color, typography, and shape attributes in Material 3.
+ * AppCompat's [themes_base.xml](https://github.com/androidx/androidx/blob/androidx-main/appcompat/appcompat/src/main/res/values/themes_base.xml) and [styles_base.xml](https://github.com/androidx/androidx/blob/androidx-main/appcompat/appcompat/src/main/res/values/styles_base.xml) show what the library themes define.
+ * [R.attr](https://developer.android.com/reference/android/R.attr) documentation for a full rundown as well.
  * [[Customizing Action Bar styles guide|Extended-ActionBar-Guide#custom-actionbar-styles]] and [sample code](https://github.com/codepath/android-actionbar-style-demo) for theming the Action Bar.
 
 #### Applying a Theme
@@ -153,7 +156,7 @@ You can also apply to a particular activity in the manifest:
 <activity android:theme="@style/CustomTheme">
 ```
 
-You can see more about all this in the [official styles guide](http://developer.android.com/guide/topics/ui/themes.html).
+You can see more about all this in the [official styles and themes guide](https://developer.android.com/develop/ui/views/theming/themes).
 
 #### Referencing styles from themes
 
@@ -194,17 +197,12 @@ Drawable drawable = AppCompatResources.getDrawable(this, R.drawable.my_drawable)
 
 ## Tools
 
- * <http://jgilfelt.github.io/android-actionbarstylegenerator>
- * <http://android-holo-colors.com/>
- * <http://android-ui-utils.googlecode.com/hg/asset-studio/dist/index.html>
+ * [Material Theme Builder](https://material.io/material-theme-builder) - Generate a complete Material 3 theme from your brand colors
 
 ## References
 
- * <http://developer.android.com/guide/topics/ui/themes.html>
- * <http://www.vogella.com/articles/AndroidStylesThemes/article.html>
- * <http://mobile.tutsplus.com/tutorials/android/android-sdk-exploring-styles-and-themes/>
- * <http://developer.android.com/guide/topics/resources/style-resource.html>
- * <http://java.dzone.com/articles/creating-custom-android-styles>
- * <http://janrain.com/blog/introduction-to-android-theme-customization/>
- * <http://javatechig.com/android/android-styles-and-themes-tutorial/>
+ * <https://developer.android.com/develop/ui/views/theming/themes>
+ * <https://developer.android.com/guide/topics/resources/style-resource>
+ * <https://m3.material.io/styles/color/roles>
+ * <https://github.com/material-components/material-components-android/blob/master/docs/theming.md>
  * [Anita Singh - Styles, Themes, Material Theming, Oh My!](https://www.youtube.com/watch?v=92DL3-IQ_K0)

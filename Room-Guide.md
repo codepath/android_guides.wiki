@@ -35,7 +35,7 @@ dependencies {
 }
 ```
 
-If any of the entities or DAOs are written in Kotlin, use [KSP](https://developer.android.com/jetpack/androidx/releases/room) instead of `annotationProcessor` — KSP runs Room's processor directly on the Kotlin compiler frontend rather than going through KAPT, and the Room release notes flag it as the recommended path for Kotlin sources. Apply the KSP plugin (`id "com.google.devtools.ksp" version "<ksp-version>"`) at the top of `app/build.gradle` and replace the compiler line above with `ksp "androidx.room:room-compiler:$roomVersion"`. The runtime artifact is unchanged.
+If any of the entities or DAOs are written in Kotlin, use [KSP](https://developer.android.com/jetpack/androidx/releases/room) instead of `annotationProcessor` — KSP runs Room's processor directly on the Kotlin compiler frontend rather than going through KAPT, and the Room release notes flag it as the recommended path for Kotlin sources. See the [[Kotlin section below|Room-Guide#using-room-from-kotlin-ksp-coroutines-and-flow]] for the full KSP setup plus coroutine-based (`suspend`/`Flow`) DAO examples.
 
 ### Define schema locations
 
@@ -130,8 +130,8 @@ We can declare the types of SQL queries we want to perform in our data access ob
 ```java
 @Dao
 public interface UserDao {
-  @Query("SELECT * FROM User where userId = :id")
-  public User getById(int id);
+  @Query("SELECT * FROM User WHERE id = :id")
+  public User getById(Long id);
 
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   public Long insertUser(User user);
@@ -350,6 +350,133 @@ You can leverage the `runInTransaction()` method that comes with Room:
   }
 });
 ```
+
+## Using Room from Kotlin (KSP, coroutines, and Flow)
+
+Everything above works from Kotlin too, but Kotlin projects should swap the annotation-processing toolchain for KSP and let coroutines replace the explicit `Executor` dispatch shown in the Java sections. This section mirrors the page's structure — Gradle setup, entities, DAO, then usage — in Kotlin.
+
+### Gradle configuration with KSP
+
+Apply the [KSP plugin](https://developer.android.com/build/migrate-to-ksp) in your **root** `build.gradle`, then in `app/build.gradle`, and swap `annotationProcessor` for `ksp`:
+
+```gradle
+// root build.gradle — version 2.3.11 is current as of 2026-08;
+// see https://github.com/google/ksp/releases for the latest release
+plugins {
+    id 'com.google.devtools.ksp' version '2.3.11' apply false
+}
+```
+
+```gradle
+// app/build.gradle
+plugins {
+    id 'com.google.devtools.ksp'
+}
+
+dependencies {
+  implementation "androidx.room:room-runtime:$roomVersion"
+  ksp "androidx.room:room-compiler:$roomVersion"
+
+  // optional — Kotlin extensions and coroutines support (withTransaction, etc.)
+  implementation "androidx.room:room-ktx:$roomVersion"
+}
+```
+
+Per the [Room release notes](https://developer.android.com/jetpack/androidx/releases/room), `room-ktx` is still a separate optional artifact on Room 2.x; it provides the coroutine extensions used in the transaction example below. For schema exports, use the [[Room Gradle plugin|Room-Guide#define-schema-locations]] shown earlier — the `annotationProcessorOptions` block does not apply to KSP.
+
+### Entities as data classes
+
+```kotlin
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity
+data class Organization(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo val name: String
+)
+
+@Entity
+data class User(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo val name: String,
+    @ColumnInfo val organization_id: Long? = null
+)
+```
+
+### DAOs with suspend functions and Flow
+
+Room has first-class coroutine support in the DAO layer, per the [asynchronous queries guide](https://developer.android.com/training/data-storage/room/async-queries):
+
+* **One-shot** reads and writes are marked `suspend` — Room runs them off the main thread for you, so no `Executor` or `runOnUiThread()` plumbing is needed.
+* **Observable** queries return a [`Flow`](https://developer.android.com/training/data-storage/room/async-queries#observable) and are *not* `suspend` — the returned `Flow` re-emits the query result whenever the referenced table changes.
+
+```kotlin
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface UserDao {
+  // One-shot queries: suspend functions
+  @Query("SELECT * FROM User WHERE id = :id")
+  suspend fun getById(id: Long): User?
+
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  suspend fun insertUser(user: User): Long
+
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  suspend fun insertOrganization(organization: Organization): Long
+
+  @Delete
+  suspend fun deleteUser(user: User)
+
+  // Observable query: returns Flow and is NOT suspend —
+  // it re-emits the full result whenever the User table changes
+  @Query("SELECT * FROM User")
+  fun getAll(): Flow<List<User>>
+}
+```
+
+### Calling the DAO from a ViewModel
+
+With coroutines there is no `Executors.newSingleThreadExecutor()` boilerplate — launch the suspend call in a coroutine scope such as `viewModelScope`, and expose the `Flow` directly:
+
+```kotlin
+class UsersViewModel(private val db: MyDatabase) : ViewModel() {
+
+    private val userDao = db.userDao()
+
+    // Re-emits whenever the User table changes; collect it from the UI layer
+    val users: Flow<List<User>> = userDao.getAll()
+
+    fun addUser(user: User) {
+        viewModelScope.launch {
+            userDao.insertUser(user) // suspend call — Room dispatches it off the main thread
+        }
+    }
+}
+```
+
+### Transactions with coroutines
+
+`room-ktx` provides a [`withTransaction`](https://developer.android.com/reference/kotlin/androidx/room/package-summary) suspend extension that plays the role of `runInTransaction()` inside a coroutine. Inside the same ViewModel as above:
+
+```kotlin
+fun addUserWithOrganization(organization: Organization, user: User) {
+    viewModelScope.launch {
+        db.withTransaction {
+            userDao.insertOrganization(organization)
+            userDao.insertUser(user)
+        }
+    }
+}
+```
+
 ## Common Questions
 
 > Question: How do I inspect the SQLite data stored on the device?

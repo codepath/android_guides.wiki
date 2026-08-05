@@ -19,17 +19,21 @@ startActivity(Intent.createChooser(sharingIntent, "Share using"));
 
 #### Sending Images
 
-To send images or binary data:
+To send images or binary data, wrap the file in a `content://` URI with [`FileProvider.getUriForFile(...)`](https://developer.android.com/reference/androidx/core/content/FileProvider) and grant the receiving app read access:
 
 ```java
+final File photoFile = new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "foo.jpg");
+// Wrap the file in a content:// URI; the authority must match the FileProvider
+// declared in AndroidManifest.xml (see the FileProvider setup section below)
+final Uri photoUri = FileProvider.getUriForFile(this, "com.codepath.fileprovider", photoFile);
 final Intent shareIntent = new Intent(Intent.ACTION_SEND);
 shareIntent.setType("image/jpeg");
-final File photoFile = new File(getFilesDir(), "foo.jpg");
-shareIntent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(photoFile));
+shareIntent.putExtra(Intent.EXTRA_STREAM, photoUri);
+shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 startActivity(Intent.createChooser(shareIntent, "Share image using"));
 ```
 
-> **Heads up — `file://` URIs are not safe to share on API 24+.** Passing a raw `Uri.fromFile(...)` to another app via `EXTRA_STREAM` throws a [`FileUriExposedException`](https://developer.android.com/reference/android/os/FileUriExposedException) on Android 7.0+. Files in `getFilesDir()` are also private to your app, so the receiving app would not be able to read them even on older OS versions. For any real sharing use case, wrap the file with a [`FileProvider`](https://developer.android.com/reference/androidx/core/content/FileProvider) (`FileProvider.getUriForFile(...)`) and add `Intent.FLAG_GRANT_READ_URI_PERMISSION`. See [Sharing Files with API 24 or higher](#sharing-files-with-api-24-or-higher) below for the full setup.
+> **Why not `Uri.fromFile(...)`?** Passing a raw `file://` URI to another app via `EXTRA_STREAM` throws a [`FileUriExposedException`](https://developer.android.com/reference/android/os/FileUriExposedException) on Android 7.0 (API 24) and higher, and files in your app's private storage cannot be read by the receiving app anyway. `FileProvider` requires a one-time manifest and paths declaration — see [Sharing Files with a FileProvider](#sharing-files-with-a-fileprovider) below for the full setup.
 
 #### Sending Links
 
@@ -48,11 +52,12 @@ In certain cases, we might want to send an image along with text. This can be do
 
 ```java
 String text = "Look at my awesome picture";
-Uri pictureUri = Uri.parse("file://my_picture");
+File pictureFile = new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "my_picture.png");
+Uri pictureUri = FileProvider.getUriForFile(this, "com.codepath.fileprovider", pictureFile);
 Intent shareIntent = new Intent();
 shareIntent.setAction(Intent.ACTION_SEND);
 shareIntent.putExtra(Intent.EXTRA_TEXT, text);
-shareIntent.putExtra(Intent.EXTRA_STREAM, imageUri);
+shareIntent.putExtra(Intent.EXTRA_STREAM, pictureUri);
 shareIntent.setType("image/*");
 shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 startActivity(Intent.createChooser(shareIntent, "Share images..."));
@@ -121,6 +126,7 @@ public void onShareItem(View v) {
         shareIntent.setAction(Intent.ACTION_SEND);
         shareIntent.putExtra(Intent.EXTRA_STREAM, bmpUri);
         shareIntent.setType("image/*");
+        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         // Launch sharing dialog for image
         startActivity(Intent.createChooser(shareIntent, "Share Image"));	
     } else {
@@ -128,7 +134,7 @@ public void onShareItem(View v) {
     }
 }
 
-// Returns the URI path to the Bitmap displayed in specified ImageView
+// Returns the content:// URI for the Bitmap displayed in specified ImageView
     public Uri getLocalBitmapUri(ImageView imageView) {
         // Extract Bitmap from ImageView drawable
         Drawable drawable = imageView.getDrawable();
@@ -138,18 +144,19 @@ public void onShareItem(View v) {
         } else {
             return null;
         }
-        // Store image to default external storage directory
+        // Store image to the app-specific pictures directory on external storage.
+        // Using methods on Context to access package-specific directories means
+        // you don't need to request external read/write runtime permissions, and
+        // the directory matches the <external-files-path> entry in fileprovider.xml below.
         Uri bmpUri = null;
         try {
-            // Use methods on Context to access package-specific directories on external storage.
-            // This way, you don't need to request external read/write permission.
-            // See https://youtu.be/5xVh-7ywKpE?t=25m25s
             File file =  new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "share_image_" + System.currentTimeMillis() + ".png");
             FileOutputStream out = new FileOutputStream(file);
             bmp.compress(Bitmap.CompressFormat.PNG, 90, out);
             out.close();
-            // **Warning:** This will fail for API >= 24, use a FileProvider as shown below instead.
-            bmpUri = Uri.fromFile(file);
+            // Wrap the File in a content:// URI. NOTE: the authority must match the
+            // android:authorities value declared for the FileProvider in the manifest.
+            bmpUri = FileProvider.getUriForFile(this, "com.codepath.fileprovider", file);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -171,9 +178,7 @@ public Uri getBitmapFromDrawable(Bitmap bmp){
         out.close();
 
         // wrap File object into a content provider. NOTE: authority here should match authority in manifest declaration
-        bmpUri = FileProvider.getUriForFile(BookDetailActivity.this, "com.codepath.fileprovider", file);  // use this version for API >= 24 
-
-        // **Note:** For API < 24, you may use bmpUri = Uri.fromFile(file);
+        bmpUri = FileProvider.getUriForFile(this, "com.codepath.fileprovider", file);
 
     } catch (IOException e) {
         e.printStackTrace();
@@ -186,11 +191,11 @@ Make sure to setup the "SD Card" within the emulator device settings:
 
 <img src="https://i.imgur.com/nvA2ZKz.png" width="300" />
 
-Note that if you are **using API 24 or above**, see the section below on using a `FileProvider` to work around new file restrictions.
+The snippets above rely on a `FileProvider` declared in your app — see the next section for the one-time manifest and paths setup.
 
-#### Sharing Files with API 24 or higher
+#### Sharing Files with a FileProvider
 
-If you are targeting Android API 24 or higher, private `File` URI resources (file:///) cannot be shared.  You must instead wrap the `File` object as a content provider (content://) using the [FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider.html) class.
+Private `File` URI resources (file:///) cannot be shared on Android 7.0 (API 24) or higher. You must instead wrap the `File` object as a content provider (content://) using the [FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider) class, as shown in the snippets above.
 
 First, you must declare this FileProvider in your `AndroidManifest.xml` file within the `<application>` tag:
   

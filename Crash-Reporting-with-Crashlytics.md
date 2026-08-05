@@ -1,167 +1,186 @@
-**Attention**: The Fabric platform was shut down and Crashlytics has migrated to Firebase. The Fabric SDK and the steps below are no longer supported — apps had to upgrade to the Firebase Crashlytics SDK before November 15, 2020 to continue receiving crash reports. For new projects, refer to the official [Get started with Firebase Crashlytics](https://firebase.google.com/docs/crashlytics/get-started?platform=android) documentation. (Note: this wiki's [[Crash Reporting with Firebase|Crash-Reporting-with-Firebase]] page covers the unrelated, now-sunset standalone *Firebase Crash Reporting* SDK and should not be used for new projects either.)
-
 # Overview
 
-Crashlytics was originally part of the Fabric.io platform. After Google acquired Fabric, Crashlytics was rebuilt as **Firebase Crashlytics**; the legacy Fabric SDK stopped sending crash reports on November 15, 2020 per the Firebase blog post [It's Time to Upgrade to the New Firebase Crashlytics SDK!](https://firebase.blog/posts/2020/10/its-time-to-upgrade-to-new-firebase/). The setup walkthrough below is preserved for historical context only — new code must follow the [Firebase Crashlytics getting-started guide](https://firebase.google.com/docs/crashlytics/get-started?platform=android) instead.
+Crash reporting lets you find out when and why your app crashes in the wild, instead of relying on user complaints or store reviews. **Firebase Crashlytics** is Google's crash reporter for Android: it captures fatal crashes, recorded (non-fatal) exceptions, and the logs, keys, and user identifiers you attach to them, then groups similar stack traces into issues on a realtime dashboard.
 
-# Historical reference: setting up Fabric Crashlytics
+A brief history: Crashlytics began as part of Twitter's Fabric.io platform. After Google acquired Fabric, Crashlytics was rebuilt as Firebase Crashlytics, and the legacy Fabric SDK stopped sending crash reports on November 15, 2020, per the Firebase blog post [It's Time to Upgrade to the New Firebase Crashlytics SDK!](https://firebase.blog/posts/2020/10/its-time-to-upgrade-to-new-firebase/). This page covers the current Firebase Crashlytics SDK; a short historical note on the Fabric-era setup is at the bottom. (This wiki's [[Crash Reporting with Firebase|Crash-Reporting-with-Firebase]] page covers the unrelated, now-sunset standalone *Firebase Crash Reporting* SDK.)
 
-> The Fabric platform (the console at <https://fabric.io>, the `io.fabric.tools:gradle` plugin, the Maven repo at <https://maven.fabric.io/public>, and the `com.crashlytics.sdk.android:crashlytics` artifact) was retired on November 15, 2020. The console at <https://fabric.io> redirects to Firebase, and the Maven repo at <https://maven.fabric.io/public> is no longer reachable. The steps below will not produce a working integration today; they document the original setup for archival purposes only.
+# Setup
 
+## Prerequisites
 
-1. Register on [Fabric.io](https://fabric.io)
-2. Download Android Studio plugin **Fabric for Android**
-3. After restart Android Studio, open your project and click Fabric button ![](https://i.imgur.com/UobXlWS.png) to login into your account
-4. Next click on **+New app** and select your organization which was given during registration
-5. Select Crashlytics from available kits ![](https://i.imgur.com/K5g8HpK.png)
-6. On next step select **install** button to run integration wizard ![](https://i.imgur.com/7hGWrj9.png)
-7. Wizard provide all required code for you. You can either copy it yourself or let wizard to do it for you 
-![](https://i.imgur.com/XBGP5XD.png)
-8. After finish you have to synchronize gradle and run your project to verify configuration 
-![](https://i.imgur.com/f1UAOSs.png)
-9. That's it, you successfully configured Crashlytics. Each of uncaught exceptions will be send to Fabric
-10. To test crash reporting let's put this code into your onCreate method
-```java
-    throw new RuntimeException("This is a crash");
+Crashlytics requires your app to be connected to a Firebase project. If you haven't done that yet, follow the official [Add Firebase to your Android project](https://firebase.google.com/docs/android/setup) guide (create a Firebase project in the [Firebase console](https://console.firebase.google.com/), register your app's package name, and drop the generated `google-services.json` into your app module). See also this wiki's [[Building Data-driven Apps with Firebase|Building-Data-driven-Apps-with-Firebase]] guide.
+
+Per the [Crashlytics getting-started guide](https://firebase.google.com/docs/crashlytics/get-started?platform=android), the minimum toolchain is Gradle 8.0, Android Gradle Plugin 8.1.0, and Google services Gradle plugin 4.4.1.
+
+## Add the Crashlytics Gradle plugin
+
+In your **root-level** `build.gradle.kts`, declare the Google services plugin and the Crashlytics plugin alongside the Android plugin (versions shown are the ones current in the [getting-started guide](https://firebase.google.com/docs/crashlytics/get-started?platform=android) as of August 2026 — check that page for the latest):
+
+```kotlin
+plugins {
+    id("com.android.application") version "8.1.4" apply false
+    id("com.google.gms.google-services") version "4.5.0" apply false
+    id("com.google.firebase.crashlytics") version "3.0.7" apply false
+}
 ```
-11. After few second you can see crash in Fabric dashboard
-![](https://i.imgur.com/MQbyJy1.png)
 
+Then apply both plugins in your **app-level** `build.gradle.kts`:
 
-# How to manually configure Crashlytics 
-> build.gradle
- ```gradle
-buildscript {
-  repositories {
-    maven { url 'https://maven.fabric.io/public' }
-  }
-
-  dependencies {
-  // We recommend changing it to the latest version from our changelog: 
-  // https://docs.fabric.io/android/changelog.html#fabric-gradle-plugin
-    classpath 'io.fabric.tools:gradle:1.+'
-  }
+```kotlin
+plugins {
+    id("com.android.application")
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
-apply plugin: 'com.android.application'
-// Put Fabric plugin after Android plugin
-apply plugin: 'io.fabric'
+```
 
-repositories {
-  maven { url 'https://maven.fabric.io/public' }
-}
+The Crashlytics Gradle plugin takes care of uploading ProGuard/R8 mapping files (and native symbols, if configured) so your stack traces arrive deobfuscated.
+
+## Add the SDK dependencies
+
+In the app-level `build.gradle.kts`, import the Firebase Android BoM and add the Crashlytics dependency. Adding `firebase-analytics` is optional but recommended — it powers breadcrumb logs (the user actions leading up to a crash) and crash-free-user metrics:
+
+```kotlin
 dependencies {
-  ...
-  compile('com.crashlytics.sdk.android:crashlytics:2.6.8@aar') {
-    transitive = true;
+    // Firebase BoM pins compatible versions for all Firebase libraries
+    implementation(platform("com.google.firebase:firebase-bom:34.17.0"))
+
+    implementation("com.google.firebase:firebase-crashlytics")
+    implementation("com.google.firebase:firebase-analytics")
+}
+```
+
+Because the BoM controls the versions, the individual Firebase artifacts take no version suffix. BoM 34.17.0 (which maps to `firebase-crashlytics` 20.1.0) was released July 30, 2026 per the [Firebase Android release notes](https://firebase.google.com/support/release-notes/android#2026-07-30); Firebase artifacts are published to the Google Maven repository (`google()`), not Maven Central. Note that the Kotlin extensions now live in the main `firebase-crashlytics` module — the separate `-ktx` artifact is deprecated per the [release notes](https://firebase.google.com/support/release-notes/android#ktx-modules-deprecated).
+
+That's the whole setup: once the plugins and dependency are in place, Crashlytics automatically installs an uncaught-exception handler at app start. No initialization code is required.
+
+# Verify the setup with a forced crash
+
+Add a button that deliberately crashes the app, following the [getting-started guide](https://firebase.google.com/docs/crashlytics/get-started?platform=android):
+
+```kotlin
+val crashButton = Button(this)
+crashButton.text = "Test Crash"
+crashButton.setOnClickListener {
+    throw RuntimeException("Test Crash") // Force a crash
+}
+```
+
+or in Java:
+
+```java
+Button crashButton = new Button(this);
+crashButton.setText("Test Crash");
+crashButton.setOnClickListener(new View.OnClickListener() {
+    public void onClick(View view) {
+        throw new RuntimeException("Test Crash"); // Force a crash
     }
-}
-
-```
-> AndroidManifest.xml
-```xml
-<application
-...
-  <meta-data
-      android:name="io.fabric.ApiKey"
-      android:value="YOUR_API_KEY" />
-</application>
-<uses-permission android:name="android.permission.INTERNET" />
+});
 ```
 
-> MainActivity or CustomApplication class
-```java
-import com.crashlytics.android.Crashlytics;
-import io.fabric.sdk.android.Fabric;
+Run the app, tap the button to crash it, then **relaunch the app** — Crashlytics sends pending crash reports on the next launch. The crash should appear within a few minutes on the Crashlytics dashboard in the [Firebase console](https://console.firebase.google.com/) (select your project, then **Crashlytics** in the left navigation). The dashboard groups crashes with similar stack traces into issues and tracks affected-user counts and crash-free-session rates. Remember to remove the test button before shipping.
 
-...
+# Enhance crash reports
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        Fabric.with(this, new Crashlytics());
-```
+Beyond automatic crash capture, Crashlytics offers four ways to add context, documented in [Customize your Crashlytics crash reports](https://firebase.google.com/docs/crashlytics/customize-crash-reports?platform=android). In Kotlin the entry point is the `Firebase.crashlytics` accessor; in Java it is `FirebaseCrashlytics.getInstance()`.
 
+## Recorded (non-fatal) exceptions
 
-# Enhance Crash Reports
-Crashlytics provides 4 logging mechanisms right out of the box: logging, custom keys, user information, and caught exceptions
+Exceptions you catch and recover from can still be reported; they show up as *non-fatal* issues on the dashboard. Crashlytics stores only the most recent eight recorded exceptions per session and sends them on the next app launch:
 
-## Caught Exceptions
-___
-For any individual app session, only the most recent 8 logged exceptions are stored.
-___
->All logged exceptions will appear as “non-fatal” issues in the Fabric dashboard. 
->Crashlytics processes exceptions on a dedicated background thread, so the performance impact to your app is minimal. To reduce your users’ network traffic, Crashlytics batches logged exceptions together and sends them the next time the app launches.
+```kotlin
+import com.google.firebase.Firebase
+import com.google.firebase.crashlytics.crashlytics
 
-```java
 try {
-  myMethodThatThrows();
-} catch (Exception e) {
-  Crashlytics.logException(e);
-  // handle your exception here!
+    myMethodThatThrows()
+} catch (e: Exception) {
+    Firebase.crashlytics.recordException(e)
+    // handle the exception here
 }
 ```
 
-## Custom Logging
-Logged messages are associated with your crash data and are visible in the Crashlytics dashboard if you look at the specific crash itself.
+```java
+FirebaseCrashlytics.getInstance().recordException(e);
+```
+
+## Custom logging
+
+Logged messages are attached to the next crash or recorded exception and are visible on that event's detail page. Logs are capped at 64 kB per session; older entries are dropped past that limit:
+
+```kotlin
+Firebase.crashlytics.log("Higgs-Boson detected! Bailing out...")
+```
 
 ```java
-Crashlytics.log("Higgs-Boson detected! Bailing out...");
+FirebaseCrashlytics.getInstance().log("Higgs-Boson detected! Bailing out...");
 ```
 
-## Custom Keys
-___
-Crashlytics supports a maximum of 64 key/value pairs. Once you reach this threshold, additional values are not saved. Each key/value pair can be up to 1 KB in size.
-___
-Crashlytics allows you to associate arbitrary key/value pairs with your crash reports, which are viewable right from the Crashlytics dashboard. Setting keys are as easy as calling: Crashlytics.setString(key, value) or one of the related methods. Options are:
-```java
-void setBool(String key, boolean value);
-void setDouble(String key, double value);
-void setFloat(String key, float value);
-void setInt(String key, int value);
+## Custom keys
+
+Key/value pairs annotate crash reports with app state (current level, feature flags, etc.) and are filterable on the dashboard. Crashlytics supports up to 64 pairs, each up to 1 kB. Kotlin has a `setCustomKeys` builder DSL; Java uses typed `setCustomKey` overloads (`String`, `boolean`, `int`, `long`, `float`, `double`):
+
+```kotlin
+import com.google.firebase.crashlytics.setCustomKeys
+
+Firebase.crashlytics.setCustomKeys {
+    key("my_string_key", "foo")
+    key("my_bool_key", true)
+    key("my_int_key", 1)
+}
 ```
-## User Information
-You can use Crashlytics.setUserIdentifier to provide an ID number, token, or hashed value that uniquely identifies the end-user of your application without disclosing or transmitting any of their personal information. This value is displayed right in the Fabric dashboard.
-
-```java
-void Crashlytics.setUserIdentifier(String identifier);
-void Crashlytics.setUserName(String name);
-void Crashlytics.setUserEmail(String email);
-```
-
-# Disable Crashlytics for Debug Builds
-If you don’t need Crashlytics crash reporting or beta distribution for debug builds, you can safely speed up your debug-builds by disabling the plugin entirely with these two steps:
-
-First, add this to your app’s build.gradle:
-```gradle
-android {
-    buildTypes {
-        debug {
-          // Disable fabric build ID generation for debug builds
-          ext.enableCrashlytics = false
-          ...
-```
-Next, disable the Crashlytics kit at runtime. Otherwise, the Crashlytics kit will throw the following error:
-
-
-> com.crashlytics.android.core.CrashlyticsMissingDependencyException:
-This app relies on Crashlytics. Please sign up for access at https://fabric.io/sign_up`
-
-You can disable the kit at runtime for debug builds only with the following code:
 
 ```java
-// Set up Crashlytics, disabled for debug builds
-Crashlytics crashlyticsKit = new Crashlytics.Builder()
-    .core(new CrashlyticsCore.Builder().disabled(BuildConfig.DEBUG).build())
-    .build();
-
-// Initialize Fabric with the debug-disabled crashlytics.
-Fabric.with(this, crashlyticsKit);
+FirebaseCrashlytics crashlytics = FirebaseCrashlytics.getInstance();
+crashlytics.setCustomKey("my_string_key", "foo");
+crashlytics.setCustomKey("my_bool_key", true);
 ```
+
+## User identifiers
+
+To work out which users a crash affects, attach an ID number, token, or hashed value that identifies the user without disclosing personal information (the Fabric-era `setUserName`/`setUserEmail` methods no longer exist):
+
+```kotlin
+Firebase.crashlytics.setUserId("user123456789")
+```
+
+```java
+FirebaseCrashlytics.getInstance().setUserId("user123456789");
+```
+
+# Disable Crashlytics for debug builds
+
+Crash reporting is enabled by default. To keep local-development crashes out of your dashboard, turn off automatic collection in `AndroidManifest.xml` and re-enable it at runtime only for release builds:
+
+```xml
+<application ...>
+    <meta-data
+        android:name="firebase_crashlytics_collection_enabled"
+        android:value="false" />
+</application>
+```
+
+```kotlin
+Firebase.crashlytics.setCrashlyticsCollectionEnabled(!BuildConfig.DEBUG)
+```
+
+```java
+FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(!BuildConfig.DEBUG);
+```
+
+The runtime value persists across launches and overrides the manifest setting; see [Enable opt-in reporting](https://firebase.google.com/docs/crashlytics/android/customize-crash-reports#enable-reporting).
+
+# Historical note: Fabric Crashlytics
+
+This page originally documented the Fabric-era setup: the console at `fabric.io`, the Fabric IDE plugin, the `io.fabric.tools:gradle` Gradle plugin served from `maven.fabric.io`, the `com.crashlytics.sdk.android:crashlytics` artifact, and `Fabric.with(this, new Crashlytics())` initialization. All of that tooling was retired when the Fabric platform shut down on November 15, 2020, and none of it works today — see the Firebase blog post [It's Time to Upgrade to the New Firebase Crashlytics SDK!](https://firebase.blog/posts/2020/10/its-time-to-upgrade-to-new-firebase/) for the migration announcement.
 
 ## Attribution
 
-This guide was originally authored by [Mateusz Utkała](https://github.com/DonMat) for the CodePath guides.
+This guide was originally authored by [Mateusz Utkała](https://github.com/DonMat) for the CodePath guides, and later rewritten for the Firebase Crashlytics SDK.
 
 ## References
 
-* <https://fabric.io/kits/android/crashlytics/install>
+* [Get started with Firebase Crashlytics (Android)](https://firebase.google.com/docs/crashlytics/get-started?platform=android)
+* [Customize your Crashlytics crash reports (Android)](https://firebase.google.com/docs/crashlytics/customize-crash-reports?platform=android)
+* [Firebase Android SDK release notes](https://firebase.google.com/support/release-notes/android)
+* [It's Time to Upgrade to the New Firebase Crashlytics SDK!](https://firebase.blog/posts/2020/10/its-time-to-upgrade-to-new-firebase/) (Firebase blog, October 2020)

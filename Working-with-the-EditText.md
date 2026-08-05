@@ -4,7 +4,9 @@ The [EditText](http://developer.android.com/reference/android/widget/EditText.ht
 
 ![EditText](https://i.imgur.com/W3tEdH0.png)
 
-There are many important properties that can be set to customize the behavior of an `EditText`. Several of these are listed below. Check out the [official text fields](http://developer.android.com/guide/topics/ui/controls/text.html#AutoComplete) guide for even more input field details.
+There are many important properties that can be set to customize the behavior of an `EditText`. Several of these are listed below. Check out the [official input-method guide](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/style) for even more input field details.
+
+> **Note:** This guide covers the View-based `EditText` widget. If your app uses Jetpack Compose, the modern equivalents are the [`TextField` and `OutlinedTextField`](https://developer.android.com/develop/ui/compose/text/user-input) composables.
 
 ## Usage
 
@@ -25,9 +27,16 @@ Note that an [EditText](http://developer.android.com/reference/android/widget/Ed
 Getting the value of the text entered into an EditText is as follows:
 
 ```java
-EditText simpleEditText = (EditText) findViewById(R.id.et_simple);
+EditText simpleEditText = findViewById(R.id.et_simple);
 String strValue = simpleEditText.getText().toString();
 ```
+
+```kotlin
+val simpleEditText = findViewById<EditText>(R.id.et_simple)
+val strValue = simpleEditText.text.toString()
+```
+
+Note that `findViewById` no longer requires a cast — it has been generically typed since API level 26. In production code, prefer [view binding](https://developer.android.com/topic/libraries/view-binding), which replaces `findViewById` lookups entirely with a generated type-safe binding class.
 
 ### Customizing the Input Type
 
@@ -187,11 +196,10 @@ We can also use the `TextInputLayout` to display error messages using the `setEr
 
 ```java
 private void setupFloatingLabelError() {
-    final TextInputLayout floatingUsernameLabel = (TextInputLayout) findViewById(R.id.username_text_input_layout);
+    final TextInputLayout floatingUsernameLabel = findViewById(R.id.username_text_input_layout);
     floatingUsernameLabel.getEditText().addTextChangedListener(new TextWatcher() {
-        // ...
         @Override
-        public void onTextChanged(CharSequence text, int start, int count, int after) {
+        public void onTextChanged(CharSequence text, int start, int before, int count) {
             if (text.length() > 0 && text.length() <= 4) {
                 floatingUsernameLabel.setError(getString(R.string.username_required));
                 floatingUsernameLabel.setErrorEnabled(true);
@@ -199,17 +207,35 @@ private void setupFloatingLabelError() {
                 floatingUsernameLabel.setErrorEnabled(false);
             }
         }
+
         @Override
-        public void beforeTextChanged(CharSequence s, int start, int count, 
-                                      int after) {
-            // TODO Auto-generated method stub
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
         }
 
         @Override
         public void afterTextChanged(Editable s) {
-
         }
     });
+}
+```
+
+```kotlin
+private fun setupFloatingLabelError() {
+    val floatingUsernameLabel = findViewById<TextInputLayout>(R.id.username_text_input_layout)
+    floatingUsernameLabel.editText?.addTextChangedListener(object : TextWatcher {
+        override fun onTextChanged(text: CharSequence, start: Int, before: Int, count: Int) {
+            if (text.isNotEmpty() && text.length <= 4) {
+                floatingUsernameLabel.error = getString(R.string.username_required)
+                floatingUsernameLabel.isErrorEnabled = true
+            } else {
+                floatingUsernameLabel.isErrorEnabled = false
+            }
+        }
+
+        override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+
+        override fun afterTextChanged(s: Editable) {}
+    })
 }
 ```
 

@@ -2,7 +2,7 @@
 
 By default, an Android app starts with zero permissions granted to it. When the app needs to use any of the protected features of the device (sending network requests, accessing the camera, sending an SMS, etc) it must obtain the appropriate permission from the user to do so.
 
-Before Marshmallow, permissions were handled at install-time and specified in the `AndroidManifest.xml` within the project. Full list of permissions can be [found here](https://developer.android.com/reference/android/Manifest.permission.html). After Marshmallow, permissions must now be **requested at runtime** before being used. There are a [number of libraries available](https://gist.github.com/dlew/2a21b06ee8715e0f7338) to make runtime permissions easier. If you want to get started quickly, check out our guide on [[managing runtime permissions with PermissionsDispatcher]].
+Before Marshmallow, permissions were handled at install-time and specified in the `AndroidManifest.xml` within the project. Full list of permissions can be [found here](https://developer.android.com/reference/android/Manifest.permission). After Marshmallow, permissions must now be **requested at runtime** before being used. AndroidX ships first-party support for this through the [Activity Result API](https://developer.android.com/training/permissions/requesting) (`registerForActivityResult` with the `RequestPermission` contract), which replaced both the older `requestPermissions()`/`onRequestPermissionsResult()` pattern and the third-party permission-helper libraries that used to fill this gap — see the [[Runtime Permissions|Understanding-App-Permissions#runtime-permissions]] section below.
 
 ## Permissions before Marshmallow
 
@@ -65,78 +65,59 @@ The first step when adding a "Runtime Permission" is to add it to the `AndroidMa
 </manifest>
 ```
 
-Next, you'll need to initiate the permission request and handle the result. The following code shows how to do this in the context of an `Activity`, but this is also possible from within a `Fragment`. 
+Next, you'll need to initiate the permission request and handle the result. The recommended way to do this is the [Activity Result API](https://developer.android.com/training/permissions/requesting): you register an `ActivityResultLauncher` with the `ActivityResultContracts.RequestPermission` contract, launch it when the feature needs the permission, and handle the user's decision in the registered callback. The system manages the request code for you, so the older `requestPermissions(...)` / `onRequestPermissionsResult(...)` pattern with hand-rolled request-code constants is no longer needed. The flow keeps the same four steps: **check** whether you already hold the permission, **show a rationale** if the user previously denied it, **request** the permission, and **handle** the result.
 
-```java
-// MainActivity.java
-public class MainActivity extends AppCompatActivity {
+The following code shows how to do this in the context of an `Activity` (it requires `androidx.activity` 1.2.0+ / `androidx.fragment` 1.3.0+, which any current AppCompat setup already includes), but this is also possible from within a `Fragment`.
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        
-        // In an actual app, you'd want to request a permission when the user performs an action
-        // that requires that permission.
-        getPermissionToReadUserContacts();
-    }
+```kotlin
+class MainActivity : AppCompatActivity() {
 
-    // Identifier for the permission request
-    private static final int READ_CONTACTS_PERMISSIONS_REQUEST = 1;
-
-    // Called when the user is performing an action which requires the app to read the
-    // user's contacts
-    public void getPermissionToReadUserContacts() {
-        // 1) Use the support library version ContextCompat.checkSelfPermission(...) to avoid
-        // checking the build version since Context.checkSelfPermission(...) is only available
-        // in Marshmallow
-        // 2) Always check for permission (even if permission has already been granted)
-        // since the user can revoke permissions at any time through Settings
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
-                != PackageManager.PERMISSION_GRANTED) {
-
-            // The permission is NOT already granted.
-            // Check if the user has been asked about this permission already and denied
-            // it. If so, we want to give more explanation about why the permission is needed.
-            if (shouldShowRequestPermissionRationale(
-                    Manifest.permission.READ_CONTACTS)) {
-                // Show our own UI to explain to the user why we need to read the contacts
-                // before actually requesting the permission and showing the default UI
-            }
-
-            // Fire off an async request to actually get the permission
-            // This will show the standard permission request dialog UI
-            requestPermissions(new String[]{Manifest.permission.READ_CONTACTS},
-                    READ_CONTACTS_PERMISSIONS_REQUEST);
-        }
-    }
-
-    // Callback with the request from calling requestPermissions(...)
-    @Override
-    public void onRequestPermissionsResult(int requestCode,
-                                           @NonNull String permissions[],
-                                           @NonNull int[] grantResults) {
-        // Make sure it's our original READ_CONTACTS request
-        if (requestCode == READ_CONTACTS_PERMISSIONS_REQUEST) {
-            if (grantResults.length == 1 &&
-                    grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "Read Contacts permission granted", Toast.LENGTH_SHORT).show();
+    // Register the launcher and the callback that handles the user's decision
+    // (step 4 below). Registration must happen before the activity is STARTED —
+    // a field initializer (as here) or onCreate() are both fine; registering
+    // inside a click handler or another lifecycle-late hook is too late.
+    private val requestPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            // 4) Handle the result of the request
+            if (isGranted) {
+                Toast.makeText(this, "Read Contacts permission granted", Toast.LENGTH_SHORT).show()
             } else {
-                // showRationale = false if user clicks Never Ask Again, otherwise true
-                boolean showRationale = shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS);
-
-                if (showRationale) {
-                   // do something here to handle degraded mode
-                } else {
-                   Toast.makeText(this, "Read Contacts permission denied", Toast.LENGTH_SHORT).show();
-                }
+                // The user denied the permission. Run the feature in a degraded mode,
+                // and respect their decision — don't nag with repeated prompts.
+                Toast.makeText(this, "Read Contacts permission denied", Toast.LENGTH_SHORT).show()
             }
-        } else {
-            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        }
+
+    // Called when the user performs an action which requires the app to read the
+    // user's contacts. In an actual app, request a permission at the moment the
+    // user triggers the feature that needs it, not blindly at startup.
+    private fun getPermissionToReadUserContacts() {
+        when {
+            // 1) Always check first (even if the permission was granted before),
+            //    since the user can revoke permissions at any time through Settings.
+            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) ==
+                    PackageManager.PERMISSION_GRANTED -> {
+                // You can use the API that requires the permission.
+            }
+            // 2) If the user already denied the request once, show your own UI
+            //    explaining why the app needs to read contacts before asking again.
+            ActivityCompat.shouldShowRequestPermissionRationale(
+                    this, Manifest.permission.READ_CONTACTS) -> {
+                // Show an educational UI here, with a "no thanks" option, then
+                // call requestPermissionLauncher.launch(...) if the user agrees.
+            }
+            else -> {
+                // 3) Directly ask for the permission. This shows the standard
+                //    system permission dialog, and the callback registered above
+                //    receives the result.
+                requestPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+            }
         }
     }
 }
 ```
+
+To request several permissions in one prompt, use the `ActivityResultContracts.RequestMultiplePermissions` contract instead — its callback receives a `Map<String, Boolean>` of each requested permission to its grant result.
 
 ### Permission Groups
 
