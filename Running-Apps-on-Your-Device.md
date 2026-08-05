@@ -2,11 +2,11 @@
 
 When building an Android app, it's important that you always test your application on a real device in addition to emulators. This page describes how to set up your development environment and Android-powered device for testing and debugging on the device.
 
-If you want an ideal SIM-unlocked phone to test on, then you might [consider a Pixel phone](https://play.google.com/store/devices). 
+If you want an ideal SIM-unlocked phone to test on, then you might [consider a Pixel phone](https://store.google.com/category/phones). 
 
 ## Connect your Phone to Computer
 
-Plug in your device to your computer with a USB cable. If you're developing on Windows, you might need to install this [universal ADB USB driver](http://download.clockworkmod.com/test/UniversalAdbDriverSetup.msi) or find your [specific USB driver for your device](https://developer.android.com/tools/extras/oem-usb.html).
+Plug in your device to your computer with a USB cable. If you're developing on Windows, you might need to install the [OEM USB driver for your device](https://developer.android.com/studio/run/oem-usb); a third-party [universal ADB USB driver](https://download.clockworkmod.com/test/UniversalAdbDriverSetup.msi) also exists as a fallback.
 
 ## Enable USB Debugging
 
@@ -16,7 +16,7 @@ The next step is to enable USB debugging so your phone can interact with your co
 
 The following steps are needed:
 
-0. (Windows Only) Install [this ADB Driver](http://download.clockworkmod.com/test/UniversalAdbDriverSetup.msi)
+0. (Windows Only) Install the [OEM USB driver for your device](https://developer.android.com/studio/run/oem-usb)
 1. Plug-in your Android Device to Computer via USB
 2. Open the "Settings" App on the Device
 3. Scroll down to bottom to find "About phone" item
@@ -36,20 +36,21 @@ Watch [this video tutorial](https://www.youtube.com/watch?v=Ucs34BkfPB0&feature=
 
 Now, we can launch apps from Android Studio onto our device:
 
-1. Select one of your projects and click "Run" from the toolbar.
-2. In the "Choose Device" window that appears, select the "Choose a running device" radio button, select the device, and click OK.
+1. In the toolbar, select your app from the run configurations menu.
+2. In the target device menu, select the device that you want to run your app on.
+3. Click "Run" in the toolbar.
 
 Once Gradle finishes building, Android Studio should install the app on your connected device and start it.
 
 ## Troubleshooting
 
-Not seeing your device in the "Choose Device" window? Try the following:
+Not seeing your device in the target device menu? Try the following:
 
  * Unplug your device from the USB port on the computer 
  * Restart the device by powering off and back on
  * Verify that `Settings => Developer options => USB Debugging` is enabled
  * Quit and re-launch Android Studio
- * Force [restart ADB](https://www.youtube.com/watch?v=FtdydFDBuQo) from the "Android Device Monitor"
+ * Stop the ADB server with `adb kill-server` from a terminal, then run `adb devices` to restart it
  * Plug your device back into the USB port on the computer 
  * Unlock the device and press "OK" on any dialog displayed
 
@@ -61,8 +62,8 @@ If after plugging the device into the computer and you don't see any message abo
 
 ## References
 
-* <https://developer.android.com/studio/run/device.html>
-* <https://developer.android.com/training/basics/firstapp/running-app.html>
+* <https://developer.android.com/studio/run/device>
+* <https://developer.android.com/studio/run>
 * <https://tutorialwing.com/run-test-debug-android-app-online-offline-real-device>
 * <https://tutorialwing.com/run-or-debug-android-app-using-wifi-on-real-device>
 
