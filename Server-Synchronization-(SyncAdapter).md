@@ -1,5 +1,7 @@
 ## Overview
 
+> **Note:** Google's [sync adapter documentation](https://developer.android.com/training/sync-adapters) now recommends [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) as "the recommended solution for most background processing use cases" — see the [background processing guide](https://developer.android.com/guide/background) to pick the right approach for your app. The SyncAdapter framework below still works and remains relevant for apps that need the accounts and system-managed sync integration described here, but consider WorkManager first for new code.
+
 For most Android applications, maintaining persistent synchronization between local and cloud data source can be troubling, complex, and frustrating, yet it is essential. Luckily, Android provides the SyncAdapter framework to batch synchronization efficiently for us! 
 
 The SyncAdapter can be invoked manually or can be set to sync periodically at regular intervals. There are also a plethora of other awesome features that using the SyncAdapter framework allows, such as account settings and a nice logo in the 'Accounts' tab in Android settings... which implicates its reliability on the AccountManager framework as well.
