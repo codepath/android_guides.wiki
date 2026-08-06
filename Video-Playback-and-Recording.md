@@ -100,13 +100,9 @@ You can check out our [[Playing Media with ExoPlayer or TubiPlayer]] or [[Quicks
 
 ### Using Intents
 
-Capturing video can be done using intents to capture video using the camera. First, let's setup the necessary permissions in `AndroidManifest.xml` (**Note:** The permissions model has changed starting in Marshmallow. If your `targetSdkVersion` >= `23` and you are running on a Marshmallow (or later) device, you may need to [[enable runtime permissions|Managing-Runtime-Permissions-with-PermissionsDispatcher]]. You should also read more about the [[runtime permissions changes|Understanding-App-Permissions#runtime-permissions]]):
+Capturing video can be done using intents to capture video using the camera. The snippet below saves the recording into the app's own external-files directory (`getExternalFilesDir`), which requires **no storage permissions** — the legacy `WRITE_EXTERNAL_STORAGE` approach with a shared-storage path no longer works under [scoped storage](https://developer.android.com/about/versions/11/privacy/storage). The output file is exposed to the camera app through a `content://` URI created with [`FileProvider.getUriForFile(...)`](https://developer.android.com/reference/androidx/core/content/FileProvider) — a raw `file://` URI from `Uri.fromFile(...)` throws a `FileUriExposedException` on Android 7.0+ (API 24+). This requires a one-time `FileProvider` declaration in the manifest — see the [[FileProvider setup|Sharing-Content-with-Intents#sharing-files-with-a-fileprovider]], and add an `<external-files-path name="videos" path="Movies" />` entry to its paths XML so the `Movies` directory used below is covered.
 
-```xml
-<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-```
-
-Next, we can trigger recording video by starting an intent triggering a video capture action:
+We can trigger recording video by starting an intent triggering a video capture action:
 
 ```java
 private static final int VIDEO_CAPTURE = 101;
@@ -115,8 +111,11 @@ public void startRecordingVideo() {
     if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_FRONT)) {
         Intent intent = new Intent(MediaStore.ACTION_VIDEO_CAPTURE);
         File mediaFile = new File(
-           Environment.getExternalStorageDirectory().getAbsolutePath() + "/myvideo.mp4");
-        videoUri = Uri.fromFile(mediaFile);
+           getExternalFilesDir(Environment.DIRECTORY_MOVIES), "myvideo.mp4");
+        // Wrap the file in a content:// URI; the authority must match the
+        // FileProvider declared in AndroidManifest.xml
+        videoUri = FileProvider.getUriForFile(this,
+           getApplicationContext().getPackageName() + ".fileprovider", mediaFile);
         intent.putExtra(MediaStore.EXTRA_OUTPUT, videoUri);
         startActivityForResult(intent, VIDEO_CAPTURE);
     } else {

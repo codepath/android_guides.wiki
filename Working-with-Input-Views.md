@@ -94,7 +94,7 @@ boolean isChecked = checkCheese.isChecked();
 checkCheese.setChecked(true);
 ```
 
-and in our activity, we can manage checkboxes using a checked listener with `OnCheckedChangeListener` as show below:
+and in our activity, we can manage checkboxes using a checked listener with `OnCheckedChangeListener` as shown below:
 
 ```java
 // Defines a listener for every time a checkbox is checked or unchecked

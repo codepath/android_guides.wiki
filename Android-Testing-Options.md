@@ -1,13 +1,12 @@
 ## Overview
 
-Automated Testing is an important topic that helps us ensure quality when building Android apps. There are many different testing tools and frameworks we can use while developing Android apps. This guide will take a look at some of the more popular approaches available. For someone first starting with testing, we recommend looking at [[Robolectric|Unit-Testing-with-Robolectric]] for unit testing, [Espresso](https://google.github.io/android-testing-support-library/docs/espresso/index.html) for UI testing, [Assertj-Android](http://square.github.io/assertj-android/) for better validation support, and [Mockito](http://mockito.org/) for mocking.
+Automated Testing is an important topic that helps us ensure quality when building Android apps. There are many different testing tools and frameworks we can use while developing Android apps. This guide will take a look at some of the more popular approaches available. For someone first starting with testing, we recommend looking at [[Robolectric|Unit-Testing-with-Robolectric]] for unit testing, [Espresso](https://developer.android.com/training/testing/espresso) for UI testing, [Assertj-Android](https://square.github.io/assertj-android/) for better validation support, and [Mockito](https://site.mockito.org/) for mocking.
 
 Helpful external testing resources include:
 
- * [Google Android Testing CodeLab](https://codelabs.developers.google.com/codelabs/android-testing/index.html)
+ * [Google Android Testing CodeLab](https://developer.android.com/codelabs/advanced-android-kotlin-training-testing-basics)
  * [Google Testing Sample Code](https://github.com/googlesamples/android-testing)
  * [Espresso Samples](https://github.com/chiuki/espresso-samples)
- * [Chiu-ki Talk on Advanced Espresso](https://realm.io/news/chiu-ki-chan-advanced-android-espresso-testing/)
 
 Review the sections below for further resources and guides.
 
@@ -47,7 +46,7 @@ Mocking out dependencies is a very powerful capability when writing tests. These
 
 A collection of useful tools.
 
- * [Cloud Test Lab](https://developers.google.com/cloud-test-lab/?hl=en) - Large bank of devices where you can submit your tests and have them run across different devices.
+ * [Firebase Test Lab](https://firebase.google.com/docs/test-lab/) (formerly Cloud Test Lab) - Large bank of devices where you can submit your tests and have them run across different devices.
  * [MonkeyRunner](http://developer.android.com/tools/help/monkeyrunner_concepts.html) - API Toolkit that allows controlling the Android device from Python code.
  * [Monkey](http://developer.android.com/tools/help/monkey.html) - Program that runs on the device and performs random clicks, text input, etc.
  * [Spoon](http://square.github.io/spoon/) - Run your tests across multiple devices at the same time and see aggregated reports / screenshots.

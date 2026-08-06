@@ -17,8 +17,6 @@ So for all of us that want faster executing tests on the JVM, Robolectric saves 
 
 4. (Mac and Linux users only) => There is a known issue that needs to be addressed so that tests can be located properly. Go to `Run` -> `Edit Configurations` -> `Defaults` -> `Junit` and make sure to set `Working directory:` = `$MODULE_DIR$`.  You can see the Robolectric [getting started guide](http://robolectric.org/getting-started/) for more information. 
 
-    <img src="http://robolectric.org/images/android-studio-configure-defaults-4bf48402.png">
-
    If you forget to add this statement, you may see error messages such as `java.io.FileNotFoundException: build/intermediates/bundles/debug/AndroidManifest.xml (No such file or directory)`.
 5. Then, we just need to pull in Robolectric to our **_app_** build.gradle.
 

@@ -918,6 +918,8 @@ public class BookDetailActivity extends AppCompatActivity {
     shareIntent.setType("*/*");
     shareIntent.putExtra(Intent.EXTRA_TEXT, (String)tvTitle.getText());
     shareIntent.putExtra(Intent.EXTRA_STREAM, bmpUri);
+    // Grant the receiving app one-time read access to the content:// URI
+    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     // Launch share menu
     startActivity(Intent.createChooser(shareIntent, "Share Image"));
   }
@@ -941,7 +943,12 @@ public class BookDetailActivity extends AppCompatActivity {
       FileOutputStream out = new FileOutputStream(file);
       bmp.compress(Bitmap.CompressFormat.PNG, 90, out);
       out.close();
-      bmpUri = Uri.fromFile(file);
+      // Wrap the file in a content:// URI. Passing a raw file:// URI from
+      // `Uri.fromFile(...)` to another app throws a FileUriExposedException on
+      // Android 7.0 (API 24) and higher. The authority must match the
+      // FileProvider declared in AndroidManifest.xml — for the setup, see
+      // https://guides.codepath.com/android/Sharing-Content-with-Intents#sharing-files-with-a-fileprovider
+      bmpUri = FileProvider.getUriForFile(this, "com.codepath.fileprovider", file);
     } catch (IOException e) {
       e.printStackTrace();
     }

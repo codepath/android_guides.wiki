@@ -239,4 +239,4 @@ You can check out the [Testing API](http://developer.android.com/tools/testing/t
 * <http://developer.android.com/tools/testing/activity_testing.html>
 * <http://www.vogella.com/articles/AndroidTesting/article.html>
 * <http://corner.squareup.com/2013/04/the-resurrection-of-testing-for-android.html>
-* <http://www.guru99.com/why-android-testing.html>
+* <https://www.guru99.com/why-android-testing.html>

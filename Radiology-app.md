@@ -1,1 +1,0 @@
-.Radiologyapp--scan
