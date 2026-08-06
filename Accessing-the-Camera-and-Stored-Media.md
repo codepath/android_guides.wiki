@@ -11,7 +11,7 @@ The [camera](http://developer.android.com/guide/topics/media/camera.html) implem
 
 ### Setup FileProvider
 
-You must configure a `FileProvider` as show in this [[section|Sharing-Content-with-Intents#sharing-files-with-api-24-or-higher]]. The example below uses `com.codepath.fileprovider` and should match the `authorities` XML tag specified.
+You must configure a `FileProvider` as show in this [[section|Sharing-Content-with-Intents#sharing-files-with-a-fileprovider]]. The example below uses `com.codepath.fileprovider` and should match the `authorities` XML tag specified.
 
 If you see a "INSTALL_FAILED_CONFLICTING_PROVIDER" error when attempting to run the app, change this to something unique, such as `com.codepath.fileprovider.YOUR_APP_NAME_HERE`, and also update the value in your XML tag to match.
 
@@ -48,7 +48,7 @@ public void onLaunchCamera(View view) {
 
     // wrap File object into a content provider
     // required for API >= 24
-    // See https://guides.codepath.com/android/Sharing-Content-with-Intents#sharing-files-with-api-24-or-higher
+    // See https://guides.codepath.com/android/Sharing-Content-with-Intents#sharing-files-with-a-fileprovider
     Uri fileProvider = FileProvider.getUriForFile(MyActivity.this, "com.codepath.fileprovider", photoFile);
     intent.putExtra(MediaStore.EXTRA_OUTPUT, fileProvider); 
     
@@ -74,14 +74,11 @@ fun onLaunchCamera() {
 
     // wrap File object into a content provider
     // required for API >= 24
-    // See https://guides.codepath.com/android/Sharing-Content-with-Intents#sharing-files-with-api-24-or-higher
+    // See https://guides.codepath.com/android/Sharing-Content-with-Intents#sharing-files-with-a-fileprovider
     if (photoFile != null) {
         val fileProvider: Uri =
             FileProvider.getUriForFile(this, "com.codepath.fileprovider", photoFile!!)
         intent.putExtra(MediaStore.EXTRA_OUTPUT, fileProvider)
-
-        // If you call startActivityForResult() using an intent that no app can handle, your app will crash.
-        // So as long as the result is not null, it's safe to use the intent.
 
         // If you call startActivityForResult() using an intent that no app can handle, your app will crash.
         // So as long as the result is not null, it's safe to use the intent.
@@ -190,10 +187,11 @@ Photos taken with the Camera intent are often quite large and take a very long t
 Resizing a large bitmap and writing to disk can be done with:
 
 ```java
-// See code above
-Uri takenPhotoUri = Uri.fromFile(getPhotoFileUri(photoFileName));
+// `getPhotoFileUri` (defined above) returns a plain File reference; no Uri is
+// needed for local file access — only cross-app sharing requires a FileProvider Uri.
+File takenPhotoFile = getPhotoFileUri(photoFileName);
 // by this point we have the camera photo on disk
-Bitmap rawTakenImage = BitmapFactory.decodeFile(takenPhotoUri.getPath());
+Bitmap rawTakenImage = BitmapFactory.decodeFile(takenPhotoFile.getAbsolutePath());
 // See BitmapScaler.java: https://gist.github.com/nesquena/3885707fd3773c09f1bb
 Bitmap resizedBitmap = BitmapScaler.scaleToFitWidth(rawTakenImage, SOME_WIDTH);
 ```

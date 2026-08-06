@@ -178,7 +178,13 @@ if (intent.resolveActivity(packageManager) != null) {
 ## Capture Photo
 
 ```java
-Uri uri = Uri.fromFile(new File(file));
+// Wrap the output file in a content:// URI — a raw file:// URI from
+// `Uri.fromFile(...)` throws `FileUriExposedException` on Android 7.0+ (API 24+).
+// Requires the FileProvider declared in the manifest
+// (see [[Sharing-Content-with-Intents#sharing-files-with-a-fileprovider]]).
+Uri uri = FileProvider.getUriForFile(this,
+        getApplicationContext().getPackageName() + ".fileprovider",
+        new File(file));
 Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
 intent.putExtra(MediaStore.EXTRA_OUTPUT, uri);
 if (intent.resolveActivity(getPackageManager()) != null) {
@@ -186,7 +192,15 @@ if (intent.resolveActivity(getPackageManager()) != null) {
 }
 ```
 ```kotlin
-val uri = Uri.fromFile(File(file))
+// Wrap the output file in a content:// URI — a raw file:// URI from
+// `Uri.fromFile(...)` throws `FileUriExposedException` on Android 7.0+ (API 24+).
+// Requires the FileProvider declared in the manifest
+// (see [[Sharing-Content-with-Intents#sharing-files-with-a-fileprovider]]).
+val uri = FileProvider.getUriForFile(
+    this,
+    "${applicationContext.packageName}.fileprovider",
+    File(file)
+)
 val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
 intent.putExtra(MediaStore.EXTRA_OUTPUT, uri)
 if (intent.resolveActivity(packageManager) != null) {
@@ -203,7 +217,7 @@ Images or binary data:
 // `Uri.fromFile(...)` of a path in your app's private storage will throw
 // `FileUriExposedException` on Android 7.0+ (API 24+) and the receiving app
 // has no permission to read it anyway, so wrap the file with a `FileProvider`
-// (see [[Sharing-Content-with-Intents#sharing-files-with-api-24-or-higher]]).
+// (see [[Sharing-Content-with-Intents#sharing-files-with-a-fileprovider]]).
 Intent sharingIntent = new Intent(Intent.ACTION_SEND);
 sharingIntent.setType("image/jpeg");
 Uri uri = FileProvider.getUriForFile(this,

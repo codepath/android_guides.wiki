@@ -42,18 +42,6 @@ Login screens usually require the following components:
 
 **Examples:**
 
-First, sign in pages:
-
-| Unsplash | Pinterest | Etsy |
-| -------- | --------- |-----|
-| <img src="https://designvault.io/wp-content/uploads/2020/06/IMG_2144.png" width="280" alt="Unsplash Sign In" /> | <img src="https://designvault.io/wp-content/uploads/2021/01/IMG_0083.png" width="280"  alt="Pinterest Sign In" /> | <img src="https://designvault.io/wp-content/uploads/2020/05/IMG_1972-1.png" width="280" alt="Etsy Sign In" /> |
-
-And of course, signup:
-
-| Reddit | AirBnB | Twitch |
-| -------- | --------- |-----|
-| <img src="https://designvault.io/wp-content/uploads/2021/01/02.png" width="280" alt="Reddit Sign Up" /> | <img src="https://designvault.io/wp-content/uploads/2020/05/IMG_2065.png" width="280" alt="AirBnB Sign Up" /> | <img src="https://designvault.io/wp-content/uploads/2021/01/IMG_0032.png" width="280" alt="Twitch Sign Up" /> |
-
 Check out more examples of [login screens](https://designvault.io/pattern/sign-in/?_platform=iphone) and [sign up pages](https://designvault.io/pattern/sign-up/) at [Design Vault](https://designvault.io/).
 
 ### 2. Stream
@@ -76,10 +64,6 @@ Streams usually require the following components:
 
 **Examples:**
 
-| Medium | Overcast | IMDb |
-| -------- | --------- |-----|
-| <img src="https://designvault.io/wp-content/uploads/2020/06/IMG_2474.png" width="280" alt="Medium Stream" /> | <img src="https://designvault.io/wp-content/uploads/2021/01/IMG_0151.png" width="280" alt="Overcast Stream" /> | <img src="https://designvault.io/wp-content/uploads/2020/06/IMG_2221.png" width="280" alt="IMDb Stream" /> |
-
 Check out more examples of streams on [Design Vault](https://designvault.io/pattern/collections/?_platform=iphone).
 
 ### 3. Detail
@@ -98,10 +82,6 @@ Detail views usually require the following components:
   * See: [[scrollview|Working with the ScrollView]]
 
 **Examples:**
-
-| Pocket Casts | Seven | Hopper |
-| -------- | --------- |-----|
-| <img src="https://designvault.io/wp-content/uploads/2020/06/IMG_DC1B871E873B-1.jpeg" width="280" alt="Pocket Casts Details" /> | <img src="https://designvault.io/wp-content/uploads/2020/06/IMG_2395.png" width="280" alt="Seven Details" /> | <img src="https://designvault.io/wp-content/uploads/2020/04/IMG_1511.png" width="280" alt="Hopper Details" /> |
 
 Check out more examples of detail screens on [Design Vault](https://designvault.io/pattern/detail-view/?_platform=iphone).
 
@@ -125,14 +105,7 @@ Creation screens usually require the following tasks:
 
 **Examples:**
 
-
-
-| Clubhouse | Reddit | Dispo |
-| -------- | --------- |-----|
-| <img src="https://designvault.io/wp-content/uploads/2021/03/21.jpg" width="280" alt="Clubhouse Create" /> | <img src="https://designvault.io/wp-content/uploads/2021/01/26.png" width="280" alt="Reddit Create" /> | <img src="https://designvault.io/wp-content/uploads/2021/02/13-new-rolls.png" width="280" alt="Dispo Create" /> |
-
 Check out more examples of creation screens on [Design Vault](https://designvault.io/pattern/create-add-compose/?_platform=iphone).
-
 
 ### 5. Profile
 
@@ -149,10 +122,6 @@ Profile screens usually require the following components:
   * See: [[events|Basic-Event-Listeners]]
 
 **Examples:**
-
-| Pinterest | Dispo | Seven |
-| -------- | --------- |-----|
-| <img src="https://designvault.io/wp-content/uploads/2021/01/IMG_0124.png" width="280" alt="Pinterest Profile" /> | <img src="https://designvault.io/wp-content/uploads/2021/02/17-profile.png" width="280" alt="Dispo Profile" /> | <img src="https://designvault.io/wp-content/uploads/2020/06/IMG_2398.png" width="280" alt="Seven Profile" /> |
 
 Check out more examples of profile screens on [Design Vault](https://designvault.io/pattern/profile/?_platform=iphone).
 
@@ -171,13 +140,9 @@ Settings screens usually require the following components:
 * Affecting behavior of push notifications 
   * See: [[push messaging|Push Messaging]], [[notifications|Notifications]]
 
-| Carrot | Twitch | Seven |
-| -------- | --------- |-----|
-| <img src="https://designvault.io/wp-content/uploads/2021/06/13-settings.jpg" width="280" alt="Carrot Settings" /> | <img src="https://designvault.io/wp-content/uploads/2021/01/IMG_0046.png" width="280" alt="Twitch Settings" /> | <img src="https://designvault.io/wp-content/uploads/2020/04/IMG_1701.png" width="280" alt="Todoist Settings" /> |
-
 Check out more examples of settings screens on [Design Vault](https://designvault.io/pattern/profile/?_platform=iphone).
 
 ## References
 
 * <https://designvault.io>
-* <http://androidniceties.tumblr.com>
+* <https://androidniceties.tumblr.com>

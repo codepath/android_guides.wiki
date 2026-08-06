@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         // Initiate the background task
-        downloadImageAsync("https://images.com/image.jpg")
+        downloadImageAsync("https://www.gstatic.com/webp/gallery/1.jpg")
     }
 
     private fun downloadImageAsync(url: String) {

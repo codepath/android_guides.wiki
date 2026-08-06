@@ -3,6 +3,8 @@
 Volley is a library that makes networking for Android apps easier and most importantly, faster. Volley Library was announced by Ficus Kirkpatrick at Google I/O '13.
 It was first used by the Play Store team in Play Store Application and then they released it as an open source library.  Although it was originally hosted within the Android Open Source Project (AOSP), Volley now lives as a [standalone library at `google/volley`](https://github.com/google/volley) on GitHub.
 
+> **Current status:** Volley is effectively in maintenance mode — its last release was [1.2.1 on 2021-08-25](https://github.com/google/volley/releases), and the repository has seen only occasional housekeeping commits since. It remains supported for existing apps and the [official training guide](https://developer.android.com/training/volley) is still published, but for new projects most teams use [[OkHttp|Using-OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]], which are actively developed and pair naturally with Kotlin coroutines. Volley's remaining niche is apps that want its built-in request queueing, prioritization, and transparent response caching without adopting a larger networking stack.
+
 ## Why Volley?
 
 * Volley can pretty much do everything that has to do with Networking in Android.
@@ -69,6 +71,19 @@ public class MainActivity extends Activity {
 }
 ```
 
+```kotlin
+class MainActivity : Activity() {
+    private lateinit var requestQueue: RequestQueue
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.main_screen_layout)
+        // ...
+        requestQueue = Volley.newRequestQueue(this)
+    }
+}
+```
+
 ### Creating a Singleton Queue
 
 See [this guide for creating a singleton to use for sending requests](https://developer.android.com/training/volley/requestqueue.html). 
@@ -89,7 +104,7 @@ ImageRequest imageRequest = new ImageRequest("https://i.imgur.com/Nwk25LA.jpg",
     0, 0,
     // ImageView scale type
     ImageView.ScaleType.FIT_XY,
-    // 8 bytes per pixel image
+    // ARGB_8888 stores each pixel on 4 bytes (8 bits per channel)
     Bitmap.Config.ARGB_8888,
     new Response.ErrorListener() {
         @Override
@@ -97,6 +112,23 @@ ImageRequest imageRequest = new ImageRequest("https://i.imgur.com/Nwk25LA.jpg",
             error.printStackTrace();
         }
     });
+```
+
+Volley's callback interfaces are Java [SAM interfaces](https://kotlinlang.org/docs/java-interop.html#sam-conversions), so Kotlin can pass lambdas directly:
+
+```kotlin
+val imageRequest = ImageRequest("https://i.imgur.com/Nwk25LA.jpg",
+    { response: Bitmap ->
+        // use the bitmap, e.g. imageView.setImageBitmap(response)
+    },
+    // Image width & height equal to 0 means decode at the natural size
+    0, 0,
+    // ImageView scale type
+    ImageView.ScaleType.FIT_XY,
+    // ARGB_8888 stores each pixel on 4 bytes (8 bits per channel)
+    Bitmap.Config.ARGB_8888,
+    { error -> error.printStackTrace() }
+)
 ```
 
 ### Accessing JSON Data
@@ -110,7 +142,7 @@ public class MainActivity extends Activity {
         // ...
 
 	private void fetchJsonResponse() {
-		// Pass second argument as "null" for GET requests
+		// Pass the third argument (the request body) as "null" for GET requests
 		JsonObjectRequest req = new JsonObjectRequest(Request.Method.GET, "https://api.github.com/users/octocat", null,
 		    new Response.Listener<JSONObject>() {
 		        @Override
@@ -135,6 +167,32 @@ public class MainActivity extends Activity {
 }
 ```
 
+```kotlin
+class MainActivity : Activity() {
+    private lateinit var requestQueue: RequestQueue
+
+    // ...
+
+    private fun fetchJsonResponse() {
+        // Pass the third argument (the request body) as "null" for GET requests
+        val req = JsonObjectRequest(Request.Method.GET, "https://api.github.com/users/octocat", null,
+            { response ->
+                try {
+                    val result = "The user's name is " + response.getString("name")
+                    Toast.makeText(this@MainActivity, result, Toast.LENGTH_SHORT).show()
+                } catch (e: JSONException) {
+                    e.printStackTrace()
+                }
+            },
+            { error -> VolleyLog.e("Error: ", error.message) }
+        )
+
+        /* Add your Requests to the RequestQueue to execute */
+        requestQueue.add(req)
+    }
+}
+```
+
 And that will execute the request to the server and respond back with the result as specified in the `Response.Listener` callback. For a more detailed look at Volley, check out [this volley tutorial](http://arnab.ch/blog/2013/08/asynchronous-http-requests-in-android-using-volley/).
 
 ### Canceling Requests
@@ -152,6 +210,17 @@ stringRequest.setTag(TAG);
 mRequestQueue.add(stringRequest);
 ```
 
+```kotlin
+val stringRequest: StringRequest = ...
+val requestQueue: RequestQueue = ...
+
+// Set the tag on the request.
+stringRequest.tag = TAG
+
+// Add the request to the RequestQueue.
+requestQueue.add(stringRequest)
+```
+
 You can now cancel all requests with this tag using the `cancelAll` on the request queue:
 
 ```java
@@ -161,6 +230,13 @@ protected void onStop() {
     if (mRequestQueue != null) {
         mRequestQueue.cancelAll(TAG);
     }
+}
+```
+
+```kotlin
+override fun onStop() {
+    super.onStop()
+    requestQueue.cancelAll(TAG)
 }
 ```
 
@@ -176,6 +252,10 @@ You can enable verbose logging by simply setting `VolleyLog.DEBUG` to be true be
 
 ```java
 VolleyLog.DEBUG = true;
+```
+
+```kotlin
+VolleyLog.DEBUG = true
 ```
 
 You can also activate verbose logging after an app has already been running by typing this command using the Android Debug Shell (ADB):
