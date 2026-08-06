@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
 }
 ```
 
-That's all and now you have a TextView that upon long clicking will reveal the contextual action bar menu as show below:
+That's all and now you have a TextView that upon long clicking will reveal the contextual action bar menu as shown below:
 
 ![ViewActionMenu](https://i.imgur.com/h0r3PRS.png)
 
