@@ -2,7 +2,7 @@
 
 ## Overview
 
-Google provides an [Android Testing framework](http://developer.android.com/tools/testing/testing_android.html) that is part of the Android SDK and is built on top of standard JUnit testing extended with a instrumentation framework and Android-specific testing classes.
+Google provides an [Android Testing framework](https://developer.android.com/studio/test) that is part of the Android SDK and is built on top of standard JUnit testing extended with a instrumentation framework and Android-specific testing classes.
 
 Note: **You must be running at least version 1.1.0 of the Android plug-in for Gradle, since unit testing with Android Studio was only recently supported.**  More information can be found [here](http://tools.android.com/tech-docs/unit-testing-support).  
 
