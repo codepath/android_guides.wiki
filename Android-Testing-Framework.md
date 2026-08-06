@@ -1,6 +1,8 @@
+> **⚠️ Historical reference — the framework covered by this guide is deprecated.** This page documents the original JUnit 3-based `android.test` instrumentation framework. Its base classes are deprecated: [`ActivityUnitTestCase`](https://developer.android.com/reference/android/test/ActivityUnitTestCase) ("Write Local Unit Tests instead") and [`ActivityInstrumentationTestCase2`](https://developer.android.com/reference/android/test/ActivityInstrumentationTestCase2) ("Use ActivityTestRule instead. New tests should be written using the Android Testing Support Library"). The Testing Support Library has since become [AndroidX Test](https://developer.android.com/training/testing/instrumented-tests), and `ActivityTestRule` is itself deprecated in favor of [`ActivityScenarioRule`](https://developer.android.com/reference/androidx/test/ext/junit/rules/ActivityScenarioRule). For new code, write JUnit 4 tests with AndroidX Test and [[Espresso|UI-Testing-with-Espresso]]; see [[Android Testing Options|Android-Testing-Options]] for an overview of current tooling.
+
 ## Overview
 
-Google provides an [Android Testing framework](http://developer.android.com/tools/testing/testing_android.html) that is part of the Android SDK and is built on top of standard JUnit testing extended with a instrumentation framework and Android-specific testing classes.
+Google provides an [Android Testing framework](https://developer.android.com/studio/test) that is part of the Android SDK and is built on top of standard JUnit testing extended with a instrumentation framework and Android-specific testing classes.
 
 Note: **You must be running at least version 1.1.0 of the Android plug-in for Gradle, since unit testing with Android Studio was only recently supported.**  More information can be found [here](http://tools.android.com/tech-docs/unit-testing-support).  
 
