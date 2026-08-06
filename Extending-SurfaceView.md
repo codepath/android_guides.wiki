@@ -17,6 +17,6 @@ A [SurfaceView Demo](https://github.com/anaredmond/surfaceviewdemo) for rocket b
 * <http://javandroidevelop.blogspot.com/2012/09/all-about-surfaceview-android-lessons.html>
 * <http://blog.wisecells.com/surface-view-android//> 
 * <http://blog.lemberg.co.uk/surface-view-playing-video>
-* <https://github.com/google/grafika/blob/master/src/com/android/grafika/PlayMovieSurfaceActivity.java>
+* <https://github.com/google/grafika/blob/master/app/src/main/java/com/android/grafika/PlayMovieSurfaceActivity.java>
 * <https://gist.github.com/ErikHellman/5840101>
 * <http://stackoverflow.com/questions/12273976/camera-tutorial-for-android-using-surfaceview>
