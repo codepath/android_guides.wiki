@@ -4,14 +4,16 @@ Although creating Android [Parcelables](http://developer.android.com/reference/a
 
 While there are IDE plugins to help facilitate the creating of these objects, another option is to leverage a third-party library called [Parceler](https://github.com/johncarl81/parceler) that will help automate this work.   Underneath the surface this library generates the necessary wrapper classes for you at compile time automatically, saving you the repetitive steps required for leveraging the performance benefits of Parcelables.
 
+> **Note:** Parceler has not shipped a release since 1.1.13 (February 2020), and the last commit to its `master` branch landed in October 2020. For Kotlin projects, prefer the first-party [`kotlin-parcelize`](https://developer.android.com/kotlin/parcelize) Gradle plugin, which generates the `Parcelable` implementation for any class annotated with `@Parcelize` without adding a third-party dependency.
+
 ## Setup
 
 Inside the `app/build.gradle` file add the following dependencies:
 
 ```gradle
 dependencies {
-    implementation 'org.parceler:parceler-api:1.1.12'
-    annotationProcessor 'org.parceler:parceler:1.1.12'
+    implementation 'org.parceler:parceler-api:1.1.13'
+    annotationProcessor 'org.parceler:parceler:1.1.13'
 }
 ```
 
@@ -37,9 +39,9 @@ public class User implements Serializable {
 
 There are several requirements to convert this object to one that can be used by this library:
 
-1. Remove the `Serializable interface` back to its original form.
+1. Remove the `Serializable` interface to return the class to its original form.
 2. Annotate the class with the `@Parcel` decorator.  
-3. Use only public fields (private fields cannot be detected during annotation) that need to be serialized.
+3. Use public or package-private fields for the data that needs to be serialized. Avoid private fields with the default field serialization strategy — Parceler can only access them through reflection, which incurs a performance penalty.
 4. Create a public constructor with no arguments for the annotation library.
 
 ```java

@@ -52,7 +52,7 @@ client.search("food", "san francisco", new JsonHttpResponseHandler() {
 		try {
 			JSONArray businessesJson = body.getJSONArray("businesses");
                         // Here we now have the json array of businesses!
-			Log.d("DEBUG", businesses.toString());
+			Log.d("DEBUG", businessesJson.toString());
 		} catch (JSONException e) {
 			e.printStackTrace();
 		}
@@ -173,7 +173,7 @@ client.search("food", "san francisco", new JsonHttpResponseHandler() {
   @Override
   public void onSuccess(int statusCode, Header[] headers, JSONObject response) {
     try {
-      JSONArray businessesJson = body.getJSONArray("businesses");
+      JSONArray businessesJson = response.getJSONArray("businesses");
       ArrayList<Business> businesses = Business.fromJson(businessesJson);
       // Now we have an array of business objects
       // Might now create an adapter BusinessArrayAdapter<Business> to load the businesses into a list
@@ -208,8 +208,8 @@ protected void onCreate(Bundle savedInstanceState) {
    RecyclerView rvBusinesses = (RecyclerView) findViewById(...);
    // Initialize default business array
    businesses = new ArrayList<Business>();
-   // Create adapter passing in the sample user data
-   adapter = new BusinessRecyclerViewAdapter(business);
+   // Create adapter passing in the business data
+   adapter = new BusinessRecyclerViewAdapter(businesses);
    rvBusinesses.setAdapter(adapter);
    // Set layout manager to position the items
    rvBusinesses.setLayoutManager(new LinearLayoutManager(this));
