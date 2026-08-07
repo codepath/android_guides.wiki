@@ -9,17 +9,15 @@ While setting up breakpoints in your code is usually the first place to check, i
 * What is the server error code?
 * What is the server response?
 
-You should first try to verify whether your API calls are correct by visiting [https://dhc.restlet.com/](https://dhc.restlet.com/).   You can also install a Chrome browser extension [Dev HTTP Client](https://chrome.google.com/webstore/detail/dhc-rest-client/aejoelaoggembcahagimdiliamlcdmfm) or any other available REST-based client tester. 
+You should first try to verify whether your API calls are correct by issuing them from a standalone REST client such as [Postman](https://www.postman.com/) or any other available REST-based client tester.
 
-<img src="https://imgur.com/GfVK80o.png" width="600"/>
-
-In other cases, it is often useful to monitor the network traffic to help diagnose these issues.  Monitoring network traffic depends on the networking library you use.   There are two general approaches: using the Stetho library or setting up a proxy.  The former is the simplest but requires the [[OkHttp|Using-OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]] networking library to be used.
+In other cases, it is often useful to monitor the network traffic to help diagnose these issues.  If you are using OkHttp, Retrofit, or `HttpsURLConnection`, the simplest option is Android Studio's built-in [Network Inspector](https://developer.android.com/studio/debug/network-profiler), which displays each request and response on a timeline along with their headers and bodies.  Otherwise, there are two general approaches: using the Stetho library or setting up a proxy.  The former requires the [[OkHttp|Using-OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]] networking library to be used.
 
 ### Using Stetho
 
-If you are using OkHttp or Retrofit, you can take advantage of Facebook's [Stetho](http://facebook.github.io/stetho) project that will allow you to leverage the Chrome network traffic inspector.  You can walk through [[this guide|Debugging with Stetho]] for more details.
+If you are using OkHttp or Retrofit, you can take advantage of Facebook's [Stetho](https://facebook.github.io/stetho/) project that will allow you to leverage the Chrome network traffic inspector.  Note that the [Stetho repository](https://github.com/facebook/stetho) was archived on March 31, 2026 and is now read-only, so prefer Android Studio's Network Inspector for new work.  You can walk through [[this guide|Debugging with Stetho]] for more details.
 
-<img src="http://facebook.github.io/stetho/static/images/inspector-network.png"/>
+<img src="https://facebook.github.io/stetho/static/images/inspector-network.png"/>
 
 ### Setting up a proxy
 
