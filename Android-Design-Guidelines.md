@@ -2,124 +2,98 @@
 
 When learning Android app development, one of the most important topics to understand is how to create delightful mobile interfaces and interactions. This means understanding the conventions within the Android universe, common style guidelines, patterns, etc.
 
-<img src="http://developer.android.com/design/media/creative_vision_main.png" width="500" alt="Design" />
+The current design system for Android is **Material Design 3** (also known as "Material You"), documented at [m3.material.io](https://m3.material.io/). Material Design originally shipped with Android 5.0 in 2014; Material Design 3 is the current version, and Jetpack Compose ships an implementation of it out of the box. In 2025 Google expanded the system with **Material 3 Expressive**, which the official Compose documentation describes as "an expansion of Material Design 3, including research-backed updates to theming, components, motion, typography, and more" that "complements the Android 16 visual style and system UI".
 
 ### Guidelines
 
-The official Android docs has an [excellent set of design resources](http://developer.android.com/design/get-started/principles.html). This section will highlight a few key design guidelines and link to the appropriate guides. You can also check out these [Android design tips](http://www.androiddesign.tips) for a quick overview.
+There are two complementary official resource hubs, and it is worth knowing which one answers which kind of question:
 
-#### Design Principles
+* [Design for Android](https://developer.android.com/design) - Google's Android design hub. Covers platform-specific guidance: system bars, adaptive layouts, widgets, and per-form-factor guides (mobile, Wear OS, TV, cars, XR).
+* [Material Design 3](https://m3.material.io/) - The design system itself: foundations, styles, and component-by-component specs that apply across platforms.
 
-Check out [these design principles](http://developer.android.com/design/get-started/principles.html) which were developed by and for the Android User Experience Team to keep users' best interests in mind. Consider them as you apply your own creativity and design thinking. Deviate with purpose.
+#### Material Design 3
 
-#### Material Design
+Material Design 3 is an open-source design system of guidelines, components, and tools. Check the following resources for details:
 
-With the release of Android 5.0, there are updated guidelines for modern Android UI design. These guidelines are called "material design". This new framework encompasses several changes to the interface of Android apps and Google strongly encourages the adoption of these new principles. Check the following resources below for details:
+* [Get started with M3](https://m3.material.io/get-started) - Orientation to the design system
+* [Foundations](https://m3.material.io/foundations) - Accessibility, adaptive design, and interaction fundamentals
+* [Styles](https://m3.material.io/styles) - Color, typography, icons, elevation, motion, and shape
+* [Components](https://m3.material.io/components) - Specs and usage guidance for every Material component
+* [M3 Expressive](https://m3.material.io/blog/building-with-m3-expressive) - Announcement of the expressive expansion of M3
 
- * [Material Design Docs](https://developer.android.com/design/material/index.html) - Overview of material design
- * [Material Design for Developers](https://developer.android.com/training/material/index.html) - Developer guides for material 
- * [Material Design Examples](http://www.materialup.com/) - Blog posting beautiful material designs
- * [Material Palette](http://www.materialpalette.com/) - Easy material color selection
- * [Material Design Guidelines](http://www.google.com/design/spec/material-design/introduction.html) - Principles that guide material design
+To implement Material Design 3 in an app, see [Material Design 3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3) for Jetpack Compose, or [Material Design for Views](https://developer.android.com/develop/ui/views/theming/look-and-feel) if you are working with XML layouts and the Material Components for Android (MDC) library.
 
-Using these materials, you can understand and begin adhering to these guidelines for your own applications.
+#### Design for Android
 
-#### Pure Android
+Beyond the design system, Google publishes Android-specific design guides under the [mobile design hub](https://developer.android.com/design/ui/mobile):
 
-As you plan your app for Android, keep in mind that different platforms play by different rules and conventions. Design decisions that make perfect sense on one platform will look and feel misplaced in the context of a different platform. If you have built web and/or mobile apps in the past, review [this Pure Android Guide](http://developer.android.com/design/patterns/pure-android.html) for look at how to avoid making Android design faux pas. Check [this article from jackrabbit](http://www.jackrabbitmobile.com/design/mobile-app-design-ios-vs-android/) for a more detailed breakdown.
-
-#### User Interface Overview
-
-Check out the [UI Overview](http://developer.android.com/design/get-started/ui-overview.html) page which provides a high-level tour of key UI element. In particular, check out the [Common App UI](http://developer.android.com/design/get-started/ui-overview.html#app) which outlines the key UI elements including the Action Bar, Navigation Drawer and Content Area.
+* [System bars](https://developer.android.com/design/ui/mobile/guides/foundations/system-bars) - Status bar and navigation bar behavior, including edge-to-edge layouts
+* [Layout basics](https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-basics) - Structuring screens with Material's layout guidance
+* [Accessibility](https://developer.android.com/design/ui/mobile/guides/foundations/accessibility) - Designing apps that everyone can use
+* [Material components on Android](https://developer.android.com/design/ui/mobile/guides/components/material-overview) - How the Material component catalog maps onto Android apps
 
 #### Color Schemes
 
-Check out the [color scheme guide](http://www.google.com/design/spec/style/color.html) and the [android colors](http://developer.android.com/design/style/color.html) which includes common color palettes for Android apps. For nice color schemes check out:
+Material Design 3 builds color themes from a small set of source colors, and on Android 12+ supports **dynamic color**, which derives the app's palette from the user's wallpaper. Check out these resources:
 
-  * [Material Palette](https://www.materialpalette.com/) and [Material Colors](http://www.materialui.co/colors)
-  * [Coolors generator](https://coolors.co/) - Handy color scheme generator
-  * [ColourLovers](http://www.colourlovers.com/palettes/new/past-month/meta?page=1) for color scheme 
-  * [adobe kuler](https://kuler.adobe.com) color wheel for color selection
-  * [Colors library](https://github.com/MatthewYork/Colours) - Android library with pre-defined colors
-
-For material design, check out the [Material Palette](http://www.materialpalette.com/) for color selection.
+* [M3 color system](https://m3.material.io/styles/color/overview) - Color roles, tonal palettes, and dynamic color
+* [Color on Android](https://developer.android.com/design/ui/mobile/guides/styles/color) - Android-specific color guidance
+* [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/) - Official tool for generating a complete M3 color scheme from a source color and exporting it for Compose or Views
 
 #### Typography
 
-Check out the [typography guide](http://developer.android.com/design/style/typography.html) to understand the common font types for Android apps and default type colors and sizes. See the [calligraphy library](https://github.com/chrisjenx/Calligraphy) for each custom fonts.
+Check out the [M3 typography guide](https://m3.material.io/styles/typography/overview) to understand the Material type scale (display, headline, title, body, and label styles). For custom fonts, browse [Google Fonts](https://fonts.google.com/) and use Android's built-in [downloadable and XML font support](https://developer.android.com/develop/ui/views/text-and-emoji/downloadable-fonts) — no third-party library is needed anymore.
 
 #### Iconography
 
-An icon is any graphic that takes up a small portion of screen real estate and provides a quick, intuitive representation of an action, a status, or an app. Icons must be created to work across a wide array of devices. There are also many different types of icons such as the "Launcher" icon on the home screen, ActionBar icons, and notification icons. To get started with icons, check out the [material icons style guide](https://material.io/guidelines/style/icons.html). If you are looking for actual icons to use, check out [materialdesignicons.com](https://materialdesignicons.com/) and [material.io icons](https://material.io/icons).
+An icon is any graphic that takes up a small portion of screen real estate and provides a quick, intuitive representation of an action, a status, or an app. To get started, check out the [M3 icon guidance](https://m3.material.io/styles/icons/overview). For actual icons to use:
 
-Check out the [iconography guide](http://developer.android.com/design/style/iconography.html) and [icon design guidelines](https://developer.android.com/guide/practices/ui_guidelines/icon_design.html) for a detailed look. In particular, work to understand the [design tips](http://developer.android.com/design/style/iconography.html#DesignTips) and follow the correct naming conventions for different icons.
+* [Material Symbols](https://fonts.google.com/icons) - Google's official icon set, with variable weight, fill, and optical size
+* [Pictogrammers Material Design Icons](https://pictogrammers.com/library/mdi/) - Large community-maintained icon library in the Material style
 
-#### Flexible Design
+#### Adaptive Layouts
 
-Android powers millions of phones, tablets, and other devices in a wide variety of screen sizes and form factors. By taking advantage of Android's flexible layout system, you can create apps that gracefully scale from large tablets to smaller phones. Check out the following resources for more information: 
+Android powers phones, tablets, foldables, and more, in a wide variety of screen sizes and form factors. Modern guidance goes beyond stretching layouts — apps are expected to adapt their navigation and content structure to the window size. Check out the following resources:
 
- * [Device Displays](http://developer.android.com/design/style/devices-displays.html)
- * [Multi-pane Layouts](http://developer.android.com/design/patterns/multi-pane-layouts.html)
- * [Designing for Multiple Screens](http://developer.android.com/training/multiscreen/index.html)
- * [Metrics and Grids](http://developer.android.com/design/style/metrics-grids.html)
-
-### Designing for Android Articles
-
-* [How to Get Started in Android App Design](http://code.tutsplus.com/tutorials/how-to-get-started-in-android-app-design--mobile-4402)
-* [Designing For A Maturing Android](http://www.smashingmagazine.com/2013/05/08/brave-new-world-designing-for-a-maturing-android/)
-* [How To Design For Android Devices](http://blog.mengto.com/how-to-design-for-android-devices/)
-* [Design Tips for Building Android Apps](http://www.developer.com/ws/android/development-tools/design-tips-for-building-android-mobile-and-tablet-apps.html)
-* [30 Beautiful Android Apps](http://thenextweb.com/apps/2013/11/04/30-beautifully-designed-android-apps/)
+* [Build adaptive apps](https://developer.android.com/develop/adaptive-apps) - Developer hub for adaptive layouts, window size classes, and foldable support
+* [M3 adaptive design](https://m3.material.io/foundations/adaptive-design/overview) - Design-side guidance for adapting Material layouts
 
 ### Common Patterns
 
-There are about a dozen common UI patterns that are integrated into almost every app. When you are building Android screens, it's essential you adhere to these common pattern guides. The most important ones are listed below:
+There are a handful of common UI patterns that are integrated into almost every app. When you are building Android screens, it's essential you adhere to these common pattern guides. The most important ones are listed below:
 
- * [Overall App Structure](http://developer.android.com/design/patterns/app-structure.html) - High-level guidelines for the elements of an app.
- * [Gestures UX](http://developer.android.com/design/patterns/gestures.html) - Gestures allow users to interact with your app by manipulating the screen objects you provide.
- * [Navigation UX](http://developer.android.com/design/patterns/navigation.html) - Consistent navigation is an essential component of the overall user experience
- * [ActionBar UI](http://developer.android.com/design/patterns/actionbar.html) - The action bar is one of the most important design elements you can implement
- * [Swiping Views](http://developer.android.com/design/patterns/swipe-views.html) - Efficient navigation is one of the cornerstones of a well-designed app. 
- * [Navigation Drawer](http://developer.android.com/design/patterns/navigation-drawer.html) - The navigation drawer is a panel that transitions in from the left edge of the screen and displays the app’s main navigation options.
- * [Notifications UI](http://developer.android.com/design/patterns/notifications.html) - Allows your app to keep the user informed about events, such as new chat messages or a calendar event. 
- * [Settings](http://developer.android.com/design/patterns/settings.html) - Place in your app where users indicate their preferences for how your app should behave
+* [Navigation design](https://developer.android.com/guide/navigation/design) - Principles of navigation, back-stack behavior, and deep links
+* [App bars](https://m3.material.io/components/app-bars/overview) - Top app bars for branding, titles, and actions (the successor of the ActionBar)
+* [Navigation drawer](https://m3.material.io/components/navigation-drawer/overview) - The panel that slides in from the leading edge to show the app's main destinations
+* [Gestures](https://m3.material.io/foundations/interaction/gestures) - How users interact with screen elements by touch
+* [Predictive back](https://developer.android.com/design/ui/mobile/guides/patterns/predictive-back) - The back-gesture experience that lets users preview where the back gesture will take them
+* [Notifications](https://developer.android.com/design/ui/mobile/guides/home-screen/notifications) - Keeping the user informed about events such as new messages
 
 Following these and related guides explains in detail how to create consistent and delightful mobile apps.
 
 ### Benchmarking
 
-One of the best ways to understand the best practices and patterns for app design is benchmarking other popular applications on the platform. One of the best ways to do this is to buy an Android device and use a variety of popular applications. In addition to that, we can benchmark by checking websites dedicated to giving us a wide sampling of apps and how they achieve certain common UI patterns. For this, we can check out the following sites:
+One of the best ways to understand the best practices and patterns for app design is benchmarking other popular applications on the platform. Use a variety of popular, well-designed apps on a real device, and check out curated galleries:
 
- * [UI-Oh-My](http://uiohmy.com/) - Great resource for seeing screenshots of apps.
- * [inspired-ui](http://android.inspired-ui.com/) - Endless list of beautiful UI design
- * [mobilepatterns](https://www.mobile-patterns.com/android) - Common screen patterns neatly organized
- * [pttrns](http://pttrns.com/android-patterns) - List of android screens in categories
- * [androidniceties](http://androidniceties.tumblr.com/) - Blog of beautiful interfaces
- * [androidux](http://androidux.com/) - Explores common patterns for UX
- * [androidpatterns](http://www.androidpatterns.com/) - UI patterns organized by questions, such as "How can I let users manage their accounts?"
+* [Android design gallery](https://developer.android.com/design/ui/gallery) - Google's own gallery of app designs across screen sizes and form factors
+* [Mobbin](https://mobbin.com/) - Large searchable library of real app screenshots, organized by pattern and flow
 
-Using these sites above to build up an intuitive understanding of how to build different UIs in your apps.
+Using the resources above helps build up an intuitive understanding of how to design different UIs in your apps.
 
 ### Wireframing
 
 When developing a mobile application, there are a few stages you will probably go through during an agile development method. First, you decide on the core value of the app and determine the key user scenarios. From there, it is helpful to begin identifying and sketching the different distinct user interfaces and user interactions for the app.
 
-The simplest way you can wireframe is by creating low-fidelity sketches on paper by hand. You can print a [scaled Android frame](http://cdn.shopify.com/s/files/1/0042/9602/files/Android-Handset-Sketchpad-v1-BW.pdf?338) to make this easier. You can also leverage many [excellent digital tools](http://mashable.com/2013/04/02/wireframing-tools-mobile/) as well:
+The simplest way you can wireframe is by creating low-fidelity sketches on paper by hand. For digital wireframes and mockups, the following tools are widely used:
 
-* [Pencil Project](http://pencil.evolus.vn/) - Excellent free cross-platform wireframing tool with Android stencils
-* [FluidUI](https://www.fluidui.com/) - Online wireframing tool, free for limited use with comprehensive android stencils
-* [MockingBird](https://gomockingbird.com/) - Online wireframing tool, free for limited use, no android stencils
-* [Balsamiq](http://www.balsamiq.com/) - Extremely powerful wireframing tool used by many industry professionals
-
-See the [android docs on wireframing](http://developer.android.com/training/design-navigation/wireframing.html) for additional perspective and [examples](http://developer.android.com/images/training/app-navigation-wireframing-wires-phone.png).
+* [Figma](https://www.figma.com/) - The de facto standard for UI design; Google publishes an official [Android UI Kit](https://goo.gle/android-ui-kit) with Material 3 components ready to drag into mockups
+* [Balsamiq](https://balsamiq.com/) - Popular tool focused on deliberately low-fidelity wireframes
+* [FluidUI](https://www.fluidui.com/) - Online wireframing and prototyping tool with mobile component libraries
 
 ## References
 
-* [Material Design](http://android-developers.blogspot.com/2014/08/material-design-in-2014-google-io-app.html) - Material design in the 2014 Google I/O app
-* [From Holo to Material](https://www.google.com/events/io/io14videos/1663fe6a-34b4-e311-b30e-00155d5066d7) - Google I/O 2014 Talk
-* [Devices and Displays](http://developer.android.com/design/style/devices-displays.html)
-* [Pure Android](http://developer.android.com/design/patterns/pure-android.html)
-* [Action Bar](http://developer.android.com/design/patterns/actionbar.html)
-* [Multi Pane Layouts](http://developer.android.com/design/patterns/multi-pane-layouts.html)
-* [Iconography](http://developer.android.com/design/style/iconography.html)
-* [Android Design Tips](http://www.androiddesign.tips)
+* [Material Design 3](https://m3.material.io/) - Official design system site
+* [Design for Android](https://developer.android.com/design) - Google's Android design hub
+* [Material Design 3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3) - Implementation guide for Jetpack Compose
+* [Build adaptive apps](https://developer.android.com/develop/adaptive-apps) - Adaptive layout developer guide
+* [Android design gallery](https://developer.android.com/design/ui/gallery) - Design inspiration from Google
