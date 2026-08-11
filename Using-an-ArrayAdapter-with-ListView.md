@@ -150,7 +150,7 @@ adapter.add(newUser);
 // Fetching some data, data has now returned
 // If data was JSON, convert to ArrayList of User objects.
 JSONArray jsonArray = ...;
-ArrayList<User> newUsers = User.fromJson(jsonArray)
+ArrayList<User> newUsers = User.fromJson(jsonArray);
 adapter.addAll(newUsers);
 ```
 

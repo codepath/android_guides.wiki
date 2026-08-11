@@ -1,12 +1,14 @@
 # Overview
 
+> **⚠️ Robotium is no longer maintained.** The final release, [Robotium 5.6.3](https://github.com/RobotiumTech/robotium/wiki/Downloads), was published to Maven Central on 2016-09-27, and the project's `master` branch has had no commits since that date. For new UI tests, use [Espresso](https://developer.android.com/training/testing/espresso), the UI testing framework covered by the official Android testing documentation. The content below is kept as a historical reference.
+
 This framework is designed to provide black box tests for Android applications. This means that you test for expected outcomes instead of specific methods. It does require the application to be running in an emulator or device. Robotium **builds off of the core Android integration testing libraries** but provides an "extra" layer on top to make our testing easier with the `Solo` driver. Through the solo object, you can set values in input fields, click on buttons and get results from other UI components. Methods of JUnits Assert class can then be used to check those results.
 
 ## Robotium Example
 
 Let's take a look at writing blackbox integration tests with Robotium. First, you need to setup a "Test Project" much the same way as you would for the Android Testing Framework.
 
-Next, we need to add the [robotium jar](https://code.google.com/p/robotium/downloads/list) to our Test Project. Download the latest "robotium-solo-X.X.jar". You need to add the robotium JAR to the Libraries on the projects Build Path.
+Next, we need to add the [robotium jar](https://github.com/RobotiumTech/robotium/wiki/Downloads) to our Test Project. Download the latest "robotium-solo-X.X.jar". You need to add the robotium JAR to the Libraries on the projects Build Path.
 
 ![Build Path](https://i.imgur.com/ghMdX4W.png)
 
@@ -107,7 +109,7 @@ There are many actions which you can take during tests with Robotium via the `So
 | waitForText(text, 2000) | Waits for the specified text to appear. |
 | waitForView(R.id.view) | Waits for a View matching the specified resource id. |
 
-For more details, make sure to check the [Robotium documentation](https://code.google.com/p/robotium/wiki/Getting_Started). 
+For more details, make sure to check the [Robotium documentation](https://github.com/RobotiumTech/robotium/wiki/Getting-Started). 
 
 
 ## Robotium in Google's Espresso way
@@ -116,7 +118,7 @@ For more details, make sure to check the [Robotium documentation](https://code.g
 
 Most of Robotium examples rely on [ActivityInstrumentationTestCase2](https://developer.android.com/reference/android/test/ActivityInstrumentationTestCase2.html), which is already marked as deprecated.  Instead, Use `ActivityTestRule` using the Android Testing Support Library.
 
-Another reason to change from `ActivityInstrumentationTestCase2` to `ActivityTestRule` is that it uses generated boilerplate code for initializing and finishing tests. Furthermore, `@SmallTest`, `@MediumTest`, and `@LargeTest` annotations have been deprecated but a `timeout` parameter can specify the expected duration of the text:
+Another reason to change from `ActivityInstrumentationTestCase2` to `ActivityTestRule` is that it uses generated boilerplate code for initializing and finishing tests. Furthermore, `@SmallTest`, `@MediumTest`, and `@LargeTest` annotations have been deprecated but a `timeout` parameter can specify the expected duration of the test:
 
 Instead of:
 
@@ -137,11 +139,11 @@ public void startMainActivityIsProperlyDisplayed() throws InterruptedException {
 }
 ```
 
-Before we start using `ActivityTestRule` with `Robotium` testing, we need to need to change our existing configuration. 
+Before we start using `ActivityTestRule` with `Robotium` testing, we need to change our existing configuration. 
 
 ### Configuration
 
-####Start new Android Application project
+#### Start new Android Application project
 
 For better experience create a new Android `Empty Project` and follows these steps:
 
@@ -152,7 +154,7 @@ dependencies {
     androidTestCompile 'com.android.support.test:runner:0.4.1'
     androidTestCompile 'com.android.support.test:rules:0.4.1'
     androidTestCompile 'com.android.support:support-annotations:24.1.1'
-    androidTestCompile 'com.jayway.android.robotium:robotium-solo:5.6.1'
+    androidTestCompile 'com.jayway.android.robotium:robotium-solo:5.6.3'
 }
 ```
 
@@ -165,8 +167,8 @@ Just add this line:
 testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
 ```
 
-Finally your `build.gradle file` should look like below:
-```
+Finally your `build.gradle` file should look like below:
+```gradle
 apply plugin: 'com.android.application'
     
 android {
@@ -197,7 +199,7 @@ android {
      androidTestCompile 'com.android.support.test:runner:0.4.1'
      androidTestCompile 'com.android.support.test:rules:0.4.1'
      androidTestCompile 'com.android.support:support-annotations:24.1.1'
-     implementation 'com.jayway.android.robotium:robotium-solo:5.6.1'    
+     implementation 'com.jayway.android.robotium:robotium-solo:5.6.3'    
   }
 ```      
 
@@ -250,7 +252,7 @@ As you may notice there are some new annotations to remember:
 
 * <http://www.vogella.com/articles/Robotium/article.html>
 * <http://jayaruwanmannapperuma.wordpress.com/2012/03/01/robotium-for-android/>
-* <https://code.google.com/p/robotium/wiki/Getting_Started>
+* <https://github.com/RobotiumTech/robotium/wiki/Getting-Started>
 * <http://www.guru99.com/why-android-testing.html>
 * <http://wiebe-elsinga.com/blog/whats-new-in-android-testing>
 * <https://github.com/piotrek1543/robotium-showcase>
