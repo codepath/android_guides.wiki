@@ -1,26 +1,18 @@
 ## Overview
 
-(**Needs Attention**)
+Android Studio ships with a built-in [Profiler](https://developer.android.com/studio/profile) that covers most day-to-day profiling needs — CPU, memory, network, and power. The standalone tools that used to fill this role are gone: [Traceview is deprecated](https://developer.android.com/studio/profile/traceview) in favor of the CPU profiler, [Hierarchy Viewer is deprecated](https://developer.android.com/studio/profile/hierarchy-viewer) in favor of the Layout Inspector, and the Android Device Monitor (`monitor`) was [deprecated in Android Studio 3.1 and removed in Android Studio 3.2](https://developer.android.com/studio/profile/monitor). Start with these tools:
 
-* [Analyzing Display and Performance](http://developer.android.com/tools/debugging/systrace.html) (`systrace`)
-* [Optimizing your View and Inspecting Hierarchy](http://developer.android.com/tools/debugging/debugging-ui.html) (`hierarchyviewer`)
-* [Investigating your RAM Usage](http://developer.android.com/tools/debugging/debugging-memory.html) (`monitor`)
-* [Profiling with Traceview](http://developer.android.com/tools/debugging/debugging-tracing.html) (`traceview`)
-* [Profiling Android Apps - Performance Turning](https://www.youtube.com/watch?v=88nwiiVTh5w)
-* [Vogella Android Analysis Tools](http://www.vogella.com/tutorials/AndroidTools/article.html)
-* [Performance Course on Udacity](https://www.udacity.com/course/ud825)
-* [Performance Doc from Udacity](https://docs.google.com/document/d/1EKVq2FzcLVJFbwUtaC3QRddSwtzs0BSKZahkQyeGyHo/pub?embedded=true)
+* [Android Studio Profiler](https://developer.android.com/studio/profile) - Record system traces, capture heap dumps, track Java/Kotlin allocations, and inspect network traffic and power usage from within the IDE.
+* [Layout Inspector](https://developer.android.com/studio/debug/layout-inspector) - Inspect your app's view hierarchy at runtime.
+* [System tracing with Perfetto](https://developer.android.com/topic/performance/tracing) - Platform-wide tracing tool introduced in Android 10; recommended over the legacy `systrace` command for devices running Android 10 and higher.
+* [Profiling GPU Rendering](https://developer.android.com/topic/performance/rendering/inspect-gpu-rendering#profile_rendering) - Quick visual representation of how much time it takes to render the frames of a UI window relative to the 16-ms-per-frame benchmark.
+* [Visualizing Overdraw](https://developer.android.com/topic/performance/rendering/inspect-gpu-rendering#debug_overdraw) - Shows on the device where an app might be doing more rendering work than necessary, helping you see where you might be able to reduce rendering overhead.
+* [LeakCanary](https://square.github.io/leakcanary/) - Library for finding memory leaks easily.
+* [Batterystats and Battery Historian](https://developer.android.com/topic/performance/power/setup-battery-historian) - Shows where and how processes are drawing current from the battery, visualized on a timeline. Note that the [Battery Historian repository](https://github.com/google/battery-historian) was archived in December 2022.
+* [App performance overview](https://developer.android.com/topic/performance/overview) - Google's hub for app performance improvement guidance.
+* [Profiling Android Apps - Performance Tuning](https://www.youtube.com/watch?v=88nwiiVTh5w)
+* [Vogella Android Analysis Tools](https://www.vogella.com/tutorials/AndroidTools/article.html)
 * [Apptim: Free Tool to Profile and Visualize App Performance](https://www.apptim.com/)
-
-In addition, the following concepts need to be included:
-
-* [Profiling GPU Rendering](http://developer.android.com/tools/performance/profile-gpu-rendering/index.html) - quick visual representation of how much time it takes to render the frames of a UI window relative to the 16-ms-per-frame benchmark.
-* [Visualizing Overdraw](http://developer.android.com/tools/performance/debug-gpu-overdraw/index.html) - Shows on the device where an app might be doing more rendering work than necessary. Helping you see where you might be able to reduce rendering overhead.
-* [Heap Viewer](http://developer.android.com/tools/performance/heap-viewer/index.html) - Identifying memory leaks
-* [LeakCanary](https://corner.squareup.com/2015/05/leak-canary.html) for finding memory leaks easily
-* [Allocation Tracker](http://developer.android.com/tools/performance/allocation-tracker/index.html) - Finding the places in your code that may contribute to memory trashing.
-* [Batterystats](http://developer.android.com/tools/performance/batterystats-battery-historian/index.html) - Shows where and how processes are drawing current from the battery.
-* [Batteryhistorian](https://github.com/google/battery-historian) - Visualize system and application level events on a timeline. [Guide to getting started](https://docs.google.com/document/d/1CSTRAaCtbjTe2rs2vzra6-PViMkfPJC9DVWg7NbXqYk)
 
 ## Optimizing Performance
 
@@ -28,12 +20,12 @@ Check out the following links regarding optimizing performance:
 
 * [[Layout Performance|Constructing-View-Layouts#optimizing-layout-performance]]
 * [[ViewHolder with ListView|Using-an-ArrayAdapter-with-ListView#improving-performance-with-the-viewholder-pattern]]
-* [Displaying Bitmaps Effectively](http://developer.android.com/training/displaying-bitmaps/index.html)
-* [Caching Bitmaps](http://developer.android.com/training/displaying-bitmaps/cache-bitmap.html)
-* [Android Performance Tips](http://developer.android.com/training/articles/perf-tips.html)
-* [Managing App Memory](http://developer.android.com/training/articles/memory.html#YourApp)
-* [Layout Performance Guide](http://developer.android.com/training/improving-layouts/index.html)
-* [Keeping Your App Responsive](http://developer.android.com/training/articles/perf-anr.html)
+* [Drawables and Bitmaps](https://developer.android.com/develop/ui/views/graphics)
+* [Caching Bitmaps](https://developer.android.com/topic/performance/graphics/cache-bitmap)
+* [App Performance Guidance](https://developer.android.com/topic/performance/overview)
+* [Managing App Memory](https://developer.android.com/topic/performance/memory)
+* [Layout Performance Guide](https://developer.android.com/develop/ui/views/layout/improving-layouts)
+* [Keeping Your App Responsive](https://developer.android.com/topic/performance/anrs/keep-your-app-responsive)
 
 ## Memory Management
 

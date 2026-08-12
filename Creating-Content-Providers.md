@@ -43,9 +43,9 @@ For each of the tables, you should create a class that extends from BaseColumns,
 
         // These are special type prefixes that specify if a URI returns a list or a specific item
         public static final String CONTENT_TYPE =
-                "vnd.android.cursor.dir/" + CONTENT_URI  + "/" + PATH_MOVIE;
+                "vnd.android.cursor.dir/vnd." + CONTENT_AUTHORITY + "." + PATH_MOVIE;
         public static final String CONTENT_ITEM_TYPE =
-                "vnd.android.cursor.item/" + CONTENT_URI + "/" + PATH_MOVIE;
+                "vnd.android.cursor.item/vnd." + CONTENT_AUTHORITY + "." + PATH_MOVIE;
 
         // Define the table schema
         public static final String TABLE_NAME = "movieTable";
@@ -53,7 +53,7 @@ For each of the tables, you should create a class that extends from BaseColumns,
         public static final String COLUMN_RELEASE_DATE = "movieReleaseDate";
         public static final String COLUMN_GENRE = "movieGenre";
 
-        // Define a function to build a URI to find a specific movie by it's identifier
+        // Define a function to build a URI to find a specific movie by its identifier
         public static Uri buildMovieUri(long id){
             return ContentUris.withAppendedId(CONTENT_URI, id);
         }
@@ -64,9 +64,9 @@ For each of the tables, you should create a class that extends from BaseColumns,
                 BASE_CONTENT_URI.buildUpon().appendPath(PATH_GENRE).build();
 
         public static final String CONTENT_TYPE =
-                "vnd.android.cursor.dir/" + CONTENT_URI + "/" + PATH_GENRE;
+                "vnd.android.cursor.dir/vnd." + CONTENT_AUTHORITY + "." + PATH_GENRE;
         public static final String CONTENT_ITEM_TYPE =
-                "vnd.android.cursor.item/" + CONTENT_URI + "/" + PATH_GENRE;
+                "vnd.android.cursor.item/vnd." + CONTENT_AUTHORITY + "." + PATH_GENRE;
 
         public static final String TABLE_NAME = "genreTable";
         public static final String COLUMN_NAME = "genreName";
@@ -178,7 +178,7 @@ Next, we can define our other class variables such as our SQLiteOpenHelper which
     }
 
     /**
-     * Builds a UriMatcher that is used to determine witch database request is being made.
+     * Builds a UriMatcher that is used to determine which database request is being made.
      */
     public static UriMatcher buildUriMatcher(){
         String content = MovieContract.CONTENT_AUTHORITY;
@@ -289,7 +289,7 @@ In order to query the database, we will switch based on the matched URI integer 
 
         // Set the notification URI for the cursor to the one passed into the function. This
         // causes the cursor to register a content observer to watch for changes that happen to
-        // this URI and any of it's descendants. By descendants, we mean any URI that begins
+        // this URI and any of its descendants. By descendants, we mean any URI that begins
         // with this path.
         retCursor.setNotificationUri(getContext().getContentResolver(), uri);
         return retCursor;
@@ -337,13 +337,13 @@ The insert method takes in a `ContentValues` object, which is a key value pair o
 
 ### update and delete
 
-The update and delete methods take in a selection string and arguments to define which rows should be updated or deleted. They differ in that the update method requires a ContentProvider object as well, for the columns in that row(s) that will be updated.
+The update and delete methods take in a selection string and arguments to define which rows should be updated or deleted. They differ in that the update method requires a ContentValues object as well, for the columns in that row(s) that will be updated.
 
 ```java
     @Override
     public int delete(Uri uri, String selection, String[] selectionArgs) {
         final SQLiteDatabase db = mOpenHelper.getWritableDatabase();
-        int rows; // Number of rows effected
+        int rows; // Number of rows affected
 
         switch(sUriMatcher.match(uri)){
             case GENRE:
@@ -388,17 +388,14 @@ The update and delete methods take in a selection string and arguments to define
     }
 ```
 
-##Using the Content Provider
+## Using the Content Provider
 In order to use the content provider, even from within your own app, you must update the AndroidManifest.xml file:  In the ``application`` node, add:
 
-
-```
-
+```xml
      <provider
             android:name=".MovieProvider"
             android:authorities="com.androidessence.moviedatabase"
             android:exported="false"
-            android:protectionLevel="signature"
             android:syncable="true"/>
 ```
 
