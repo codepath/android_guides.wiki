@@ -18,7 +18,7 @@ If you have **already committed files** and need to **remove them after adding t
 git rm -r --cached . 
 ```
 
-You can now add the initial files to git using the SourceTree / [Github](https://mac.github.com/) client or by typing:
+You can now add the initial files to git using the SourceTree or [GitHub Desktop](https://github.com/apps/desktop) client or by typing:
 
 ```bash
 git add .
@@ -37,7 +37,7 @@ and now go ahead and push the code to Github with:
 git push origin master
 ```
 
-You can also use your favorite Git GUI (for example the [Github](https://mac.github.com/) client) to do a lot of this process as well.
+You can also use your favorite Git GUI (for example [GitHub Desktop](https://github.com/apps/desktop)) to do a lot of this process as well.
 
 ## Git Workflow
 
@@ -65,11 +65,11 @@ eight
 >>>>>>> branch-a
 ```
 
-To complete this type of merge, use your text editor to resolve the conflict, then add the file and commit it to complete the merge. In this case, Git has trouble understanding which change should be used, so it asks you to help out. Refer to [this excellent github guide](https://help.github.com/articles/resolving-a-merge-conflict-from-the-command-line/) to resolve these edit merge conflicts.
+To complete this type of merge, use your text editor to resolve the conflict, then add the file and commit it to complete the merge. In this case, Git has trouble understanding which change should be used, so it asks you to help out. Refer to [this excellent github guide](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-using-the-command-line) to resolve these edit merge conflicts.
 
 ### Adding New Features
 
-New features should be added in special [feature branches](https://git-scm.com/book/en/v1/Git-Branching-What-a-Branch-Is) that allow changes to be made in isolation. First, we can create a new branch to work on:
+New features should be added in special [feature branches](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell) that allow changes to be made in isolation. First, we can create a new branch to work on:
 
 ```bash
 git checkout -b my_branch_name
@@ -91,7 +91,7 @@ git branch
 and push changes back to github in a branch with:
 
 ```
-git push -u origin new_branch_name
+git push -u origin my_branch_name
 ```
 
 While working on the branch, be sure to rebase with master to pull in mainline changes:
@@ -99,7 +99,7 @@ While working on the branch, be sure to rebase with master to pull in mainline c
 ```bash
 git checkout master
 git pull origin master
-git checkout your_branch
+git checkout my_branch_name
 git rebase master
 ```
 
@@ -113,7 +113,7 @@ until all conflicts have been resolved.
 
 ### Creating Pull Requests
 
-When a branch is ready to be merged, a pull request should be opened. Make sure your branch is up to data with master with the rebasing steps above. Then push branch to github with `git push -u origin new_branch_name`.
+When a branch is ready to be merged, a pull request should be opened. Make sure your branch is up to date with master with the rebasing steps above. Then push branch to github with `git push -u origin my_branch_name`.
 
 Go the repository on github and look for:
 
@@ -139,10 +139,10 @@ git log
 git reset --hard c1fc1c2d1aa1d37c
 ```
 
-That it! After running that all of your local uncommitted changes will be reverted. For more information, check out this Github guide on [how to revert almost anything with Git](https://github.com/blog/2019-how-to-undo-almost-anything-with-git).
+That's it! After running that all of your local uncommitted changes will be reverted. For more information, check out this Github guide on [how to undo almost anything with Git](https://github.blog/open-source/git/how-to-undo-almost-anything-with-git/).
 
 ## Google Maps Access Across Computers
 
 Often when collaborating on a project with others, you need to have **maps work across multiple computers**. The problem is that the map key fingerprint is different from computer to computer and thus by default maps will only work on the computer that was used to generate the key.
 
-The simplest fix is described in detail within [this stackoverflow post](http://stackoverflow.com/a/9653946/313399) but in short you can get the `debug.keystore` from one of the team members, check that into git and then instruct other team members to replace their `debug.keystore` file with the one from repository. See also [this link](http://groups.google.com/group/android-developers/browse_thread/thread/c9051635ab37f252) and [this guide](http://developer.android.com/guide/publishing/app-signing.html#debugmode). 
+The simplest fix is described in detail within [this stackoverflow post](https://stackoverflow.com/a/9653946/313399) but in short you can get the `debug.keystore` from one of the team members, check that into git and then instruct other team members to replace their `debug.keystore` file with the one from repository. See also [this link](https://groups.google.com/g/android-developers/c/yQUWNas38lI) and [this guide](https://developer.android.com/studio/publish/app-signing#debug-mode). 

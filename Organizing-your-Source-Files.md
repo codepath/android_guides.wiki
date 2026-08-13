@@ -12,12 +12,12 @@ The following naming and casing conventions are important for your Java code:
 
 | Type        | Example                | Description                   | Link |
 | ----------- | ------------           | ----------------------------- | ------
-| Variable    | `incomeTaxRate`        | All variables should be camel case | [Read More](https://www.oracle.com/technetwork/java/javase/documentation/codeconventions-137265.html#547) |
-| Constant    | `DAYS_IN_WEEK`         | All constants should be all uppercase | [Read More](https://www.oracle.com/technetwork/java/javase/documentation/codeconventions-137265.html#1255) |
-| Method      | `convertToEuroDollars` | All methods should be camel case | [Read More](https://www.oracle.com/technetwork/java/javase/documentation/codeconventions-135099.html#367) |
-| Parameter   | `depositAmount`        | All parameter names should be camel case | [Read More](https://www.oracle.com/technetwork/java/javase/documentation/codeconventions-141270.html#16817) |
+| Variable    | `incomeTaxRate`        | All variables should be camel case | [Read More](https://google.github.io/styleguide/javaguide.html#s5.2.5-non-constant-field-names) |
+| Constant    | `DAYS_IN_WEEK`         | All constants should be all uppercase | [Read More](https://google.github.io/styleguide/javaguide.html#s5.2.4-constant-names) |
+| Method      | `convertToEuroDollars` | All methods should be camel case | [Read More](https://google.github.io/styleguide/javaguide.html#s5.2.3-method-names) |
+| Parameter   | `depositAmount`        | All parameter names should be camel case | [Read More](https://google.github.io/styleguide/javaguide.html#s5.2.6-parameter-names) |
 
-See [this naming guide](https://www.oracle.com/technetwork/java/codeconvtoc-136057.html) for more details.
+See the [Google Java Style Guide naming section](https://google.github.io/styleguide/javaguide.html#s5-naming) for more details. Oracle's original [Code Conventions for the Java Programming Language](https://www.oracle.com/java/technologies/javase/codeconventions-contents.html) covers the same conventions but is preserved for archive purposes only (its last revision was made in April 1999).
 
 #### For Android Classes
 
@@ -40,7 +40,7 @@ There are several best practices for organizing your app's package structure.
 
 #### Organize packages by category
 
-[The way to do this](https://blog.smartlogic.io/2013/07/09/organizing-your-android-development-code-structure) is to group things together by their category. Each component goes to the corresponding package:
+[The way to do this](https://smartlogic.io/blog/2013-07-09-organizing-your-android-development-code-structure/) is to group things together by their category. Each component goes to the corresponding package:
 
 * `com.example.myapp.activities` - Contains all activities
 * `com.example.myapp.adapters` - Contains all custom adapters
@@ -103,6 +103,6 @@ However, in general Java programming, packaging apps by feature is considered pr
 
 ## References
 
-* <https://blog.smartlogic.io/2013/07/09/organizing-your-android-development-code-structure>
+* <https://smartlogic.io/blog/2013-07-09-organizing-your-android-development-code-structure/>
 * <https://stackoverflow.com/questions/5525872/android-project-package-structure>
 * <https://www.javapractices.com/topic/TopicAction.do?Id=205>
