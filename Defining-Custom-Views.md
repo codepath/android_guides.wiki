@@ -189,7 +189,7 @@ public class ShapeSelectorView extends View {
     super.onDraw(canvas);
     canvas.drawRect(0, 0, shapeWidth, shapeHeight, paintShape);
     if (displayShapeName) {
-      canvas.drawText("Square", 0 + textXOffset, shapeHeight + textXOffset, paintShape);
+      canvas.drawText("Square", 0 + textXOffset, shapeHeight + textYOffset, paintShape);
     }
   }
 
@@ -210,7 +210,7 @@ You can read more about drawing onto a canvas on the official [Custom 2D Drawing
 
 ### Calculating the Dimensions
 
-In order to understand the width and height of a view that is being custom drawn, we need to define the `onMeasure` method which determines the width and height of the view based on it's contents. In this case, the height and width are determined by the shape and text drawn within the view. Let's define the `onMeasure` as follows:
+In order to understand the width and height of a view that is being custom drawn, we need to define the `onMeasure` method which determines the width and height of the view based on its contents. In this case, the height and width are determined by the shape and text drawn within the view. Let's define the `onMeasure` as follows:
 
 ```java
 public class ShapeSelectorView extends View {
@@ -263,7 +263,7 @@ public class ShapeSelectorView extends View {
   public boolean onTouchEvent(MotionEvent event) {
     boolean result = super.onTouchEvent(event);
     if (event.getAction() == MotionEvent.ACTION_DOWN) {
-      currentShapeIndex =  (currentShapeIndex ++) % shapeValues.length;
+      currentShapeIndex = (currentShapeIndex + 1) % shapeValues.length;
       postInvalidate();
       return true;
     }
@@ -356,7 +356,7 @@ The result of this is the following:
 
 ![Shape 3](https://i.imgur.com/c0qMRel.png)
 
-There are many events which can be customized for a view, check out the [Custom Components](http://developer.android.com/guide/topics/ui/custom-components.html#custom) guide for a more details.
+There are many events which can be customized for a view, check out the [Custom Components](https://developer.android.com/develop/ui/views/layout/custom-views/custom-components) guide for more details.
 
 ### Saving View Instance State
 
