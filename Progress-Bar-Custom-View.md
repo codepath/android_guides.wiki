@@ -21,7 +21,7 @@ We won't need to extend android's `ProgressBar` as we will be drawing the progre
 
 Our progress bar will have an indicator for a given 'goal'. The goal indicator can appear at any given position on the progress bar, and will have an adjustable size.
 
-Create public setters for an `int progress`, as well as an `int goal`. When either of these methods are called, we'll update a `boolean isGoalReached` method that we'll use to determine which color to draw the progress bar. 
+Create public setters for an `int progress`, as well as an `int goal`. When either of these methods are called, we'll update a `boolean isGoalReached` field that we'll use to determine which color to draw the progress bar. 
 
 ```java
 public void setProgress(int progress) {
@@ -83,7 +83,7 @@ In order to set these variables from XML, we first have to declare a styleable r
 </resources>
 ```
 
-The variable names and defined `<attr` names do not have to be the same, but are doing so here for the sake of consistency. 
+The variable names and defined `<attr>` names do not have to be the same, but they match here for the sake of consistency. 
 
 Next we'll add these new attributes to our existing `GoalProgressBar` in `activity_main.xml`. Before we can start defining custom attributes, we need to add an additional XML namespace on the root element: 
 `xmlns:app="http://schemas.android.com/apk/res-auto"`
@@ -122,7 +122,7 @@ try {
 }
 ``` 
 
-Extract each of our defined attributes from the typed array by providing the `styleable` ID to the `typedArray`. Be sure to set each member variable via it's setter for consistent behavior: 
+Extract each of our defined attributes from the typed array by providing the `styleable` ID to the `typedArray`. Be sure to set each member variable via its setter for consistent behavior: 
 ```java
 setGoalReachedColor(typedArray.getColor(R.styleable.GoalProgressBar_goalReachedColor, Color.BLUE));
 ```
@@ -133,7 +133,7 @@ Now that we have the framework in place for setting the required fields, we can 
 
 For the width of the view, we can use whatever width imposed by our parent (provided in `widthMeasureSpec`), but we'll add some custom handling for determining our height. 
 
-Since the tallest component of our view will be the goal indicator, we'll use it's height to determine the height of the entire view: 
+Since the tallest component of our view will be the goal indicator, we'll use its height to determine the height of the entire view: 
 
 ```java 
 @Override
@@ -154,7 +154,7 @@ protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
       height = (int) Math.min(goalIndicatorHeight, heightSize);
       break;
     default:
-      // we can be whatever height want
+      // we can be whatever height we want
       height = (int) goalIndicatorHeight;
       break;
   }
@@ -167,7 +167,7 @@ This will properly handle the sizing of our view, even when we allow a customiza
 
 ### Drawing the View
 
-Now our view has set it's appropriate height and width, we're ready to draw the content of the view to the screen. We do this by overriding [onDraw](http://developer.android.com/reference/android/view/View.html#onDraw(android.graphics.Canvas)). 
+Now our view has set its appropriate height and width, we're ready to draw the content of the view to the screen. We do this by overriding [onDraw](https://developer.android.com/reference/android/view/View#onDraw(android.graphics.Canvas)). 
 
 In order to draw the progress we'll need to use a Paint object. Define a new paint object that is initialized in `init`: 
 ```java
@@ -185,7 +185,7 @@ It's important that the `Paint` is only created once, as reinitializing the obje
 
 `onDraw` provides a `Canvas` onto which we can use our `Paint` to draw. We'll start with three different components to draw, so we'll have three separate calls to draw onto the `Canvas`. 
 
-We need to draw the section of the progress bar that is 'filled' - so if the maximum is set to 100, and `progress` is set to 70, we'll the filled section will be drawn to 7/10 the width. The color of this section will depend on whether or not `progress` meets/exceeds our `goal`. 
+We need to draw the section of the progress bar that is 'filled' - so if the maximum is set to 100, and `progress` is set to 70, the filled section will be drawn to 7/10 the width. The color of this section will depend on whether or not `progress` meets/exceeds our `goal`. 
 
 We'll also have to draw the remaining/unfilled section of the progress bar, which in the case of 70% progress would be 3/10 of the width, starting where the filled section left off. 
 
@@ -264,7 +264,7 @@ switch (indicatorType) {
     canvas.drawCircle(indicatorPosition, 
                       goalIndicatorHeight / 2, 
                       goalIndicatorHeight / 2, 
-                      progressPaint);//minus the paint stroke width,otherwise your will get a incomplete circle
+                      progressPaint); // minus the paint stroke width, otherwise you will get an incomplete circle
     break;
   case Square:
     canvas.drawRect(indicatorPosition - (goalIndicatorHeight / 2), 

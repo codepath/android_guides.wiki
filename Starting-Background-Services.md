@@ -95,7 +95,7 @@ There are currently bugs in the JobScheduler, especially in Android API 21 and A
 
 > **Deprecated:** `IntentService` was deprecated in API level 30 (Android 11). For new code, use [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) or, for foreground-required work, a plain `Service` with a coroutine or `Executor`. See the [official IntentService reference](https://developer.android.com/reference/android/app/IntentService) for details.
 
-The [IntentService](http://developer.android.com/reference/android/app/IntentService.html) class used to be the way for running an operation on a single background thread within the application's process.  Google now recommends using the [JobIntentService](https://developer.android.com/reference/android/support/v4/app/JobIntentService), which is included as part of the support library.  
+The [IntentService](https://developer.android.com/reference/android/app/IntentService) class used to be the way for running an operation on a single background thread within the application's process.  Its support-library successor, [JobIntentService](https://developer.android.com/reference/androidx/core/app/JobIntentService), has since been deprecated as well — per its reference documentation, "in favor of the Android Jetpack WorkManager library, which makes it easy to schedule deferrable, asynchronous tasks that are expected to run even if the app exits or the device restarts."  
 
 On pre-Android O devices, a normal IntentService will be dispatched in the background. A few limitations of an IntentService to be aware of:
 
@@ -475,7 +475,7 @@ public class MainActivity extends Activity {
     Intent intent = new Intent(getApplicationContext(), MyAlarmReceiver.class);
     // Create a PendingIntent to be triggered when the alarm goes off
     final PendingIntent pIntent = PendingIntent.getBroadcast(this, MyAlarmReceiver.REQUEST_CODE,
-        intent, PendingIntent.FLAG_UPDATE_CURRENT);
+        intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     // Setup periodic alarm every every half hour from this point onwards
     long firstMillis = System.currentTimeMillis(); // alarm is set right away
     AlarmManager alarm = (AlarmManager) this.getSystemService(Context.ALARM_SERVICE);
@@ -489,13 +489,15 @@ public class MainActivity extends Activity {
 
 This will cause the alarm to trigger immediately and then fire every half hour from that point forward. Each time the alarm fires, the `MyAlarmReceiver` broadcast intent is triggered which starts up the `IntentService`. The `PendingIntent.FLAG_UPDATE_CURRENT` flag ensures that if the alarm fires very quickly, that the events will replace each other rather than stack up. See the [scheduling alarms docs](https://developer.android.com/training/scheduling/alarms.html#set) for more examples of different types of scheduling. 
 
+Note that for apps whose `targetSdkVersion` is 31 or higher, when running on Android 12 (API 31) or higher, you [must specify the mutability](https://developer.android.com/guide/components/intents-filters#DeclareMutabilityPendingIntent) of every `PendingIntent` your app creates — in most cases with [`PendingIntent.FLAG_IMMUTABLE`](https://developer.android.com/reference/android/app/PendingIntent#FLAG_IMMUTABLE) as shown above. One documented exception applies here: if you need the system to fill in the `EXTRA_ALARM_COUNT` extra for repeating alarms, use `PendingIntent.FLAG_MUTABLE` instead.
+
 After setting an alarm, if we ever want to cancel the alarm, we can do this with:
 
 ```java
 public void cancelAlarm() {
     Intent intent = new Intent(getApplicationContext(), MyAlarmReceiver.class);
     final PendingIntent pIntent = PendingIntent.getBroadcast(this, MyAlarmReceiver.REQUEST_CODE,
-       intent, PendingIntent.FLAG_UPDATE_CURRENT);
+       intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     AlarmManager alarm = (AlarmManager) this.getSystemService(Context.ALARM_SERVICE);
     alarm.cancel(pIntent);
 }
