@@ -2,7 +2,7 @@
     
 A fragment is a reusable class implementing a portion of an activity.  A Fragment typically defines a part of a user interface. Fragments must be embedded in activities; they cannot run independently of activities.
 
-![Fragments](http://developer.android.com/images/fundamentals/fragments.png)
+![Fragments](https://developer.android.com/images/fundamentals/fragments.png)
 
 ### Understanding Fragments
 
@@ -48,7 +48,7 @@ To reiterate, in a fragment-based architecture, the **activities are for navigat
 
 ### Defining a Fragment
 
-A fragment, like an activity, has an XML layout file and a Java class that represents the [Fragment](http://developer.android.com/reference/android/app/Fragment.html) controller.
+A fragment, like an activity, has an XML layout file and a Java class that represents the [Fragment](https://developer.android.com/reference/androidx/fragment/app/Fragment) controller.
 
 The XML layout file is just like any other layout file, and can be named `fragment_foo.xml`. Think of them as a partial (re-usable) activity:
 
@@ -113,7 +113,7 @@ public class MainActivity extends AppCompatActivity {
 
 #### Statically
 
-To add the fragment **statically**, simply embed the fragment in the activity's xml layout file:
+To add the fragment **statically**, simply embed the fragment in the activity's xml layout file using a [FragmentContainerView](https://developer.android.com/reference/androidx/fragment/app/FragmentContainerView) with the `android:name` attribute set to the fragment class to instantiate:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -122,7 +122,7 @@ To add the fragment **statically**, simply embed the fragment in the activity's 
     android:layout_height="match_parent"
     android:orientation="vertical" >
 
-    <fragment
+    <androidx.fragment.app.FragmentContainerView
         android:name="com.example.android.FooFragment"
         android:id="@+id/fooFragment"
         android:layout_width="match_parent" 
@@ -133,13 +133,13 @@ To add the fragment **statically**, simply embed the fragment in the activity's 
 
 Note: 
 * You will likely need to change the path for FooFragment based on your project setup.
-* You cannot replace a fragment defined statically in the layout file via a FragmentTransaction. You can only replace fragments that you added dynamically.
+* Older code uses the `<fragment>` tag here instead. The [official fragment guide](https://developer.android.com/guide/fragments/create) states that "it is strongly recommended to always use a `FragmentContainerView`", which fixes several fragment-specific issues that the `<fragment>` tag and plain view groups have. Unlike the `<fragment>` tag, a fragment declared through `android:name` is added with a regular `FragmentTransaction` under the hood, so it can still be replaced at runtime later.
 
 #### Dynamically
 
-The second way is by adding the fragment **dynamically** in Java using the `FragmentManager`. The `FragmentManager` class and the [FragmentTransaction class](http://developer.android.com/reference/android/app/FragmentTransaction.html) allow you to add, remove and replace fragments in the layout of your activity at runtime.
+The second way is by adding the fragment **dynamically** in Java using the `FragmentManager`. The `FragmentManager` class and the [FragmentTransaction class](https://developer.android.com/reference/androidx/fragment/app/FragmentTransaction) allow you to add, remove and replace fragments in the layout of your activity at runtime.
 
-In this case, you want to add a "placeholder" container (usually a `FrameLayout`) to your activity where the fragment is inserted at runtime:
+In this case, you want to add a "placeholder" container (a `FragmentContainerView`) to your activity where the fragment is inserted at runtime:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -148,16 +148,16 @@ In this case, you want to add a "placeholder" container (usually a `FrameLayout`
     android:layout_height="match_parent"
     android:orientation="vertical" >
 
-  <FrameLayout
+  <androidx.fragment.app.FragmentContainerView
        android:id="@+id/your_placeholder"
        android:layout_width="match_parent"
        android:layout_height="match_parent">
-  </FrameLayout>
+  </androidx.fragment.app.FragmentContainerView>
 
 </LinearLayout>
 ```
 
-and then you can use the [FragmentManager](http://developer.android.com/reference/android/app/FragmentManager.html) to create a [FragmentTransaction](http://developer.android.com/reference/android/app/FragmentTransaction.html) which allows us to add fragments to the `FrameLayout` at runtime:
+and then you can use the [FragmentManager](https://developer.android.com/reference/androidx/fragment/app/FragmentManager) to create a [FragmentTransaction](https://developer.android.com/reference/androidx/fragment/app/FragmentTransaction) which allows us to add fragments to the container at runtime:
 
 ```java
 // Begin the transaction
@@ -179,7 +179,7 @@ Fragment has many methods which can be overridden to plug into the lifecycle (**
 - `onCreate()` is called to do initial creation of the fragment.
 - `onCreateView()` is called by Android once the Fragment should inflate a view.
 - `onViewCreated()` is called after `onCreateView()` and ensures that the fragment's root view is `non-null`.  Any view setup should happen here.  E.g., view lookups, attaching listeners. 
-- `onActivityCreated()` is called when host activity has completed its `onCreate()` method.
+- `onActivityCreated()` is called when host activity has completed its `onCreate()` method. **This method is [deprecated](https://developer.android.com/reference/androidx/fragment/app/Fragment#onActivityCreated\(android.os.Bundle\))** — use `onViewCreated()` for code touching the fragment's view and `onCreate()` for other initialization.
 - `onStart()` is called once the fragment is ready to be displayed on screen.
 - `onResume()` - Allocate “expensive” resources such as registering for location, sensor updates, etc.
 - `onPause()` - Release “expensive” resources. Commit any changes.
@@ -191,7 +191,7 @@ The lifecycle execution order is mapped out below:
 
 <a href="https://i.imgur.com/0EVReuq.png"><img src="https://i.imgur.com/0EVReuq.png" alt="lifecycle" width="500" /></a>
 
-The most common ones to override are `onCreateView` which is in almost every fragment to setup the inflated view, `onCreate` for any data initialization and `onActivityCreated` used for setting up things that can only take place once the Activity has been fully created.
+The most common ones to override are `onCreateView`, which is in almost every fragment to setup the inflated view, `onViewCreated` for any view setup, and `onCreate` for any data initialization. Note that `onActivityCreated` is deprecated: its [reference documentation](https://developer.android.com/reference/androidx/fragment/app/Fragment#onActivityCreated\(android.os.Bundle\)) directs code touching the fragment's view to `onViewCreated(View, Bundle)` and other initialization to `onCreate(Bundle)`.
 
 Here's an example of how you might use the various fragment lifecycle events:
 
@@ -206,7 +206,7 @@ public class SomeFragment extends Fragment {
     @Override
     public void onAttach(Context context) {
         super.onAttach(context);
-        if (context instanceof Activity){
+        if (context instanceof FragmentActivity){
             this.listener = (FragmentActivity) context;
         }
     }
@@ -244,14 +244,6 @@ public class SomeFragment extends Fragment {
     public void onDetach() {
         super.onDetach();
         this.listener = null;
-    }
-        
-    // This method is called after the parent Activity's onCreate() method has completed.
-    // Accessing the view hierarchy of the parent activity must be done in the onActivityCreated.
-    // At this point, it is safe to search for activity View objects by their ID, for example.
-    @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
     }
 }
 ```
@@ -316,7 +308,7 @@ If the fragment was dynamically added at runtime within an activity into a `View
 adapterViewPager.getRegisteredFragment(0); 
 ```
 
-Note that the `ViewPager` loads the fragment instances lazily similar to the a `ListView` recycling items as they appear on screen. If you attempt to access a fragment that is not on screen, the lookup will return `null`.
+Note that the `ViewPager` loads the fragment instances lazily similar to a `ListView` recycling items as they appear on screen. If you attempt to access a fragment that is not on screen, the lookup will return `null`.
 
 ### Communicating with Fragments
 
@@ -486,7 +478,7 @@ in order to keep the fragment as re-usable as possible. For more details about t
 
 ### Understanding the FragmentManager
 
-The [FragmentManager](https://developer.android.com/reference/androidx/fragment/app/FragmentManager.html) is responsible for all runtime management of fragments including adding, removing, hiding, showing, or otherwise navigating between fragments. As shown above, the fragment manager is also responsible for finding fragments within an activity. Important available methods are outlined below:
+The [FragmentManager](https://developer.android.com/reference/androidx/fragment/app/FragmentManager) is responsible for all runtime management of fragments including adding, removing, hiding, showing, or otherwise navigating between fragments. As shown above, the fragment manager is also responsible for finding fragments within an activity. Important available methods are outlined below:
 
 | Method                          | Description    |
 | -----------------------------   | ---------------------------------------------------------- |
@@ -497,9 +489,11 @@ The [FragmentManager](https://developer.android.com/reference/androidx/fragment/
 | `popBackStack()`                | Remove a fragment from the backstack.                               |
 | `executePendingTransactions()`  | Forces committed transactions to be applied.                        |
 
-See the [official documentation](https://developer.android.com/reference/androidx/fragment/app/FragmentManager.html) for more information. You can also review the [FragmentTransaction](https://developer.android.com/reference/androidx/fragment/app/FragmentTransaction.html) to take a closer look at what modifications can be made at run-time through the manager.
+See the [official documentation](https://developer.android.com/reference/androidx/fragment/app/FragmentManager) for more information. You can also review the [FragmentTransaction](https://developer.android.com/reference/androidx/fragment/app/FragmentTransaction) to take a closer look at what modifications can be made at run-time through the manager.
 
 ### ActionBar Menu Items and Fragments
+
+> **Note:** As of [AndroidX Fragment 1.5.0](https://developer.android.com/jetpack/androidx/releases/fragment#1.5.0) (June 2022), "the Fragment APIs for providing a menu to your activity's `ActionBar` have been deprecated" — this includes `setHasOptionsMenu`, `onCreateOptionsMenu`, and `onOptionsItemSelected` shown below. New code should register a [MenuProvider](https://developer.android.com/reference/androidx/core/view/MenuProvider) on the activity's `MenuHost` instead. The legacy pattern below still functions and remains common in existing codebases.
 
 One common case is the need for fragment-specific menu items that only show up for that fragment. This can be done by adding an `onCreateOptionsMenu` method to the fragment directly. This works just like the one for the activity:
 
@@ -536,7 +530,7 @@ public boolean onOptionsItemSelected(MenuItem item) {
 }
 ```
 
-Note that the fragment’s method is called only when the Activity didn’t consume the event first. Be sure to check out a more detailed guide about [fragments and action bar](http://www.grokkingandroid.com/adding-action-items-from-within-fragments/) if you have more questions.
+Note that the fragment’s method is called only when the Activity didn’t consume the event first. Be sure to check out a more detailed guide about [fragments and action bar](https://www.grokkingandroid.com/adding-action-items-from-within-fragments/) if you have more questions.
 
 ### Navigating Between Fragments
 
@@ -550,7 +544,7 @@ Check the guides linked above for detailed steps for each of these approaches.
 
 ### Managing Fragment Backstack
 
-A record of all Fragment transactions is kept for each Activity by the FragmentManager.  When used properly, this allows the user to hit the device’s back button to remove previously added Fragments (not unlike how the back button removes an Activity). Simply call [addToBackstack](http://developer.android.com/reference/android/app/FragmentTransaction.html#addToBackStack\(java.lang.String\)) on each FragmentTransaction that should be recorded:
+A record of all Fragment transactions is kept for each Activity by the FragmentManager.  When used properly, this allows the user to hit the device’s back button to remove previously added Fragments (not unlike how the back button removes an Activity). Simply call [addToBackStack](https://developer.android.com/reference/androidx/fragment/app/FragmentTransaction#addToBackStack\(java.lang.String\)) on each FragmentTransaction that should be recorded:
 
 ```java
 // Create the transaction
@@ -626,14 +620,14 @@ protected void displayFragmentA() {
 }
 ```
 
-Using this approach, all three fragments will remain in the container once added initially and then we are simply revealing the desired fragment and hiding the others within the container. Check out [this stackoverflow](http://stackoverflow.com/a/13185025/313399) for a discussion on deciding when to replace vs hide and show.
+Using this approach, all three fragments will remain in the container once added initially and then we are simply revealing the desired fragment and hiding the others within the container. Check out [this stackoverflow](https://stackoverflow.com/a/13185025/313399) for a discussion on deciding when to replace vs hide and show.
 
 ### Nesting Fragments within Fragments
 
-Inevitably in certain cases you will want to **embed a fragment within another fragment**. Since [Android 4.2](http://developer.android.com/about/versions/android-4.2.html#NestedFragments), you have the ability to embed a fragment within another fragment. This nested fragment is known as a **child fragment**.
+Inevitably in certain cases you will want to **embed a fragment within another fragment**. Since [Android 4.2](https://developer.android.com/about/versions/android-4.2.html#NestedFragments), you have the ability to embed a fragment within another fragment. This nested fragment is known as a **child fragment**.
 A common situation where you might want to nest fragments is when you are using a sliding drawer for top-level navigation and one of the fragments needs to display tabs. 
 
-Note that one limitation is that nested (or child) fragments **must be dynamically added at runtime** to their parent fragment and cannot be statically added using the `<fragment>` tag. To nest a fragment in another fragment, first we need a `<FrameLayout>` or alternatively a [[ViewPager|ViewPager-with-FragmentPagerAdapter]] to contain the dynamic child fragment in the `res/layout/fragment_parent.xml` layout:
+Note that one limitation is that nested (or child) fragments **must be dynamically added at runtime** to their parent fragment and cannot be statically added using the `<fragment>` tag. To nest a fragment in another fragment, first we need a `FragmentContainerView` or alternatively a [[ViewPager|ViewPager-with-FragmentPagerAdapter]] to contain the dynamic child fragment in the `res/layout/fragment_parent.xml` layout:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -644,14 +638,14 @@ Note that one limitation is that nested (or child) fragments **must be dynamical
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="I am the parent fragment" />
-<FrameLayout
+<androidx.fragment.app.FragmentContainerView
         android:id="@+id/child_fragment_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 </LinearLayout>
 ```
 
-Notice that there's a `FrameLayout` with the id of `@+id/child_fragment_container` in which the child fragment will be inserted. Inflation of the `ParentFragment` view is within the `onCreateView` method, just as was outlined in earlier sections. In addition, we would also define a `ChildFragment` that would have its own distinct layout file:
+Notice that there's a `FragmentContainerView` with the id of `@+id/child_fragment_container` in which the child fragment will be inserted. Inflation of the `ParentFragment` view is within the `onCreateView` method, just as was outlined in earlier sections. In addition, we would also define a `ChildFragment` that would have its own distinct layout file:
 
 ```java
 // Top-level fragment that will contain the child
@@ -702,9 +696,9 @@ public class ParentFragment extends Fragment {
 }
 ```
 
-Note that **you must always use `getChildFragmentManager`** when interacting with nested fragments instead of using `getSupportFragmentManager`. Read [this stackoverflow post](http://stackoverflow.com/a/14775322) for an explanation of the difference between the two.
+Note that **you must always use `getChildFragmentManager`** when interacting with nested fragments instead of using `getSupportFragmentManager`. Read [this stackoverflow post](https://stackoverflow.com/a/14775322) for an explanation of the difference between the two.
 
-In the child fragment, we can use `getParentFragment()` to get the reference to the parent fragment, similar to a fragment's `getActivity()` method that gives reference to the parent Activity. See [the docs](http://developer.android.com/reference/android/app/Fragment.html#getParentFragment\(\)) for more information. 
+In the child fragment, we can use `getParentFragment()` to get the reference to the parent fragment, similar to a fragment's `getActivity()` method that gives reference to the parent Activity. See [the docs](https://developer.android.com/reference/androidx/fragment/app/Fragment#getParentFragment\(\)) for more information. 
 
 ### Managing Configuration Changes 
 
@@ -712,8 +706,8 @@ When you are working with fragment as with activities, you need to make sure to 
 
 ## References
 
- * <http://developer.android.com/reference/android/app/Fragment.html>
- * <http://developer.android.com/training/basics/fragments/creating.html>
- * <http://developer.android.com/guide/components/fragments.html>
- * <http://www.vogella.com/articles/AndroidFragments/article.html>
- * <http://xperiment-andro.blogspot.com/2013/02/nested-fragments.html>
+ * <https://developer.android.com/reference/androidx/fragment/app/Fragment>
+ * <https://developer.android.com/guide/fragments/create>
+ * <https://developer.android.com/guide/fragments>
+ * <https://www.vogella.com/tutorials/AndroidFragments/article.html>
+ * <https://xperiment-andro.blogspot.com/2013/02/nested-fragments.html>

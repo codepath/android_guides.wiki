@@ -1,9 +1,9 @@
 ## Overview
 
-CodePath built a [simple lightweight library](https://github.com/codepath/AsyncHttpClient) to make it easy to send and parse network requests.  The goal of this library is to have an API that clearly and cleanly supports the following features:
+CodePath built a [simple lightweight library](https://github.com/codepath/CPAsyncHttpClient) to make it easy to send and parse network requests.  The goal of this library is to have an API that clearly and cleanly supports the following features:
 
  * Asynchronous network requests without any need for manual thread handling
- * Response `onSuccess` callbacks run on the mainthread (by default)
+ * Response `onSuccess` callbacks run on the main thread (by default)
  * Easy way to catch all errors and failures and handle them
  * Easy pluggable Text, JSON, and Bitmap response handlers to parse the response
  
@@ -127,9 +127,9 @@ The `JSON` returned can be either an Array or an Object, and you can access them
 
 #### Sending an Authenticated API Request
 
-API requests tend to be JSON or XML responses that are sent to a server and then the result needs to be parsed and processed as data models on the client. In addition, many API requests require authentication in order to identify the user making the request. This is typically done with a standard [OAuth](http://oauth.net/2/) process for authentication.
+API requests tend to be JSON or XML responses that are sent to a server and then the result needs to be parsed and processed as data models on the client. In addition, many API requests require authentication in order to identify the user making the request. This is typically done with a standard [OAuth](https://oauth.net/2/) process for authentication.
 
-Fortunately, there are several OAuth libraries out there to simplify the process of authentication such as [scribe](https://github.com/fernandezpablo85/scribe-java) and [signpost](https://code.google.com/p/oauth-signpost/). You can explore several examples of [using scribe](https://github.com/fernandezpablo85/scribe-java/tree/master/src/test/java/org/scribe/examples) or [signpost](https://github.com/mttkay/signpost-examples) to authenticate.
+Fortunately, there are several OAuth libraries out there to simplify the process of authentication such as [ScribeJava](https://github.com/scribejava/scribejava) and [signpost](https://github.com/mttkay/signpost). You can explore several examples of [using ScribeJava](https://github.com/scribejava/scribejava/tree/master/scribejava-apis/src/test/java/com/github/scribejava/apis/examples) or [signpost](https://github.com/mttkay/signpost-examples) to authenticate.
 
 We have also created a meta-library to make this process as simple as possible called [android-oauth-handler](https://github.com/codepath/android-oauth-handler) and a skeleton app to act as a template for a simple rest client called [android-rest-client-template](https://github.com/codepath/android-rest-client-template). You can see the details of these libraries by checking out their respective READMEs.
 
@@ -178,4 +178,4 @@ client.getHomeTimeline(1, object : JsonHttpResponseHandler() {
 
 ### Advanced Usage
 
-This library also exposes the ability to send multipart forms and receive images by the examples shown [here](https://github.com/codepath/AsyncHttpClient/blob/master/example/src/main/java/com/codepath/example/TestActivity.java).  
+This library also exposes the ability to send multipart forms and receive images by the examples shown [here](https://github.com/codepath/CPAsyncHttpClient/blob/master/example/src/main/java/com/codepath/example/TestActivity.java).  
