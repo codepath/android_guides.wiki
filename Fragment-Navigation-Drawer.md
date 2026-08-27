@@ -11,13 +11,13 @@ This guide explains how to setup a basic material design style drawer filled wit
 
 ### Setup
 
-Make sure to setup the Google [[Design Support Library]] before using Google's new [NavigationView](https://developer.android.com/reference/com/google/android/material/navigation/NavigationView.html), announced as part of the Android M release.  The NavigationView should be backwards compatible with all versions down to Android 2.1.
+Make sure to setup the Google [[Design Support Library]] before using Google's [NavigationView](https://developer.android.com/reference/com/google/android/material/navigation/NavigationView), announced as part of the Android M release.  Note that [Material Components for Android](https://github.com/material-components/material-components-android) (the successor to the original Design Support Library) requires `minSdkVersion` 23 or higher as of version 1.14.0.
 
 Make sure you have this Gradle dependency added to your `app/build.gradle` file:
 
 ```gradle
 dependencies {
-  implementation 'com.google.android.material:material:1.0.0'
+  implementation 'com.google.android.material:material:1.14.0'
 }
 ```
 
@@ -339,7 +339,7 @@ If you need to get a reference to the header, you need to use the new `getHeader
 // There is usually only 1 header view.  
 // Multiple header views can technically be added at runtime.
 // We can use navigationView.getHeaderCount() to determine the total number.
-if (navigtationView.getHeaderCount() > 0) {
+if (navigationView.getHeaderCount() > 0) {
     // avoid NPE by first checking if there is at least one Header View available
     View headerLayout = navigationView.getHeaderView(0);
 }
@@ -379,7 +379,7 @@ We need to tie the DrawerLayout and Toolbar together:
         drawerToggle.setDrawerIndicatorEnabled(true);
         drawerToggle.syncState();
 
-        // Tie DrawerLayout events to the ActionBarToggle
+        // Tie DrawerLayout events to the ActionBarDrawerToggle
         mDrawer.addDrawerListener(drawerToggle);
    }
 
@@ -412,7 +412,7 @@ Next, we need to make sure we synchronize the state whenever the screen is resto
     }
 ```
 
-We also need to change the `onOptionsItemSelected()` method and allow the ActionBarToggle to handle the events.  
+We also need to change the `onOptionsItemSelected()` method and allow the ActionBarDrawerToggle to handle the events.  
  
 ```java
     @Override
@@ -424,10 +424,10 @@ We also need to change the `onOptionsItemSelected()` method and allow the Action
     }
 ```
 
-The ActionBarToggle will perform the same function done previously but adds a bit more checks and allows mouse clicks on the icon to open and close the drawer.  See the [source code](https://github.com/android/platform_frameworks_support/blob/master/v7/appcompat/src/android/support/v7/app/ActionBarDrawerToggle.java#L285-291) for more context.
+The ActionBarDrawerToggle will perform the same function done previously but adds a bit more checks and allows mouse clicks on the icon to open and close the drawer.  See the [source code](https://github.com/androidx/androidx/blob/androidx-main/appcompat/appcompat/src/main/java/androidx/appcompat/app/ActionBarDrawerToggle.java) for more context.
 
 One thing to note is that the ActionBarDrawerToggle renders a custom [DrawerArrowDrawable](
-https://github.com/android/platform_frameworks_support/blob/master/v7/appcompat/src/android/support/v7/graphics/drawable/DrawerArrowDrawable.java) for you for the hamburger icon.
+https://github.com/androidx/androidx/blob/androidx-main/appcompat/appcompat/src/main/java/androidx/appcompat/graphics/drawable/DrawerArrowDrawable.java) for you for the hamburger icon.
 
 Also, make sure to be using `androidx.appcompat.app.ActionBarDrawerToggle` version.
 
@@ -490,7 +490,7 @@ You can attach events directly in XML so long as your Activity will implement th
 ```java
 Menu menu = navigationView.getMenu();
 MenuItem menuItem = menu.findItem(R.id.nav_switch);
-View actionView = MenuItemCompat.getActionView(menuItem);
+View actionView = menuItem.getActionView();
 actionView.setOnClickListener(new View.OnClickListener() {
   @Override
   public void onClick(View v) {
