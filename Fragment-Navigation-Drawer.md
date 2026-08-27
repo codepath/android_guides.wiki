@@ -379,7 +379,7 @@ We need to tie the DrawerLayout and Toolbar together:
         drawerToggle.setDrawerIndicatorEnabled(true);
         drawerToggle.syncState();
 
-        // Tie DrawerLayout events to the ActionBarToggle
+        // Tie DrawerLayout events to the ActionBarDrawerToggle
         mDrawer.addDrawerListener(drawerToggle);
    }
 
@@ -412,7 +412,7 @@ Next, we need to make sure we synchronize the state whenever the screen is resto
     }
 ```
 
-We also need to change the `onOptionsItemSelected()` method and allow the ActionBarToggle to handle the events.  
+We also need to change the `onOptionsItemSelected()` method and allow the ActionBarDrawerToggle to handle the events.  
  
 ```java
     @Override
@@ -424,7 +424,7 @@ We also need to change the `onOptionsItemSelected()` method and allow the Action
     }
 ```
 
-The ActionBarToggle will perform the same function done previously but adds a bit more checks and allows mouse clicks on the icon to open and close the drawer.  See the [source code](https://github.com/androidx/androidx/blob/androidx-main/appcompat/appcompat/src/main/java/androidx/appcompat/app/ActionBarDrawerToggle.java) for more context.
+The ActionBarDrawerToggle will perform the same function done previously but adds a bit more checks and allows mouse clicks on the icon to open and close the drawer.  See the [source code](https://github.com/androidx/androidx/blob/androidx-main/appcompat/appcompat/src/main/java/androidx/appcompat/app/ActionBarDrawerToggle.java) for more context.
 
 One thing to note is that the ActionBarDrawerToggle renders a custom [DrawerArrowDrawable](
 https://github.com/androidx/androidx/blob/androidx-main/appcompat/appcompat/src/main/java/androidx/appcompat/graphics/drawable/DrawerArrowDrawable.java) for you for the hamburger icon.
