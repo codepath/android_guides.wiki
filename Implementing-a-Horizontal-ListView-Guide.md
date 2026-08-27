@@ -4,13 +4,15 @@ One common challenge on Android that often arises is the need to create a horizo
 
 ![Horizontal ListView](https://i.imgur.com/z3xLN7M.png)
 
-Unfortunately, there is no "canonical" officially supported solution for this. Instead all we have is a series of half-baked unfinished libraries. This can make developing Horizontal ListView more challenging than you would initially suspect.
+> **Note:** This guide predates [RecyclerView](https://developer.android.com/develop/ui/views/layout/recyclerview), which is now the officially supported way to build a horizontally scrolling list — attach a [LinearLayoutManager](https://developer.android.com/reference/androidx/recyclerview/widget/LinearLayoutManager) with `HORIZONTAL` orientation, e.g. `new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)`. See [[Using the RecyclerView]] for a full guide. The TwoWayView library used below was archived by its owner on December 1, 2017 and should not be used in new projects; the rest of this page is kept as historical reference.
 
-This guide is a step-by-step walkthrough of implementing a Horizontal ListView using the available third-party libraries. 
+When this guide was originally written, there was no "canonical" officially supported solution for this. Instead all that existed was a series of half-baked unfinished libraries. This made developing a Horizontal ListView more challenging than you would initially suspect.
+
+This guide is a step-by-step walkthrough of implementing a Horizontal ListView using the third-party libraries available at the time. 
 
 ### Introducing TwoWayView
 
-Of all the third-party libraries currently out there for Horizontal ListView, the most complete and usable is called [TwoWayView](https://github.com/lucasr/twoway-view). Even though there is a warning about this not being production ready, this is still probably the best view short of implementing one yourself. 
+Of the third-party libraries that existed for a Horizontal ListView, the most complete and usable was called [TwoWayView](https://github.com/lucasr/twoway-view) (archived by its owner on December 1, 2017, with its last commit to `master` in April 2015). Even though there was a warning about this not being production ready, at the time it was probably the best view short of implementing one yourself. 
 
 ### Installing TwoWayView
 

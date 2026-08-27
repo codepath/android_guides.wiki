@@ -1,6 +1,6 @@
 ## Overview
 
-This guide details how to present an Android app to an audience. The easiest way to do this is by connecting your phone to your computer and displaying the screen using Mobizen. First, we need to setup USB debugging and then we need to setup and configure Mobizen. 
+This guide details how to present an Android app to an audience by connecting your phone to your computer and mirroring the device screen. This guide was originally written around Mobizen Mirroring, which was discontinued on February 1, 2022 — for new setups, use the free and open-source [scrcpy](https://github.com/Genymobile/scrcpy) tool instead. First, we need to setup USB debugging so the computer can talk to the device. 
 
 ## Enable USB Debugging
 
@@ -26,9 +26,11 @@ The following steps are needed:
 
 Watch [this video tutorial](https://www.youtube.com/watch?v=Ucs34BkfPB0&feature=youtu.be) for a visual guide to getting USB debugging enabled.
 
-## Mobizen
+## Mobizen (discontinued)
 
-[Mobizen](https://www.mobizen.com/?locale=en) is the easiest and most reliable way to present your Android screen onto your computer.
+> **Note:** Mobizen Mirroring — the PC screen-mirroring product described in this section — was discontinued by RSUPPORT: the [archived discontinuation notice](https://web.archive.org/web/20220120013335/https://support-mirroring.mobizen.com/hc/en-us/articles/900004041526--2021-01-04-Product-Service-discontinuation-notice-scheduled-at-00-00-on-February-1-2022-) states "Mobizen Mirroring will be discontinued on February 1, 2022 (Tuesday)", and the desktop download link below no longer works. This section is kept only as historical reference — use [scrcpy](https://github.com/Genymobile/scrcpy) or one of the alternatives at the bottom of this page instead.
+
+[Mobizen](https://www.mobizen.com/?locale=en) was the easiest and most reliable way to present your Android screen onto your computer.
 
 <a href="https://www.mobizen.com/?locale=en" target="_blank"><img src="https://i.imgur.com/F0uSD12.png" height="400" /></a>
 
@@ -96,6 +98,7 @@ You should be good to go for presenting your screen!
 
 There are several alternatives to Mobizen for presenting an Android app including:
 
+ * [scrcpy](https://github.com/Genymobile/scrcpy) - Free and open source, actively maintained; mirrors over USB or WiFi with no account required
  * [Using ChromeCast](https://support.google.com/chromecast/answer/6059461?hl=en) - Requires chromecast
  * [Vysor](http://www.vysor.io/) - Chrome Extension
  * [Mirroring360](http://www.mirroring360.com/how-it-works#steps) - Desktop App
