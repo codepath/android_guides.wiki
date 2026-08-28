@@ -4,13 +4,13 @@ ListView is a ViewGroup that displays a list of vertically scrollable items. The
 
 ## BaseAdapter
 
-BaseAdapter, as it's name implies, is the base class for so many concrete adapter implementations on Android. It is abstract and therefore, cannot  be directly instantiated.
+BaseAdapter, as its name implies, is the base class for so many concrete adapter implementations on Android. It is abstract and therefore, cannot be directly instantiated.
 
 If your data source is an `ArrayList` or array, we can also use the [[ArrayAdapter construct as an alternative|Using-an-ArrayAdapter-with-ListView]]. Note that `ArrayAdapter` itself extends from `BaseAdapter`.
 
 ## Using the BaseAdapter
 
-To use the BaseAdapter with a ListView, a concrete implementation the `BaseAdapter` class that implements the following methods must be created:
+To use the BaseAdapter with a ListView, a concrete implementation of the `BaseAdapter` class that implements the following methods must be created:
 
 * `int getCount()`
 * `Object getItem(int position)`
@@ -140,10 +140,10 @@ itemsListView.setAdapter(adapter);
 
 ### ListView Optimization
 
-To optimize the listview's performance, a new row layout should be inflated only when `convertView == null`. This is because the adapter's `getView` method is called whenever the listview needs to show a new row on the screen. The `convertView` gets recycled in this process. Hence, the row layout should be inflated just once when `convertView == null`, and it contents should be updated on subsequent `getView` calls, instead of inflating a new row on each call which is very expensive.
+To optimize the listview's performance, a new row layout should be inflated only when `convertView == null`. This is because the adapter's `getView` method is called whenever the listview needs to show a new row on the screen. The `convertView` gets recycled in this process. Hence, the row layout should be inflated just once when `convertView == null`, and its contents should be updated on subsequent `getView` calls, instead of inflating a new row on each call which is very expensive.
 
 ### Optimization using the ViewHolder pattern
-One of the most common operation in Android is finding an inner view inside an inflated layout. This is usually done using the `findViewById` method. This operation is not trivial especially when the lisview has to frequently call `getView` when the list is scrolling.
+One of the most common operations in Android is finding an inner view inside an inflated layout. This is usually done using the `findViewById` method. This operation is not trivial especially when the listview has to frequently call `getView` when the list is scrolling.
 
 The aim of the ViewHolder pattern, is to reduce the number of `findViewById` calls in the adapter's `getView`. A ViewHolder is practically a lightweight inner class that holds direct references to all inner views from a row. It is then stored as a **tag** in the row's view after inflating it. This way you’ll only have to use findViewById() when the layout is first created. Here’s a new implementation of our adapter's `getView` with View Holder pattern applied: 
 

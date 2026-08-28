@@ -13,7 +13,7 @@ This is typically used for displaying the title of the application and providing
 In the [[Defining ActionBar|Defining-The-ActionBar#actionbar-basics]] cliffnotes we looked at the basics of adding items to the ActionBar and handling clicks. In this section, we take a look at how to use `AppCompatActivity` to support all Android versions and also at several powerful and extensible ActionBar features:
 
  * Using the split action bar to have a top and bottom menu
- * Adding ActionView (`app:action_layout`) and `SearchView` widgets
+ * Adding ActionView (`app:actionLayout`) and `SearchView` widgets
  * Configuring icon order within ActionBar
  * Using `ActionProvider` and `ShareActionProvider` to enable richer functions
  * Configuring Home Icon to navigate "Up"
@@ -176,7 +176,7 @@ In certain cases, you might want to change the styling of the ActionBar title mo
         android:text="@string/app_title"
         android:textColor="#ffffff"
         android:id="@+id/mytext"
-        android:textSize="18dp" />
+        android:textSize="18sp" />
 </LinearLayout>
 ```
 
@@ -223,7 +223,7 @@ An ActionView is a full fledged view that is constructed via a layout XML file w
 </LinearLayout>
 ```
 
-Next, we can attach that layout to any item by specifying the `app:action_layout` property:
+Next, we can attach that layout to any item by specifying the `app:actionLayout` property:
 
 ```xml
 <menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
@@ -247,7 +247,7 @@ public boolean onPrepareOptionsMenu(Menu menu) {
 	MenuItem actionViewItem = menu.findItem(R.id.miActionButton);
 
         // Retrieve the action-view from menu
-	View v = MenuItemCompat.getActionView(actionViewItem);
+	View v = actionViewItem.getActionView();
 
         // Find the button within action-view
 	Button b = (Button) v.findViewById(R.id.btnCustomAction);
@@ -296,7 +296,7 @@ public boolean onCreateOptionsMenu(Menu menu) {
     MenuInflater inflater = getMenuInflater();
     inflater.inflate(R.menu.main, menu);
     MenuItem searchItem = menu.findItem(R.id.action_search);
-    final SearchView searchView = (SearchView) MenuItemCompat.getActionView(searchItem);
+    final SearchView searchView = (SearchView) searchItem.getActionView();
     searchView.setOnQueryTextListener(new OnQueryTextListener() {
        @Override
        public boolean onQueryTextSubmit(String query) {
@@ -325,7 +325,7 @@ We can expand the `SearchView` any time programmatically by calling `expandActio
 public boolean onCreateOptionsMenu(Menu menu) {
     // ... lookup the search view
     MenuItem searchItem = menu.findItem(R.id.action_search);
-    final SearchView searchView = (SearchView) MenuItemCompat.getActionView(searchItem);
+    final SearchView searchView = (SearchView) searchItem.getActionView();
     // Expand the search view and request focus 
     searchItem.expandActionView();
     searchView.requestFocus();
@@ -341,7 +341,7 @@ We can customize the search icon and text color with [this approach with styles]
 public boolean onCreateOptionsMenu(Menu menu) {
     // ... lookup the search view
     MenuItem searchItem = menu.findItem(R.id.action_search);
-    final SearchView searchView = (SearchView) MenuItemCompat.getActionView(searchItem);
+    final SearchView searchView = (SearchView) searchItem.getActionView();
     // Use a custom search icon for the SearchView in AppBar
     int searchImgId = androidx.appcompat.R.id.search_button; 
     ImageView v = (ImageView) searchView.findViewById(searchImgId);
@@ -541,7 +541,7 @@ For **Holo-based themes**, to add support for the split-action bar, just add the
 </manifest>
 ```
 
-**Note:** Split action bar **only works with Holo-based themes. `splitActionBarWhenNarrow` is **not supported** by `Theme.Material` or the AndroidX actionbar backport. If you wish to use either Theme.Material or AndroidX, you will **need to create your own** "split action bar", by having a [[Toolbar at the bottom|Using-the-App-ToolBar]] of the screen that you populate separately. See the [sample code for a split toolbar](https://github.com/commonsguy/cw-omnibus/tree/master/Toolbar/SplitActionBar2) here.
+**Note:** Split action bar **only works with Holo-based themes**. `splitActionBarWhenNarrow` is **not supported** by `Theme.Material` or the AndroidX actionbar backport. If you wish to use either Theme.Material or AndroidX, you will **need to create your own** "split action bar", by having a [[Toolbar at the bottom|Using-the-App-ToolBar]] of the screen that you populate separately. See the [sample code for a split toolbar](https://github.com/commonsguy/cw-omnibus/tree/master/Toolbar/SplitActionBar2) here.
 
 ## Libraries
 
