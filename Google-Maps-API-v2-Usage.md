@@ -644,7 +644,6 @@ public class MyItem implements ClusterItem {
     return mSnippet;
   }
 
-  @Nullable
   @Override
   public Float getZIndex() {
     return 0f;
