@@ -98,9 +98,13 @@ We can attach a click handler to a marker once the map is loaded with:
 protected void loadMap(GoogleMap googleMap) {
     if (googleMap != null) {
         // Attach marker click listener to the map here
-        map.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
+        googleMap.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
+            @Override
             public boolean onMarkerClick(Marker marker) {
                  // Handle marker click here
+                 // Return false to keep the default behavior
+                 // (camera moves to the marker and an info window appears)
+                 return false;
             }
         });
         // ...
@@ -130,11 +134,11 @@ See [how to use vector-based drawables as map markers](https://guides.codepath.c
 
 <img src="https://imgur.com/tj9gpoa.png"/>
 
-Add the [Google Maps Android Utility library](https://developers.google.com/maps/documentation/android-api/utility/) to your `app/build.gradle` file:
+Add the [Google Maps Android Utility library](https://developers.google.com/maps/documentation/android-sdk/utility) to your `app/build.gradle` file:
 
 ```gradle
 dependencies {
-  implementation 'com.google.maps.android:android-maps-utils:0.5+'
+  implementation 'com.google.maps.android:android-maps-utils:5.1.1'
 }
 ```
 
@@ -520,7 +524,7 @@ PolygonOptions rectOptions = new PolygonOptions()
                    new LatLng(37.45, -122.2),
                    new LatLng(37.35, -122.2),
                    new LatLng(37.35, -122.0))
-              .strokeColor(Color.RED).fillColor(Color.BLUE));
+              .strokeColor(Color.RED).fillColor(Color.BLUE);
 // Get back the mutable Polygon
 Polygon polygon = myMap.addPolygon(rectOptions);
 ```
@@ -533,7 +537,7 @@ Drawing circles requires specifying the center and radius of the circle:
 // Instantiates a new CircleOptions object and defines the center and radius
 CircleOptions circleOptions = new CircleOptions()
     .center(new LatLng(37.4, -122.1))
-    .radius(1000)); // In meters
+    .radius(1000); // In meters
 
 // Get back the mutable Circle
 Circle circle = myMap.addCircle(circleOptions);
@@ -603,27 +607,46 @@ Consume the Bitmap in your Marker Creator:
 ```java
 Marker mapMarker = map.addMarker(new MarkerOptions()
     .position(listingPosition)                                                      
-    .icon(BitmapDescriptorFactory.fromBitmap(getMarker()));
+    .icon(BitmapDescriptorFactory.fromBitmap(getMarker())));
 ```
 ### Marker Clustering
-Before diving in, you will need to have the [maps utility library](https://developers.google.com/maps/documentation/android-api/utility/) installed.  
+Before diving in, you will need to have the [maps utility library](https://developers.google.com/maps/documentation/android-sdk/utility) installed.  
 The clustering utility allows you to manage how markers render at different zoom levels. Instead of the map keeping track of markers, it will now track objects and then render them as clusters or markers depending on the zoom and the distance between marker points.
 
 This section shows how to implement clusters that will appear as individual markers when zoomed in. And it will show how to support click events on the markers.
 
-First create a class `MyItem` that implements `ClusterItem`: 
+First create a class `MyItem` that implements `ClusterItem`. The interface requires implementing `getPosition()`, `getTitle()`, `getSnippet()`, and `getZIndex()`:
 
 ```java
 public class MyItem implements ClusterItem {
   private final LatLng mPosition;
+  private final String mTitle;
+  private final String mSnippet;
 
-  public MyItem(double lat, double lng) {
+  public MyItem(double lat, double lng, String title, String snippet) {
     mPosition = new LatLng(lat, lng);
+    mTitle = title;
+    mSnippet = snippet;
   }
 
   @Override
   public LatLng getPosition() {
     return mPosition;
+  }
+
+  @Override
+  public String getTitle() {
+    return mTitle;
+  }
+
+  @Override
+  public String getSnippet() {
+    return mSnippet;
+  }
+
+  @Override
+  public Float getZIndex() {
+    return 0f;
   }
 }
 ```
@@ -631,30 +654,32 @@ In your map activity, add the `ClusterManager` and feed it the cluster items:
 
 ```java
 public class MapActivity extends AppCompatActivity {
+  // Declare a variable for the cluster manager.
+  private ClusterManager<MyItem> mClusterManager;
+
+  private List<MyItem> myItems;
+
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     ...
-    setUpClusterer()
+    setUpClusterer();
   }
 	
   private void setUpClusterer() {
-    // Declare a variable for the cluster manager.
-    private ClusterManager<MyItem> mClusterManager;
-
-    private List<MyItem> myItems;
-
     // Initialize the manager
     mClusterManager = new ClusterManager<MyItem>(this, getMap());
     
     // Point the map's listeners at the listeners implemented by the cluster manager.
     // This will later allow onClusterItemClick to work.
     getMap().setOnMarkerClickListener(mClusterManager);
+    // Re-cluster whenever the camera stops moving
+    getMap().setOnCameraIdleListener(mClusterManager);
 
     // Add cluster items (markers) to the cluster manager.
     myItems = yourWayOfPopulating();
     mClusterManager.addItems(myItems);
     // Let the cluster manager know you've made changes
-    mClusterManager.cluster()
+    mClusterManager.cluster();
   }
 	
 }
@@ -668,32 +693,32 @@ private void setUpClusterer() {
   mClusterManager = new ClusterManager<MyItem>(this, getMap());
   
   // Set our custom renderer
-  mClusterManager.setRenderer(new MyItemRenderer());
+  mClusterManager.setRenderer(new MyItemRenderer(this, getMap(), mClusterManager));
   ...
 }
 ```
 Define the `MyItemRenderer` class:
 
 ```java
-public class MyItemRenderer extends DefaultClusterRenderer<MyItem>{
+public class MyItemRenderer extends DefaultClusterRenderer<MyItem> {
 	
-  public MyItemRenderer(ClusterManager<MyItem> clusterManager) {
-    super(getApplicationContext(), getMap(), clusterManager);
+  public MyItemRenderer(Context context, GoogleMap map, ClusterManager<MyItem> clusterManager) {
+    super(context, map, clusterManager);
   }
 
   @Override
   protected void onBeforeClusterItemRendered(MyItem myItem, MarkerOptions markerOptions) {
     // Customize the marker here
     markerOptions
-	      .position(myItem.getLatLng())
+	      .position(myItem.getPosition())
 	      .icon(BitmapDescriptorFactory.fromBitmap(getMarker()));
   }
 
-   @Override
+  @Override
   protected void onBeforeClusterRendered(Cluster<MyItem> cluster, MarkerOptions markerOptions) {
     // Customize the cluster here
     markerOptions
-	      .icon(BitmapDescriptorFactory.fromBitmap(getMarker()))
+	      .icon(BitmapDescriptorFactory.fromBitmap(getMarker()));
   }
 }
 ```
@@ -711,11 +736,11 @@ public class MapActivity extends AppCompatActivity implements ClusterManager.OnC
 }
 ```
 
-For additional information check out the [google] (https://developers.google.com/maps/documentation/android-api/utility/marker-clustering) tutorial. This [google app](https://github.com/googlemaps/android-maps-utils) contains code samples for a customized map with cluster icons. This [post](http://stackoverflow.com/a/30972491/1715285) on stack overflow goes into deep detail on styling a cluster icon. 
+For additional information check out the [Google](https://developers.google.com/maps/documentation/android-sdk/utility/marker-clustering) tutorial. This [google app](https://github.com/googlemaps/android-maps-utils) contains code samples for a customized map with cluster icons. This [post](https://stackoverflow.com/a/30972491/1715285) on stack overflow goes into deep detail on styling a cluster icon. 
 
 ### Utility Library
 
-For additional features such as heat maps, marker clusters, calculating distances and more be sure to check out the [maps utility library](https://developers.google.com/maps/documentation/android/utility/). Watch [this video introduction](https://www.youtube.com/watch?v=nb2X9IjjZpM) for a brief overview.
+For additional features such as heat maps, marker clusters, calculating distances and more be sure to check out the [maps utility library](https://developers.google.com/maps/documentation/android-sdk/utility). Watch [this video introduction](https://www.youtube.com/watch?v=nb2X9IjjZpM) for a brief overview.
 
 ### References
 
