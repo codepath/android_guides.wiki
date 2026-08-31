@@ -2,7 +2,7 @@
 
 There are several ways to setup tabs with fragments. The easiest is using ActionBar tabs. Note: Standard ActionBar tabs are not supported in Gingerbread, so many people use [ActionBarSherlock](http://actionbarsherlock.com/) when Gingerbread must be supported. Google has also released a support `AppCompatActivity` class which can be used for compatible tabs. Thankfully, both the support approaches are more or less identical in code with a few class name tweaks.
 
-**Note:** As of Android 5.0, ActionBar Tabs is **now officially deprecated**. Tabs should now be built using the [[TabLayout|Google-Play-Style-Tabs-using-TabLayout]].  
+**Note:** As of Android 5.0 (API level 21), the ActionBar tab navigation APIs used throughout this page (`setNavigationMode(NAVIGATION_MODE_TABS)`, `newTab()`, `addTab()`, and `TabListener`) are **officially deprecated** — per the [ActionBar reference](https://developer.android.com/reference/android/app/ActionBar#NAVIGATION_MODE_TABS), "Action bar navigation modes are deprecated and not supported by inline toolbar action bars." Tabs should now be built using the [[TabLayout|Google-Play-Style-Tabs-using-TabLayout]]. The [ActionBarSherlock](https://github.com/JakeWharton/ActionBarSherlock) library covered below is likewise deprecated (its repository was archived on April 19, 2018), so treat the sections below as a historical reference for maintaining legacy code.  
 
 ### Without Gingerbread Support
 
@@ -212,8 +212,8 @@ In certain cases we need to be able to pass arguments into the tab fragments dur
 ```java
 // Construct the bundle passing in arguments
 Bundle firstBundle = new Bundle();
-args.putInt("someInt", someInt);
-args.putString("someTitle", someTitle);
+firstBundle.putInt("someInt", someInt);
+firstBundle.putString("someTitle", someTitle);
 // Pass bundle into the tab listener constructor
 Tab tab1 = actionBar
   ...
@@ -516,7 +516,7 @@ In `res/values/colors.xml`:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="transparent">#000000</color>
+    <color name="transparent">#00000000</color>
     <color name="tab_highlight">#65acee</color>
 </resources>
 ```
