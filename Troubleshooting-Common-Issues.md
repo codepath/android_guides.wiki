@@ -16,21 +16,21 @@ If you wish to inspect network traffic, see [[this guide|Troubleshooting-API-Cal
 
 ### Database Inspection
 
-Also, the [Stetho](http://facebook.github.io/stetho/) project can be used to view your local SQLite database.  See [[this guide|Debugging-with-Stetho]] for more details.
+Android Studio includes a built-in [Database Inspector](https://developer.android.com/studio/inspect/database) (`View` -> `Tool Windows` -> `App Inspection`, then select the `Database Inspector` tab) that lets you inspect, query, and modify your app's SQLite databases — including Room — while the app is running.
 
-<img src="http://facebook.github.io/stetho/static/images/inspector-sqlite.png"/>
+The [Stetho](https://facebook.github.io/stetho/) project can also be used to view your local SQLite database, but note that Facebook archived the project on March 31, 2026, so it is no longer maintained.  See [[this guide|Debugging-with-Stetho]] for more details.
+
+<img src="https://facebook.github.io/stetho/static/images/inspector-sqlite.png"/>
 
 ## LogCat
 
-Android Studio contains a panel to receive logging messages from the emulator, known as [LogCat](http://developer.android.com/tools/help/logcat.html). If you are not seeing any log messages, click on the Restart icon ![https://imgur.com/kQKr1zv.png](https://imgur.com/kQKr1zv.png).  
+Android Studio contains a panel to receive logging messages from the emulator, known as [LogCat](https://developer.android.com/tools/logcat). If you are not seeing any log messages, click on the Restart icon ![https://imgur.com/kQKr1zv.png](https://imgur.com/kQKr1zv.png).  
 
 ![https://i.imgur.com/xP3dQcG.png](https://i.imgur.com/xP3dQcG.png)
 
 ## Resetting adb
 
-If you are having issues trying to connect to the emulator or see any type of "Connection refused" errors, you may need to reset the Android Debug Bridge.  You can go to `Tools`->`Android`->`Android Device Monitor`.  Click on the mobile device icon and click on the arrow facing down to find the `Reset adb` option.
-
-![https://i.imgur.com/srLBOMJ.gif](https://i.imgur.com/srLBOMJ.gif)
+If you are having issues trying to connect to the emulator or see any type of "Connection refused" errors, you may need to reset the Android Debug Bridge.  Run `adb kill-server` from a terminal to stop the `adb` server — it restarts automatically the next time you issue any `adb` command.  (Older versions of this guide pointed at the `Reset adb` option inside the Android Device Monitor, but that tool was deprecated in Android Studio 3.1 and removed in Android Studio 3.2.)
 
 ## Virtual Device Manager
 
@@ -71,59 +71,34 @@ You may need to install the newest version of Android and select that version wi
 
 This might also show up as `Too many field references: 131000; max is 65536.` or `com.android.dex.DexIndexOverflowException: method ID not in [0, 0xffff]: 65536` or `Error:Execution failed for task ':app:dexDebug'` in the build console. This error occurs when the total number of references within a single bytecode file exceeds the 65,536 method limit. This usually means you have a substantial amount of code or are loading a large number of libraries.
 
-If you've crossed this limit, this means you've loaded too many classes usually due to third-party libraries. Often the culprit is the Google Play Services library. Open up your app gradle file and look for this line `implementation 'com.google.android.gms:play-services:X.X.X'`. Remove that line and instead [include the services selectively](https://developers.google.com/android/guides/setup#split) as outlined there. For example:
+If you've crossed this limit, this means you've loaded too many classes usually due to third-party libraries. Often the culprit is the Google Play Services library. Open up your app gradle file and look for this line `implementation 'com.google.android.gms:play-services:X.X.X'`. Remove that line and instead [include only the individual Play services SDKs your app requires](https://developers.google.com/android/guides/setup) as outlined there. For example:
 
 ```gradle
 dependencies {
-   implementation 'com.google.android.gms:play-services-maps:8.3.0'
-   implementation 'com.google.android.gms:play-services-location:8.3.0'
+   implementation 'com.google.android.gms:play-services-maps:20.0.0'
+   implementation 'com.google.android.gms:play-services-location:21.4.0'
 }
 ``` 
 
-This can greatly reduce the number of classes loaded. If you've crossed the limit even with this change, we need to adjust our project to [use a multidex configuration](https://developer.android.com/tools/building/multidex.html#mdex-gradle) by enabling `multiDexEnabled true` in your gradle configuration and updating the application to extend from `android.support.multidex.MultiDexApplication`.
+This can greatly reduce the number of classes loaded. If you've crossed the limit even with this change and your `minSdkVersion` is 21 or higher, multidex is enabled by default and no further configuration is needed. For a lower `minSdkVersion`, we need to adjust our project to [use a multidex configuration](https://developer.android.com/build/multidex) by enabling `multiDexEnabled true` in your gradle configuration, adding the `androidx.multidex:multidex:2.0.1` dependency, and updating the application to extend from `androidx.multidex.MultiDexApplication`.
 
 ### Seeing `java.lang.OutOfMemoryError : GC overhead limit` when compiling
 
-You are most likely exhausting the heap size especially during compilation.  Try to add inside this setting in your `app/build.gradle`:
-
-```gradle
-android {
-   .
-   .
-   .
-   dexOptions {
-     javaMaxHeapSize "4g"
-   }
-}
+You are most likely exhausting the heap size especially during compilation.  The current guidance is to raise the JVM heap size available to the Gradle daemon by setting `org.gradle.jvmargs` in your project's `gradle.properties` file, as described in the [official build-optimization guide](https://developer.android.com/build/optimize-your-build):
 
 ```
-
-You can also reduce the build time too by setting `incremental` to be true:
-
-```gradle
-android {
-   dexOptions { 
-      incremental true
-      javaMaxHeapSize "4g"
-   }
-}
+org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g
 ```
 
-See this [Google discussion](https://groups.google.com/forum/#!topic/adt-dev/r4p-sBLl7DQ) article for more context.
+The guide recommends setting the limit to 4, 6, or 8 gigabytes and notes that if you change the default memory limit you also have to set the `-XX:MaxMetaspaceSize` argument. (Older versions of this guide recommended a `dexOptions { javaMaxHeapSize }` block with `incremental true` in `app/build.gradle`; the `dexOptions` block is obsolete and is no longer part of the current Android Gradle plugin DSL.)
 
-Still not working?  Try to increase the heap size of Android Studio.  
+Still not working?  Try to increase the heap size of Android Studio itself.  Select `Help` -> `Edit Custom VM Options`, which creates or opens a [`studio.vmoptions` file](https://developer.android.com/studio/intro/studio-config), and raise the maximum heap above the default of 1280 MB, for example:
 
-1. Quit Android Studio.
-2. Create or edit a [`studio.vmoptions` file](http://tools.android.com/tech-docs/configuration). 
-    * On Mac, this file should be in `~/Library/Preferences/AndroidStudio/studio.vmoptions`.
-    * On Windows, it should be in `%USERPROFILE%\.AndroidStudio\studio[64].exe.vmoptions`. 
+```
+-Xmx2048m
+```
 
-    Increase the maximum memory to 2 Gb and max heap size of 1 Gb.
-    ```
-     -Xmx2048m
-     -XX:MaxPermSize=1024m`
-   ```
-3. Start Android Studio.
+Then restart Android Studio.  Note that a `-XX:MaxPermSize` setting has no effect on any modern JDK — the permanent generation was removed from the HotSpot JVM in JDK 8 ([JEP 122](https://openjdk.org/jeps/122)).
 
 ### Getting "No resource found that matches given name."
 
@@ -158,7 +133,7 @@ dependencies {
 }
 ```
 
-It turns out that having both is redundant and will cause errors.  It is necessary in this case to remove one or the other, depending on your need to use other Google API libraries. See this overview of the [multidex issue on the Android docs](https://developer.android.com/tools/building/multidex.html).
+It turns out that having both is redundant and will cause errors.  It is necessary in this case to remove one or the other, depending on your need to use other Google API libraries. See this overview of the [multidex issue on the Android docs](https://developer.android.com/build/multidex).
 
 ### Seeing `Unsupported major.minor version 52.0` on some plugins
 
