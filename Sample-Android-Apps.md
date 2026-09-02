@@ -33,15 +33,15 @@ One of the best ways to learn about Android is to checkout Android code in the w
 
 ## Open-Source Apps
 
-* [Tivi](https://github.com/chrisbanes/tivi) - Great open-source Kotlin + RxJava 2 + Architecture Sample
-* [FOSSDroid](http://fossdroid.com/) - Open-source android apps repository
-* [Github Android App](https://github.com/github/android)
+* [Tivi](https://github.com/chrisbanes/tivi) - Large open-source Kotlin app (archived by the owner on November 12, 2024, but the author notes it remains useful to learn from)
+* [FOSSDroid](https://fossdroid.com/) - Open-source android apps repository
+* [PocketHub (formerly the GitHub Android app)](https://github.com/pockethub/PocketHub)
 * [Simple Android App](https://github.com/Yatko/Simple-Android-App)
 * [Astrid Android's #1 Task Management Application ](https://github.com/todoroo/astrid)
 * [MobileOrg for the Android platform](https://github.com/matburt/mobileorg-android)
-* [Guag.es App](https://github.com/github/gauges-android)
-* [Quora on Best Open Android Apps](http://www.quora.com/Android-Applications/What-are-some-of-the-best-open-source-Android-apps)
+* [Gaug.es App](https://github.com/gaugesapp/gauges-android)
+* [Quora on Best Open Android Apps](https://www.quora.com/Android-Applications/What-are-some-of-the-best-open-source-Android-apps)
 * [tumblrsnap](https://github.com/codepath/tumblrsnap/tree/portfolio)
 * [Quran android app](https://github.com/quran/quran_android)
-* [Vt - VK video app](https://github.com/ukakhmedoff/VideoforVk)
+* [Vt - VK video app](https://github.com/usmonie/VideoforVk)
 * [DroidFeed - News App for Android Developers](https://github.com/dgngulcan/droid-feed)
