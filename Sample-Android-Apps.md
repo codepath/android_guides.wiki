@@ -33,7 +33,7 @@ One of the best ways to learn about Android is to checkout Android code in the w
 
 ## Open-Source Apps
 
-* [Tivi](https://github.com/chrisbanes/tivi) - Large open-source Kotlin app (archived by the owner on November 12, 2024, but the author notes it remains useful to learn from)
+* [Tivi](https://github.com/chrisbanes/tivi) - Large open-source Kotlin app (the repository is archived and read-only, but the author notes it remains useful to learn from)
 * [FOSSDroid](https://fossdroid.com/) - Open-source android apps repository
 * [PocketHub (formerly the GitHub Android app)](https://github.com/pockethub/PocketHub)
 * [Simple Android App](https://github.com/Yatko/Simple-Android-App)
