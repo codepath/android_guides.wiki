@@ -1,4 +1,4 @@
-> **⚠️ Sugar ORM is unmaintained.** Its final release was [v1.5, published March 7, 2016](https://github.com/satyan/sugar/releases), the last commit to `master` landed in April 2017, and the project README asks for new maintainers. For new code, use Google's [Room persistence library](https://developer.android.com/training/data-storage/room), which provides an abstraction layer over SQLite with compile-time query verification. This page is kept as a historical reference for projects that still depend on Sugar ORM.
+> **⚠️ Sugar ORM is unmaintained.** Its final release was [v1.5, published March 7, 2016](https://github.com/chennaione/sugar/releases), the [last commit to `master`](https://github.com/chennaione/sugar/commit/2ff1b9d5b11563346b69b4e97324107ff680a61a) landed on April 18, 2017, and the project README asks for new maintainers. For new code, use Google's [Room persistence library](https://developer.android.com/training/data-storage/room), which provides an abstraction layer over SQLite with compile-time query verification. This page is kept as a historical reference for projects that still depend on Sugar ORM.
 
 [Sugar ORM](https://github.com/satyan/sugar) is a database persistence library that provides a simple and concise way to integrate your application models into SQLite. In contrast to [ActiveAndroid](https://github.com/pardom/ActiveAndroid), which is mature, powerful, and flexible, Sugar ORM is:
 
@@ -11,7 +11,7 @@
 Sugar ORM has no dependencies, so installation is as simple as downloading the `.jar` file and putting it in your `libs` folder.  
 It's also available on Maven central. Installing with gradle is as simple as adding `implementation 'com.github.satyan:sugar:1.5'` to your `build.gradle` file.
 
-The final release is [v1.5](https://github.com/satyan/sugar/releases/tag/v1.5), published in March 2016 — this is also the newest version available on Maven Central. Whichever way you install it, finishing the installation requires just setting the `android:name` attribute of the `application` tag in your `AndroidManifest.xml`:
+The final release is [v1.5](https://github.com/chennaione/sugar/releases/tag/v1.5), published in March 2016 — this is also the newest version available on Maven Central. Whichever way you install it, finishing the installation requires just setting the `android:name` attribute of the `application` tag in your `AndroidManifest.xml`:
 
 ```xml
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -39,7 +39,7 @@ There are four additional parameters you can set. `DATABASE` is the name of the 
 
 ## Integrate
 
-> **Note:** The subsections below are labeled with the Sugar ORM version they were written for. In the final release, v1.5, `SugarRecord` is [no longer generic](https://github.com/satyan/sugar/blob/v1.5/library/src/main/java/com/orm/SugarRecord.java) — models extend plain `SugarRecord` (for example, `public class Author extends SugarRecord`), as shown in the [project README](https://github.com/satyan/sugar#readme). Writing `extends SugarRecord<Author>` against v1.5 is a compile error, because the class declaration takes no type parameters.
+> **Note:** The subsections below are labeled with the Sugar ORM version they were written for. In the final release, v1.5, `SugarRecord` is [no longer generic](https://github.com/chennaione/sugar/blob/v1.5/library/src/main/java/com/orm/SugarRecord.java) — models extend plain `SugarRecord` (for example, `public class Author extends SugarRecord`), as shown in the [project README](https://github.com/chennaione/sugar#readme). Writing `extends SugarRecord<Author>` against v1.5 is a compile error, because the class declaration takes no type parameters.
 
 ##### v1.2
 
