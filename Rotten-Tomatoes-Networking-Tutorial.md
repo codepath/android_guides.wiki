@@ -1,6 +1,8 @@
-This is a tutorial about building a basic app for displaying popular movies currently in theaters using the unauthenticated [RottenTomatoes](http://www.rottentomatoes.com/) API.  
+> **⚠️ Historical tutorial — the API this guide is built on no longer exists.** The public Rotten Tomatoes API v1.0 used throughout this page has been retired: its hosts (`api.rottentomatoes.com` and `developer.rottentomatoes.com`) no longer resolve in DNS, so the API requests, key-registration links, and `flixster.com` poster URLs below do not work today. The Rotten Tomatoes Developer Network had already restricted the API to approved partners by late 2016, stating it "no longer support[s] unauthorized use of our data (e.g. unofficial projects, non-user facing data integrations)" — see the [archived developer portal](https://web.archive.org/web/20161121071505/http://developer.rottentomatoes.com/). The page is preserved as a historical reference for the networking, JSON-deserialization, and adapter patterns it demonstrates. To build a working version of this app, use a live movie API with self-service key registration such as [The Movie Database (TMDB)](https://developer.themoviedb.org/docs/getting-started), and see [[Sending and Managing Network Requests]], [[Consuming APIs with Retrofit]], and [[Using OkHttp]] for current networking guidance.
 
-Checkout out [this slide deck](http://slides.com/rogerhu/deck/#/) for a basic walkthrough.
+This tutorial covered building a basic app for displaying popular movies currently in theaters using the (now retired) unauthenticated [RottenTomatoes](https://www.rottentomatoes.com/) API.  
+
+Check out [this slide deck](https://slides.com/rogerhu/deck/) for a basic walkthrough.
 
 ## App
 
@@ -25,19 +27,19 @@ To do this, we can organize the different components into the following objects:
 
 The full source code for this app can be [downloaded here](https://github.com/codepath/android-rottentomatoes-demo) for review as well.
 
-## Tutorial
+## Tutorial (historical reference)
 
 ### Setup with the API
 
-RottenTomatoes has an [extensive API](http://developer.rottentomatoes.com/docs/read/json/v10) which includes a [Movie Search](http://developer.rottentomatoes.com/docs/read/json/v10/Movies_Search), [Lists](http://developer.rottentomatoes.com/docs/read/json/v10/Lists_Directory), [Box Office Movies](http://developer.rottentomatoes.com/docs/read/json/v10/Box_Office_Movies) and much more. We can use one of these APIs to create a simple demonstration of networking with Android.
+RottenTomatoes had an [extensive API](http://developer.rottentomatoes.com/docs/read/json/v10) which included a [Movie Search](http://developer.rottentomatoes.com/docs/read/json/v10/Movies_Search), [Lists](http://developer.rottentomatoes.com/docs/read/json/v10/Lists_Directory), [Box Office Movies](http://developer.rottentomatoes.com/docs/read/json/v10/Box_Office_Movies) and much more. This tutorial used one of these APIs to create a simple demonstration of networking with Android. (These documentation links are on the retired `developer.rottentomatoes.com` host and are kept only as a record of the original sources.)
 
-First, we need to ensure we have an API Key which is the mechanism used to authorize our API requests. We cannot make any API calls without first [registering for an account](http://developer.rottentomatoes.com/member/register) (or [signing in](https://secure.mashery.com/login/developer.rottentomatoes.com/)) and then setting up an API key.
+At the time, every API call had to be authorized with an API key, which required [registering for an account](http://developer.rottentomatoes.com/member/register) on the developer portal and then setting up a key.
 
-**Hint:** If you don't have a key, feel free to use the key **`9htuhtcb4ymusd73d4z6jxcj`** as you follow the demo below.
+**Hint:** The sample key **`9htuhtcb4ymusd73d4z6jxcj`** that this demo originally provided no longer works — the API host itself is offline.
 
 ### Explore the API Endpoints
 
-In particular, this app will use the [Box Office Movies](http://developer.rottentomatoes.com/docs/read/json/v10/Box_Office_Movies) endpoint to retrieve a list of movies currently playing in theaters. The url to retrieve this data is `http://api.rottentomatoes.com/api/public/v1.0/lists/movies/box_office.json?apikey=<api-key-here>`. The [response](http://api.rottentomatoes.com/api/public/v1.0/lists/movies/box_office.json?apikey=9htuhtcb4ymusd73d4z6jxcj) is as follows:
+In particular, this app used the [Box Office Movies](http://developer.rottentomatoes.com/docs/read/json/v10/Box_Office_Movies) endpoint to retrieve a list of movies currently playing in theaters. The url to retrieve this data was `http://api.rottentomatoes.com/api/public/v1.0/lists/movies/box_office.json?apikey=<api-key-here>`. The response was as follows:
 
 ```json
 {

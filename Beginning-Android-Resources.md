@@ -120,13 +120,9 @@ When learning Android it’s not about learning how to code, it’s more about u
 
 The following online courses teach Android through structured lessons and quizzes:
 
-* [Udacity Android Development for Beginners](https://www.udacity.com/course/android-development-for-beginners--ud837) (Beginner) - This course is designed for students who are new to programming, and want to learn how to build Android apps. You don’t need any programming experience to take this course. 
+* [Android Basics with Compose](https://developer.android.com/courses/android-basics-compose/course) (Beginner) - Google's recommended course for people new to Android. No programming experience is required; it teaches the Kotlin programming language and building Android apps with Jetpack Compose.
 
-* [Developing Android Apps by Google](https://eu.udacity.com/course/new-android-fundamentals--ud851) (Intermediate) - Udacity course created by Google that teaches the core concepts involved in developing Android apps through videos and course work. 
-
-* [Programming Android Applications on Coursera](https://www.coursera.org/course/android) - Coursera online course from the University of Maryland.
-
-* [Building Mobile Applications Course](http://cs76.tv/2012/spring/#about,lectures) - Courseware including videos and slides with high-level overview of Android development.
+* [Programming Mobile Applications for Android Handheld Systems](https://www.coursera.org/learn/android-programming) - Coursera online course from the University of Maryland, College Park.
 
 * [Google Android Interactive Codelabs](https://codelabs.developers.google.com/?cat=Android) - Hands-on step-by-step labs supported by Google.
 
