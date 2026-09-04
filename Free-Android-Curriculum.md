@@ -6,7 +6,7 @@ This page aggregates free Android curriculums and resources available on the web
 
 This course was developed by [Ana Redmond](https://www.linkedin.com/in/anaredmond), CEO of [Infinut](https://infinut.com/) which provides educational apps for kids. She created a course which was run at University of Washington focused on teaching beginning Android development. 
 
-The course was broken up into eight lectures. Each lecture provides step-by-step instructions as labs for the concepts covered. Note that the course dates from the Eclipse ADT era of Android development, so treat it as a conceptual reference rather than a setup guide. Several of the original Google Drive documents (the setup guide, Lectures 2 and 3, and the supporting graphics) are no longer publicly shared and now require sign-in, so their links have been removed below; the remaining lecture documents are still publicly viewable:
+The course was broken up into eight lectures. Each lecture provides step-by-step instructions as labs for the concepts covered. Note that the course dates from the Eclipse ADT era of Android development, so treat it as a conceptual reference rather than a setup guide. Several of the original Google Drive documents (the setup guide, Lectures 2 and 3, and the supporting resources) are no longer publicly shared and now require sign-in, so their links have been removed below; the remaining lecture documents are still publicly viewable:
 
 * [Lecture 1 - First Android App](https://docs.google.com/document/d/1N79okO44pwKybUd08XcHe2MVAcmQ4R9mVKXeCdWjfcA/edit?usp=sharing) 
   * Setup eclipse and android sdk (before lecture)
