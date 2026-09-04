@@ -103,7 +103,7 @@ Cliffnotes are references giving you the "most important" Android topics with br
 * [[Notifications]]
 * [[Managing Threads and Custom Services]]
 * [[Android Testing Options]]
-* [Publishing to the Play Store](http://goo.gl/mUlGL1)
+* [Publishing to the Play Store](https://goo.gl/mUlGL1)
 * [[Popular External Tools]]
 * [[Getting Started with Gradle]]
 * [[Configuring ProGuard]]
