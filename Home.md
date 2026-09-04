@@ -1,8 +1,8 @@
 # CodePath Android Cliffnotes
 
-Welcome to the open-source [CodePath](http://codepath.com) Android Cliffnotes! Our goal is to become the **central crowdsourced resource** for complete and up-to-date practical Android developer guides for any topic. [[Just take me to the notes|Home#getting-started]]!
+Welcome to the open-source [CodePath](https://www.codepath.org) Android Cliffnotes! Our goal is to become the **central crowdsourced resource** for complete and up-to-date practical Android developer guides for any topic. [[Just take me to the notes|Home#getting-started]]!
 
-[![CodePath](https://i.imgur.com/XgxWfyF.png)](http://codepath.com)
+[![CodePath](https://i.imgur.com/XgxWfyF.png)](https://www.codepath.org)
 
 We have Android guides for everyone whether you are a **beginner, intermediate or expert**. Want to learn how to [[use the ActionBar|Defining the ActionBar]] or the [[ins and outs of fragments|Creating and Using Fragments]]? We got that. Want to learn [[about automated unit testing|Unit Testing with Robolectric]] or how to [[build flexible user interfaces for multiple devices|Flexible User Interfaces]]? We got you covered. We don't waste time with the "theoretical approach" you might get from a book. We cover **exactly the things we use every day** as we are developing apps for contracts.
 
@@ -18,7 +18,7 @@ Read about our [[mission to change the way engineers learn new technologies|Code
 
 The cliffnotes below are **categorized by their topic**, so you can easily find guides on related topics whether that is views, styling, testing, or using sensors. If you see an error, incorrect explanation or deprecated solution, **why not contribute back** and make these cliffnotes better for the next person? That in a nutshell is the core spirit of this initiative. Check out the [list of contributors](https://github.com/codepath/android_guides/blob/master/README.md#contributors) to this project.
 
-**Disclaimer:** We have scoured the web endlessly for content while creating these guides and adapted content from many source including the [Google Official Docs](http://developer.android.com/guide/components/index.html), [Vogella Tutorials](http://www.vogella.com/android.html) and countless other sources that had hidden gems of information. At the bottom of each guide, there are citations for the content we used. **We don't claim the content is original** (although we did develop quite a bit ourselves), but unlike those other sources listed, it is freely community editable. We have openly adapted, modified and brought together this content from all the sources we could find for the benefit of every engineer.
+**Disclaimer:** We have scoured the web endlessly for content while creating these guides and adapted content from many sources including the [Google Official Docs](https://developer.android.com), [Vogella Tutorials](https://www.vogella.com/tutorials/android.html) and countless other sources that had hidden gems of information. At the bottom of each guide, there are citations for the content we used. **We don't claim the content is original** (although we did develop quite a bit ourselves), but unlike those other sources listed, it is freely community editable. We have openly adapted, modified and brought together this content from all the sources we could find for the benefit of every engineer.
 
 Read more about [[us and our vision for CodePath|CodePath-Goal]]. If you want to **contribute to this guide**, please read the [[Contributing Guidelines]].
 
@@ -28,10 +28,10 @@ Read more about [[us and our vision for CodePath|CodePath-Goal]]. If you want to
 
 * [Getting Started as a Developer](http://courses.codepath.com/snippets/intro_to_android/non_coders) (New to programming?)
 * [[Getting Started with Android|Beginning Android Resources]] (Detailed Post With Many Links)
-* [Setting up Android Studio](http://bit.ly/2O2rZwJ) (Installation Slides) or [[Setting up IntelliJ IDEA]]
+* [Setting up Android Studio](https://bit.ly/2O2rZwJ) (Installation Slides) or [[Setting up IntelliJ IDEA]]
 * [[Running Apps on Your Device]] (Hardware device setup)
-* [Developing our First App Using Android Studio](http://goo.gl/8R7Mty) (Step-by-Step Todo App)
-* [Architecture of Mobile Apps](http://goo.gl/AAsGLx) (Concept Slides)
+* [Developing our First App Using Android Studio](https://goo.gl/8R7Mty) (Step-by-Step Todo App)
+* [Architecture of Mobile Apps](https://goo.gl/AAsGLx) (Concept Slides)
 * [[Mobile Screen Archetypes]] (Common mobile app screen categories)
 * [[Todo App Guide|Basic Todo App Tutorial]] (Todo App steps in guide format)
 * [[Sample Android Apps]] (Code repositories)
@@ -280,7 +280,7 @@ Covers usage of more advanced third-party libraries and SDKs that save time and 
 
 Covers guides specifically related to developing and publishing robust Android applications:
 
-* [Publishing to the Play Store](http://goo.gl/mUlGL1) (Slides)
+* [Publishing to the Play Store](https://goo.gl/mUlGL1) (Slides)
 * [[Publishing with Android Studio|Publishing-to-the-Play-Store]]
 * [[Debugging and Profiling Apps]] (**Needs Attention**)
 * [Android Best Practices](https://github.com/futurice/android-best-practices)
