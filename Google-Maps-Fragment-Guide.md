@@ -21,7 +21,7 @@ In this guide, we will walk you through the step by step process of getting an e
       ```gradle
       dependencies {
         implementation "com.google.android.gms:play-services-maps:20.0.0"
-        implementation "com.google.android.gms:play-services-location:21.3.0"
+        implementation "com.google.android.gms:play-services-location:21.4.0"
       }
       ```
 5. Make sure to select `Build => Rebuild project` to clear any errors with `MapDemoActivityPermissionsDispatcher` in `MapDemoActivity.java`.

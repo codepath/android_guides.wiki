@@ -15,7 +15,7 @@ Fused location requires the use of the Google Play SDK. You must include the lib
 
 ```gradle
 dependencies {
-    implementation 'com.google.android.gms:play-services-location:21.3.0'
+    implementation 'com.google.android.gms:play-services-location:21.4.0'
 }
 ```
 

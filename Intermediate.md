@@ -23,6 +23,6 @@ Additional topics:
 * [[Extending SurfaceView]]
 * [[Push Messaging]]
 * [[Content Providers|Creating Content Providers]]
-* [[Using Data Loaders|Loading-Contacts-with-Content-Providers#using-cursorloader-and-simplecursoradapter]]
+* [[Using Data Loaders|Loading-Contacts-with-Content-Providers#historical-reference-cursorloader-and-simplecursoradapter]]
 * [[Using the PreferenceFragment|Settings-with-PreferenceFragment]]
 * [[Profiling Android Apps|Debugging-and-Profiling-Apps]]
