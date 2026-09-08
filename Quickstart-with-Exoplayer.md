@@ -19,7 +19,7 @@ In your app-level `build.gradle`, add the Media3 dependencies you need:
 
 ```groovy
 dependencies {
-    def media3Version = "1.10.1"
+    def media3Version = "1.11.0"
     implementation "androidx.media3:media3-exoplayer:$media3Version"
     implementation "androidx.media3:media3-ui:$media3Version"
     // Optional: adaptive-streaming format modules
