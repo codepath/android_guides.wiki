@@ -17,7 +17,7 @@ For more details, see [this detailed overview](http://www.grokkingandroid.com/fi
 
 `RecyclerView` differs from its predecessor `ListView` primarily because of the following features:
 
- * **Required ViewHolder in Adapters** - `ListView` adapters do not require the use of the ViewHolder pattern to improve performance. In contrast, implementing an adapter for `RecyclerView` requires the use of the ViewHolder pattern for which it uses `RecyclerView.Viewholder`.
+ * **Required ViewHolder in Adapters** - `ListView` adapters do not require the use of the ViewHolder pattern to improve performance. In contrast, implementing an adapter for `RecyclerView` requires the use of the ViewHolder pattern for which it uses `RecyclerView.ViewHolder`.
  * **Customizable Item Layouts** - `ListView` can only layout items in a vertical linear arrangement and this cannot be customized. In contrast, the `RecyclerView` has a `RecyclerView.LayoutManager` that allows any item layouts including horizontal lists or staggered grids.
  * **Easy Item Animations** - `ListView` contains no special provisions through which one can animate the addition or deletion of items. In contrast, the `RecyclerView` has the `RecyclerView.ItemAnimator` class for handling item animations.
  * **Manual Data Source** - `ListView` had adapters for different sources such as `ArrayAdapter` and `CursorAdapter` for arrays and database results respectively. In contrast, the `RecyclerView.Adapter` requires a custom implementation to supply the data to the adapter.
@@ -495,7 +495,7 @@ Change from:
 public class ContactsAdapter extends RecyclerView.Adapter<ContactsAdapter.ViewHolder> {
 ```
 ```kotlin
-class ContactsAdapter : RecyclerView.Adapter<ContactsAdapter.ViewHolder> {
+class ContactsAdapter : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
 ```
 
 To:
@@ -566,18 +566,18 @@ override fun getItemCount(): Int {
 }
 ```
 
-We will also add a helper function to add more contacts.  Anytime we wish to add more contacts, will use this method instead.  A `submitList()` function provided by the ListAdapter will trigger the comparison.
+We will also add a helper function to add more contacts.  Anytime we wish to add more contacts, we will use this method instead.  A [submitList()](https://developer.android.com/reference/androidx/recyclerview/widget/ListAdapter#submitList(java.util.List%3CT%3E)) function provided by the `ListAdapter` will trigger the comparison.  **Note:** always pass a *new* list (or a copy) to `submitList()` — the underlying `AsyncListDiffer` skips the diff entirely when it receives the same list instance it is already displaying, so mutating the current list in place and resubmitting it will not update the `RecyclerView`.
 
 ```java
 public void addMoreContacts(List<Contact> newContacts) {
   mContacts.addAll(newContacts);
-  submitList(mContacts); // DiffUtil takes care of the check
+  submitList(new ArrayList<>(mContacts)); // submit a copy; DiffUtil takes care of the check
 }
 ```
 ```kotlin
 fun addMoreContacts(newContacts: List<Contact>) {
     contacts.addAll(newContacts)
-    submitList(contacts) // DiffUtil takes care of the check
+    submitList(contacts.toList()) // submit a copy; DiffUtil takes care of the check
 }
 ```
 
@@ -609,9 +609,9 @@ override fun onBindViewHolder(holder: ViewHolder, position: Int) {
 
 #### Using with DiffUtil
 
-The `ListAdapter` is built on top of the `DiffUtil` class but requires less boilerplate code.  You can see below what the steps are needed to in order to accomplish the same goal.  You do not need to follow the steps below if you already using `ListAdapter`.
+The `ListAdapter` is built on top of the `DiffUtil` class but requires less boilerplate code.  You can see below what steps are needed in order to accomplish the same goal.  You do not need to follow the steps below if you are already using `ListAdapter`.
 
-The `DiffUtil` class, which was added in the v24.2.0 of the support library, helps compute the difference between the old and new list.   This class uses the same algorithm used for computing line changes in source code (the [diff utility](https://en.wikipedia.org/wiki/Diff_utility) program), so it usually fairly fast.  It is recommended however for larger lists that you execute this computation in a background thread.
+The `DiffUtil` class, which was added in the v24.2.0 of the support library, helps compute the difference between the old and new list.   This class uses the same algorithm used for computing line changes in source code (the [diff utility](https://en.wikipedia.org/wiki/Diff_utility) program), so it is usually fairly fast.  It is recommended however for larger lists that you execute this computation in a background thread.
 
 To use the `DiffUtil` class, you need to first implement a class that implements the `DiffUtil.Callback` that accepts the old and new list:
 
@@ -695,7 +695,7 @@ public class ContactsAdapter extends
 }
 ```
 ```kotlin
-class ContactsAdapter(contacts: List<Contact>) : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
+class ContactsAdapter(private val contacts: MutableList<Contact>) : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
     
     fun swapItems(contacts: List<Contact>) {
         // compute diffs
@@ -730,11 +730,11 @@ If we are adding items to the end and wish to scroll to the bottom as items are 
 
 ```java
 adapter.notifyItemInserted(contacts.size() - 1);  // contacts.size() - 1 is the last element position
-rvContacts.scrollToPosition(mAdapter.getItemCount() - 1); // update based on adapter
+rvContacts.smoothScrollToPosition(adapter.getItemCount() - 1); // update based on adapter
 ```
 ```kotlin
 adapter.notifyItemInserted(contacts.size() - 1)  // contacts.size() - 1 is the last element position
-rvContacts.scrollToPosition(mAdapter.getItemCount() - 1) // update based on adapter
+rvContacts.smoothScrollToPosition(adapter.getItemCount() - 1) // update based on adapter
 ```
 
 ### Implementing Endless Scrolling
@@ -827,7 +827,7 @@ Decorators can also be used for adding consistent spacing around items displayed
 
 ### Animators
 
-RecyclerView supports custom animations for items as they enter, move, or get deleted using [ItemAnimator](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView.ItemAnimator.html).  The default animation effects is defined by [DefaultItemAnimator](https://developer.android.com/reference/androidx/recyclerview/widget/DefaultItemAnimator.html), and the complex implementation (see [source code)](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-recyclerview-release/recyclerview/recyclerview/src/main/java/androidx/recyclerview/widget/DefaultItemAnimator.java) shows that the logic necessary to ensure that animation effects are performed in a specific sequence (remove, move, and add).
+RecyclerView supports custom animations for items as they enter, move, or get deleted using [ItemAnimator](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView.ItemAnimator.html).  The default animation effects is defined by [DefaultItemAnimator](https://developer.android.com/reference/androidx/recyclerview/widget/DefaultItemAnimator.html), and the complex implementation (see [source code](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-recyclerview-release/recyclerview/recyclerview/src/main/java/androidx/recyclerview/widget/DefaultItemAnimator.java)) shows the logic necessary to ensure that animation effects are performed in a specific sequence (remove, move, and add).
 
 Currently, the fastest way to implement animations with RecyclerView is to use third-party libraries.  The [third-party recyclerview-animators library](https://github.com/wasabeef/recyclerview-animators) contains a lot of animations that you can use without needing to build your own.  Simply edit your `app/build.gradle.kts`:
 
@@ -862,7 +862,7 @@ There is also a new interface for the [ItemAnimator](https://developer.android.c
 
 ### Heterogeneous Views
 
-See [[this guide|https://guides.codepath.com/android/Heterogeneous-Layouts-inside-RecyclerView]] if you want to inflate multiple types of rows inside a single `RecyclerView`:
+See [[this guide|Heterogeneous-Layouts-inside-RecyclerView]] if you want to inflate multiple types of rows inside a single `RecyclerView`:
 
 <img src="https://i.imgur.com/HyOAOOu.png" width="300" alt="ss2" />
 
@@ -1051,7 +1051,8 @@ class ContactsAdapter : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
 
     // Used to cache the views within the item layout for fast access
     // Store the context
-    class ViewHolder(private val context: Context, view: View) : RecyclerView.ViewHolder(view), View.OnClickListener {
+    // Must be an inner class so it can reference the adapter's member variables
+    inner class ViewHolder(private val context: Context, view: View) : RecyclerView.ViewHolder(view), View.OnClickListener {
         val tvName: TextView = itemView.findViewById(R.id.tvName)
         val tvHometown: TextView = itemView.findViewById(R.id.tvHometown)
 
@@ -1128,7 +1129,7 @@ public class ContactsAdapter extends RecyclerView.Adapter<ContactsAdapter.ViewHo
                 public void onClick(View v) {
                     // Triggers click upwards to the adapter on click
                     if (listener != null) {
-                        int position = getAdapterPosition();
+                        int position = getAbsoluteAdapterPosition();
                         if (position != RecyclerView.NO_POSITION) {
                             listener.onItemClick(itemView, position);
                         }
@@ -1234,11 +1235,11 @@ lateinit var rvMyList: RecyclerView
 
 rvMyList.onFlingListener = object : RecyclerViewSwipeListener(true) {
     override fun onSwipeDown() {
-        Toast.makeText(context, "swipe down", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this@MainActivity, "swipe down", Toast.LENGTH_SHORT).show()
     }
 
     override fun onSwipeUp() {
-        Toast.makeText(context, "swipe up", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this@MainActivity, "swipe up", Toast.LENGTH_SHORT).show()
     }
 }
 ```
