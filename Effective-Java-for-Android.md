@@ -116,4 +116,4 @@ It might be difficult to make every class immutable. If that’s the case, make 
 ## References
 
  * <https://medium.com/rocknnull/effective-java-for-android-cheatsheet-bf4e3433889a#.u1xjikhk7>
- * <https://www.amazon.com/Effective-Java-2nd-Joshua-Bloch/dp/0321356683>
+ * [Effective Java, 3rd Edition by Joshua Bloch](https://www.informit.com/store/effective-java-9780134685991)

@@ -233,7 +233,7 @@ public class TweetWithUser {
     @Embedded
     User user;
 
-    // Prefix is needed to resolve ambiguity between fields: user.id and tweet.id, user.createdAt and tweet.createdAt
+    // Prefix is needed to resolve ambiguity between fields: user.id and tweet.id
     @Embedded(prefix = "tweet_")
     Tweet tweet;
 }
@@ -256,14 +256,15 @@ Now we will need to use some SQL knowledge and define a query that will contain 
 @Dao
 public interface TweetDao {
 
-    @Query("SELECT Tweet.body AS tweet_body, Tweet.createdAt as tweet_createdAt, " +
+    @Query("SELECT Tweet.id AS tweet_id, Tweet.body AS tweet_body, " +
+            "Tweet.createdAt AS tweet_createdAt, Tweet.userId AS tweet_userId, " +
             "User.* FROM Tweet INNER JOIN User ON Tweet.userId = User.id " +
             "ORDER BY Tweet.id DESC LIMIT 5")
     List<TweetWithUser> recentItems();
 }
 ```
 
-Notice how we used `tweet_body` and `tweet_createdAt` prefixes to resolve ambiguity between `user.createdAt` and `tweet.createdAt` fields. 
+Notice how every column of the Tweet table is aliased with the `tweet_` prefix. Because `TweetWithUser` declares the embedded `Tweet` with `@Embedded(prefix = "tweet_")`, Room prepends that prefix to **every** field of the embedded object when mapping result columns — so the query must return `tweet_id`, `tweet_body`, `tweet_createdAt` and `tweet_userId`, not just the two columns that would otherwise collide with `User`'s. The prefix also resolves the ambiguity between `User.id` and `Tweet.id`, which would otherwise be duplicate column names in the join result.
 
 Check out [Querying multiple tables](https://developer.android.com/training/data-storage/room/accessing-data#query-multiple-tables) for more examples and info. 
 
@@ -328,6 +329,7 @@ public class TwitterApp extends Application {
     public TwitterDatabase getTwitterDatabase() {
         return twitterDatabase;
     }
+}
 ```
 
 Now we can access database from anywhere in the app by calling:
