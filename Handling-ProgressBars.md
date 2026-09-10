@@ -30,6 +30,8 @@ Typically you want to try to put the `ProgressBar` in the place where data is go
 
 ### Result-based
 
+> **Legacy note:** the example below uses [`AsyncTask`](https://developer.android.com/reference/android/os/AsyncTask), which was **deprecated in API level 30 (Android 11)** — its deprecation note reads: "Use the standard `java.util.concurrent` or Kotlin concurrency utilities instead." For the modern coroutine-based replacement, see [[Creating and Executing Async Tasks|Creating-and-Executing-Async-Tasks]]; the `ProgressBar` calls shown here stay the same, only the threading mechanism changes.
+
 ProgressBar can be used to report the progress of a long-running AsyncTask. In this case:
 
  * ProgressBar can report numerical results for a task.
@@ -225,7 +227,7 @@ Note that this modal display prevents the user from interacting with the app unt
 
 ## Third-party Libraries
 
-See this [list of third-party progress bars](https://github.com/wasabeef/awesome-android-ui/blob/master/pages/Progress.md) for alternate styles and animations.
+See this [list of third-party progress bars](https://github.com/wasabeef/awesome-android-ui#progress) for alternate styles and animations.
 
 ![NumberProgress](https://github.com/wasabeef/awesome-android-ui/raw/master/art/NumberProgressBar.gif)
 
