@@ -220,7 +220,7 @@ public class MainActivity extends Activity {
         File filesDir = getFilesDir();
         File todoFile = new File(filesDir, "todo.txt");
         try {
-            items = new ArrayList<String>(FileUtils.readLines(todoFile, Charset.defaultCharset()));
+            items = new ArrayList<String>(FileUtils.readLines(todoFile, StandardCharsets.UTF_8));
         } catch (IOException e) {
             items = new ArrayList<String>();
         }
@@ -230,7 +230,7 @@ public class MainActivity extends Activity {
         File filesDir = getFilesDir();
         File todoFile = new File(filesDir, "todo.txt");
         try {
-            FileUtils.writeLines(todoFile, items);
+            FileUtils.writeLines(todoFile, StandardCharsets.UTF_8.name(), items);
         } catch (IOException e) {
             e.printStackTrace();
         }
