@@ -199,13 +199,15 @@ and now we are able to remove items from the list.
 
 ### Persist Items to File
 
-First, we need to add the `commons.io` library into our gradle file dependencies to make reading and writing easier by modifying `app/build.gradle`:
+First, we need to add the [Apache Commons IO](https://commons.apache.org/proper/commons-io/) library into our gradle file dependencies to make reading and writing easier by modifying `app/build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'org.apache.commons:commons-io:1.3.2'
+    implementation 'commons-io:commons-io:2.22.0'
 }
 ```
+
+**Note:** the library's canonical Maven coordinates use the `commons-io` group ID. A stray `org.apache.commons:commons-io:1.3.2` artifact also exists on Maven Central, but it was a mispublished 2007 upload and has never received another release — don't use it.
 
 Select `Tools => Android => Sync Project with Gradle Files` to reload the dependencies. 
 
@@ -218,7 +220,7 @@ public class MainActivity extends Activity {
         File filesDir = getFilesDir();
         File todoFile = new File(filesDir, "todo.txt");
         try {
-            items = new ArrayList<String>(FileUtils.readLines(todoFile));
+            items = new ArrayList<String>(FileUtils.readLines(todoFile, StandardCharsets.UTF_8));
         } catch (IOException e) {
             items = new ArrayList<String>();
         }
@@ -228,7 +230,7 @@ public class MainActivity extends Activity {
         File filesDir = getFilesDir();
         File todoFile = new File(filesDir, "todo.txt");
         try {
-            FileUtils.writeLines(todoFile, items);
+            FileUtils.writeLines(todoFile, StandardCharsets.UTF_8.name(), items);
         } catch (IOException e) {
             e.printStackTrace();
         }

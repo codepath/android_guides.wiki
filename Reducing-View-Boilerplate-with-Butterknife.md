@@ -181,7 +181,7 @@ ButterKnife.apply(nameViews, DISABLE);
 ButterKnife.apply(nameViews, ENABLED, false);	
 ```	
 
-This requires writing `Action` or `Setter` interfaces allow specifying the action to perform:	
+This requires writing `Action` or `Setter` implementations that specify the action to perform:	
 
 ```java	
 static final ButterKnife.Action<View> DISABLE = new ButterKnife.Action<View>() {	
@@ -242,7 +242,7 @@ TextView textView = ButterKnife.findById(headerView, R.id.tvName);
 
 ## Using in your own Android libraries	
 
-In the past, ButterKnife was not supported when [[building your own Android libraries|building-your-own-Android-library]].  However, in v8.2.0, additional support was included using a custom Gradle plugin. To use it, make sure your followed the previous steps to include the `android-apt` and latest version of ButterKnife.	
+In the past, ButterKnife was not supported when [[building your own Android libraries|building-your-own-Android-library]].  However, in v8.2.0, additional support was included using a custom Gradle plugin. To use it, make sure you followed the previous steps to include the ButterKnife dependencies.	
 
 Next, add this Gradle plugin to the top of your library `build.gradle` file:	
 

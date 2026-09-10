@@ -18,11 +18,11 @@ The [Jetpack Navigation component](https://developer.android.com/guide/navigatio
 
 ```kotlin
 // Views / Fragments
-implementation("androidx.navigation:navigation-fragment:2.9.8")
-implementation("androidx.navigation:navigation-ui:2.9.8")
+implementation("androidx.navigation:navigation-fragment:2.10.1")
+implementation("androidx.navigation:navigation-ui:2.10.1")
 
 // Jetpack Compose
-implementation("androidx.navigation:navigation-compose:2.9.8")
+implementation("androidx.navigation:navigation-compose:2.10.1")
 ```
 
 In a Views-based app, call `setupWithNavController()` on your `BottomNavigationView`, `NavigationView` (drawer), or `Toolbar` so menu item IDs map to destination IDs in the navigation graph. See [Connect UI components to NavController](https://developer.android.com/guide/navigation/integrations/ui) for the full setup, and [Navigation with Compose](https://developer.android.com/develop/ui/compose/navigation) for the Compose-specific equivalent.
