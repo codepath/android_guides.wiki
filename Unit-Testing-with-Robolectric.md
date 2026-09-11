@@ -53,14 +53,21 @@ The code below shows a basic Robolectric test that verifies the text inside of a
 // MainActivityTest.java
 
 // Static imports for assertion methods
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+// These imports also cover the additional tests added to this class later in the guide
+import android.content.Intent;
 import android.widget.TextView;
+import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
 
 // AndroidJUnit4 runs the test with Robolectric when it lives in src/test
 @RunWith(AndroidJUnit4.class)
@@ -84,7 +91,7 @@ public class MainActivityTest {
 }
 ```
 
-Note: [`ActivityScenario`](https://developer.android.com/reference/androidx/test/core/app/ActivityScenario) is the AndroidX Test replacement for Robolectric's older `Robolectric.setupActivity(...)` API, which is now deprecated. Robolectric's own [AndroidX Test guide](https://robolectric.org/androidx_test/) recommends `ActivityScenario` for starting and driving activities, and the same test code also works as an instrumented test on a device.
+Note: [`ActivityScenario`](https://developer.android.com/reference/androidx/test/core/app/ActivityScenario) is the AndroidX Test replacement for Robolectric's older `Robolectric.setupActivity(...)` API, which is now deprecated. Robolectric's own [AndroidX Test guide](https://robolectric.org/androidx_test/) recommends `ActivityScenario` for starting and driving activities. The same test code can also run as an instrumented test on a device, provided the test is placed under `src/androidTest/java` and the two AndroidX Test artifacts are additionally declared with `androidTestImplementation` (the `testImplementation` entries above only apply to local unit tests) — see the [AndroidX Test setup instructions](https://developer.android.com/jetpack/androidx/releases/test).
 
 ## Running Robolectric Tests
 
@@ -167,7 +174,7 @@ public class BitmapTest {
 }
 ```
 
-Instead of calling the [actual implementation](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/graphics/java/android/graphics/Bitmap.java), ShadowBitmap's `createBitmap()` is called instead.  By doing so, the normal routines that depend on Canvas painting are not performed.  
+Instead of calling the [actual implementation](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/graphics/java/android/graphics/Bitmap.java), Robolectric routes the call to a shadow implementation. `ShadowBitmap` itself is an abstract base class whose shadow picker selects the concrete implementation based on the test's graphics mode: in the default legacy graphics mode, [ShadowLegacyBitmap](https://github.com/robolectric/robolectric/blob/master/shadows/framework/src/main/java/org/robolectric/shadows/ShadowLegacyBitmap.java)'s `createBitmap()` runs a pure-JVM simulation in which the normal routines that depend on Canvas painting are not performed; when native graphics is enabled (see the Limitations section below), [ShadowNativeBitmap](https://github.com/robolectric/robolectric/blob/master/shadows/framework/src/main/java/org/robolectric/shadows/ShadowNativeBitmap.java) delegates to real native Android graphics code instead.
 
 ### Other Shadow packages
 

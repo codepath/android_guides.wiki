@@ -48,6 +48,6 @@ Mocking out dependencies is a very powerful capability when writing tests. These
 A collection of useful tools.
 
  * [Firebase Test Lab](https://firebase.google.com/docs/test-lab/) (formerly Cloud Test Lab) - Large bank of devices where you can submit your tests and have them run across different devices.
- * [MonkeyRunner](https://developer.android.com/studio/test/monkeyrunner) - API Toolkit that allows controlling the Android device from Python code.
+ * [MonkeyRunner](https://developer.android.com/studio/test/monkeyrunner) - Legacy API toolkit that allows controlling the Android device from Python code. The tool's documentation cautions that "The monkeyrunner API is unmaintained" and recommends the [UI Automator](https://developer.android.com/training/testing/other-components/ui-automator) testing framework instead.
  * [Monkey](https://developer.android.com/studio/test/other-testing-tools/monkey) - Program that runs on the device and performs random clicks, text input, etc.
  * [Spoon](https://square.github.io/spoon/) - Run your tests across multiple devices at the same time and see aggregated reports / screenshots. The project is no longer maintained (its [GitHub repository](https://github.com/square/spoon) is archived).
