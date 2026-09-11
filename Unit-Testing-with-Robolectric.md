@@ -103,7 +103,7 @@ There are 2 ways to run your tests:
     ![Imgur](https://i.imgur.com/cv1Aryi.jpg)  
       
 2. Run all the tests through Gradle:
-  * Open the Gradle window and find `testDebug` under Tasks => verification
+  * Open the Gradle window and find `testDebugUnitTest` under Tasks => verification
   * Right click and select `Run`
 
     ![Imgur](https://i.imgur.com/6xthcJH.png)
@@ -112,7 +112,7 @@ There are 2 ways to run your tests:
       
     ![Imgur](https://i.imgur.com/eTBMo82.png)
 
-  * Note: You can also run the tests on the command line using: `./gradlew testDebug`
+  * Note: You can also run the tests on the command line using: `./gradlew testDebugUnitTest` (or `./gradlew test` to run the unit tests for every build variant)
 
 ## Using Shadows
 
@@ -274,7 +274,7 @@ You can read more about Robolectric's support for qualified resources [here](htt
 
 ## Limitations
 
-Because Robolectric simulates the Android framework on the local JVM, its fidelity is lower than a real device or emulator, particularly around graphics. [Robolectric 4.10](https://github.com/robolectric/robolectric/releases/tag/robolectric-4.10) added support for native Android graphics, which can be enabled with `@GraphicsMode(NATIVE)`; per the release notes, "when native graphics is enabled, interactions with Android graphics classes use real native Android graphics code and are much higher fidelity." On earlier versions, graphics-heavy code (e.g. `Bitmap` and `Canvas` operations) runs only as a low-fidelity simulation.
+Because Robolectric simulates the Android framework on the local JVM, its fidelity is lower than a real device or emulator, particularly around graphics. [Robolectric 4.10](https://github.com/robolectric/robolectric/releases/tag/robolectric-4.10) added support for native Android graphics, which can be enabled with `@GraphicsMode(GraphicsMode.Mode.NATIVE)` (from `org.robolectric.annotation.GraphicsMode`); per the release notes, "when native graphics is enabled, interactions with Android graphics classes use real native Android graphics code and are much higher fidelity." On earlier versions, graphics-heavy code (e.g. `Bitmap` and `Canvas` operations) runs only as a low-fidelity simulation.
 
 ## References
 

@@ -24,8 +24,8 @@ Android Instrumentation is a set of "hooks" into the Android system that allow y
  * [[Espresso|UI-Testing-with-Espresso]] - Extensible Android UI Test Framework provided by Google that handles test synchronization very well.
  * [UIAutomator](https://developer.android.com/training/testing/other-components/ui-automator) - Android UI Test Framework provided by Google for testing across multiple apps at the same time.
  * [Instrumented tests](https://developer.android.com/training/testing/instrumented-tests) - Google's official documentation for tests that run on a device or emulator.
- * [[Robotium|UI-Testing-with-Robotium]] - Third party Android UI Test Framework ([comparison with Espresso](https://stackoverflow.com/a/20487527/5154829))
- * [Selendroid](https://www.selendroid.io/) - Selenium for Android
+ * [[Robotium|UI-Testing-with-Robotium]] - Third party Android UI Test Framework ([comparison with Espresso](https://stackoverflow.com/a/20487527/5154829)). The project is no longer actively maintained — the [repository](https://github.com/RobotiumTech/robotium)'s `master` branch has not changed since September 2016.
+ * [Selendroid](https://www.selendroid.io/) - Selenium for Android. The project is no longer actively maintained — the [repository](https://github.com/selendroid/selendroid)'s `master` branch has not changed since November 2018.
 
 ### Richer Validation Support
 
@@ -33,8 +33,8 @@ Simple [JUnit assertions](https://junit.org/junit4/javadoc/latest/org/junit/Asse
 
  * [Truth](https://truth.dev/) - Fluent assertion library from Google; [AndroidX Test ships Android extensions for it](https://developer.android.com/jetpack/androidx/releases/test) (`androidx.test.ext:truth`).
  * [Assertj-Android](https://square.github.io/assertj-android/) - An extension of [AssertJ](https://joel-costigliola.github.io/assertj/) (fluent assertions for Java) extended for Android (formerly known as FEST Android). The project is deprecated; its README recommends Truth instead.
- * [MoreAsserts](https://developer.android.com/reference/android/test/MoreAsserts) - Extension of JUnit assertions to add assertions for sets, lists, etc.
- * [ViewAsserts](https://developer.android.com/reference/android/test/ViewAsserts) - Helper methods to validate view layout
+ * [MoreAsserts](https://developer.android.com/reference/android/test/MoreAsserts) - Legacy `android.test` extension of JUnit assertions for sets, lists, etc. The class is deprecated; its reference documentation recommends [Hamcrest matchers](https://github.com/hamcrest) instead.
+ * [ViewAsserts](https://developer.android.com/reference/android/test/ViewAsserts) - Legacy `android.test` helper methods to validate view layout. The class is deprecated; its reference documentation recommends [Espresso view matchers](https://developer.android.com/training/testing/espresso/basics) instead.
 
 ### Mocking Frameworks
 
