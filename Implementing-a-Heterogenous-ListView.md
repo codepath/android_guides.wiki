@@ -37,7 +37,7 @@ Here we have an enum and a field that represents the color type. We can also hav
 
 ### Define Adapter Type Methods
 
-Now, we need to create an adapter that supports this heterogenous set of colors each represented differently. The skeleton for this type of heterogenous list is a few key methods such as [getViewTypeCount](http://developer.android.com/reference/android/widget/Adapter.html#getViewTypeCount\(\)) and [getItemViewType](http://developer.android.com/reference/android/widget/Adapter.html#getItemViewType\(int\)):
+Now, we need to create an adapter that supports this heterogenous set of colors each represented differently. The skeleton for this type of heterogenous list is a few key methods such as [getViewTypeCount](https://developer.android.com/reference/android/widget/Adapter#getViewTypeCount\(\)) and [getItemViewType](https://developer.android.com/reference/android/widget/Adapter#getItemViewType\(int\)):
 
 ```java
 public class ColorArrayAdapter extends ArrayAdapter<SimpleColor> {
@@ -112,11 +112,11 @@ public class ColorArrayAdapter extends ArrayAdapter<SimpleColor> {
         
         // Given the item type, responsible for returning the correct inflated XML layout file
 	private View getInflatedLayoutForType(int type) {
-		if (type == ColorValues.BLUE.ordinal()) {
+		if (type == SimpleColor.ColorValues.BLUE.ordinal()) {
 			return LayoutInflater.from(getContext()).inflate(R.layout.item_blue_color, null);
-		} else if (type == ColorValues.RED.ordinal()) {
+		} else if (type == SimpleColor.ColorValues.RED.ordinal()) {
 			return LayoutInflater.from(getContext()).inflate(R.layout.item_red_color, null);
-		} else if (type == ColorValues.GREEN.ordinal()) {
+		} else if (type == SimpleColor.ColorValues.GREEN.ordinal()) {
 			return LayoutInflater.from(getContext()).inflate(R.layout.item_green_color, null);
 		} else {
 			return null;
@@ -142,8 +142,8 @@ public class HeterogenousListActivity extends Activity {
 		lvColors = (ListView) findViewById(R.id.lvColors);
 		ArrayList<SimpleColor> aColors = new ArrayList<SimpleColor>();
 		// Populate colors into the array
-		aColors.add(new SimpleColor("Blue", ColorValues.BLUE)); 
-		aColors.add(new SimpleColor("Green", ColorValues.GREEN));
+		aColors.add(new SimpleColor("Blue", SimpleColor.ColorValues.BLUE)); 
+		aColors.add(new SimpleColor("Green", SimpleColor.ColorValues.GREEN));
 		// Attach the adapter
 		ColorArrayAdapter adapterColors = new ColorArrayAdapter(this, aColors);
 		lvColors.setAdapter(adapterColors);

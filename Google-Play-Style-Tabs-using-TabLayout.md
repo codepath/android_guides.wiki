@@ -359,7 +359,7 @@ public class SampleFragmentPagerAdapter extends FragmentPagerAdapter {
 
 With this you can setup any custom tab content for each page in the adapter. 
 
-### Getting or Selected the Current Page
+### Getting or Selecting the Current Page
 
 With the [recent updates](https://plus.google.com/+AndroidDevelopers/posts/XTtNCPviwpj) to the design support library, you can also get the selected tab position by calling `getSelectedTabPosition()`.  If you need to save or restore the selected tab position during screen rotation or other configuration changes, this method is helpful for restoring the original tab position.
 
