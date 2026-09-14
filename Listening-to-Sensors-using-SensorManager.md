@@ -1,6 +1,6 @@
 ## Overview
 
-Different devices have a [variety of sensors](http://developer.android.com/guide/topics/sensors/sensors_overview.html) that can be accessed via the Sensor framework. Possible tasks related to sensors include:
+Different devices have a [variety of sensors](https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview) that can be accessed via the Sensor framework. Possible tasks related to sensors include:
 
  * List available sensors
  * Determine sensor capabilities (range, resolution, etc)
@@ -11,11 +11,11 @@ Different devices have a [variety of sensors](http://developer.android.com/guide
 
 Common sensors that devices have available are for temperature, light, pressure, acceleration, motion, and orientation. Here's a list of guides:
 
- * [Motion Sensors](http://developer.android.com/guide/topics/sensors/sensors_motion.html)
- * [Position Sensors](http://developer.android.com/guide/topics/sensors/sensors_position.html)
- * [Environment Sensors](http://developer.android.com/guide/topics/sensors/sensors_environment.html)
+ * [Motion Sensors](https://developer.android.com/develop/sensors-and-location/sensors/sensors_motion)
+ * [Position Sensors](https://developer.android.com/develop/sensors-and-location/sensors/sensors_position)
+ * [Environment Sensors](https://developer.android.com/develop/sensors-and-location/sensors/sensors_environment)
 
-See the [full list of sensors](http://developer.android.com/guide/topics/sensors/sensors_overview.html#sensors-intro) for more details.
+See the [full list of sensors](https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview#sensors-intro) for more details.
 
 ### Listening to Sensors
 
@@ -85,4 +85,4 @@ See [this sensors in the background](http://code.tutsplus.com/tutorials/android-
 
 ## References
 
-* <http://developer.android.com/guide/topics/sensors/sensors_overview.html>
+* <https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview>
