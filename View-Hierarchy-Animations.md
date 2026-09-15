@@ -10,7 +10,7 @@ The Transitions API works by introducing the concept of a **scene**, which refle
 
 ## Setup
 
-The framework Transitions API (`android.transition`) ships with the platform, so no extra dependency is needed. There is also an [AndroidX Transition library](https://developer.android.com/jetpack/androidx/releases/transition) (`androidx.transition:transition:1.7.1` is the current stable release) that provides the same scene and transition APIs under the `androidx.transition` package; note that it is in maintenance mode, with Jetpack Compose recommended for new UI animation work.
+The framework Transitions API (`android.transition`) ships with the platform, so no extra dependency is needed. There is also an [AndroidX Transition library](https://developer.android.com/jetpack/androidx/releases/transition) (`androidx.transition:transition:1.7.1` is the current stable release) that provides the same scene and transition APIs under the `androidx.transition` package; note that the library requires `minSdk` 23 as of version 1.7.0 (per its [release notes](https://developer.android.com/jetpack/androidx/releases/transition), which raised the floor from API 21), and that it is in maintenance mode, with Jetpack Compose recommended for new UI animation work.
 
 ## Animating Simple Layout Changes
 

@@ -346,6 +346,8 @@ repositories {
 }
 ```
 
+Note that a top-level `repositories { }` block like this one configures *resolving* dependencies from the S3 repository. To *publish* with IAM authentication, apply the same change inside the `publishing { repositories { ... } }` block of the `gradle-mvn-push.gradle` script shown earlier: replace its `credentials(AwsCredentials)` block with the `authentication { awsIm(AwsImAuthentication) }` block. Publishing repositories use the same Maven repository type and accept the same authentication configuration, per the [Gradle Maven Publish plugin guide](https://docs.gradle.org/current/userguide/publishing_maven.html).
+
 #### Add the Gradle dependency
 
 Once the private S3 repository has been added to the list, you can simply add this line to the Gradle dependency list.  The Android Gradle plug-in will search through all possible repositories searching for a match.  Add this line to your `app/build.gradle` file:
@@ -356,9 +358,10 @@ dependencies {
 }
 ```
 
-If you published multiple versions of your package as described [[here|Building-your-own-Android-library#compiling-a-library]], you will need to specify the build type (i.e. `release` or `debug`).  Gradle may assume that if you specify the build type to search for a `.jar` file, so you must also specify the `@aar`.  Using this syntax doesn't follow the dependencies included in the package, so `transitive=true` must also be included as described in this [Google discussion](https://groups.google.com/forum/#!msg/adt-dev/Ll2JcCfgBsQ/eHjJ8EcZI5MJ).
+**Historical reference (legacy `publishNonDefault` flow):** When the removed `publishNonDefault` flag published a separate `.aar` per build type as described [[here|Building-your-own-Android-library#compiling-a-library]], consumers had to specify the build type (i.e. `release` or `debug`) as an artifact classifier.  Gradle assumed a `.jar` file when a classifier was given, so `@aar` also had to be appended, and because that syntax does not follow the dependencies declared in the package, `transitive=true` had to be included as well, as described in this [Google discussion](https://groups.google.com/forum/#!msg/adt-dev/Ll2JcCfgBsQ/eHjJ8EcZI5MJ).  Modern AGP publishes multiple variants through the `publishing { }` DSL instead, attaching variant attributes that let the consumer's [variant-aware matching](https://developer.android.com/build/publish-library/configure-pub-variants) select the right artifact from plain `GROUP:ARTIFACT:VERSION` coordinates like the snippet above.
 
 ```gradle
+// Legacy classifier-based consumption — do not use with modern AGP publishing
 dependencies {
   releaseImplementation('com.codepath:mylibrary:0.4:release@aar') {
     transitive=true
@@ -375,9 +378,8 @@ If you are making constant changes to your snapshot versions and wish to have th
 
 ```gradle
 dependencies {
-  debugImplementation('com.codepath:mylibrary:0.4-SNAPSHOT:debug@aar') {
-    transitive=true
-    changing=true
+  implementation('com.codepath:mylibrary:0.4-SNAPSHOT') {
+    changing = true
   }
 }
 ```
@@ -393,7 +395,7 @@ configurations.all {
 
 #### Issues with JDK 8u60 (historical: Gradle 2.x)
 
-On Gradle versions older than 2.8, accessing a private Amazon S3 repository could fail with an `AWS authentication requires a valid Date or x-amz-date header` error when building with JDK 8u60.  It was a known Gradle issue that was fixed by upgrading to Gradle v2.8 via the `gradle/wrapper.properties` file:
+On Gradle versions older than 2.8, accessing a private Amazon S3 repository could fail with an `AWS authentication requires a valid Date or x-amz-date header` error when building with JDK 8u60.  It was a known Gradle issue that was fixed by upgrading to Gradle v2.8 via the `gradle/wrapper/gradle-wrapper.properties` file:
 
 ```gradle
 distributionUrl=https\://services.gradle.org/distributions/gradle-2.8-all.zip
