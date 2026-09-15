@@ -1,6 +1,6 @@
 ## Overview
 
-The Transitions API introduced originally in Android 4.4 (and now backported to Android 4.0) provides a simple way of animating views within an activity.  For instance, you can perform small visibility changes and allow the framework to figure out how to animate the changes:  
+The Transitions API, introduced originally in Android 4.4 and also available through the AndroidX Transition library, provides a simple way of animating views within an activity.  For instance, you can perform small visibility changes and allow the framework to figure out how to animate the changes:  
 
 <img src="https://d262ilb51hltx0.cloudfront.net/max/1600/1*4hcHR-RVHO09ZulwxYb03g.gif">
 
@@ -10,7 +10,7 @@ The Transitions API works by introducing the concept of a **scene**, which refle
 
 ## Setup
 
-If you intend to support Android 4.0 devices, make sure to include the [[design support library|Design-Support-Library#setup]] in your Gradle configuration.
+The framework Transitions API (`android.transition`) ships with the platform, so no extra dependency is needed. There is also an [AndroidX Transition library](https://developer.android.com/jetpack/androidx/releases/transition) (`androidx.transition:transition:1.7.1` is the current stable release) that provides the same scene and transition APIs under the `androidx.transition` package; note that the library requires `minSdk` 23 as of version 1.7.0 (per its [release notes](https://developer.android.com/jetpack/androidx/releases/transition), which raised the floor from API 21), and that it is in maintenance mode, with Jetpack Compose recommended for new UI animation work.
 
 ## Animating Simple Layout Changes
 
@@ -28,8 +28,10 @@ Next, you make changes to any elements within the container layout:
 
 ```java
    ImageView circle;
+   ViewGroup viewRoot;
 
    boolean sizeChanged;
+   int savedWidth;
  
    protected void onCreate(Bundle savedInstanceState) {   
       circle = (ImageView) findViewById(R.id.circle_green);
@@ -66,7 +68,7 @@ The default choreographed transition that is used by TransitionManager is `AutoT
 * `changeImageTransform` (adjusting size, shape, scaleType of an image)
 * `pathMotion` (allows movement along a path)
 * `explode` (slide in some direction depending on epicenter)
-* `recolor` (change background or next color)
+* `recolor` (change background or text color)
 
 The transition sets can be created either programmatically or through XML inflation.  If we rely on XML to create them, put them in the `res/transition` dir.
 
@@ -84,7 +86,7 @@ The transition sets can be created either programmatically or through XML inflat
 We then need to inflate this transition:
 
 ```java
-TransitionSet transitionSet = TransitionInflater.from(this).inflateTransition(R.transition.slide_from_bottom);
+TransitionSet transitionSet = (TransitionSet) TransitionInflater.from(this).inflateTransition(R.transition.slide_and_changebounds);
 ```
 
 Otherwise, we can do the same in Java as well:
@@ -132,7 +134,7 @@ Check out this [example project](https://github.com/lgvalle/Material-Animations)
 * https://medium.com/@andkulikov/animate-all-the-things-transitions-in-android-914af5477d50#.c93tot4td
 * https://www.bignerdranch.com/blog/building-animations-android-transition-framework-part-1/
 * https://www.bignerdranch.com/blog/building-animations-android-transition-framework-part-2/
-* https://developer.android.com/training/transitions/index.html
+* https://developer.android.com/develop/ui/views/animations/transitions
 * https://possiblemobile.com/2013/11/new-transitions-framework/
 * https://teamtreehouse.com/library/animations-and-transitions
 * https://medium.com/google-developers/transitions-in-the-android-support-library-8bc86a1d688e#.pbt4iu9oz

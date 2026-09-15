@@ -2,12 +2,13 @@
 
 Building your own Android library enables other developers to take advantage of code that you've written.  You can share existing activities, services, images, drawables, resource strings, and layout files that enable other people to leverage your work such as those documented in the [[must have libraries|Must-Have-Libraries]] guide.  Also, if your code base begins to take longer times to compile and/or run, creating a library also enables you to iterate faster by working on a smaller component.  
 
-If you plan to share only standard Java code, you can distribute them packaged as Java Archive Resources (`.jar`) files.  However, if you intend to include resources such as layouts, drawables, or string resources, or even an additional `AndroidManifest.xml` file, you must create an Android Archive Resource [`.aar` file](http://tools.android.com/tech-docs/new-build-system/aar-format) file instead.  An `.aar` file can include the following types of files:
+If you plan to share only standard Java code, you can distribute them packaged as Java Archive Resources (`.jar`) files.  However, if you intend to include resources such as layouts, drawables, or string resources, or even an additional `AndroidManifest.xml` file, you must create an [Android Archive (`.aar`) file](https://developer.android.com/studio/projects/android-library#aar-contents) instead.  An `.aar` file is a ZIP file whose only mandatory entry is `/AndroidManifest.xml`; it can also include the following types of files:
 
 * /AndroidManifest.xml (mandatory)
-* /classes.jar (mandatory)
-* /res/ (mandatory)
-* /R.txt (mandatory)
+* /classes.jar (optional)
+* /res/ (optional)
+* /R.txt (optional)
+* /public.txt (optional)
 * /assets/ (optional)
 * /libs/*.jar (optional)
 * /jni/<abi>/*.so (optional)
@@ -24,7 +25,7 @@ Select `Android Library`.  There is the option to choose `Java library`, but the
 
 <img src="https://imgur.com/xDUBjYg.png"/>
 
-Next, you will be prompted to provide a name and the module name.  The name will simply be used to [label](http://developer.android.com/guide/topics/manifest/manifest-intro.html#iconlabel) the application in the Android Manifest file, while the module name will correspond to the directory to be created:
+Next, you will be prompted to provide a name and the module name.  The name will simply be used to [label](https://developer.android.com/guide/topics/manifest/manifest-intro) the application in the Android Manifest file, while the module name will correspond to the directory to be created:
 
 <img src="https://imgur.com/kNKP51f.png"/>
 
@@ -32,7 +33,7 @@ When you click Next, a directory with the module name will be generated along wi
 
 <img src="https://imgur.com/tllGHUh.png"/>
 
-In addition, a `build.gradle` file will be created.  One major difference is that Android applications use the `com.android.application` plugin.  Android libraries will use the `com.android.library` plugin.  This statement at the top signals to the [Android Gradle plug-in](http://developer.android.com/tools/building/plugin-for-gradle.html) to generate an `.aar` file instead of an `.apk` file normally installed on Android devices.
+In addition, a `build.gradle` file will be created.  One major difference is that Android applications use the `com.android.application` plugin.  Android libraries will use the `com.android.library` plugin.  This statement at the top signals to the [Android Gradle plug-in](https://developer.android.com/build) to generate an `.aar` file instead of an `.apk` file normally installed on Android devices.
 
 ```gradle
 // Android library
@@ -52,10 +53,11 @@ android {
     debug {
 
     }
+  }
 }
 ```
 
-You can compile the library with Android Studio, or type `./gradlew build` at the command line.  The output will be stored under the library's subdirectory under `build/outputs/aar`.   Unlike Android applications in which `debug` or `release` versions can be generated, only release versions by default are published as documented [here](http://tools.android.com/tech-docs/new-build-system/user-guide#TOC-Referencing-a-Library).  
+You can compile the library with Android Studio, or type `./gradlew build` at the command line.  The output will be stored under the library's subdirectory under `build/outputs/aar`.  Which variants of the library get *published* is controlled through the Android Gradle Plugin's `publishing { }` DSL, as described in the [official AGP guide on configuring publication variants](https://developer.android.com/build/publish-library/configure-pub-variants).  
 
 If you wish to build multiple variations, the legacy `publishNonDefault true` flag (shown below) has been deprecated and no longer has any effect in modern versions of the Android Gradle Plugin. AGP 7.1+ instead exposes a `publishing { }` DSL inside the `android { }` block with `singleVariant()` and `multipleVariants()` builders. See the [official AGP guide on configuring publication variants](https://developer.android.com/build/publish-library/configure-pub-variants) for current syntax.
 
@@ -66,15 +68,14 @@ android {
 }
 ```
 
-When using this statement, different `.aar` packages are generated for each build type specified.  To reference them once they are published, see [[this section|Building-your-own-Android-library#add-the-gradle-dependency]].
+When this legacy flag was in effect, different `.aar` packages were generated for each build type specified.  To reference them once they are published, see [[this section|Building-your-own-Android-library#add-the-gradle-dependency]].
 
-If you wish to reference the library from your demo application within the same Android project, you will need to explicitly specify which library to use with the `configuration` parameter.    You need to add this statement to your `app/build.gradle`. Note: the legacy `compile`, `debugCompile`, and `releaseCompile` configurations were deprecated in Android Gradle Plugin 3.0 and removed in AGP 7.0; use `implementation`, `debugImplementation`, and `releaseImplementation` (or `api` if you need to expose the dependency transitively) instead:
+If you wish to reference the library from your demo application within the same Android project, add a project dependency to your `app/build.gradle`. Since Android Gradle Plugin 3.0, [variant-aware dependency matching](https://developer.android.com/build/build-variants#variant_aware) automatically matches the app's variant to the library's (the app's `debug` variant consumes the library's `debug` variant, and so on), so there is no need for the legacy per-build-type `project(path: ..., configuration: ...)` syntax:
 
 ```gradle
 dependencies {
     // colon needs to prefixed with the library path
-    debugImplementation project(path: ':mylibrary', configuration: 'debug')
-    releaseImplementation project(path: ':mylibrary', configuration: 'release')
+    implementation project(path: ':mylibrary')
 }
 ```
 
@@ -149,7 +150,7 @@ apply plugin: 'com.github.dcendents.android-maven'
 apply plugin: 'com.jfrog.bintray'
 ```
 
-Next, you will need to define constants that will be used to generate the XML files used by Maven to understand information about the package. Gradle compile statements are usually follow the form of `GROUP_ID:ARTIFACT_ID:VERSION`, such as 'com.squareup.picasso:picasso:2.5.2', so we should always to make sure these values are set.
+Next, you will need to define constants that will be used to generate the XML files used by Maven to understand information about the package. Gradle dependency statements usually follow the form of `GROUP_ID:ARTIFACT_ID:VERSION`, such as 'com.squareup.picasso:picasso:2.5.2', so we should always make sure these values are set.
 
 ```gradle
 // If your directory matches the name, you do not need to set archivesBaseName.
@@ -196,7 +197,7 @@ If you want to test to see if the package works locally, type:
 ./gradlew install
 ```
 
-The package will be installed in your ~/.m2/repository.  If you wish to try the library out, you can add this private Maven repository to the root `build.gradle` config of the application that will be using the 
+The package will be installed in your ~/.m2/repository.  If you wish to try the library out, you can add this private Maven repository to the root `build.gradle` config of the application that will be using the library:
 
 ```gradle
 allprojects {
@@ -206,6 +207,7 @@ allprojects {
         maven { url "${System.env.HOME}/.m2/repository" }
         jcenter()
     }
+}
 ```
 
 To upload your package, just type:
@@ -229,7 +231,8 @@ To add the S3 repository to the list, you will need to add the credentials to ac
 ```gradle
 allprojects {
     repositories {
-        jcenter()
+        google()
+        mavenCentral()
 
         maven {
             url "s3://yourmavenrepo-bucket/android/snapshots"
@@ -330,28 +333,20 @@ POM_PACKAGING=aar
 
 #### Support for Amazon IAM Roles
 
-Currently Gradle's Amazon S3 integration only supports access keys and does not support [Identity Access Management (IAM)](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html) roles.  There is an existing backlog as reported in this [ticket](https://discuss.gradle.org/t/sts-iam-role-credentials-for-s3-maven-repository/14010) but currently it is not officially supported.
-
-To take advantage of a client that does, you can output the repository to a local file and use the AWS command-line S3 client to copy the snapshot dirs:  
+Gradle also supports authenticating to S3 with [Identity and Access Management (IAM)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html) roles instead of access keys. Declare an `awsIm(AwsImAuthentication)` authentication scheme on the repository (in place of the `credentials(AwsCredentials)` block) and Gradle will load credentials from the EC2 instance role or from environment variables, as documented in the [Gradle supported repository protocols guide](https://docs.gradle.org/current/userguide/supported_repository_protocols.html):
 
 ```gradle
-
-uploadArchives {
-    repositories {
-        mavenDeployer {
-          repository(url: "file:///" + getOutputDir())
+repositories {
+    maven {
+        url = "s3://myCompanyBucket/maven2"
+        authentication {
+            awsIm(AwsImAuthentication) // load from EC2 role or env var
         }
     }
 }
-
-task copyToS3(type: Exec) {
-    commandLine 'aws', 's3', 'cp', '--recursive', getOutputDir(), getDestUrl()
-}
-
-copyToS3.dependsOn uploadArchives
 ```
 
-To publish and execute the task to copy the build to S3, the command to enter is `./gradlew copyToS3`.
+Note that a top-level `repositories { }` block like this one configures *resolving* dependencies from the S3 repository. To *publish* with IAM authentication, apply the same change inside the `publishing { repositories { ... } }` block of the `gradle-mvn-push.gradle` script shown earlier: replace its `credentials(AwsCredentials)` block with the `authentication { awsIm(AwsImAuthentication) }` block. Publishing repositories use the same Maven repository type and accept the same authentication configuration, per the [Gradle Maven Publish plugin guide](https://docs.gradle.org/current/userguide/publishing_maven.html).
 
 #### Add the Gradle dependency
 
@@ -363,9 +358,10 @@ dependencies {
 }
 ```
 
-If you published multiple versions of your package as described [[here|Building-your-own-Android-library#building-different-versions]], you will need to specify the build type (i.e. `release` or `debug`).  Gradle may assume that if you specify the build type to search for a `.jar` file, so you must also specify the `@aar`.  Using this syntax doesn't follow the dependencies included in the package, so `transitive=true` must also be included as described in this [Google discussion](https://groups.google.com/forum/#!msg/adt-dev/Ll2JcCfgBsQ/eHjJ8EcZI5MJ).
+**Historical reference (legacy `publishNonDefault` flow):** When the removed `publishNonDefault` flag published a separate `.aar` per build type as described [[here|Building-your-own-Android-library#compiling-a-library]], consumers had to specify the build type (i.e. `release` or `debug`) as an artifact classifier.  Gradle assumed a `.jar` file when a classifier was given, so `@aar` also had to be appended, and because that syntax does not follow the dependencies declared in the package, `transitive=true` had to be included as well, as described in this [Google discussion](https://groups.google.com/forum/#!msg/adt-dev/Ll2JcCfgBsQ/eHjJ8EcZI5MJ).  Modern AGP publishes multiple variants through the `publishing { }` DSL instead, attaching variant attributes that let the consumer's [variant-aware matching](https://developer.android.com/build/publish-library/configure-pub-variants) select the right artifact from plain `GROUP:ARTIFACT:VERSION` coordinates like the snippet above.
 
 ```gradle
+// Legacy classifier-based consumption — do not use with modern AGP publishing
 dependencies {
   releaseImplementation('com.codepath:mylibrary:0.4:release@aar') {
     transitive=true
@@ -382,9 +378,8 @@ If you are making constant changes to your snapshot versions and wish to have th
 
 ```gradle
 dependencies {
-  debugImplementation('com.codepath:mylibrary:0.4-SNAPSHOT:debug@aar') {
-    transitive=true
-    changing=true
+  implementation('com.codepath:mylibrary:0.4-SNAPSHOT') {
+    changing = true
   }
 }
 ```
@@ -398,25 +393,23 @@ configurations.all {
 }
 ```
 
-#### Issues with JDK 8u60 
+#### Issues with JDK 8u60 (historical: Gradle 2.x)
 
-If you are trying to access a private Amazon S3 repository, you may see an `AWS authentication requires a valid Date or x-amz-date header` error.  It is a known issue with [Gradle](https://issues.gradle.org/browse/GRADLE-3338) and Java versions.  
+On Gradle versions older than 2.8, accessing a private Amazon S3 repository could fail with an `AWS authentication requires a valid Date or x-amz-date header` error when building with JDK 8u60.  It was a known Gradle issue that was fixed by upgrading to Gradle v2.8 via the `gradle/wrapper/gradle-wrapper.properties` file:
 
-To fix this issue, you will need to upgrade to Gradle v2.8 by editing your `gradle/wrapper.properties`:
 ```gradle
 distributionUrl=https\://services.gradle.org/distributions/gradle-2.8-all.zip
 ```
 
-Even though the default Gradle version used in Android projects is 2.4, the build should compile without needing to make any changes.
+Current Gradle versions are not affected.
 
 ### Using with ProGuard
 
-If you intend to export your release, you should also include any configurations in case ProGuard is applied to your library.  If you specify `consumerProguardFiles` in your library config, the ProGuard rules will be added  during the compilation.  
+If you intend to export your release, you should also include any configurations in case ProGuard/R8 is applied to the app consuming your library.  If you specify `consumerProguardFiles` inside the `defaultConfig` block of your library's Gradle config, the rules in that file will be bundled into the `.aar` and applied automatically when a consuming app is shrunk, as described in the [optimization guidance for library authors](https://developer.android.com/topic/performance/app-optimization/library-optimization). (Note that `minifyEnabled` is a `buildTypes` property that shrinks the library itself — it does not belong in `defaultConfig`.)
 
 ```gradle
 android {
    defaultConfig {
-      minifyEnabled true
       consumerProguardFiles 'consumer-proguard-rules.pro'
    }
 }
@@ -424,19 +417,9 @@ android {
 
 Make sure to create a `consumer-proguard-rules.pro` file.  See [[Configuring ProGuard]] for more details.
 
-If you use the default configuration, ProGuard will obfuscate and alter the name of your library classes, making it impossible for Android projects to reference them.  The most basic example of ensuring your library classes are exported is shown below:
+Keep the consumer rules as narrow as possible: Google's guidance for library authors warns that a library "must not include broad keep rules" (such as package-wide `-keep class com.mylibrary.** { *; }` rules or keeping every public class) and says to never use global options like `-dontobfuscate` in consumer rules, since they degrade optimization for every app that depends on your library.  Only keep the specific classes and members that are accessed via reflection or JNI.
 
-```
--dontobfuscate
-# See https://speakerdeck.com/chalup/proguard 
--optimizations !code/allocation/variable
-
--keep public class * {
-    public protected *;
-}
-```
-
-See the [ProGuard documentation](http://proguard.sourceforge.net/manual/usage.html) for more information about the syntax of this file.  See [this example](https://stuff.mit.edu/afs/sipb/project/android/sdk/android-sdk-linux/tools/proguard/docs/index.html#manual/examples.html) of an Android library definition.
+See the [ProGuard usage documentation](https://www.guardsquare.com/manual/configuration/usage) for more information about the syntax of this file.
 
 ### Resource Merging
 
