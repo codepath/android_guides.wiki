@@ -46,11 +46,11 @@ To align the **position of your view itself** in the layout, you need to use a d
 
 If your view is contained within a `LinearLayout`, then you can use the [`android:layout_gravity`](http://developer.android.com/reference/android/widget/LinearLayout.LayoutParams.html#attr_android:layout_gravity) to determine the alignment of the view.
 
-To align the contents within a view, you can use the [[android:gravity|Defining-Views-and-their-Attributes#view-gravity]] property. This property can also be used to set the alignment of text in a `TextView` to the `left`, `right`, or `center`. Note that `android:textAlignment` is **essentially useless** replaced by gravity.
+To align the contents within a view, you can use the [[android:gravity|Defining-Views-and-their-Attributes#view-gravity]] property. This property can also be used to set the alignment of text in a `TextView` to the `left`, `right`, or `center`. Note that [`android:textAlignment`](https://developer.android.com/reference/android/view/View#attr_android:textAlignment), introduced in Android 4.2 (API 17), is a working alternative for setting the alignment of a view's text; its default value (`gravity`) defers to the view's `android:gravity` setting.
 
 #### How do I specify percentage based width, height and margins for my views?
 
-Simply wrap your views inside a [[PercentRelativeLayout|Constructing-View-Layouts#percentrelativelayout]] or `PercentFrameLayout` and specify attributes with "Percent" suffix. Alternatively, you can also use [[android:layout_weight|Constructing-View-Layouts#linearlayout]] attribute if you are using a `LinearLayout`.
+Use a [[ConstraintLayout|Constructing-View-Layouts#constraintlayout]]: set the view's dimension to `0dp` (match constraints) and set `app:layout_constraintWidth_percent` or `app:layout_constraintHeight_percent` to a value between 0 and 1 to size that dimension as a percentage of the parent. For percentage-based margins (offsets), add a [`Guideline`](https://developer.android.com/reference/androidx/constraintlayout/widget/Guideline) positioned with `app:layout_constraintGuide_percent` at a percentage of the parent's width or height, and constrain the view to the guideline instead of the parent edge. Alternatively, you can also use the [[android:layout_weight|Constructing-View-Layouts#linearlayout]] attribute if you are using a `LinearLayout`. The older [[PercentRelativeLayout|Constructing-View-Layouts#percentrelativelayout]] and `PercentFrameLayout` approach is deprecated — the [percentlayout release notes](https://developer.android.com/jetpack/androidx/releases/percentlayout) say to "Use ConstraintLayout and associated layouts instead."
 
 #### How do I add tabs to my activity to switch between views?
 
@@ -158,7 +158,7 @@ Any view can have a click handler setup by [[following this event handler guide|
 
 For views that display text, if the view such as a button displays text in all caps and you want to disable that set the `android:textAllCaps="false"` property to change that behavior. This behavior is the default starting with API 21. 
 
-For **EditText** or other views that accept input, use the [android:capitalize](http://developer.android.com/reference/android/widget/TextView.html#attr_android:capitalize) attribute (deprecated from API 3, using `android:inputType` instead) to change the capitalization of text entered by the user.
+For **EditText** or other views that accept input, use the [android:capitalize](https://developer.android.com/reference/android/widget/TextView#attr_android:capitalize) attribute (deprecated since API 3 — use `android:inputType` instead) to change the capitalization of text entered by the user.
 
 #### How can I add an image on the left of the text in my button?
 
@@ -463,7 +463,7 @@ supportActionBar?.setLogo(R.drawable.ic_launcher)
 supportActionBar?.setDisplayUseLogoEnabled(true)
 ```
 
-You can read more about this on the [material design guidelines](https://developer.android.com/reference/android/support/v7/widget/Toolbar.html) which state: "The use of application icon plus title as a standard layout is discouraged on API 21 devices and newer." 
+You can read more about this in the [Toolbar reference docs](https://developer.android.com/reference/androidx/appcompat/widget/Toolbar) which state: "The use of application icon plus title as a standard layout is discouraged on API 21 devices and newer." 
 
 #### How do I style the title in the ActionBar?
 
