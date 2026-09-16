@@ -298,6 +298,9 @@ public class ShapeSelectorView extends View {
   }
 
   protected Path getTrianglePath() {
+    // moveTo starts a new contour, so clear the path first to
+    // avoid appending a duplicate triangle on every redraw
+    trianglePath.reset();
     trianglePath.moveTo(0, shapeHeight);
     trianglePath.lineTo(shapeWidth, shapeHeight);
     trianglePath.lineTo(shapeWidth / 2, 0);
