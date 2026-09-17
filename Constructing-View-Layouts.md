@@ -281,7 +281,20 @@ The only way to fulfill this requirement is to expand the height of the second b
 
 ### Building via ConstraintLayout
 
-You can use ConstraintLayout to build these types of layouts by creating guidelines positioned with `app:layout_constraintGuide_percent`, or by sizing views directly with the percent dimension attributes `app:layout_constraintWidth_percent` and `app:layout_constraintHeight_percent`.  See [this guide](https://constraintlayout.com/layouts/percentlayout.html) for more information.  
+You can use ConstraintLayout to build these types of layouts by creating guidelines positioned with `app:layout_constraintGuide_percent`, or by sizing views directly with the percent dimension attributes `app:layout_constraintWidth_percent` and `app:layout_constraintHeight_percent`.  Per the [ConstraintLayout documentation](https://developer.android.com/reference/androidx/constraintlayout/widget/ConstraintLayout), to use a percent dimension the corresponding dimension must be set to `0dp` (`MATCH_CONSTRAINT`), its default set to percent with `app:layout_constraintWidth_default="percent"` (or the `Height` equivalent), and the percent attribute set to a value between 0 and 1.  For example, a view taking half of the parent's width:
+
+```xml
+<TextView
+    android:id="@+id/label"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    app:layout_constraintWidth_default="percent"
+    app:layout_constraintWidth_percent="0.5"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent" />
+```
+
+See [this guide](https://constraintlayout.com/layouts/percentlayout.html) for more information.  
 
 <img src="https://github.com/ConstraintLayout/constraintlayout.github.io/blob/master/assets/images/layouts/percent_guideline.png?raw=true"/>
 

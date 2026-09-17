@@ -43,22 +43,26 @@ Every view has height and width properties controlling the size of the view. Hei
   android:layout_height="wrap_content" />
 ```
 
-This can take the form of `wrap_content` (adjust height and width to the content size), `match_parent` (adjust height and width to the full size of the parent container), and a dimensions value such as `120dp`. This can be changed at runtime in a number of ways:
+This can take the form of `wrap_content` (adjust height and width to the content size), `match_parent` (adjust height and width to the full size of the parent container), and a dimensions value such as `120dp`. This can be changed at runtime in a number of ways. Note that a view's `LayoutParams` object is typed by its **parent** layout (a child of a `LinearLayout` holds `LinearLayout.LayoutParams`, and so on), so retrieve and mutate the existing object rather than replacing it with a plain `ViewGroup.LayoutParams` — replacing it discards parent-specific values such as weights or constraints, and the parent casts the params back to its own type during measurement:
 
 ```java
-// Change the width or height
+// Change the width or height by mutating the view's existing layout params
 int newInPixels = 50;
-view.setLayoutParams(new ViewGroup.LayoutParams(newInPixels, newInPixels));
-// Trigger invalidation of the view to force adjustment
-view.requestLayout();
+ViewGroup.LayoutParams params = view.getLayoutParams();
+params.width = newInPixels;
+params.height = newInPixels;
+// setLayoutParams triggers a new layout pass to apply the change
+view.setLayoutParams(params);
 ```
 
 ```kotlin
-// Change the width or height
+// Change the width or height by mutating the view's existing layout params
 val newInPixels = 50
-view.layoutParams = ViewGroup.LayoutParams(newInPixels,newInPixels)
-// Trigger invalidation of the view to force adjustment
-view.requestLayout()
+val params = view.layoutParams
+params.width = newInPixels
+params.height = newInPixels
+// Assigning layoutParams triggers a new layout pass to apply the change
+view.layoutParams = params
 ```
 
 Or we can change just the width or height individually:
@@ -113,9 +117,24 @@ Margins and padding values for views allows us to position and space elements in
 An example of setting margins and padding:
 
 ```xml
-<LinearLayout>
-   <TextView android:layout_margin="5dp" android:padding="5dp" />
-   <Button android:layout_marginBottom="5dp" />
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="5dp"
+        android:padding="5dp"
+        android:text="Hello" />
+
+    <Button
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="5dp"
+        android:text="Submit" />
 </LinearLayout>
 ```
 
