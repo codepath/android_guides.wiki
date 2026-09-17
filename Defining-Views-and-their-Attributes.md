@@ -48,7 +48,7 @@ This can take the form of `wrap_content` (adjust height and width to the content
 ```java
 // Change the width or height
 int newInPixels = 50;
-view.setLayoutParams(new LayoutParams(newInPixels, newInPixels));
+view.setLayoutParams(new ViewGroup.LayoutParams(newInPixels, newInPixels));
 // Trigger invalidation of the view to force adjustment
 view.requestLayout();
 ```
@@ -114,8 +114,8 @@ An example of setting margins and padding:
 
 ```xml
 <LinearLayout>
-   <TextView android:layout_margin="5dp" android:padding="5dp">
-   <Button layout_marginBottom="5dp">
+   <TextView android:layout_margin="5dp" android:padding="5dp" />
+   <Button android:layout_marginBottom="5dp" />
 </LinearLayout>
 ```
 
@@ -124,7 +124,7 @@ An example of setting margins and padding:
 Gravity can be used to define the direction of the contents of a view.
 
 * **gravity** determines the direction that the contents of a view will align (like CSS text-align).
-* **layout_gravity** determines the direction of the view within it's parent (like CSS float).
+* **layout_gravity** determines the direction of the view within its parent (like CSS float).
 
 An example of applying gravity:
 

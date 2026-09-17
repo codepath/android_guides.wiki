@@ -10,15 +10,15 @@ It's important to note the class hierarchy of these View Layouts.  Each of them 
 
 ## ConstraintLayout
 
-**ConstraintLayout** is Google's new default layout system.  Google first introduced the layout system at the Google I/O conference in [2016](https://www.youtube.com/watch?v=sO9aX87hq9c) and has invested the past several years improving Android Studio to make it easier to build layouts with the visual editor.  ConstraintLayout combines the power of [[LinearLayout|Constructing-View-Layouts#linearlayout]] and [[RelativeLayout|Constructing-View-Layouts#linearlayout]] while sidestepping the need to create nested layouts.  
+**ConstraintLayout** is Google's new default layout system.  Google first introduced the layout system at the Google I/O conference in [2016](https://www.youtube.com/watch?v=sO9aX87hq9c) and has invested the past several years improving Android Studio to make it easier to build layouts with the visual editor.  ConstraintLayout combines the power of [[LinearLayout|Constructing-View-Layouts#linearlayout]] and [[RelativeLayout|Constructing-View-Layouts#relativelayout]] while sidestepping the need to create nested layouts.  
 
 The best place to understand this layout system is this dedicated [web site](https://constraintlayout.com/basics/) that covers the basics behind constraints, chains, guidelines, dimensions, and barriers.  Constraints define the relation between two different view elements, and chains can be used dictate the spacing between them.  In addition, guidelines can be used to create percentage-based layouts.
 
-Most of what can be achieved in LinearLayout and RelativeLayout can be done in ConstraintLayout.    However, learning the basics of LinearLayout and RelativeLayout is important before trying to understand how to use it with ConstraintLayout. When using ConstraintLayout, make sure to toggle the **Design and Blueprint** mode in toolbar in the layout editor:
+Most of what can be achieved in LinearLayout and RelativeLayout can be done in ConstraintLayout.    However, learning the basics of LinearLayout and RelativeLayout is important before trying to understand how to use it with ConstraintLayout. When using ConstraintLayout, make sure to toggle the **Design and Blueprint** mode in the toolbar of the layout editor:
 
 ![](https://imgur.com/4P17UVi.png)
 
-You may wish to walk through this [Google codelab](https://codelabs.developers.google.com/codelabs/constraint-layout/#0) to understand how to use ConstraintLayout works.  See this [sample project](https://github.com/googlesamples/android-ConstraintLayoutExamples) as well.
+You may wish to walk through this [Google codelab](https://developer.android.com/codelabs/constraint-layout) to understand how ConstraintLayout works.  See this [sample project](https://github.com/android/views-widgets-samples/tree/master/ConstraintLayoutExamples) as well.
 
 ## LinearLayout
 
@@ -41,7 +41,7 @@ All children of a LinearLayout are displayed sequentially based on the order the
 Common view attributes you might see used in a LinearLayout:
 
  * `android:gravity` - Controls the alignment of the view content (akin to text-align in CSS)
- * `android:layout_gravity` - Controls the alignment of the view within it's parent container (akin to float in CSS)
+ * `android:layout_gravity` - Controls the alignment of the view within its parent container (akin to float in CSS)
  * `android:layout_weight` - Specifies how much of the [extra space in the layout](http://developer.android.com/guide/topics/ui/layout/linear.html#Weight) to be allocated to a view.
 
 Example of LinearLayout snippet:
@@ -81,7 +81,6 @@ If you want to setup a part of your layout, such that, for instance, 3 buttons a
         android:layout_width="0dp"
         android:layout_weight="2"
         android:layout_height="wrap_content"
-        android:layout_alignParentLeft="true"
         android:background="@color/twitter_light_blue"
         />
     <ImageButton
@@ -90,7 +89,6 @@ If you want to setup a part of your layout, such that, for instance, 3 buttons a
         android:layout_width="0dp"
         android:layout_weight="3"
         android:layout_height="wrap_content"
-        android:layout_alignParentRight="true"
         android:background="@color/twitter_light_blue"/>
 </LinearLayout>
 ```
@@ -137,7 +135,7 @@ RelativeLayout can now be done with ConstraintLayout system as well. Constraints
 
 <img src="https://github.com/ConstraintLayout/constraintlayout.github.io/blob/master/assets/images/layouts/relativelayout.gif?raw=true">
 
-Each constraint has the format `app:layout_constraintX_toYOf` that denotes the constraint from one view (X) to another view (Y).  Below is as a table of how the previous RelativeLayout attributes map to the ConstraintLayout.  The terms `start` and `end` are used lieu of the left and right horizontal edges:
+Each constraint has the format `app:layout_constraintX_toYOf` that denotes the constraint from one view (X) to another view (Y).  Below is as a table of how the previous RelativeLayout attributes map to the ConstraintLayout.  The terms `start` and `end` are used in lieu of the left and right horizontal edges:
 
 `RelativeLayout` attribute | `ConstraintLayout` attribute
  --- | ---
@@ -151,7 +149,7 @@ Each constraint has the format `app:layout_constraintX_toYOf` that denotes the c
  `android:layout_centerVertical="true"` | `app:layout_constraintTop_toTopOf="parent"` and `app:layout_constraintBottom_toBottomOf="parent"`
  `android:layout_centerInParent="true"` | `app:layout_constraintStart_toStartOf="parent"`, `app:layout_constraintTop_toTopOf="parent"`, `app:layout_constraintEnd_toEndOf="parent"`, and `app:layout_constraintBottom_toBottomOf="parent"`
 
-In addition, all constraints must be fully defined to avoid any ambiguity by the layout manager.  For instance, in the previous RelativeLayout example, not only do the constraints between each objects need to be defined vertically but also how they should be placed horizontally to the layout view.  Notice how `app:layout_constraintStart_toStartOf="parent"` has been added to each element.  The attribute `app:layout_constraintEnd_toEndOf="parent"` is not needed because each view is already setting a layout_width of `match_parent`:
+In addition, all constraints must be fully defined to avoid any ambiguity by the layout manager.  For instance, in the previous RelativeLayout example, not only do the constraints between each object need to be defined vertically but also how they should be placed horizontally within the layout view.  Note also that you can't use `match_parent` for views inside a `ConstraintLayout` — per the [official ConstraintLayout guide](https://developer.android.com/develop/ui/views/layout/constraint-layout), use "match constraints" (`0dp`) instead.  Notice how the `TextView` and `EditText` below set a width of `0dp` and constrain both `app:layout_constraintStart_toStartOf="parent"` and `app:layout_constraintEnd_toEndOf="parent"` so they stretch to fill the parent's width:
 
 ```xml
 <androidx.constraintlayout.widget.ConstraintLayout 
@@ -161,14 +159,16 @@ In addition, all constraints must be fully defined to avoid any ambiguity by the
     android:layout_height="wrap_content"
     android:id="@+id/relativeLayout">
 
-    <TextView android:id="@+id/label" android:layout_width="match_parent"
+    <TextView android:id="@+id/label" android:layout_width="0dp"
         android:layout_height="wrap_content" android:text="Email"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-    <EditText android:id="@+id/inputEmail" android:layout_width="match_parent"
+    <EditText android:id="@+id/inputEmail" android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/label" />
 
     <Button android:id="@+id/btnLogin" android:layout_width="wrap_content"
@@ -281,7 +281,7 @@ The only way to fulfill this requirement is to expand the height of the second b
 
 ### Building via ConstraintLayout
 
-You can use ConstraintLayout to build these types of layouts by creating guidelines and defining ConstraintLayout attributes, `app:layout_widthPercent` or `app:layout_heightPercent`.  See [this guide](https://constraintlayout.com/layouts/percentlayout.html) for more information.  
+You can use ConstraintLayout to build these types of layouts by creating guidelines positioned with `app:layout_constraintGuide_percent`, or by sizing views directly with the percent dimension attributes `app:layout_constraintWidth_percent` and `app:layout_constraintHeight_percent`.  See [this guide](https://constraintlayout.com/layouts/percentlayout.html) for more information.  
 
 <img src="https://github.com/ConstraintLayout/constraintlayout.github.io/blob/master/assets/images/layouts/percent_guideline.png?raw=true"/>
 
@@ -353,11 +353,11 @@ The margins can also be set to a percentage of the total widths as well:
   * `app:layout_marginTopPercent`
   * `app:layout_marginBottomPercent`
 
-We can also define `app:layout_marginPercent` that will be to all four values above.
+We can also define `app:layout_marginPercent` that will be applied to all four values above.
 
 #### Aspect Ratio
 
-Similar to how [[ImageView|Working-with-the-ImageView#sizing-imageview-controls|]]'s `adjustViewBounds:true` can be used to scale the image according to its aspect ratio, we can also use `PercentRelativeLayout` to define an aspect ratio for a layout.  If one dimension is set to `0dp` and no percent scaling is associated with it, setting a percentage on the `app:layout_aspectRatio` attribute can scale the other to meet the ratio:
+Similar to how [[ImageView|Working-with-the-ImageView#sizing-imageview-controls]]'s `adjustViewBounds:true` can be used to scale the image according to its aspect ratio, we can also use `PercentRelativeLayout` to define an aspect ratio for a layout.  If one dimension is set to `0dp` and no percent scaling is associated with it, setting a percentage on the `app:layout_aspectRatio` attribute can scale the other to meet the ratio:
 
 ```xml
 <androidx.percentlayout.widget.PercentRelativeLayout
@@ -437,7 +437,7 @@ You may notice that when two views overlap on screen, that one view will become 
 
 This is described in the [official view docs](https://developer.android.com/reference/android/view/View.html#Drawing) and in the [How Android Draws guide](https://developer.android.com/guide/topics/ui/how-android-draws.html) with:
 
-> The tree is largely recorded and drawn in order, with parents drawn before (i.e., behind) their children, with siblings drawn in the order they appear in the tree. If you set a background drawable for a View, then the View will draw it before calling back to its `onDraw()` method. The child drawing order can be overridden with [custom child drawing order](https://developer.android.com/reference/android/view/ViewGroup.html#setChildrenDrawingOrderEnabled(boolean)) in a ViewGroup, and with [setZ(float)](https://developer.android.com/reference/android/view/View.html#setZ(float)) custom Z values} set on Views.
+> The tree is largely recorded and drawn in order, with parents drawn before (i.e., behind) their children, with siblings drawn in the order they appear in the tree. If you set a background drawable for a View, then the View will draw it before calling back to its `onDraw()` method. The child drawing order can be overridden with [custom child drawing order](https://developer.android.com/reference/android/view/ViewGroup.html#setChildrenDrawingOrderEnabled(boolean)) in a ViewGroup, and with [setZ(float)](https://developer.android.com/reference/android/view/View.html#setZ(float)) custom Z values set on Views.
 
 In other words, the easiest way to layer is to **pay close attention to the order** in which the Views are added to your XML file within their container. **Lower down in the file means higher up in the Z-axis**.
 
@@ -497,10 +497,10 @@ With these methods outlined above, we can easily control the draw order of our v
 
 ## Optimizing Layout Performance
 
-To optimize layout performance, minimize the number of instantiated layouts and especially minimize deep nested layouts whenever possible. This is why you should generally use a `RelativeLayout` whenever possible instead of nested `LinearLayout`. A few layout tips are included below:
+To optimize layout performance, minimize the number of instantiated layouts and especially minimize deep nested layouts whenever possible. This is why you should generally use a flat layout such as `ConstraintLayout` whenever possible instead of nested `LinearLayout`. A few layout tips are included below:
 
- * Using nested instances of `LinearLayout` can lead to an excessively deep view hierarchy and can be quite expensive especially expensive as each child needs to be measured twice. This is particularly important when the layout is inflated repeatedly such as in a list. 
- * Layout performance slows down due to a nested LinearLayout and the performance can be improved by flattening the layout, making the layout shallow and wide rather than narrow and deep. A `RelativeLayout` as the root node allows for such layouts. So, when this design is converted to use `RelativeLayout`, the view hierarchy can be flattened significantly. 
+ * Using nested instances of `LinearLayout` can lead to an excessively deep view hierarchy, and nesting several instances that use the `layout_weight` parameter can be especially expensive as each child needs to be measured twice. This is particularly important when the layout is inflated repeatedly such as in a list. 
+ * Layout performance slows down due to a nested LinearLayout and the performance can be improved by flattening the layout, making the layout shallow and wide rather than narrow and deep. A `ConstraintLayout` as the root node allows for such layouts. So, when this design is converted to use `ConstraintLayout`, the view hierarchy can be flattened significantly. 
  * Sometimes your layout might require complex views that are rarely used. Whether they are item details, progress indicators, or undo messages, you can reduce memory usage and speed up rendering by [loading the views only when they are needed](https://developer.android.com/training/improving-layouts/loading-ondemand.html).
 
 Review the following references for more detail on optimizing your view hierarchy:
