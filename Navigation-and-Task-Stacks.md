@@ -203,7 +203,7 @@ See the [official guide for stacks](https://developer.android.com/guide/componen
 
 ## Providing Proper Navigation
 
-Check out the excellent [Principles of navigation](https://developer.android.com/guide/navigation/principles), [Provide custom back navigation](https://developer.android.com/guide/navigation/custom-back), and [Add an Up action](https://developer.android.com/training/appbar/up-action) guides for details on how to ensure you properly handle both Back and Up navigation.
+Check out the excellent [Principles of navigation](https://developer.android.com/guide/navigation/principles), [Provide custom back navigation](https://developer.android.com/guide/navigation/custom-back), and [Add an Up action](https://developer.android.com/develop/ui/views/components/appbar/up-action) guides for details on how to ensure you properly handle both Back and Up navigation.
 
 ## References
 
