@@ -42,7 +42,7 @@ This gets even more complex when you consider you might launch the same Activity
 
 By default, if the user navigates backward using the Back button, each instance of the activity is revealed in the order in which they were opened (each with their own UI state). 
 
-See [Tasks and Back Stack](https://developer.android.com/guide/components/tasks-and-back-stack.html) official guide for the source of the above content and additional details.
+See [Tasks and the back stack](https://developer.android.com/guide/components/activities/tasks-and-back-stack) official guide for the source of the above content and additional details.
 
 ## Affinity Groups
 
@@ -56,13 +56,17 @@ android:taskAffinity="com.codepath.myapp">
 You can group activities together in this way to dismiss them all at once:
 
 ```java
-ActivityCompat.finishAffinity(this); // equivalent to finish(true); on Android devices API > 4
+// Finishes this activity plus all activities immediately below it
+// in the current task that share the same affinity
+ActivityCompat.finishAffinity(this);
 ```
 ```kotlin
-ActivityCompat.finishAffinity(this) // equivalent to finish(true) on Android devices API > 4
+// Finishes this activity plus all activities immediately below it
+// in the current task that share the same affinity
+ActivityCompat.finishAffinity(this)
 ```
 
-When using `finishAffinity()`, you may notice that the activity can still show up in the [Most Recents](https://developer.android.com/guide/components/recents.html) screen.  You can use the `android:autoRemoveFromRecents` flag to be true to remove it, which is normally set to false by default.  You can also use `finishAndRemoveTask()` to accomplish the same effect.
+When using `finishAffinity()`, you may notice that the activity can still show up in the [Recents](https://developer.android.com/guide/components/activities/recents) screen.  You can set the `android:autoRemoveFromRecents` flag to true to remove it, which is normally set to false by default.  You can also use `finishAndRemoveTask()` to accomplish the same effect.
 
 ```xml
 <activity android:name=".MyActivity"
@@ -91,7 +95,7 @@ If you only want to exclude it from recent tasks under certain one-off condition
 
 ### Configuring Activity Properties
 
-The first approach to modifying the task stack is to set properties on the [<activity>](https://developer.android.com/guide/topics/manifest/activity-element.html) element within the `AndroidManifest.xml`. 
+The first approach to modifying the task stack is to set properties on the [<activity>](https://developer.android.com/guide/topics/manifest/activity-element) element within the `AndroidManifest.xml`. 
 
 #### Launch Modes
 
@@ -119,10 +123,10 @@ Notice there we have specified the `launchMode` as "singleTop". There are four d
 
  * `standard` - The default behavior. Creates a new instance of the activity in the task.
  * `singleTop` - Reuse an activity instance if already at the top of the stack; otherwise create new instance.
- * `singleTask` - Reuse an activity instance if exists in an existing stack; otherwise create in a new task stack.
+ * `singleTask` - Reuse an activity instance if it exists in an existing stack; otherwise create in a new task stack.
  * `singleInstance` - Same as `singleTask` but no other activities are ever inserted into the created task stack.
 
-See the [official guide for stacks](https://developer.android.com/guide/components/tasks-and-back-stack.html#ManifestForTasks) for a more detailed explanation. This table may help clarify the different launch modes:
+See the [official guide for stacks](https://developer.android.com/guide/components/activities/tasks-and-back-stack#ManifestForTasks) for a more detailed explanation. This table may help clarify the different launch modes:
 
 | Mode           | Default       | Instantiation      | New Task on Launch | Allow other activities within Task |
 | --------       | ------------  |------------------| -------------     | --------------------------        |
@@ -141,7 +145,7 @@ Check out the [understanding launch modes](https://www.mobomo.com/2011/06/androi
 
 #### Configuring No History
 
-There are additional properties as well that can be set on an activity. For example, if an activity should not be added to the task stack at all, simply set the [noHistory](https://developer.android.com/guide/topics/manifest/activity-element.html#nohist) flag within the manifest:
+There are additional properties as well that can be set on an activity. For example, if an activity should not be added to the task stack at all, simply set the [noHistory](https://developer.android.com/guide/topics/manifest/activity-element#nohist) flag within the manifest:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -161,11 +165,11 @@ There are additional properties as well that can be set on an activity. For exam
 </manifest>
 ```
 
-Once this is set, that activity will never be a part of the stack even when launched. You might also want to check out the [taskAffinity](https://developer.android.com/guide/topics/manifest/activity-element.html#aff) property as well as the [allowTaskReparenting](https://developer.android.com/guide/topics/manifest/activity-element.html#reparent) properties for more fine tuned control over the activity's behavior in the task stack.
+Once this is set, that activity will never be a part of the stack even when launched. You might also want to check out the [taskAffinity](https://developer.android.com/guide/topics/manifest/activity-element#aff) property as well as the [allowTaskReparenting](https://developer.android.com/guide/topics/manifest/activity-element#reparent) properties for more fine tuned control over the activity's behavior in the task stack.
 
 ### Configuring Intent Flags
 
-The other approach to modifying the task stack is to [set flags](https://developer.android.com/reference/android/content/Intent.html#FLAG_ACTIVITY_NEW_TASK) within an intent when starting an Activity.
+The other approach to modifying the task stack is to [set flags](https://developer.android.com/reference/android/content/Intent#FLAG_ACTIVITY_NEW_TASK) within an intent when starting an Activity.
 
 You can alter the task stack behavior by appending various flags when launching an intent. For example, to clear the task stack when starting a new activity, we can do:
 
@@ -188,26 +192,26 @@ startActivity(i)
 
 The above can be very useful for login activities. The flags launch a new activity such that when the user presses "back", the previous activity would not show up. The following other flags are available to be set on the intent:
 
-* `FLAG_ACTIVITY_CLEAR_TASK` - Clear any existing tasks on this stack before starting the activity.
+* `FLAG_ACTIVITY_CLEAR_TASK` - Clear any existing task associated with the activity before starting it, so the activity becomes the new root of an otherwise empty task. Can only be used in conjunction with `FLAG_ACTIVITY_NEW_TASK`.
 * `FLAG_ACTIVITY_NEW_TASK` - Start the activity in a new task or reuse an existing task tied to that activity.
-* `FLAG_ACTIVITY_SINGLE_TOP` - If the activity being started is the same as the current activity, then reuses the existing instance which receives a call to [onNewIntent()](https://developer.android.com/reference/android/app/Activity.html#onNewIntent\(android.content.Intent\))
-* `FLAG_ACTIVITY_CLEAR_TOP` - If the activity being started is already running in the current task, delivers us back to the existing instance and clears the stack.
+* `FLAG_ACTIVITY_SINGLE_TOP` - If the activity being started is the same as the current activity, then reuses the existing instance which receives a call to [onNewIntent()](https://developer.android.com/reference/android/app/Activity#onNewIntent\(android.content.Intent\))
+* `FLAG_ACTIVITY_CLEAR_TOP` - If the activity being started is already running in the current task, closes all of the other activities on top of it instead of launching a new instance. The existing instance receives the intent in `onNewIntent()` if its launch mode is anything other than the default `standard` or if `FLAG_ACTIVITY_SINGLE_TOP` is set in the same intent; with the default `standard` launch mode and no `FLAG_ACTIVITY_SINGLE_TOP`, the existing instance is instead finished and re-created with the new intent.
 
 There are almost a dozen other flags you can set as well, for example `FLAG_ACTIVITY_BROUGHT_TO_FRONT`, `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS`, and `FLAG_ACTIVITY_MULTIPLE_TASK`.  For a more comprehensive list, check out [this article](https://blog.akquinet.de/2010/04/15/android-activites-and-tasks-series-intent-flags/). 
 
-See the [official guide for stacks](https://developer.android.com/guide/components/tasks-and-back-stack.html#IntentFlagsForTasks) for a more detailed explanation.
+See the [official guide for stacks](https://developer.android.com/guide/components/activities/tasks-and-back-stack#IntentFlagsForTasks) for a more detailed explanation.
 
 ## Providing Proper Navigation
 
-Check out the excellent [Providing Back Navigation](https://developer.android.com/training/implementing-navigation/temporal.html) and [Providing Up Navigation](https://developer.android.com/training/implementing-navigation/ancestral.html) guides for details on how to ensure you properly provide both of these navigation directions.
+Check out the excellent [Principles of navigation](https://developer.android.com/guide/navigation/principles), [Provide custom back navigation](https://developer.android.com/guide/navigation/custom-back), and [Add an Up action](https://developer.android.com/develop/ui/views/components/appbar/up-action) guides for details on how to ensure you properly handle both Back and Up navigation.
 
 ## References
 
- * <https://developer.android.com/guide/components/tasks-and-back-stack.html>
- * <https://developer.android.com/training/implementing-navigation/temporal.html>
+ * <https://developer.android.com/guide/components/activities/tasks-and-back-stack>
+ * <https://developer.android.com/guide/navigation/principles>
  * <https://www.peachpit.com/articles/article.aspx?p=1874864>
- * <https://developer.android.com/reference/android/content/Intent.html#FLAG_ACTIVITY_NO_HISTORY>
- * <https://developer.android.com/guide/topics/manifest/activity-element.html#lmode>
+ * <https://developer.android.com/reference/android/content/Intent#FLAG_ACTIVITY_NO_HISTORY>
+ * <https://developer.android.com/guide/topics/manifest/activity-element#lmode>
  * <https://www.mobomo.com/2011/06/android-understanding-activity-launchmode/>
  * <https://blog.akquinet.de/2011/02/25/android-activities-and-tasks-series-activity-attributes//> 
  * <https://www.sitepoint.com/activities-tasks-and-intents-oh-my/>
