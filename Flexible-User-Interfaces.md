@@ -38,7 +38,7 @@ Let's take an end-to-end look at creating a master-detail interface using fragme
 
 #### Creating the Application
 
-First, let's create a **new Android application** with a minimum of API level 11. In the wizard, select `Blank Activity` and then name the Activity` and hit "Finish".
+First, let's create a **new Android application** with a minimum of API level 11. In the wizard, select `Blank Activity`, name the Activity `ItemsListActivity` and hit "Finish".
 
 ![Create Project](https://i.imgur.com/ZX7aLMS.png)
 ![Create Project 2](https://i.imgur.com/wsj17qG.png)
@@ -197,7 +197,7 @@ Next, let's lay the fragments onto the Activity. For now, let's assume a phone i
 
 and then let's change the `ItemsListActivity` to extend from `AppCompatActivity` to enable support fragments:
 
-```
+```java
 public class ItemsListActivity extends AppCompatActivity {
   // ...
 }
@@ -268,7 +268,7 @@ Inside our `ItemDetailActivity`, we just need to embed a `FrameLayout` that will
 </FrameLayout>
 ```
 
-and then we need a way to dynamically load the correct item fragment. To do this, we need this `ItemDetailActivity` to be launched with a particular item being passed in that we can then use to populate the appropriate details. Let's assume that when `ItemDetailActivity` it will have an "item" key passed into the Bundle which is a serialized version of the item that should be displayed. In the constructor then, we might add:
+and then we need a way to dynamically load the correct item fragment. To do this, we need this `ItemDetailActivity` to be launched with a particular item being passed in that we can then use to populate the appropriate details. Let's assume that when `ItemDetailActivity` is launched, it will have an "item" key passed into the Bundle which is a serialized version of the item that should be displayed. In `onCreate` then, we might add:
 
 ```java
 public class ItemDetailActivity extends AppCompatActivity {
@@ -318,7 +318,7 @@ public class ItemDetailFragment extends Fragment {
 }
 ```
 
-This defines an easy to use static method with constructs the fragment and uses the `setArguments` method on the fragment to store the item for use later. We also want to use this item data to populate the TextView title and body within our fragment view. We can do that in `onCreateView`:
+This defines an easy to use static method which constructs the fragment and uses the `setArguments` method on the fragment to store the item for use later. We also want to use this item data to populate the TextView title and body within our fragment view. We can do that in `onCreateView`:
 
 ```java
 public class ItemDetailFragment extends Fragment {
@@ -374,7 +374,7 @@ So with all that in place, the `ItemDetailActivity` can be opened (with an item 
 
 #### Handling Item Selection in ListView
 
-Next, we need to actually hook up the ListView of items such that when an item is selected, the details view actually appears. Since fragments should use an interface to communicate, we are going to create the interface within our `ItemsListFragment` and trigger events within their that can later be handled by an Activity. In particular, we want to be able to manage an event for when an item is selected:
+Next, we need to actually hook up the ListView of items such that when an item is selected, the details view actually appears. Since fragments should use an interface to communicate, we are going to create the interface within our `ItemsListFragment` and trigger events within it that can later be handled by an Activity. In particular, we want to be able to manage an event for when an item is selected:
 
 ```java
 public class ItemsListFragment extends Fragment {
@@ -387,13 +387,13 @@ public class ItemsListFragment extends Fragment {
   }
   
   @Override
-  public void onAttach(Activity activity) {
-    super.onAttach(activity);
-    if (activity instanceof OnListItemSelectedListener) {
-      listener = (OnListItemSelectedListener) activity;
+  public void onAttach(Context context) {
+    super.onAttach(context);
+    if (context instanceof OnListItemSelectedListener) {
+      listener = (OnListItemSelectedListener) context;
     } else {
       throw new ClassCastException(
-          activity.toString()
+          context.toString()
               + " must implement ItemsListFragment.OnListItemSelectedListener");
     }
   }
@@ -402,7 +402,7 @@ public class ItemsListFragment extends Fragment {
 }
 ```
 
-With this, we now have an `OnItemSelectedListener` interface which the Activity could use to describe the behavior when a particular item is selected. Let's now setup a handler such that when a list item is clicked, this listener is fired:
+With this, we now have an `OnListItemSelectedListener` interface which the Activity could use to describe the behavior when a particular item is selected. Let's now setup a handler such that when a list item is clicked, this listener is fired:
 
 ```java
 public class ItemsListFragment extends Fragment {
@@ -419,7 +419,7 @@ public class ItemsListFragment extends Fragment {
     lvItems.setAdapter(adapterItems);
     lvItems.setOnItemClickListener(new OnItemClickListener() {
       @Override
-      public void onItemClick(AdapterView<?> adapterView, View item, 
+      public void onItemClick(AdapterView<?> adapterView, View view, 
           int position, long rowId) {
         // Retrieve item based on position
         Item item = adapterItems.getItem(position);
@@ -509,7 +509,7 @@ The net result is we want to **create an alternate layout XML for our activity**
 </LinearLayout>
 ```
 
-This layout is only used **when the screen size is large** such as a tablet. In this version of the activity layout, there is a static fragment for the `ItemsListFragment` **and** the dynamic frame layout for the `ItemDetailFragment` within the same screen. Notice, that we have used a `LinearLayout` with `android:layout_weight` to ensure that the detail view is about 3x wider then the item list. We have also added a `View` which is being used as a divider between the list and detail fragments.
+This layout is only used **when the screen size is large** such as a tablet. In this version of the activity layout, there is a static fragment for the `ItemsListFragment` **and** the dynamic frame layout for the `ItemDetailFragment` within the same screen. Notice that we have used a `LinearLayout` with `android:layout_weight` to ensure that the detail view is about 3x wider than the item list. We have also added a `View` which is being used as a divider between the list and detail fragments.
 
 ![Tablet](https://i.imgur.com/l3Aj9WR.png)
 
@@ -518,7 +518,7 @@ This layout is only used **when the screen size is large** such as a tablet. In 
 Now we have a two-pane view on a tablet and single pane for the phones. However, we need to intelligently determine what to do when we select an item from the list. On the phone, we want to launch an intent but on the tablet we want to **dynamically insert the detail fragment** onto the existing Activity. Let's take a look at how we can change the behavior of our Activity depending on if we are in a one pane or two pane layout:
 
 ```java
-public class ItemsListActivity extends AppCompatActivity implements OnItemSelectedListener {
+public class ItemsListActivity extends AppCompatActivity implements OnListItemSelectedListener {
   // Flag determines if this is a one or two pane layout
   private boolean isTwoPane = false;
   
@@ -545,7 +545,7 @@ public class ItemsListActivity extends AppCompatActivity implements OnItemSelect
 Now, if there is a second pane, the `isTwoPane` flag will be set to true. If we are on a phone with a single pane, the other XML file will be used and the `isTwoPane` will be false. Now we can use this to determine what to do in `onItemSelected`:
 
 ```java
-public class ItemsListActivity extends AppCompatActivity implements OnItemSelectedListener {
+public class ItemsListActivity extends AppCompatActivity implements OnListItemSelectedListener {
     @Override
     public void onItemSelected(Item item) {
       if (isTwoPane) { // single activity with list and detail

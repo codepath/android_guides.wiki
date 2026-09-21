@@ -237,7 +237,7 @@ Android Studio comes with the ability to edit 9-patch files directly.  Your PNG 
 
 The left and top lines need to be defined for the stretchable regions.  To avoid stretching the arrow of this speech bubble in the above example, we define regions outside this area.  The right and bottom lines define where text can be filled.   Without the bottom line for instance, your text will not fill up the entire width of the stretched region and may not be centered properly.
 
-You can also use the [draw9patch](http://developer.android.com/tools/help/draw9patch.html) tool to create special nine-patch images or you can use [the online 9-patch utility](http://android-ui-utils.googlecode.com/hg/asset-studio/dist/nine-patches.html). You can check out [great ready-made examples of pretty 9-patch buttons](http://www.dibbus.com/2011/03/9patch-images-in-android/) for examples.  
+You can also use the [draw9patch](https://developer.android.com/studio/write/draw9patch) tool to create special nine-patch images or you can use [the online 9-patch utility](https://romannurik.github.io/AndroidAssetStudio/nine-patches.html). You can check out [great ready-made examples of pretty 9-patch buttons](http://www.dibbus.com/2011/03/9patch-images-in-android/) for examples.  
 
 See this [simple guide](http://radleymarx.com/blog/simple-guide-to-9-patch/) for more information. You can also refer to the [official nine-patch docs](http://developer.android.com/guide/topics/graphics/2d-graphics.html#nine-patch). 
 
@@ -592,11 +592,11 @@ Note that the shape is accessed as a `GradientDrawable` here even though the sha
 
 ### Runtime Vector Drawables
 
-If you are using vector drawables or animated vector drawables at runtime for pre-Lollipop devices, make sure to use the new `AppCompatResource` class instead of the normal `getDrawable()` call, especially if you reference custom theme attributes (i.e. `?attr/colorAccent) in your drawables:
+If you are using vector drawables or animated vector drawables at runtime for pre-Lollipop devices, make sure to use the `AppCompatResources` class instead of the normal `getDrawable()` call, especially if you reference custom theme attributes (i.e. `?attr/colorAccent`) in your drawables:
 
 ```java
-// Use AppCompatResource so that it will accurately use theme attributes
-Drawable drawable = AppCompatResources.getDrawable(R.drawable.ic_test_24dp);
+// Use AppCompatResources so that it will accurately use theme attributes
+Drawable drawable = AppCompatResources.getDrawable(this, R.drawable.ic_test_24dp);
 
 // Use this drawable
 ImageView imageView = (ImageView) findViewById(R.id.tst);
@@ -648,11 +648,10 @@ else {
 }
 
 // Use for pre-Lollipop devices
-Drawable drawable = AppCompatResources.getDrawable(R.drawable.ic_test_24dp);
+Drawable drawable = AppCompatResources.getDrawable(this, R.drawable.ic_test_24dp);
 // Wrap the drawable so that future tinting calls work on pre-v21 devices. 
 Drawable icon = DrawableCompat.wrap(drawable);
 DrawableCompat.setTintList(icon, colors);
-}
 ```
 
 Note that tinting color used can also use a state list drawable.  For instance, if we wish for the tint to be change colors depending on whether the icon has been selected, we can create a `res/color/tab_selector.xml`:
