@@ -1,10 +1,12 @@
 ## Overview
 
-This guide describes the process of converting JSON data retrieved from a network request and converting that data to simple Model objects. This approach will be compatible with nearly any basic data-driven application and fits well with any ORM solution for persistence such as [[DBFlow|DBFlow Guide]] or [SugarORM](http://satyan.github.io/sugar/) that may be introduced.
+This guide describes the process of converting JSON data retrieved from a network request and converting that data to simple Model objects. This approach will be compatible with nearly any basic data-driven application and fits well with any persistence solution that may be introduced, such as [[Room|Room-Guide]] — which Google [recommends over using the SQLite APIs directly](https://developer.android.com/training/data-storage/room) — or legacy ORMs such as [[DBFlow|DBFlow Guide]] or [Sugar ORM](https://chennaione.github.io/sugar/).
 
-For this guide, we will be using the [Yelp API](http://www.yelp.com/developers/documentation/v2/search_api#searchGP) as the example. The goal of this guide is to **perform a Yelp API Search** and then **process the results into Java objects** which we can then use to populate information within our application.
+> **Note:** The Yelp v2 Search API and the OAuth 1.0a flow that this walkthrough was written against are no longer available — the v2 documentation now returns 404, so the request and authentication snippets below (`YelpClient` and the `client.search(...)` calls) are **historical reference only** and cannot be run against Yelp today. Yelp's current API is the [Yelp Places API](https://docs.developer.yelp.com/docs/places-intro) (also branded Yelp Fusion), whose endpoints live under `https://api.yelp.com/v3` (e.g. `https://api.yelp.com/v3/businesses/search`) and authenticate by sending your private API key in an `Authorization: Bearer` header — see the [authentication guide](https://docs.developer.yelp.com/docs/fusion-authentication) for a current, runnable request example. The JSON-to-model conversion technique this guide teaches (the `fromJson` methods and adapter wiring below) is independent of the specific API and still applies unchanged.
 
-The model in this case is **Business** and for our application, let's suppose we just need the _name_, _phone_, and _image_ of the business which are all provided by the [Search API](http://www.yelp.com/developers/documentation/v2/search_api#searchGP).
+For this guide, we will be using the now-retired Yelp v2 Search API as the example. The goal of this guide is to **perform a Yelp API Search** and then **process the results into Java objects** which we can then use to populate information within our application.
+
+The model in this case is **Business** and for our application, let's suppose we just need the _name_, _phone_, and _image_ of the business which were all provided by the v2 Search API.
 
 ### Fetching JSON Results
 
@@ -229,7 +231,7 @@ client.search("food", "san francisco", new JsonHttpResponseHandler() {
           e.printStackTrace();
       }
   }
-}
+});
 ```
 
 For additional details on using adapters to display data in lists, see [[Using RecyclerView|Using-the-RecyclerView#creating-the-recyclerviewadapter]] or [[Using ListView|Using-an-ArrayAdapter-with-ListView]].
