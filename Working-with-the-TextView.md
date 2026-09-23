@@ -1,14 +1,14 @@
 ## Overview
 
-Every Android device comes with a collection of standard fonts: Droid Sans, Droid Sans Mono and Droid Serif. They were designed to be optimal for mobile displays, so these are the three fonts you will be working with most of the time and they can be styled using a handful of XML attributes. You might, however, see the need to use custom fonts for special purposes. 
+Every Android device comes with a set of standard system fonts. In stock Android (AOSP) the generic families default to [Roboto](https://fonts.google.com/specimen/Roboto) for sans-serif text, Noto Serif for serif text and Droid Sans Mono for monospace text, but [device manufacturers can customize the fonts their devices ship with](https://source.android.com/docs/core/fonts/custom-font-fallback), so the exact typefaces vary across devices. These system fonts can be styled using a handful of XML attributes. You might, however, see the need to use custom fonts for special purposes.
 
-This guide will take a look at the [TextView](http://developer.android.com/reference/android/widget/TextView.html) and discuss common properties associated with this view as well as how to setup custom typefaces.
+This guide will take a look at the [TextView](https://developer.android.com/reference/android/widget/TextView) and discuss common properties associated with this view as well as how to setup custom typefaces.
 
 ## Text Attributes
 
 ### Typeface
 
-As stated in the overview, there are three different default typefaces which are known as the Droid family of fonts: `sans`, `monospace` and `serif`. You can specify any one of them as the value for the `android:typeface` attribute in the XML:
+The legacy `android:typeface` attribute accepts four values: the three named font-family values — `sans`, `monospace` and `serif` — which select the corresponding system font families described in the overview, plus `normal` (the default), which keeps the system's standard sans-serif font. You can specify any of the named families in the XML (for custom fonts, prefer the more flexible `android:fontFamily` attribute covered in the [Fonts in XML](https://developer.android.com/develop/ui/views/text-and-emoji/fonts-in-xml) section below):
 
 ```xml
 <TextView
@@ -22,8 +22,6 @@ As stated in the overview, there are three different default typefaces which are
 Here's how they look:
 
 <img alt="fonts" src="https://i.imgur.com/BES7g98.png" width="400" />
-
-In addition to the above, there is another attribute value named "normal" which defaults to the sans typeface.
 
 ### Text Style
 
@@ -59,7 +57,7 @@ A sampling of styles can be seen below:
 
 <img alt="style" src="https://i.imgur.com/4pimMzN.png" width="400" />
 
-Too many type sizes and styles at once can wreck any layout. The basic set of styles are based on a typographic scale of 12, 14, 16, 20, and 34. Refer to this [typography styles guide](https://www.google.com/design/spec/style/typography.html#typography-styles) for more details. 
+Too many type sizes and styles at once can wreck any layout. The basic set of styles are based on a typographic scale of 12, 14, 16, 20, and 34. Refer to this [typography styles guide](https://m2.material.io/guidelines/style/typography.html) for more details. 
 
 ### Text Truncation
 
@@ -198,7 +196,7 @@ This results in:
 
 ![](https://i.imgur.com/PEl2EKl.png)
 
-Note that all tags are not supported. See [this article](http://javatechig.com/android/display-html-in-android-textview) for a more detailed look at supported tags and usages. 
+Note that all tags are not supported. See the [styling with HTML markup](https://developer.android.com/guide/topics/resources/string-resource#StylingWithHTML) section of the official string resources guide for the list of supported tags. 
 
 ### Setting Font Colors
 
@@ -230,11 +228,11 @@ If you want to store your HTML text within `res/values/strings.xml`, you have to
 
 and access the content with `getString(R.string.htmlFormattedText)` to load this within the TextView. 
 
-For more advanced cases, you can also check out the [html-textview](https://github.com/dschuermann/html-textview) library which adds support for almost any HTML tag within this third-party TextView.
+For more advanced cases, you can also check out the [html-textview](https://github.com/SufficientlySecure/html-textview) library (now archived) which adds support for almost any HTML tag within this third-party TextView.
 
 ## Autolinking URLs
 
-TextView has [native support](http://developer.android.com/reference/android/widget/TextView.html#attr_android:autoLink) for automatically locating URLs within their text content and making them clickable links which can be opened in the browser. To do this, enable the `android:autolink` property:
+TextView has [native support](https://developer.android.com/reference/android/widget/TextView#attr_android:autoLink) for automatically locating URLs within their text content and making them clickable links which can be opened in the browser. To do this, enable the `android:autoLink` property:
 
 ```xml
 <TextView
@@ -257,7 +255,7 @@ One known issue when using `android:autoLink` or the `Linkify` class is that it 
 In addition, review these alternate solutions which may be effective as well:
 
  * [This stackoverflow post](http://stackoverflow.com/questions/26980204/listview-with-textview-autolink-not-receiving-onitemclicklistener) or [this other post](https://stackoverflow.com/a/8654237/313399)
- * [This android issue](https://code.google.com/p/android/issues/detail?id=3414) for additional context.
+ * [This android issue](https://issuetracker.google.com/issues/36908602) for additional context.
 
 ## Displaying Images within a TextView
 
@@ -300,9 +298,9 @@ Note that if you want to be able to better control the size or scale of the draw
 
 ## Using Fonts
 
-The easiest way to add font support is to upgrade to Android Studio 3.0, which provides the ability to use other fonts provided by Google.  You can visit [https://fonts.google.com/](https://fonts.google.com/) to see the ones that are free to use.  See the [FAQ](https://fonts.google.com/about) section for more information.
+Android's [Downloadable Fonts](https://developer.android.com/develop/ui/views/text-and-emoji/downloadable-fonts) feature lets your app request fonts from a font provider — such as the Google Fonts provider that ships with Google Play services — instead of bundling font files into the APK. The feature is supported natively on Android 8.0 (API level 26) and higher, and on API level 14 and higher through the AndroidX Core library.  You can visit [https://fonts.google.com/](https://fonts.google.com/) to see the fonts that are free to use.  See the [FAQ](https://fonts.google.com/about) section for more information.
 
-Android Studio v3.0 provides built-in support for these fonts and will automatically handle generating the XML and necessary metadata.  Next to the `Attributes` section of a `TextView`, look for the `fontFamily` and click on `More Fonts`:
+Android Studio provides built-in support for these fonts and will automatically handle generating the XML and necessary metadata.  Next to the `Attributes` section of a `TextView`, look for the `fontFamily` and click on `More Fonts`:
 
 ![More fonts](https://i.imgur.com/OpbUtSj.png)
 
@@ -324,9 +322,33 @@ Once you choose a font, you will notice that a `font` directory will be created 
 
 ### Adding custom fonts
 
-We can actually use any custom font that we'd like within our applications. Check out [fontsquirrel](http://www.fontsquirrel.com/) for an easy source of free fonts. For example, we can download [Chantelli Antiqua](http://www.fontsquirrel.com/fonts/Chantelli-Antiqua) as an example. 
+We can actually use any custom font that we'd like within our applications. Check out [fontsquirrel](https://www.fontsquirrel.com/) for an easy source of free fonts. For example, we can download [Chantelli Antiqua](https://www.fontsquirrel.com/fonts/Chantelli-Antiqua) as an example. 
 
-Fonts are stored in the "assets" folder. In Android Studio, `File > New > folder > Assets Folder`. Now download any font and **place the TTF file in the `assets/fonts` directory**:
+The current recommended way to bundle a custom font is the [Fonts in XML](https://developer.android.com/develop/ui/views/text-and-emoji/fonts-in-xml) feature, supported natively on Android 8.0 (API level 26) and higher and, via the support/AndroidX libraries, on Android 4.1 (API level 16) and higher. On devices below API 26 the font resource is applied by AppCompat, which reads both the framework `android:fontFamily` attribute and its own `app:fontFamily` attribute — so the sample below works there as long as the `TextView` is inflated as an `AppCompatTextView`, which happens automatically when the activity uses an AppCompat theme. Create a `res/font` folder, place the TTF or OTF file inside it (using a lowercase resource-friendly file name, e.g. `res/font/chantelli_antiqua.ttf`), and the font becomes available as a regular resource. You can then apply it directly in the layout XML:
+
+```xml
+<TextView
+    android:id="@+id/custom_font"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fontFamily="@font/chantelli_antiqua"
+    android:text="This is the Chantelli Antiqua font."
+/>
+```
+
+or set it at runtime:
+
+```java
+TextView txt = findViewById(R.id.custom_font);
+txt.setTypeface(ResourcesCompat.getFont(this, R.font.chantelli_antiqua));
+```
+
+```kotlin
+val txt: TextView = findViewById(R.id.custom_font)
+txt.typeface = ResourcesCompat.getFont(this, R.font.chantelli_antiqua)
+```
+
+Alternatively, with the older approach that predates font resources, fonts can be loaded at runtime from the "assets" folder. In Android Studio, `File > New > folder > Assets Folder`. Now download any font and **place the TTF file in the `assets/fonts` directory**:
 
 ![](https://i.imgur.com/2dxTeGY.png)
 
