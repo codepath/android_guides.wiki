@@ -1,6 +1,6 @@
 ## Overview
 
-Every Android device comes with a set of standard system fonts. On current versions of Android the generic families map to [Roboto](https://fonts.google.com/specimen/Roboto) for sans-serif text, Noto Serif for serif text and Droid Sans Mono for monospace text, as defined by the platform's [fonts.xml](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/data/fonts/fonts.xml). These system fonts can be styled using a handful of XML attributes. You might, however, see the need to use custom fonts for special purposes.
+Every Android device comes with a set of standard system fonts. In stock Android (AOSP) the generic families default to [Roboto](https://fonts.google.com/specimen/Roboto) for sans-serif text, Noto Serif for serif text and Droid Sans Mono for monospace text, but [device manufacturers can customize the fonts their devices ship with](https://source.android.com/docs/core/fonts/custom-font-fallback), so the exact typefaces vary across devices. These system fonts can be styled using a handful of XML attributes. You might, however, see the need to use custom fonts for special purposes.
 
 This guide will take a look at the [TextView](https://developer.android.com/reference/android/widget/TextView) and discuss common properties associated with this view as well as how to setup custom typefaces.
 
