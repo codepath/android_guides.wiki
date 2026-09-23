@@ -8,7 +8,7 @@ This guide will take a look at the [TextView](https://developer.android.com/refe
 
 ### Typeface
 
-The legacy `android:typeface` attribute accepts three generic values — `sans`, `monospace` and `serif` — which select the corresponding system font families described in the overview. You can specify any one of them in the XML (for custom fonts, prefer the more flexible `android:fontFamily` attribute covered in the [Fonts in XML](https://developer.android.com/develop/ui/views/text-and-emoji/fonts-in-xml) section below):
+The legacy `android:typeface` attribute accepts four values: the three named font-family values — `sans`, `monospace` and `serif` — which select the corresponding system font families described in the overview, plus `normal` (the default), which keeps the system's standard sans-serif font. You can specify any of the named families in the XML (for custom fonts, prefer the more flexible `android:fontFamily` attribute covered in the [Fonts in XML](https://developer.android.com/develop/ui/views/text-and-emoji/fonts-in-xml) section below):
 
 ```xml
 <TextView
@@ -22,8 +22,6 @@ The legacy `android:typeface` attribute accepts three generic values — `sans`,
 Here's how they look:
 
 <img alt="fonts" src="https://i.imgur.com/BES7g98.png" width="400" />
-
-In addition to the above, there is another attribute value named "normal" which defaults to the sans typeface.
 
 ### Text Style
 
@@ -326,7 +324,7 @@ Once you choose a font, you will notice that a `font` directory will be created 
 
 We can actually use any custom font that we'd like within our applications. Check out [fontsquirrel](https://www.fontsquirrel.com/) for an easy source of free fonts. For example, we can download [Chantelli Antiqua](https://www.fontsquirrel.com/fonts/Chantelli-Antiqua) as an example. 
 
-The current recommended way to bundle a custom font is the [Fonts in XML](https://developer.android.com/develop/ui/views/text-and-emoji/fonts-in-xml) feature, supported natively on Android 8.0 (API level 26) and higher and, via the support/AndroidX libraries, on Android 4.1 (API level 16) and higher. Create a `res/font` folder, place the TTF or OTF file inside it (using a lowercase resource-friendly file name, e.g. `res/font/chantelli_antiqua.ttf`), and the font becomes available as a regular resource. You can then apply it directly in the layout XML:
+The current recommended way to bundle a custom font is the [Fonts in XML](https://developer.android.com/develop/ui/views/text-and-emoji/fonts-in-xml) feature, supported natively on Android 8.0 (API level 26) and higher and, via the support/AndroidX libraries, on Android 4.1 (API level 16) and higher. On devices below API 26 the font resource is applied by AppCompat, which reads both the framework `android:fontFamily` attribute and its own `app:fontFamily` attribute — so the sample below works there as long as the `TextView` is inflated as an `AppCompatTextView`, which happens automatically when the activity uses an AppCompat theme. Create a `res/font` folder, place the TTF or OTF file inside it (using a lowercase resource-friendly file name, e.g. `res/font/chantelli_antiqua.ttf`), and the font becomes available as a regular resource. You can then apply it directly in the layout XML:
 
 ```xml
 <TextView
