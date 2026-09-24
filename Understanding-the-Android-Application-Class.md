@@ -22,6 +22,7 @@ If we do want a custom application class, we start by creating a new class which
 
 ```java
 import android.app.Application;
+import android.content.res.Configuration;
 
 public class MyCustomApplication extends Application {
         // Called when the application is starting, before any other application objects have been created.
@@ -51,6 +52,7 @@ public class MyCustomApplication extends Application {
 ```
 ```kotlin
 import android.app.Application
+import android.content.res.Configuration
 
 class MyCustomApplication : Application() {
         // Called when the application is starting, before any other application objects have been created.
@@ -103,7 +105,7 @@ So how should we store shared application data? We should store shared data in o
 
 ## Resources
 
-* <https://developer.android.com/reference/android/app/Application.html>
+* <https://developer.android.com/reference/android/app/Application>
 * <https://stackoverflow.com/questions/18002227/why-extend-an-application-class>
 * <https://tausiq.wordpress.com/2013/01/27/android-make-use-of-android-application-class-as-singleton-object/>
 * <https://androidresearch.wordpress.com/2012/03/22/defining-global-variables-in-android/>
