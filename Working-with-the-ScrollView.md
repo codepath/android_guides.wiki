@@ -84,7 +84,7 @@ and now you have a horizontally scrolling view.
 
 ## Nested ScrollViews
 
-Adding a ScrollView within another ScrollView can be difficult. Most of the times it won’t end well. You will end up adding few workarounds. Instead, use the `NestedScrollView` as [outlined here](http://ivankocijan.xyz/android-nestedscrollview/). A working sample [can be found here](https://github.com/chrisbanes/cheesesquare/blob/master/app/src/main/res/layout/activity_detail.xml#L61) as this is very useful when working with [[CoordinatorLayout|Handling-Scrolls-with-CoordinatorLayout]]
+Adding a ScrollView within another ScrollView can be difficult. Most of the time it won’t end well. You will end up adding few workarounds. Instead, use [NestedScrollView](https://developer.android.com/reference/androidx/core/widget/NestedScrollView) from AndroidX, which per its reference documentation "is just like ScrollView, but it supports acting as both a nested scrolling parent and child on both new and old versions of Android". A working sample [can be found here](https://github.com/chrisbanes/cheesesquare/blob/master/app/src/main/res/layout/activity_detail.xml#L61) as this is very useful when working with [[CoordinatorLayout|Handling-Scrolls-with-CoordinatorLayout]].
 
 ## Resources
 
