@@ -72,7 +72,7 @@ Now that we have defined our string resource, we can access that resource in eit
 To access the resource directly in your Java code, simply use the `getResources.getString` or `getString` methods to access the value given the resource id:
 
 ```java
-String submitText = getResources().getString(R.string.submit_label)
+String submitText = getResources().getString(R.string.submit_label);
 ```
 
 ```kotlin
@@ -268,7 +268,7 @@ Android supports several configuration qualifiers and you can add multiple quali
 | Configuration       | Examples              | Description                                           |
 | ------------        | ------                | ----------------------------------------------------- |
 | Language            | `en`, `fr`            | Language code selected on the device                  |
-| Screen size         | `sw480dp`,`sw600dp`   | Minimum width of the screen's height or width.        |
+| Smallest width      | `sw480dp`,`sw600dp`   | The shortest of the window's available height and width. |
 | Screen orientation  | `port`, `land`        | Screen is in portrait or landscape mode.              |
 | Screen density      | `hdpi`, `xhdpi`       | Screen density often used for alternate images.       |
 | Platform version    | `v7`, `v11`, `v21`    | Platform version often used for styles.               |
@@ -372,4 +372,4 @@ When you request a resource for which you provide alternatives, Android selects 
  * <http://developer.android.com/guide/topics/resources/providing-resources.html>
  * <http://developer.android.com/training/multiscreen/screendensities.html>
  * <http://www.evoketechnologies.com/blog/effective-ui-design-tips-android-devices/>
- * <http://www.androiddesignpatterns.com/2016/08/contextcompat-getcolor-getdrawable.html/>
+ * <https://www.androiddesignpatterns.com/2016/08/contextcompat-getcolor-getdrawable.html>
