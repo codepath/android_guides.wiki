@@ -42,7 +42,7 @@ Login screens usually require the following components:
 
 **Examples:**
 
-Check out more examples of [login screens](https://designvault.io/pattern/sign-in/?_platform=iphone) and [sign up pages](https://designvault.io/pattern/sign-up/) at [Design Vault](https://designvault.io/).
+Check out more examples of [login screens](https://mobbin.com/explore/mobile/screens/login) and [sign up pages](https://mobbin.com/explore/mobile/screens/signup) at [Mobbin](https://mobbin.com/).
 
 ### 2. Stream
 
@@ -64,7 +64,7 @@ Streams usually require the following components:
 
 **Examples:**
 
-Check out more examples of streams on [Design Vault](https://designvault.io/pattern/collections/?_platform=iphone).
+Check out more examples of streams in [Mobbin's social feed gallery](https://mobbin.com/explore/mobile/screens/social-feed).
 
 ### 3. Detail
 
@@ -83,7 +83,7 @@ Detail views usually require the following components:
 
 **Examples:**
 
-Check out more examples of detail screens on [Design Vault](https://designvault.io/pattern/detail-view/?_platform=iphone).
+Check out more examples of detail screens in [Mobbin's post detail gallery](https://mobbin.com/explore/mobile/screens/post-detail).
 
 ### 4. Creation
 
@@ -105,7 +105,7 @@ Creation screens usually require the following tasks:
 
 **Examples:**
 
-Check out more examples of creation screens on [Design Vault](https://designvault.io/pattern/create-add-compose/?_platform=iphone).
+Check out more examples of creation screens in [Mobbin's add/create gallery](https://mobbin.com/explore/mobile/screens/add-create).
 
 ### 5. Profile
 
@@ -123,7 +123,7 @@ Profile screens usually require the following components:
 
 **Examples:**
 
-Check out more examples of profile screens on [Design Vault](https://designvault.io/pattern/profile/?_platform=iphone).
+Check out more examples of profile screens in [Mobbin's profile gallery](https://mobbin.com/explore/mobile/screens/my-account-profile).
 
 ### 6. Settings
 
@@ -140,9 +140,9 @@ Settings screens usually require the following components:
 * Affecting behavior of push notifications 
   * See: [[push messaging|Push Messaging]], [[notifications|Notifications]]
 
-Check out more examples of settings screens on [Design Vault](https://designvault.io/pattern/profile/?_platform=iphone).
+Check out more examples of settings screens in [Mobbin's settings gallery](https://mobbin.com/explore/mobile/screens/settings-preferences).
 
 ## References
 
-* <https://designvault.io>
+* <https://mobbin.com/>
 * <https://androidniceties.tumblr.com>
