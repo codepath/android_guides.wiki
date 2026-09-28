@@ -1,10 +1,10 @@
-**NOTE**: The recommended approach is to use the emulator provided with Android Studio via the AVD Manager.  Genymotion can only be downloaded for a 30-day trial.
+**NOTE**: The recommended approach is to use the emulator provided with Android Studio via the AVD Manager.  Genymotion Desktop offers a limited free edition for personal use only; full features and business use require a paid license (the Pro edition has a 30-day trial).
   
 ### Installing Genymotion (Deprecated)
 
-[Genymotion](http://www.genymotion.com/) is an incredibly fast, memory-efficient VM that runs the Android OS in a more accurate manner than even the official emulator. Many Android developers do all their device testing using this emulator especially when Google Play services is concerned. 
+[Genymotion](https://www.genymotion.com/) is an incredibly fast, memory-efficient VM that runs the Android OS in a more accurate manner than even the official emulator. Many Android developers do all their device testing using this emulator especially when Google Play services is concerned. 
 
-To setup your genymotion emulator [sign up](https://www.genymotion.com/account/login/) and follow the [installation guide](https://docs.genymotion.com/Content/Home.htm).
+To setup your genymotion emulator [sign up](https://www.genymotion.com/account/login/) and follow the [installation guide](https://docs.genymotion.com/quickstart/desktop_install/).
 
 **Note:** If you already have installed Genymotion on your system then you can skip this steps and go straight to [setup Google Play Services](#setup-google-play-services)  
 

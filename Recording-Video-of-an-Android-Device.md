@@ -28,8 +28,8 @@ Open Android Studio. First, go to your menu and `View` -> `Tool Windows` -> `Log
 
 Additional resources and options can be reviewed:
 
- * [Recording configuration](https://www.webniraj.com/2013/11/07/screen-recording-on-nexus-5-using-android-4-4-kitkat-and-android-sdk/) and this [CNET screen recording post](http://www.cnet.com/how-to/how-to-record-your-screen-on-android-4-4-kitkat/)
- * [Copying Files to Computer](http://www.herongyang.com/Android/adb-push-and-pull-Command.html)
+ * [Recording configuration](https://www.webniraj.com/2013/11/07/screen-recording-on-nexus-5-using-android-4-4-kitkat-and-android-sdk/) and this [CNET screen recording post](https://www.cnet.com/tech/mobile/how-to-record-your-screen-on-android-4-4-kitkat/)
+ * [Copying Files to Computer](https://www.herongyang.com/Android/adb-push-and-pull-Command.html)
 
 With this, you can now easily record videos directly on an Android device.
 
@@ -46,7 +46,7 @@ Alternatively, apps can be recorded using the official or [genymotion emulators]
 
 ## References
 
-* <http://stackoverflow.com/a/31547690/313399>
+* <https://stackoverflow.com/a/31547690/313399>
 * <https://www.webniraj.com/2013/11/07/screen-recording-on-nexus-5-using-android-4-4-kitkat-and-android-sdk/>
-* <http://www.cnet.com/how-to/how-to-record-your-screen-on-android-4-4-kitkat/>
-* <http://www.herongyang.com/Android/adb-push-and-pull-Command.html>
+* <https://www.cnet.com/tech/mobile/how-to-record-your-screen-on-android-4-4-kitkat/>
+* <https://www.herongyang.com/Android/adb-push-and-pull-Command.html>
