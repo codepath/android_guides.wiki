@@ -1,6 +1,6 @@
 ## Overview
 
-Although creating Android [Parcelables](http://developer.android.com/reference/android/os/Parcelable.html) is usually at least 10x faster than using Serializable, creating [[Parcelable|Using-Parcelable]] objects requires creating a lot of boilerplate code in defining exactly the stream of data that should be serialized and deserialized as documented in [[this section|http://guides.codepath.com/android/Using-Parcelable#creating-a-parcelable-the-manual-way]].  
+Although creating Android [Parcelables](https://developer.android.com/reference/android/os/Parcelable) is usually at least 10x faster than using Serializable, creating [[Parcelable|Using-Parcelable]] objects requires creating a lot of boilerplate code in defining exactly the stream of data that should be serialized and deserialized as documented in [[this section|Using-Parcelable#creating-a-parcelable-the-manual-way-in-java]].  
 
 While there are IDE plugins to help facilitate the creating of these objects, another option is to leverage a third-party library called [Parceler](https://github.com/johncarl81/parceler) that will help automate this work.   Underneath the surface this library generates the necessary wrapper classes for you at compile time automatically, saving you the repetitive steps required for leveraging the performance benefits of Parcelables.
 
@@ -47,7 +47,7 @@ There are several requirements to convert this object to one that can be used by
 ```java
 @Parcel
 public class User {
-    // fields must be package private
+    // fields must be public or package-private
     String firstName;
     String lastName;
 
@@ -85,7 +85,7 @@ The Parceler library works by using the `@Parcel` annotation to generate the wra
 
 ### How it works
 
-You can also look at your `app/build/generated/source/apt` directory to see how it generates these wrapper classes.  Parceler essentially handles the steps described in [[this section|Using-Parcelable#creating-a-parcelable-the-manual-way]].
+You can also look at your `app/build/generated/source/apt` directory to see how it generates these wrapper classes.  Parceler essentially handles the steps described in [[this section|Using-Parcelable#creating-a-parcelable-the-manual-way-in-java]].
 
 <img src="https://imgur.com/6cR07Ae.png"/> 
 
