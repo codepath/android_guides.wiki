@@ -12,7 +12,7 @@ For Android, PubNub recommends its Kotlin SDK, distributed through Maven Central
 
 ```gradle
 dependencies {
-  implementation 'com.pubnub:pubnub-kotlin:13.4.1'
+  implementation 'com.pubnub:pubnub-kotlin:13.4.4'
 }
 ```
 
