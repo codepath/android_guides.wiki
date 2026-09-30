@@ -1,8 +1,10 @@
-The Developer Console for Google Play provides API support for you to be able to push to the store automatically.   This ability allows you to trigger builds on your continuous integration server (i.e. Jenkins) and have them uploaded the Play store for alpha or beta testing, as well as pushing to production directly.   
+The [Google Play Developer API](https://developers.google.com/android-publisher/getting_started) allows you to push app updates to the Play Store automatically.   This ability allows you to trigger builds on your continuous integration server (i.e. Jenkins) and have them uploaded to the Play Store for testing tracks (internal, alpha, beta), as well as pushing to production directly.   Note that since August 2021 [new apps are required to publish with the Android App Bundle (AAB)](https://developer.android.com/guide/app-bundle) on Google Play instead of an APK.
 
-This guide will show you how you can setup publishing APK's directly through the command-line, or how you configure a continuous integrations server such as Jenkins to do the same.   Regardless of which approach, you will need to setup Google API access.
+This guide will show you how you can setup publishing builds directly through the command-line, or how you configure a continuous integrations server such as Jenkins to do the same.   Regardless of which approach, you will need to setup Google API access.
 
 ## Setup for Google API access
+
+> **Note:** The screenshots below show an older version of the consoles. In the current flow, documented in the [Play Developer API getting-started guide](https://developers.google.com/android-publisher/getting_started), you create the service account in the **Google Cloud Console** (with the Google Play Android Developer API enabled for that Cloud project), download a **JSON** key rather than a `.p12` key, and then invite the service account's email address on the Play Console's **Users and permissions** page to grant it publishing access. Current tooling such as the Gradle Play Publisher plugin [expects a JSON key](https://github.com/Triple-T/gradle-play-publisher#service-account).
 
 1. Inside the Google Play Store for your project, navigate to `Settings` -> `API Access`:
 
@@ -30,54 +32,49 @@ This guide will show you how you can setup publishing APK's directly through the
 
 ![](https://i.imgur.com/QBF0Vmp.png)
 
-## Setting Up Gradle Plugin (for command-line APK publishing)
+## Setting Up Gradle Plugin (for command-line publishing)
 
-If you want to be push your APKs directly through Gradle, you can install a plugin such as the [Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher).
+If you want to push your builds directly through Gradle, you can install the [Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher) plugin (currently in maintenance mode: issues are ignored, but pull requests are accepted).  Note that the first version of your app must be uploaded manually through the Play Console — the plugin can only handle subsequent uploads.
 
-1. Add the following to the top of your `app/build.gradle` file:
-  
-```gradle
-    buildscript {
-       
-       repositories {
-           jcenter()
-       }
-       
-       dependencies {
-           // ...
-           classpath 'com.github.triplet.gradle:play-publisher:1.1.5'
-       }
-   }
+1. Apply the plugin in your `app/build.gradle.kts` file using the `plugins { }` block:
 
-   apply plugin: 'com.github.triplet.play'
+```kotlin
+plugins {
+    id("com.android.application")
+    id("com.github.triplet.play") version "4.1.1"
+}
 ```
-2. Configure the plugin with the Google Service Account and p12 file saved in steps #5 and #6.
-```gradle
-       play {
-          track = 'alpha'
-          serviceAccountEmail = 'abcd@developer.gserviceaccount.com'
-          pk12File = file('Google Play Android Developer-12345.p12')
-       }
+
+2. Configure the plugin with the JSON key of the Google service account created during the API access setup by adding a `play` block alongside the `android` one:
+
+```kotlin
+play {
+    serviceAccountCredentials.set(file("your-key.json"))
+    track.set("internal") // or "alpha", "beta", "production"; defaults to "internal"
+}
 ```
+
+   Avoid committing the unencrypted key to source control: you can instead put the JSON file's contents in the `ANDROID_PUBLISHER_CREDENTIALS` environment variable and omit the `serviceAccountCredentials` property.
 
 3. The plugin creates the following tasks for you:
 
 | Command                     | Description                                                          |
 |:---------------------------:|--------------------------------------------------------------------- |
-|publishApkRelease            | Uploads the APK and the summary of recent changes.                   |
-|publishListingRelease        | Uploads the descriptions and images for the Play Store listing.      |
-|publishRelease               | Uploads everything.                                                  |
-|bootstrapReleasePlayResources| Fetch data from the Play Store & bootstrap the required files/folders|
+|publishBundle                | Uploads the App Bundle for every variant.                            |
+|publishApk                   | Uploads the APK (and splits, if available) for every variant.        |
+|publishListing               | Uploads the descriptions and images for the Play Store listing.      |
+|promoteArtifact              | Promotes an existing release to another track.                       |
+|bootstrapListing             | Fetch data from the Play Store & bootstrap the required files/folders|
 
-You can now type the following gradle commands such as the following:
+Task names follow the Android Gradle Plugin naming convention, so per-variant tasks such as `publishReleaseBundle` are also generated.  You can now type gradle commands such as the following:
 
 ```bash
-./gradlew publishApkRelease
+./gradlew publishBundle
 ```
 
 ## Setting Up Jenkins (for automating CI builds)
 
-This section mainly shows how to setup the [Google Play Android Publisher plugin](https://wiki.jenkins-ci.org/display/JENKINS/Google+Play+Android+Publisher+Plugin) with Jenkins.  You can most likely adapt the same steps for other services that enable beta distribution and have a related plugin, such as the one for [Hockey](https://wiki.jenkins-ci.org/display/JENKINS/HockeyApp+Plugin).
+This section mainly shows how to setup the [Google Play Android Publisher plugin](https://plugins.jenkins.io/google-play-android-publisher/) with Jenkins.  You can most likely adapt the same steps for other services that enable beta distribution, such as [Firebase App Distribution](https://firebase.google.com/docs/app-distribution).  (Older versions of this guide pointed at HockeyApp, which Microsoft folded into Visual Studio App Center in November 2019; App Center was itself [retired on March 31, 2025](https://learn.microsoft.com/en-us/appcenter/retirement).)
 
 1. Make sure you have already gone through the process of [Building Gradle Projects with Jenkins CI](Building-Gradle-Projects-with-Jenkins-CI) and already have a Jenkins job correctly running.   You will only need to install a Jenkins plugin that will allow you to create a build step that will enable the APK generated to be published to the Google Play store directly.
 
@@ -85,7 +82,7 @@ This section mainly shows how to setup the [Google Play Android Publisher plugin
 
 3. Inside Jenkins, go to `Manage Jenkins` -> `Manage Plugins`.  Assuming the plugin has not yet been installed, select the `Available` tab and search for the `Google Play Android Publisher Plugin`.    
 
-4. Navigate to the `Credentials` section in Jenkins and load the `.p12` key file downloaded during the initial setup process of setting up Google API access.  A [basic walkthrough video](https://www.youtube.com/watch?v=txdPSJF94RM&list=PLhF0STyfNdUk1R3taEmgFR30yzp41yuRK) also demonstrates how to do this step.
+4. Navigate to the `Credentials` section in Jenkins and load the service account key file downloaded during the initial setup process of setting up Google API access (the plugin [recommends the JSON key type](https://plugins.jenkins.io/google-play-android-publisher/), though `.p12` keys also work).  A [basic walkthrough video](https://www.youtube.com/watch?v=txdPSJF94RM&list=PLhF0STyfNdUk1R3taEmgFR30yzp41yuRK) also demonstrates how to do this step.
 
 ![](https://i.imgur.com/xxs8qlD.png)
 
@@ -105,7 +102,7 @@ This section mainly shows how to setup the [Google Play Android Publisher plugin
 
 **Do not follow these steps if you intend for your Jenkins jobs to push directly to Production tracks.** You should always verify your builds before rolling out to production users.
 
-1. Setup a `Build Trigger` in your Jenkins job to allow builds to be [triggered via remote API commands](https://wiki.jenkins-ci.org/display/JENKINS/Remote+access+API).  You can use the URL shown below the `Authentication token` (i.e. http://ci.mycompany.com/view/All/job/AndroidBuild/build?token=TOKEN_NAME) to trigger this Jenkins job.  
+1. Setup a `Build Trigger` in your Jenkins job to allow builds to be [triggered via remote API commands](https://www.jenkins.io/doc/book/using/remote-access-api/).  You can use the URL shown below the `Authentication token` (i.e. https://ci.mycompany.com/view/All/job/AndroidBuild/build?token=TOKEN_NAME) to trigger this Jenkins job.  
 
 ![](https://i.imgur.com/QfzhhQM.png)
 
