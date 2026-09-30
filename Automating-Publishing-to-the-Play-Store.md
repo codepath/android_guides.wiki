@@ -102,7 +102,14 @@ This section mainly shows how to setup the [Google Play Android Publisher plugin
 
 **Do not follow these steps if you intend for your Jenkins jobs to push directly to Production tracks.** You should always verify your builds before rolling out to production users.
 
-1. Setup a `Build Trigger` in your Jenkins job to allow builds to be [triggered via remote API commands](https://www.jenkins.io/doc/book/using/remote-access-api/).  You can use the URL shown below the `Authentication token` (i.e. https://ci.mycompany.com/view/All/job/AndroidBuild/build?token=TOKEN_NAME) to trigger this Jenkins job.  
+1. Jenkins jobs can be [triggered via remote API commands](https://www.jenkins.io/doc/book/using/remote-access-api/) by sending an HTTP POST to the job's `build` endpoint, authenticated with your Jenkins username and an [API token](https://www.jenkins.io/doc/book/system-administration/authenticating-scripted-clients/) (created from your personal `Security` configuration page) over HTTP Basic authentication:
+
+   ```bash
+   curl -X POST -L --user your-user-name:apiToken \
+       https://ci.mycompany.com/job/AndroidBuild/build
+   ```
+
+   Avoid the legacy per-job `Authentication token` build trigger shown in older screenshots — putting a credential in the URL's query string leaks it into proxy and access logs.
 
 ![](https://i.imgur.com/QfzhhQM.png)
 
