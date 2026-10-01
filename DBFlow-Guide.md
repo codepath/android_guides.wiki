@@ -150,6 +150,9 @@ public class User extends BaseModel {
     String name;
 
     @Column
+    int age;
+
+    @Column
     @ForeignKey(saveForeignKeyModel = false)
     Organization organization;
 
@@ -220,10 +223,15 @@ List<User> users = SQLite.select().
   from(User.class).
   where(User_Table.age.greaterThan(25)).
   queryList();
-// Query users based on organization
-List<User> users = SQLite.select().
+// Query users based on organization name. The Organization columns live in a
+// different table, so this needs a JOIN on the foreign key column that DBFlow
+// generates for the organization field (organization_id by default), and
+// withTable() qualifies columns whose names exist in both tables:
+List<User> codepathUsers = SQLite.select().
   from(User.class).
-  where(Organization_Table.name.is("CodePath")).
+  innerJoin(Organization.class).
+  on(User_Table.organization_id.withTable().eq(Organization_Table.id.withTable())).
+  where(Organization_Table.name.withTable().is("CodePath")).
   queryList();
 ```
 
@@ -379,14 +387,22 @@ The type is inferred automatically from the type of the field.
 DBFlow supports serializing Date fields automatically. It is stored internally as a timestamp (INTEGER) in milliseconds.
 
 ```java
-@Column
-private Date timestamp; 
+@Table(database = MyDatabase.class)
+public class Event extends BaseModel {
+
+    @PrimaryKey
+    @Column
+    int id;
+
+    @Column
+    Date timestamp;
+}
 ```
 
-and the date will be serialized to SQLite. You can parse strings into a Date object using [SimpleDateFormat](http://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html):
+and the date will be serialized to SQLite. You can parse strings into a Date object using [SimpleDateFormat](https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html) in a method on the model class:
 
 ```java
-public void setDateFromString(String date) {
+public void setDateFromString(String date) throws ParseException {
     SimpleDateFormat sf = new SimpleDateFormat("EEE MMM dd HH:mm:ss ZZZZZ yyyy");
     sf.setLenient(true);
     this.timestamp = sf.parse(date);
@@ -396,8 +412,8 @@ public void setDateFromString(String date) {
 and then:
 
 ```java
-public static List<Model> findRecent(Date newerThan) {
-    return SQLite.select().from(Model.class).where(Model_Table.timestamp.greaterThan(newerThan)).queryList();
+public static List<Event> findRecent(Date newerThan) {
+    return SQLite.select().from(Event.class).where(Event_Table.timestamp.greaterThan(newerThan)).queryList();
 }
 ```
 
