@@ -1,8 +1,8 @@
-> **Unmaintained library — prefer [[Room|Room-Guide]] for new work.** DBFlow's [upstream repository](https://github.com/Raizlabs/DBFlow) has not had a stable release since [v4.2.4 on December 28, 2017](https://github.com/Raizlabs/DBFlow/releases/tag/4.2.4); the only newer artifact is a [`5.0.0-alpha2` pre-release published on March 13, 2021](https://github.com/Raizlabs/DBFlow/releases/tag/5.0.0-alpha2), and the repo's last commit dates to March 2022. The setup snippet below also still wires up [JCenter](https://jcenter.bintray.com/), which JFrog [stopped accepting new packages for on March 31, 2021 and has since kept as a read-only repository](https://blog.gradle.org/jcenter-shutdown). New Android projects should use Google's actively maintained [[Room persistence library|Room-Guide]] (part of [Jetpack](https://developer.android.com/jetpack/androidx/releases/room), which Google [recommends](https://developer.android.com/training/data-storage/room) over the raw SQLite APIs). This page is retained for projects still maintaining a DBFlow integration; it is not a recommendation to adopt DBFlow today.
+> **Legacy 4.x guide — prefer [[Room|Room-Guide]] for new work.** This page covers DBFlow 4.x, whose last stable release was [v4.2.4 on December 28, 2017](https://github.com/agrosner/DBFlow/releases/tag/4.2.4); the only newer published artifact is a [`5.0.0-alpha2` pre-release from March 13, 2021](https://github.com/agrosner/DBFlow/releases/tag/5.0.0-alpha2). After a multi-year pause, development in the [upstream repository](https://github.com/agrosner/DBFlow) has resumed — commits through [August 23, 2026](https://github.com/agrosner/DBFlow/commit/2523371a40da011ffbb0e72936030653c6ae32c6) are rebuilding DBFlow 5 as a Kotlin Multiplatform library built around a compiler plugin — but no stable release has shipped from that work, and its API differs substantially from the 4.x API documented here. The setup snippet below also still wires up [JCenter](https://jcenter.bintray.com/), which JFrog [stopped accepting new packages for on March 31, 2021 and has since kept as a read-only repository](https://blog.gradle.org/jcenter-shutdown). New Android projects should use Google's actively maintained [[Room persistence library|Room-Guide]] (part of [Jetpack](https://developer.android.com/jetpack/androidx/releases/room), which Google [recommends](https://developer.android.com/training/data-storage/room) over the raw SQLite APIs). This page is retained for projects still maintaining a DBFlow integration; it is not a recommendation to adopt DBFlow today.
 
 ## Overview
 
-One of the issues with existing SQL object relational mapping (ORM) libraries is that they rely on Java reflection to define database models, table schemas, and column relationships.   [DBFlow](https://github.com/Raizlabs/DBFlow) is one of the few that relies strictly on annotation processing to generate Java code based on the [[SQLiteOpenHelper|Local-Databases-with-SQLiteOpenHelper]] framework that avoids this issue.   This approach results in increasing run-time performance while also saving you from having to write a lot boilerplate code normally needed to declare your tables, manage their schema changes, and perform queries.
+One of the issues with existing SQL object relational mapping (ORM) libraries is that they rely on Java reflection to define database models, table schemas, and column relationships.   [DBFlow](https://github.com/agrosner/DBFlow) is one of the few that relies strictly on annotation processing to generate Java code based on the [[SQLiteOpenHelper|Local-Databases-with-SQLiteOpenHelper]] framework that avoids this issue.   This approach results in increasing run-time performance while also saving you from having to write a lot of boilerplate code normally needed to declare your tables, manage their schema changes, and perform queries.
 
 ## Setup
 
@@ -10,7 +10,7 @@ The section below describes how to setup using DBFlow v3.  If you are upgrading 
 
 ### Gradle configuration
 
-Because DBFlow4 is still not officially released, you need also add https://jitpack.io to your `allprojects` -> `repositories` dependency list:
+At the time this guide was written, DBFlow 4 was not yet officially released, so you need to also add https://jitpack.io to your `allprojects` -> `repositories` dependency list:
 
 ```java
 allprojects {
@@ -46,7 +46,7 @@ If you see `java.lang.IllegalArgumentException: expected type but was null` erro
 
 <img src="https://imgur.com/SGtxczF.png"/>
 
-In addition, all table names must be upper camel case (i.e. `User`, `UserTable`, `MyUserTable`, etc.) as described in [this issue](https://github.com/Raizlabs/DBFlow/issues/972).  If you do not use the convention, you may triggering these issues.  
+In addition, all table names must be upper camel case (i.e. `User`, `UserTable`, `MyUserTable`, etc.) as described in [this issue](https://github.com/agrosner/DBFlow/issues/972).  If you do not use the convention, you may trigger these issues.  
 
 This problem has been fixed in DBFlow 4.0.0-beta1 and above.
 
@@ -133,7 +133,7 @@ public class Organization extends BaseModel {
 
 **NOTE**: You must define at least one column to be the primary key.  If any of the fields are labeled as private, you will also need to define the getter and setter methods (i.e. `getId()` and `setId()`).  Otherwise, DBFlow may fail to generate the tables at compile time.  
 
-In addition, make sure your table names are using upper camel case (i.e. MyTableName).  Otherwise, you are likely to trigger `java.lang.IllegalArgumentException: expected type but was null` issues.  See [this ticket](https://github.com/Raizlabs/DBFlow/issues/972) for more details.
+In addition, make sure your table names are using upper camel case (i.e. MyTableName).  Otherwise, you are likely to trigger `java.lang.IllegalArgumentException: expected type but was null` issues.  See [this ticket](https://github.com/agrosner/DBFlow/issues/972) for more details.
 
 ### Defining Foreign Keys
 
@@ -148,6 +148,9 @@ public class User extends BaseModel {
 
     @Column
     String name;
+
+    @Column
+    int age;
 
     @Column
     @ForeignKey(saveForeignKeyModel = false)
@@ -218,12 +221,17 @@ We can also do more sophisticated queries:
 // Set query conditions based on column
 List<User> users = SQLite.select().
   from(User.class).
-  where(User_Table.age.greaterThen(25)).
+  where(User_Table.age.greaterThan(25)).
   queryList();
-// Query users based on organization
-List<User> users = SQLite.select().
+// Query users based on organization name. The Organization columns live in a
+// different table, so this needs a JOIN on the foreign key column that DBFlow
+// generates for the organization field (organization_id by default), and
+// withTable() qualifies columns whose names exist in both tables:
+List<User> codepathUsers = SQLite.select().
   from(User.class).
-  where(Organization_Table.name.is("CodePath")).
+  innerJoin(Organization.class).
+  on(User_Table.organization_id.withTable().eq(Organization_Table.id.withTable())).
+  where(Organization_Table.name.withTable().is("CodePath")).
   queryList();
 ```
 
@@ -261,7 +269,7 @@ ArrayList<User> users = new ArrayList<>();
 // fetch users from the network
 
 // save rows
-FlowManager.getDatabase(AppDatabase.class)
+FlowManager.getDatabase(MyDatabase.class)
           .beginTransactionAsync(new ProcessModelTransaction.Builder<>(
           new ProcessModelTransaction.ProcessModel<User>() {
               @Override
@@ -306,7 +314,7 @@ public class MyDatabase {
     public static final String BASE_CONTENT_URI = "content://";
 
     private static Uri buildUri(String... paths) {
-        Uri.Builder builder = Uri.parse(AppDatabase.BASE_CONTENT_URI + AppDatabase.AUTHORITY).buildUpon();
+        Uri.Builder builder = Uri.parse(MyDatabase.BASE_CONTENT_URI + MyDatabase.AUTHORITY).buildUpon();
         for (String path : paths) {
             builder.appendPath(path);
         }
@@ -379,14 +387,22 @@ The type is inferred automatically from the type of the field.
 DBFlow supports serializing Date fields automatically. It is stored internally as a timestamp (INTEGER) in milliseconds.
 
 ```java
-@Column
-private Date timestamp; 
+@Table(database = MyDatabase.class)
+public class Event extends BaseModel {
+
+    @PrimaryKey
+    @Column
+    int id;
+
+    @Column
+    Date timestamp;
+}
 ```
 
-and the date will be serialized to SQLite. You can parse strings into a Date object using [SimpleDateFormat](http://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html):
+and the date will be serialized to SQLite. You can parse strings into a Date object using [SimpleDateFormat](https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html) in a method on the model class:
 
 ```java
-public void setDateFromString(String date) {
+public void setDateFromString(String date) throws ParseException {
     SimpleDateFormat sf = new SimpleDateFormat("EEE MMM dd HH:mm:ss ZZZZZ yyyy");
     sf.setLenient(true);
     this.timestamp = sf.parse(date);
@@ -396,8 +412,8 @@ public void setDateFromString(String date) {
 and then:
 
 ```java
-public static List<Model> findRecent(Date newerThan) {
-    return new Select().from(Model.class).where("timestamp > ?", newerThan.getTimeInMillis()).execute();
+public static List<Event> findRecent(Date newerThan) {
+    return SQLite.select().from(Event.class).where(Event_Table.timestamp.greaterThan(newerThan)).queryList();
 }
 ```
 
@@ -436,7 +452,7 @@ and then easily access the address from within any user:
 
 ```java
 User user = usersList.get(0);
-Address address = user.address(); // <-- Gets us the address
+Address address = user.address; // <-- Gets us the address
 ```
 
 You can read more about setting relationships between objects [in this helpful guide](https://medium.com/@marco_cattaneo/dbflow-4-part-2-relations-and-queries-4b4227e489b2) and in the [DBFlow Relationships Guide](https://agrosner.gitbooks.io/dbflow/content/Relationships.html) to look at one-to-one, one-to-many, and many-to-many relationships.
@@ -464,7 +480,7 @@ This allows for bulk deletes.
 
 > Question: Is it possible to do joins with DBFlow? 
 
-Joins are done using the query language DBFlow provides in the [Select class]https://agrosner.gitbooks.io/dbflow/content/SQLiteWrapperLanguage.html#joins). You can read more here on the [SQLiteWrapperLanguage docs](https://agrosner.gitbooks.io/dbflow/content/SQLiteWrapperLanguage.html)
+Joins are done using the query language DBFlow provides in the [Select class](https://agrosner.gitbooks.io/dbflow/content/SQLiteWrapperLanguage.html#joins). You can read more here on the [SQLiteWrapperLanguage docs](https://agrosner.gitbooks.io/dbflow/content/SQLiteWrapperLanguage.html)
 
 > Question: What are the best practices when interacting with the sqlite in Android, is ORM/DAO the way to go?
 
@@ -472,7 +488,7 @@ Developers use both [[SQLiteOpenHelper|Local-Databases-with-SQLiteOpenHelper]] a
 
 ## Troubleshooting
 
-Because DBFlow requires on annotation processing, sometimes you may need to click `Build` -> `New Project` to rebuild the source code generated.  
+Because DBFlow relies on annotation processing, sometimes you may need to click `Build` -> `Clean and Assemble Project with Tests` (named `Rebuild Project` before Android Studio Meerkat) to rebuild the generated source code.  
 
 ### ProGuard issues
 
@@ -504,7 +520,7 @@ CREATE TABLE `User`(`id` INTEGER,`name` TEXT,`organization_id` INTEGER, PRIMARY 
 
 ### Using with Gson Library
 
-If you intend to use DBFlow with the [[Gson|Leveraging-the-Gson-Library]] library, you may get `StackOverflowError` exceptions when trying to use Java objects that extend from `BaseModel`.  In order to avoid these issues, you need to exclude the `ModelAdapter` class, which is a field included with [BaseModel](https://github.com/Raizlabs/DBFlow/blob/master/dbflow/src/main/java/com/raizlabs/android/dbflow/structure/BaseModel.java#L45):
+If you intend to use DBFlow with the [[Gson|Leveraging-the-Gson-Library]] library, you may get `StackOverflowError` exceptions when trying to use Java objects that extend from `BaseModel`.  In order to avoid these issues, you need to exclude the `ModelAdapter` class, which is a field included with [BaseModel](https://github.com/agrosner/DBFlow/blob/4.0.3/dbflow/src/main/java/com/raizlabs/android/dbflow/structure/BaseModel.java#L48):
 
 ```java
 
@@ -531,7 +547,7 @@ GsonBuilder gsonBuilder = new GsonBuilder();
 gsonBuilder.setExclusionStrategies(new ExclusionStrategy[]{new DBFlowExclusionStrategy()});
 ```
 
-See [this issue](https://github.com/Raizlabs/DBFlow/issues/121) for more information.
+See [this issue](https://github.com/agrosner/DBFlow/issues/121) for more information.
 
 ### Adding logging
 
@@ -556,7 +572,7 @@ The gradle `java.lang.Thread.getStackTrace` and `ProcessorManager.logError` erro
 
 There are a few things to verify:
 
-* Check to see if you are using private fields.  If so, you need to define manually the getter and setters for these fields.   Otherwise you may notice `class com.raizlabs.android.dbflow.processor.validator.ColumnValidator: Could not find setter for private element: "fieldName" from table class: MyTableName```
+* Check to see if you are using private fields.  If so, you need to define manually the getter and setters for these fields.   Otherwise you may notice `class com.raizlabs.android.dbflow.processor.validator.ColumnValidator: Could not find setter for private element: "fieldName" from table class: MyTableName`
 
 * Check to see if you have at least one `@PrimaryKey` associated with a column.  
 
@@ -564,5 +580,5 @@ There are a few things to verify:
 
 ## References
 
-* <https://github.com/Raizlabs/DBFlow#usage-docs>
+* <https://github.com/agrosner/DBFlow#docs>
 * <https://agrosner.gitbooks.io/dbflow/content/SQLiteWrapperLanguage.html>
