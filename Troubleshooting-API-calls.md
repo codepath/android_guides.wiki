@@ -21,7 +21,7 @@ If you are using OkHttp or Retrofit, you can take advantage of Facebook's [Steth
 
 ### Setting up a proxy
 
-If you are using older HTTP clients such this [[library|Using-Android-Async-Http-Client]] or any other networking library that relies on Android's legacy Apache HttpClient implementation, you cannot leverage the Stetho project and Chrome project as noted in this [issue](https://github.com/facebook/stetho/issues/116).  However, you can still setup an HTTP proxy that can intercept the network requests. 
+If you are using older HTTP clients such as this [[library|Using-Android-Async-Http-Client]] or any other networking library that relies on Android's legacy Apache HttpClient implementation, you cannot leverage the Stetho project and Chrome project as noted in this [issue](https://github.com/facebook/stetho/issues/116).  However, you can still setup an HTTP proxy that can intercept the network requests. 
 
 The process requires two parts: one on the PC that will act as the proxy, and the other on the Android device.  It will also walk you through installing a root SSL certificate that can be used by the proxy to inspect SSL network requests.
 
@@ -87,7 +87,7 @@ The process requires two parts: one on the PC that will act as the proxy, and th
             android:networkSecurityConfig="@xml/network_security_config"
      ```
 
-   If you forget this step, a proxied SSL connection will not work for any devices targeted for API 24 (Nougat) and above.  For more information, see [this link](https://developer.android.com/training/articles/security-config.html).
+   If you forget this step, a proxied SSL connection will not work for apps whose `targetSdkVersion` is 24 or higher when running on Android 7.0 (API level 24) or higher, because such apps trust only system certificate authorities by default.  For more information, see [this link](https://developer.android.com/privacy-and-security/security-config).
 
 6. Go back to Charles Proxy and start recording network traffic:
 
