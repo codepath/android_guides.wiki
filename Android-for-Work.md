@@ -2,7 +2,7 @@
 
 ## Overview
 
-Android for Work enables your mobile devices to be managed centrally by enterprises as well to help mitigate issues with lost or stolen devices.  You can leverage Google's own enterprise mobile management (EMM) system, or you can use a third-party solution from the [Android Enterprise Solutions Directory](https://androidenterprisepartners.withgoogle.com/).  Using Android for Work, you can also leverage [managed app configurations](https://developer.android.com/work/managed-configurations), which allow a way to push custom key/value pairs to apps for large scale deployments.
+Android for Work enables enterprises to manage your mobile devices centrally and helps mitigate issues with lost or stolen devices.  You can leverage Google's own enterprise mobile management (EMM) system, or you can use a third-party solution from the [Android Enterprise Solutions Directory](https://androidenterprisepartners.withgoogle.com/).  Using Android for Work, you can also leverage [managed app configurations](https://developer.android.com/work/managed-configurations), which provide a way to push custom key/value pairs to apps for large scale deployments.
 
 Note that only Android 5.0 (Lollipop) and above support Android for Work.   Lower versions do not currently have support to manage separate work profiles, and there is currently no support library that offers this functionality.
 
