@@ -1,10 +1,12 @@
+> **⚠️ Outdated page — "Android for Work" is now Android Enterprise.** Google has retired the Android for Work branding: the enterprise device-management features described here are now offered as [Android Enterprise](https://www.android.com/enterprise/) (Google's retired Android for Work partner-list URL now redirects there), with developer documentation at [developers.google.com/android/work](https://developers.google.com/android/work). The signup walkthrough below is historical — the standalone Android for Work registration link it references now returns HTTP 404, "Google Apps for Work" has since become [Google Workspace](https://workspace.google.com/), and organizations that do not use Google Workspace now deploy Android Enterprise with [managed Google Play accounts](https://support.google.com/work/android/answer/6371476) provisioned through their EMM provider. Treat the sections below as a historical reference.
+
 ## Overview
 
-Android for Work enables your mobile devices to be managed centrally by enterprises as well to help mitigate issues with lost or stolen devices.  You can leverage Google's own enterprise mobile management (EMM) system, or you can use a third-party [approved vendor list](https://www.google.com/work/android/partners/).  Using Android for Work, you can also leverage [managed app configurations](https://developer.android.com/work/managed-configurations.html), which allow a way to push custom key/value pairs to apps for large scale deployments.
+Android for Work enables enterprises to manage your mobile devices centrally and helps mitigate issues with lost or stolen devices.  You can leverage Google's own enterprise mobile management (EMM) system, or you can use a third-party solution from the [Android Enterprise Solutions Directory](https://androidenterprisepartners.withgoogle.com/).  Using Android for Work, you can also leverage [managed app configurations](https://developer.android.com/work/managed-configurations), which provide a way to push custom key/value pairs to apps for large scale deployments.
 
-Note that only Android 5.0 (Lollipop) and above support for Android for Work.   Lower versions do not currently have support to manage separate work profiles, and there is currently no support library that offers this functionality.
+Note that only Android 5.0 (Lollipop) and above support Android for Work.   Lower versions do not currently have support to manage separate work profiles, and there is currently no support library that offers this functionality.
 
-## Setup
+## Historical reference: original Android for Work setup
 
 In order to use Android for Work, you either need to do the following:
 
@@ -40,7 +42,7 @@ If you use a third-party solution from the approved vendor list, you are likely 
 
    <img src="https://i.imgur.com/EyiIQS1.png"/>
 
-   If you are using a personal Gmail account and signing up your domain with Android for Work, you screenshot will appear as follows:
+   If you are using a personal Gmail account and signing up your domain with Android for Work, your screenshot will appear as follows:
 
    <img src="https://i.imgur.com/owi7CEh.png"/>
 
@@ -60,5 +62,7 @@ If you use a third-party solution from the approved vendor list, you are likely 
 
 ## References
 
+* <https://www.android.com/enterprise/>
+* <https://developers.google.com/android/work>
 * <https://support.google.com/work/android>
-* <https://developer.android.com/work/managed-configurations.html>
+* <https://developer.android.com/work/managed-configurations>
