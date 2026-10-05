@@ -4,19 +4,7 @@ Android 7.1 allows you to define shortcuts to specific actions in your app. Thes
 
 <img src="https://i.imgur.com/GRhy6Cx.png" width="200" />
 
-To implement it you have to start with downloading the latest SDK (API level 25). And after updating the SDK you have to update your build.gradle file to point the latest version.
-
-```gradle
-android {
-    compileSdkVersion 25
-    buildToolsVersion "25.0.0"
-
-    defaultConfig {
-        applicationId "com.example.app"
-        targetSdkVersion 25
-        ...
-    }
-```
+App shortcuts require Android 7.1 (API level 25) or higher, so your module's `compileSdk` must be at least 25 — any current project already satisfies this — and runtime calls should be guarded with a version check as shown below. Pinned shortcuts additionally require Android 8.0 (API level 26) or higher. The examples below use the framework `ShortcutManager` API directly; Google also provides the [`ShortcutManagerCompat`](https://developer.android.com/reference/androidx/core/content/pm/ShortcutManagerCompat) Jetpack helper, which reduces boilerplate and helps ensure shortcuts work consistently across Android versions.
 
 ## Usage
 
@@ -51,7 +39,7 @@ Your `shortcut.xml` will be under xml under res folder and will look like this
         android:shortcutShortLabel="@string/name">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass=".MainActivity"
+            android:targetClass="com.example.app.MainActivity"
             android:targetPackage="com.example.app">
         </intent>
         <categories android:name="android.shortcut.conversation" />
@@ -71,7 +59,7 @@ In the above Intent if your Activity is expecting some extras you can always pas
 
 <img src="https://i.imgur.com/CZYtNT2.jpg" alt="Static Shortcuts" width="200" />
 
-So this will create a static shortcut. So we also have Dynamic Shortcuts as well lets see what are they. If you want to always show a shortcut in your app you can go with static shortcut, if you want some shortcuts to be Dynamic like text to a person which is Dynamic not same for all then you have to use Dynamic Shortcuts.
+So this will create a static shortcut. We also have Dynamic Shortcuts — let's see what they are. If you want to always show a shortcut in your app you can go with static shortcut, if you want some shortcuts to be Dynamic like text to a person which is Dynamic not same for all then you have to use Dynamic Shortcuts.
 
 ### Dynamic Shortcut
 
@@ -88,8 +76,7 @@ private void createShortcut() {
     ShortcutInfo shortcut1 = new ShortcutInfo.Builder(this, "shortcut1")
             .setIntent(intent1)
             .setShortLabel(getString(R.string.shortcut1))
-            .setLongLabel("Shortcut 1")
-            .setShortLabel("This is the shortcut 1")
+            .setLongLabel("This is the shortcut 1")
             .setDisabledMessage("Login to open this")
             .setIcon(Icon.createWithResource(this, R.drawable.shortcut1))
             .build();
@@ -124,12 +111,13 @@ See the Images below for example, left is normal shortcuts for a logged in user 
 
 <img src="https://i.imgur.com/5VTj7RS.jpg" alt="All shortcuts enabled" width="200" /> <img src="https://i.imgur.com/OGC9eYk.jpg" alt="Some shortcuts disabled" width="200" />
 
-So this is how we use the new feature app shortcuts on Android 7.1, an app can have 5 shortcuts. So you can use `setRank(int)` on `ShortcutInfo` to change the order of the shortcuts.
+So this is how we use app shortcuts on Android 7.1 and higher. The maximum number of static and dynamic shortcuts each launcher icon can have varies by device — query it with `getMaxShortcutCountPerActivity()` — and most supported launchers display up to four shortcuts at a time. You can use `setRank(int)` on `ShortcutInfo.Builder` to change the order of the shortcuts.
 
 ## Resources
 
 Check out the following links for more details:
 
- * [App Shortcuts](https://developer.android.com/preview/shortcuts.html)
- * [ShortcutManager](https://developer.android.com/reference/android/content/pm/ShortcutManager.html)
- * [ShortcutInfo.Builder](https://developer.android.com/reference/android/content/pm/ShortcutInfo.Builder.html)
+ * [App Shortcuts](https://developer.android.com/develop/ui/compose/system/shortcuts)
+ * [ShortcutManager](https://developer.android.com/reference/android/content/pm/ShortcutManager)
+ * [ShortcutInfo.Builder](https://developer.android.com/reference/android/content/pm/ShortcutInfo.Builder)
+ * [ShortcutManagerCompat](https://developer.android.com/reference/androidx/core/content/pm/ShortcutManagerCompat)
