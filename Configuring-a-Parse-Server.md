@@ -96,10 +96,11 @@ Make sure you have the latest Parse-Android SDK <img src="https://jitpack.io/v/p
        .addNetworkInterceptor(new ParseStethoInterceptor())
   ```
 
-* If you wish to troubleshoot your Parse JavaScript code, run the Parse server locally (see [instructions](https://github.com/parse-community/parse-server-example#local-development)).  You should leverage the `--inspect` command, which allows you to use Chrome or Safari to step through the code yourself:
+* If you wish to troubleshoot your Parse JavaScript code, run the Parse server locally (see [instructions](https://github.com/parse-community/parse-server-example#local-development)).  The example project is written in TypeScript, so compile it first and then launch the compiled entry point with the `--inspect` flag, which allows you to use Chrome or Safari to step through the code yourself:
 
    ```bash
-   node --inspect index.js
+   npm run build
+   node --inspect dist/index.js
    ```
 
    Open up `chrome://inspect`.  You can use the Chrome debugging tools to set breakpoints in the JavaScript code.
