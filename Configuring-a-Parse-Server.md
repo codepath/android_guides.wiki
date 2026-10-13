@@ -1,23 +1,23 @@
 ### Overview
 
-Parse provides a cloud-based backend service to build data-driven mobile apps quickly.  Facebook, which acquired the company more than 3 years ago, shut down the service on January 28, 2017, but an [open source version](https://github.com/ParsePlatform/parse-server) enables developers to continue using Parse to build apps.
+Parse provides a cloud-based backend service to build data-driven mobile apps quickly.  Facebook, which had acquired the company, shut down the hosted service on January 28, 2017, but an [open source version](https://github.com/parse-community/parse-server) enables developers to continue using Parse to build apps.
 
 While there are many
 [alternate options to Parse](https://github.com/relatedcode/ParseAlternatives), most of them lack either the functionality, documentation, or sample code to enable quick prototyping.  For this reason, the open source Parse version is a good option to use with minimal deployment/configuration needed.
 
 #### Differences from Open Source Parse
 
-You can review this [Wiki](https://github.com/ParsePlatform/parse-server/wiki) to understand the current development progress of open source Parse.  There are a few notable differences in the open source version from the originally hosted version:
+You can review this [Wiki](https://github.com/parse-community/parse-server/wiki) to understand the current development progress of open source Parse.  There are a few notable differences in the open source version from the originally hosted version:
 
-* **Authentication**: By default, only an application ID is needed to authenticate with open source Parse.  The [base configuration](https://github.com/ParsePlatform/parse-server-example/blob/master/index.js#L13-L18) that comes with the one-click deploy options does not require authenticating with any other types of keys. Therefore, specifying client keys on Android or iOS is not needed.
+* **Authentication**: By default, only an application ID is needed to authenticate with open source Parse.  The [base configuration](https://github.com/parse-community/parse-server-example/blob/master/config.ts) that comes with the one-click deploy options does not require authenticating with any other types of keys. Therefore, specifying client keys on Android or iOS is not needed.
 
-* **Push notifications**: Because of the implicit [security issues](https://github.com/ParsePlatform/parse-server/issues/396#issuecomment-183792657) with allowing push notifications to be sent through Android or iOS directly to other devices, this feature is disabled. Note that for open source Parse, you must implement pre-defined code written in JavaScript that can be called by the clients to execute, otherwise known as [Parse Cloud](http://blog.parse.com/announcements/pushing-from-the-javascript-sdk-and-cloud-code/).
+* **Push notifications**: Because of the implicit [security issues](https://github.com/parse-community/parse-server/issues/396#issuecomment-183792657) with allowing push notifications to be sent through Android or iOS directly to other devices, this feature is disabled. Note that for open source Parse, you must implement pre-defined code written in JavaScript that can be called by the clients to execute, otherwise known as [Parse Cloud Code](https://docs.parseplatform.org/cloudcode/guide/).
 
 * **Single app aware**: The current version supports only single app instances.  There is ongoing work to make this version multi-app aware.  However, if you intend to run many different apps with different datastores, you currently would need to instantiate separate instances.
 
 * **File upload limitations**: The backend for open source is backed by MongoDB, and the default storage layer relies on Mongo's GridFS layer.  The current upload limit is set to 20 MB, but if you depend on storing large files, you should really configure the server to use Amazon's Simple Storage Service (S3).
 
-Many of the options need to be configured by tweaking your own configuration.  You may wish to fork the [code](https://github.com/ParsePlatform/parse-server-example/) that helps instantiate a Parse server and change it based on your own needs.  The guide below includes instructions on [[how to add push notifications|Configuring-a-Parse-Server#enabling push notifications]] and [[storing files with Parse|Configuring-a-Parse-Server#storing files with parse]].
+Many of the options need to be configured by tweaking your own configuration.  You may wish to fork the [code](https://github.com/parse-community/parse-server-example/) that helps instantiate a Parse server and change it based on your own needs.  The guide below includes instructions on [[how to add push notifications|Configuring-a-Parse-Server#enabling push notifications]] and [[storing files with Parse|Configuring-a-Parse-Server#storing files with parse]].
 
 ### Setting up a new Parse Server
 
@@ -75,11 +75,11 @@ Make sure you have the latest Parse-Android SDK <img src="https://jitpack.io/v/p
 
   <img src="https://imgur.com/uMYwPmS.png">
 
-* If you are seeing `Master key is invalid, you should only use master key to send push`, chances are you are trying to send Push notifications without enable client push.  On hosted parse there is an outstanding [issue](https://github.com/ParsePlatform/parse-server/issues/396) that must be resolved to start supporting it.
+* If you are seeing `Master key is invalid, you should only use master key to send push`, chances are you are trying to send Push notifications without enable client push.  On hosted parse there is an outstanding [issue](https://github.com/parse-community/parse-server/issues/396) that must be resolved to start supporting it.
 
-* If you see the exception `Error Loading Messagescom.parse.ParseException: java.lang.IllegalArgumentException: value == null`, try setting the `clientKey` to a blank string such as `Parse.initialize(...).applicationId(...).clientKey("")` rather than `null`. Review [this issue](https://github.com/ParsePlatform/Parse-SDK-Android/issues/392) and [this issue](https://github.com/ParsePlatform/Parse-SDK-Android/issues/201) for further details.
+* If you see the exception `Error Loading Messagescom.parse.ParseException: java.lang.IllegalArgumentException: value == null`, try setting the `clientKey` to a blank string such as `Parse.initialize(...).applicationId(...).clientKey("")` rather than `null`. Review [this issue](https://github.com/parse-community/Parse-SDK-Android/issues/392) and [this issue](https://github.com/parse-community/Parse-SDK-Android/issues/201) for further details.
 
-* You can also use Facebook's [Stetho](http://facebook.github.io/stetho/) interceptor to watch network logs with Chrome:
+* You can also use Facebook's [Stetho](https://facebook.github.io/stetho/) interceptor to watch network logs with Chrome (note that the [Stetho repository](https://github.com/facebook/stetho) was archived by the owner on March 31, 2026, so the tool is no longer maintained):
 
     ```gradle
     dependencies {
@@ -96,10 +96,11 @@ Make sure you have the latest Parse-Android SDK <img src="https://jitpack.io/v/p
        .addNetworkInterceptor(new ParseStethoInterceptor())
   ```
 
-* If you wish to troubleshoot your Parse JavaScript code is to run the Parse server locally (see [instructions](https://github.com/ParsePlatform/parse-server-example#for-local-development)).  You should leverage the `--inspect` command, which allows you to use Chrome or Safari to step through the code yourself:
+* If you wish to troubleshoot your Parse JavaScript code, run the Parse server locally (see [instructions](https://github.com/parse-community/parse-server-example#local-development)).  The example project is written in TypeScript, so compile it first and then launch the compiled entry point with the `--inspect` flag, which allows you to use Chrome or Safari to step through the code yourself:
 
    ```bash
-   node --inspect index.js
+   npm run build
+   node --inspect dist/index.js
    ```
 
    Open up `chrome://inspect`.  You can use the Chrome debugging tools to set breakpoints in the JavaScript code.
@@ -128,7 +129,7 @@ ParseFile file = new ParseFile("resume.txt", data);
 file.saveInBackground();
 ```
 
-By default, the open source version of Parse relies on the MongoDB [GridStore](https://mongodb.github.io/node-mongodb-native/api-generated/gridstore.html) adapter to store large files.  There is an alternate option to leverage Amazon's Simple Storage Service (S3) but still should be considered experimental.
+By default, the open source version of Parse relies on MongoDB's GridFS layer to store large files — Parse Server has used the [GridFSBucket adapter](https://docs.parseplatform.org/parse-server/guide/#configuring-file-adapters) instead of the older GridStore adapter by default since 2018.  There is an alternate option to leverage Amazon's Simple Storage Service (S3) instead.
 
 ### Adding Support for Live Queries
 
@@ -145,13 +146,13 @@ let api = new ParseServer({
 });
 ```
 
-See [this guide](http://parseplatform.org/docs/parse-server/guide/#live-queries) and [this spec](https://github.com/parse-community/parse-server/wiki/Parse-LiveQuery-Protocol-Specification) for more details.  Parse Live Queries rely on the websocket protocol, which creates a bidirectional channel between the client and server and periodically exchange ping/pong frames to validate the connection is still alive.
+See [this guide](https://docs.parseplatform.org/parse-server/guide/#live-queries) and [this spec](https://github.com/parse-community/parse-server/wiki/Parse-LiveQuery-Protocol-Specification) for more details.  Parse Live Queries rely on the websocket protocol, which creates a bidirectional channel between the client and server and periodically exchange ping/pong frames to validate the connection is still alive.
 
 Websocket URLs are usually prefixed with ws:// or wss:// (secure) URLs.  If you are deploying to an Amazon server, you may need to make sure that TCP port 80 or TCP port 443 are available.
 
 #### Using Amazon S3
 
-If you wish to store the files in an Amazon S3 bucket, you will need to make sure to setup your Parse server to use the S3 adapter instead of the default GridStore adapter.  See [this Wiki](https://github.com/ParsePlatform/parse-server/wiki/Configuring-File-Adapters#configuring-s3adapter) for how to configure your setup.  The steps basically include:
+If you wish to store the files in an Amazon S3 bucket, you will need to make sure to setup your Parse server to use the S3 adapter instead of the default GridFS-based adapter.  See [the file adapter guide](https://docs.parseplatform.org/parse-server/guide/#configuring-s3adapter) for how to configure your setup.  The steps basically include:
 
 1. Modify the Parse server to use the S3 adapter.  See [these changes](https://github.com/codepath/parse-server-example/blob/master/index.js#L20-L29) as an example.
 2. Create an Amazon S3 bucket.

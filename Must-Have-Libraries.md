@@ -100,7 +100,7 @@ Essentially this method is used to enable your code to short-circuit before exec
 
  * [RxJava](https://github.com/ReactiveX/RxJava) - Reactive Extensions for the JVM
  * [EventBus](https://github.com/greenrobot/EventBus) - Android optimized event bus that simplifies communication between components.
- * [EventBus](https://github.com/SysdataItaliaSpA/UniversalEventBus) - An Android Event Bus Architecture 
+ * [EventBus](https://github.com/SysdataSpA/UniversalEventBus) - An Android Event Bus Architecture 
  * [Tape](http://square.github.io/tape/) - Tape is a collection of queue-related classes for Android and Java
  * [Priority Job Queue](https://github.com/yigit/android-priority-jobqueue) - Easier background tasks
  * [ACRA](http://acra.ch/) - Crash reporting made easy and free. Check the [setup instructions](https://github.com/ACRA/acra/wiki/BasicSetup) and [open-source backend](https://github.com/ACRA/acralyzer).
@@ -124,7 +124,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [EasyListViewAdapters](https://github.com/birajpatel/EasyListViewAdapters) - Building multi-row-type listview made much cleaner & easier.
  * [GridListViewAdapters](https://github.com/birajpatel/GridListViewAdapters) - Easily build unlimited Grid cards list like play-store. (ListView working as unlimited GridView)
  * [StickyListHeaders](https://github.com/emilsjolander/StickyListHeaders) - An android library for section headers that stick to the top of a ListView
- * [PinnedListView](https://github.com/beworker/pinned-section-listview) - Pinned Section with ListView
+ * [PinnedListView](https://github.com/sergejsha/pinned-section-listview) - Pinned Section with ListView
  * [ListViewAnimations](https://github.com/nhaarman/ListViewAnimations) - Easy way to animate ListView items (**DEPRECATED**)
  * [Cardslib](https://github.com/gabrielemariotti/cardslib) - Card UI for Lists or Grids
  * [PullToRefresh-ListView](https://github.com/erikwt/PullToRefresh-ListView) - Easy to use pull-to-refresh functionality for ListViews. [Download](https://github.com/erikwt/PullToRefresh-ListView/archive/master.zip) and install as a [library project](https://imgur.com/a/N8baF).
@@ -133,7 +133,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [Paginated Table](https://github.com/ojinxy/AndroidComponents) - This is a table which allows dynamic paging for any list of objects. Icons can be added to columns as well as custom items such as check boxes and buttons.
 
 ### RecyclerView
-* [PinnedList-Android](https://github.com/Joseph82/PinnedList-Android) - A library that allows you to create a list of items that are pinned by a floating label (text or image) on the left of the list
+* [PinnedList-Android](https://github.com/Joseph82/PinnedRecyclerView-Android) - A library that allows you to create a list of items that are pinned by a floating label (text or image) on the left of the list
 * [UltimateRecyclerView](https://github.com/cymcsg/UltimateRecyclerView) - Augmented RecyclerView with refreshing, loading more, animation and many other features.
 * [EasyAdapter](https://github.com/mkrupal09/EasyAdapter) - Create your recyclerview adapter in just 3 lines.
 * [AdvRecyclerView](https://github.com/h6ah4i/android-advancedrecyclerview) - Extended RecyclerView with swipe to dismiss, and draggable or expanding items. 
@@ -143,7 +143,7 @@ Essentially this method is used to enable your code to short-circuit before exec
 * [FlexibleAdapter](https://github.com/davideas/FlexibleAdapter) - Fast and versatile Adapter for RecyclerView which regroups several features into one library to considerably improve the user experience.
 * [ItemAnimators](https://github.com/mikepenz/ItemAnimators) - RecyclerView animators to animate item add/remove/add/move
 * [GreedoLayout](https://github.com/500px/greedo-layout-for-android) - Full aspect ratio grid LayoutManager for Android's RecyclerView
-* [ChipsLayoutManager](https://github.com/BelooS/ChipsLayoutManager) - RecyclerView's LayoutManager which moves item to the next line when no space left on the current. Can represent google material chips guideline or tags view. 
+* [ChipsLayoutManager](https://github.com/Oleg-Beloy/ChipsLayoutManager) - RecyclerView's LayoutManager which moves item to the next line when no space left on the current. Can represent google material chips guideline or tags view. 
 * [RecyclerViewHelper](https://github.com/nisrulz/recyclerviewhelper) - Provides the most common functions around recycler view like Swipe to dismiss, Drag and Drop, Divider in the ui, events for when item selected and when not selected, on-click listener for items.
 * [async-expandable-list](https://github.com/Ericliu001/async-expandable-list) - async-expandable-list provides solutions to displaying header-sub-items structure with simple api and asynchronously loading sub-list into an expandable list.   
 * [Epoxy](https://github.com/airbnb/epoxy) - Epoxy is an Android library for building complex screens in a RecyclerView.
@@ -166,14 +166,14 @@ Essentially this method is used to enable your code to short-circuit before exec
 ### UI Components
  * [Gravity View](https://github.com/gofynd/gravity-view) - Library for image tilt using sensor
  * [SparkButton](https://github.com/varunest/SparkButton) - Library to create buttons with Twitter's heart like animation.
- * [BetterPickers](https://github.com/derekbrameyer/android-betterpickers) - BetterPickers for easy input selection.
+ * [BetterPickers](https://github.com/code-troopers/android-betterpickers) - BetterPickers for easy input selection.
  * [FlipView](https://github.com/davideas/FlipView) - Flipping views like Gmail & beyond.
  * [android-shape-imageview](https://github.com/siyamed/android-shape-imageview) - Custom shaped android imageview components including bubble, star, heart, diamond.
  * [RoundedImageView](https://github.com/vinc3m1/RoundedImageView) - Easily round corners or create oval-shaped images with this popular library.
  * [Android StackBlur](https://github.com/kikoso/android-stackblur) - Dynamically blur images
- * [BlurKit for Android](https://github.com/wonderkiln/blurkit-android) -  Fast blur-behind layout that parallels iOS.
+ * [BlurKit for Android](https://github.com/CameraKit/blurkit-android) -  Fast blur-behind layout that parallels iOS.
  * [Android Bootstrap](https://github.com/Bearded-Hen/Android-Bootstrap) - Bootstrap UI widgets
- * [PhotoView](https://github.com/chrisbanes/PhotoView) - ImageView that supports touch gestures
+ * [PhotoView](https://github.com/Baseflow/PhotoView) - ImageView that supports touch gestures
  * [ShowcaseView](https://github.com/amlcurran/ShowcaseView) - Highlight the best bits of your app
  * [FadingActionBar](https://github.com/ManuelPeinado/FadingActionBar) - Cool actionbar fade effect
  * [AndroidViewAnimations](https://github.com/daimajia/AndroidViewAnimations) - Easily apply common animations
@@ -188,7 +188,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [dialogplus](https://github.com/orhanobut/dialogplus) - Simple, easy dialogs
  * [Iconify](https://github.com/JoanZapata/android-iconify) - Easily embed icons into your app
  * [Android StepsView](https://github.com/anton46/Android-StepsView) - A library to create StepsView for Android
- * [PhotoView](https://github.com/chrisbanes/PhotoView) - A library to pinch zoom in and zoom out and double tap zoom for Android
+ * [PhotoView](https://github.com/Baseflow/PhotoView) - A library to pinch zoom in and zoom out and double tap zoom for Android
  * [Android-Iconics](https://github.com/mikepenz/Android-Iconics) - Add many scalable and styleable icons into your app
  * [Scissors](https://github.com/lyft/scissors) - An easy image cropping library developed by Lyft.
  * [Material-SearchView](https://github.com/MiguelCatalan/MaterialSearchView) - Beautiful Material SearchView made simple.
@@ -200,8 +200,8 @@ Essentially this method is used to enable your code to short-circuit before exec
 
  * [MPAndroidChart](https://github.com/PhilJay/MPAndroidChart) - A powerful Android chart view / graph view library, supporting line- bar- pie- radar- bubble- and candlestick charts as well as scaling, dragging and animations.
  * [HoloGraphLibrary](https://github.com/Androguide/HoloGraphLibrary) - Newer graphing library
- * [EazeGraph](https://github.com/blackfizz/EazeGraph) - Another newer library with potential
- * [AndroidCharts](https://github.com/dacer/AndroidCharts) - Easy to use charts
+ * [EazeGraph](https://github.com/paulroehr/EazeGraph) - Another newer library with potential
+ * [AndroidCharts](https://github.com/HackPlan/AndroidCharts) - Easy to use charts
  * [AndroidGraphView](http://android-graphview.org/) - library to create flexible and nice-looking diagrams.
  * [AndroidPlot](http://androidplot.com/docs/quickstart/) - plotting library for Android
  * [WilliamChart](https://github.com/diogobernardino/WilliamChart) - Flexible charting library with useful motion capabilities.
@@ -215,7 +215,7 @@ Essentially this method is used to enable your code to short-circuit before exec
 
 * [FilterLibrary](https://github.com/hgayan7/FilterLibrary) - This library has 16 filters which can be applied to image bitmaps.
 * [AndroidPhotoFilters](https://github.com/zomato/androidphotofilters) - Library to create interesting effects on any image of your choice. Comes with prebuilt great sample effects.
-* [android-gpuimage](https://github.com/CyberAgent/android-gpuimage) - Popular GPU Image Processing
+* [android-gpuimage](https://github.com/wasabeef/android-gpuimage) - Popular GPU Image Processing
 * [android-image-filter](https://github.com/ragnraok/android-image-filter) - Older image filtering library
 * [picasso-transformations](https://github.com/wasabeef/picasso-transformations) - Library for processing images via Picasso
 * [glide-transformations](https://github.com/wasabeef/glide-transformations) - Process images via Glide
@@ -237,7 +237,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [greenDAO](https://github.com/greenrobot/greenDAO) - It is flexible and convenient to use one-to-many communication, but very unpleasant code generation, as a result of which your classes will be filled with a bunch of methods and comments. In addition, you need to connect the Gradle plug-in, which greatly increases the build time.
  * [SugarORM](http://satyan.github.io/sugar/) - Of the advantages can be noted ease of use, which is not enough in ORMLite, and that's it. Has a separate drawback associated with the approach to implementation - it is not "friendly" with Instant Run, so when working with it you have to disable it.
  * [RxCache](https://github.com/VictorAlbertos/RxCache) - Reactive caching library for Android
- * [Android-Orma](https://github.com/gfx/Android-Orma) - A type-safe ORM for Android as a wrapper of SQLiteDatabase
+ * [Android-Orma](https://github.com/maskarade/Android-Orma) - A type-safe ORM for Android as a wrapper of SQLiteDatabase
  * [ORMLite](http://ormlite.com/sqlite_java_android_orm.shtml) - It does not save much from the boilerplate code, however one of the fastest libraries out there is built-in caching and delayed initialization, good documentation. 
  * [SQLBrite](https://github.com/square/sqlbrite) - Lightweight wrapper around SQLiteOpenHelper
  * [[Cupboard|Easier-SQL-with-Cupboard]] - Popular take on SQL wrapper
@@ -278,7 +278,7 @@ This is a list of popular scrolling and parallax libraries:
 
 * [Stetho](http://facebook.github.io/stetho/) - A debug bridge for Android applications which could be used for multiple purposes not limited to Network Inspection, Database Inspection and Javascript Console.
 * [Android Debug Database](https://github.com/amitshekhariitbhu/Android-Debug-Database) - Android Debug Database allows you to view databases and shared preferences directly in your browser in a very simple way.
-* [Bugfender](https://github.com/bugfender/bugfender-android-sample/) - Cloud storage for your app logs, track user behaviour to find problems in your mobile apps.
+* [Bugfender](https://github.com/bugfender/BugfenderSDK-android-sample) - Cloud storage for your app logs, track user behaviour to find problems in your mobile apps.
 * [Chuck](https://github.com/jgilfelt/chuck) - Chuck is a simple in-app HTTP inspector for Android OkHttp clients. Chuck intercepts and persists all HTTP requests and responses inside your application, and provides a UI for inspecting their content.
 * [AnUitor](http://anuitor.scurab.com/) - UI debug tool for Android
 * [RxJava2Debug](https://github.com/akaita/RxJava2Debug) - RxJava 2.x extension to provide meaningful Stack Traces
@@ -304,7 +304,7 @@ Check out the following resources for finding libraries:
  * <http://nineoldandroids.com/>
  * <https://github.com/roboguice/roboguice/wiki>
  * <https://androidexample365.com>
- * <https://github.com/excilys/androidannotations/wiki>
+ * <https://github.com/androidannotations/androidannotations/wiki>
  * <https://github.com/erikwt/PullToRefresh-ListView>
  * https://github.com/jfeinstein10/SlidingMenu
  * <http://square.github.io/picasso/>
