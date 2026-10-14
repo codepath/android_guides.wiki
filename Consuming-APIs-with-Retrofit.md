@@ -1,6 +1,6 @@
 ## Overview
 
-[Retrofit](http://square.github.io/retrofit/) is a type-safe REST client for Android, Java and Kotlin developed by Square. The library provides a powerful framework for authenticating and interacting with APIs and sending network requests with [OkHttp](http://square.github.io/okhttp/).  See [[this guide|Using-OkHttp]] to understand how OkHttp works.
+[Retrofit](https://lysine.dev/retrofit/) is a type-safe REST client for Android, Java and Kotlin developed by Square. The library provides a powerful framework for authenticating and interacting with APIs and sending network requests with [OkHttp](https://lysine.dev/okhttp/).  See [[this guide|Using-OkHttp]] to understand how OkHttp works.
 
 This library makes downloading JSON or XML data from a web API fairly straightforward. Once the data is downloaded then it is parsed into a Plain Old Java Object (POJO) which must be defined for each "resource" in the response.
 
@@ -92,7 +92,7 @@ dependencies {
 
 ### Creating the Retrofit instance
 
-To send out network requests to an API, we need to use the [Retrofit builder](http://square.github.io/retrofit/2.x/retrofit/retrofit2/Retrofit.Builder.html) class and specify the base URL for the service.
+To send out network requests to an API, we need to use the [Retrofit builder](https://lysine.dev/retrofit/2.x/retrofit/retrofit2/Retrofit.Builder.html) class and specify the base URL for the service.
 
 ```java
 // Trailing slash is needed
@@ -203,7 +203,7 @@ RequestBody requestBody = RequestBody.create(MEDIA_TYPE_PNG, file);
 Call<Response> call = apiService.uploadImage("test", requestBody);
 ```
 
-If you need to specify a unique filename for your multipart upload, there is currently an issue in Retrofit 2 tracked in this [ticket](https://github.com/square/retrofit/issues/1063).  Alternatively, you can create a multi-part RequestBody according to this [OkHttp recipe guide](https://github.com/square/okhttp/wiki/Recipes#posting-a-multipart-request) and pass it along as one of the `@Part` annotated parameters:
+If you need to specify a unique filename for your multipart upload, there is currently an issue in Retrofit 2 tracked in this [ticket](https://github.com/lysine-dev/retrofit/issues/1063).  Alternatively, you can create a multi-part RequestBody according to this [OkHttp recipe guide](https://lysine.dev/okhttp/recipes/#posting-a-multipart-request-kt-java) and pass it along as one of the `@Part` annotated parameters:
 
 ```java
 RequestBody requestBody = new MultipartBody.Builder()
@@ -514,10 +514,10 @@ Retrofit and OkHttp can be hard to troubleshoot when trying to step through the 
 To use `HttpLogInterceptor`, add this dependency to your Gradle configuration:
 
 ```gradle
-implementation 'com.squareup.okhttp3:logging-interceptor:5.3.2'
+implementation 'com.squareup.okhttp3:logging-interceptor:5.5.0'
 ```
 
-You will need to add a network interceptor for HttpLogInterceptor.  See [this doc](https://square.github.io/okhttp/5.x/logging-interceptor/) for the different options that can be used.
+You will need to add a network interceptor for HttpLogInterceptor.  See [this doc](https://lysine.dev/okhttp/5.x/logging-interceptor/) for the different options that can be used.
 
 ```java
 OkHttpClient.Builder builder = new OkHttpClient.Builder();
@@ -525,7 +525,7 @@ OkHttpClient.Builder builder = new OkHttpClient.Builder();
 HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
 
 // Can be Level.BASIC, Level.HEADERS, or Level.BODY
-// See https://square.github.io/okhttp/5.x/logging-interceptor/ to see the options.
+// See https://lysine.dev/okhttp/5.x/logging-interceptor/ to see the options.
 httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
 builder.networkInterceptors().add(httpLoggingInterceptor);
 builder.build();

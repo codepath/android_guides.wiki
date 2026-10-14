@@ -38,7 +38,7 @@ Picasso picasso = new Picasso.Builder(context)
 
 The older standalone [`com.jakewharton.picasso:picasso2-okhttp3-downloader:1.1.0`](https://github.com/JakeWharton/picasso2-okhttp3-downloader) artifact is only required for Picasso 2.5.2 and earlier — its README states "Use only with Picasso 2.5.2 or lower. In Picasso 2.71828 and higher, there's now built-in equivalent `com.squareup.picasso.OkHttp3Downloader`," and the repository has since been archived. Do not add it alongside Picasso 2.71828+.
 
-As of OkHttp 3, it is recommended you declare the `OkHttpClient` as a singleton because OkHttp 3 no longer relies on a global connection pool; see the [3.0 changelog](https://square.github.io/okhttp/changelogs/changelog_3x/#version-300) for details.
+As of OkHttp 3, it is recommended you declare the `OkHttpClient` as a singleton because OkHttp 3 no longer relies on a global connection pool; see the [3.0 changelog](https://lysine.dev/okhttp/changelogs/changelog_3x/#version-300) for details.
 
 **Note**: Square's Picasso README marks the library as deprecated and recommends [Coil](https://coil-kt.github.io/coil/) for new projects. If you are starting a new image-loading integration, prefer Coil (which speaks OkHttp natively via `coil-network-okhttp`) over wiring Picasso to OkHttp3 yourself.
 
@@ -243,8 +243,8 @@ client.newCall(request).enqueue(new Callback() {
 
 OkHttp ships two complementary mechanisms for authenticating outbound requests:
 
-* An [`Interceptor`](https://square.github.io/okhttp/features/interceptors/) is the right hook when every request needs the same credential up front — for example, attaching a Bearer token or API key header.
-* An [`Authenticator`](https://square.github.io/okhttp/recipes/#handling-authentication-kt-java) is the right hook when the server gates the request behind an `HTTP 401` (or `407` for proxies) challenge and you need to supply or refresh credentials lazily. OkHttp automatically retries the original call once the authenticator returns a new `Request`.
+* An [`Interceptor`](https://lysine.dev/okhttp/features/interceptors/) is the right hook when every request needs the same credential up front — for example, attaching a Bearer token or API key header.
+* An [`Authenticator`](https://lysine.dev/okhttp/recipes/#handling-authentication-kt-java) is the right hook when the server gates the request behind an `HTTP 401` (or `407` for proxies) challenge and you need to supply or refresh credentials lazily. OkHttp automatically retries the original call once the authenticator returns a new `Request`.
 
 To attach a Bearer token (or any static `Authorization` header) to every request, install an interceptor on the builder:
 
