@@ -4,7 +4,7 @@ Network requests are used to retrieve or modify API data or media from a server.
 
 The underlying Java class used for network connections is [HttpURLConnection](https://developer.android.com/reference/java/net/HttpURLConnection).  It is lower-level and requires completely manual management of parsing the data from the input stream and executing the request asynchronously.  The Apache HTTP Client (including `DefaultHttpClient`) was [removed](https://developer.android.com/about/versions/marshmallow/android-6.0-changes#behavior-apache-http-client) in Android 6.0 (API 23); it is no longer available in the platform SDK.  The reason for the historical two-clients situation is described in this [blog article](https://android-developers.googleblog.com/2011/09/androids-http-clients.html).
 
-For most common cases, we are better off using a lightweight library called [AsyncHttpClient](https://github.com/codepath/AsyncHttpClient) or [OkHttp](https://square.github.io/okhttp/) which will handle the entire process of sending and parsing network requests for us in a more robust and easy-to-use way.
+For most common cases, we are better off using a lightweight library called [AsyncHttpClient](https://github.com/codepath/AsyncHttpClient) or [OkHttp](https://lysine.dev/okhttp/) which will handle the entire process of sending and parsing network requests for us in a more robust and easy-to-use way.
 
 ### Permissions
 
