@@ -86,7 +86,7 @@ public class ArticleParser {
 ```
 
 ### Create Contract Classes
-Just like recommended in other Wiki pages on here, it's a good idea to define your database and provider structure concretely. (Refer to this great [article](http://guides.codepath.com/android/Creating-Content-Providers) for a more detailed explanation)
+Just like recommended in other Wiki pages on here, it's a good idea to define your database and provider structure concretely. (Refer to this great [article](https://guides.codepath.org/android/Creating-Content-Providers) for a more detailed explanation)
 ```java
 /**
  * Define all local entities in this class.
@@ -116,15 +116,15 @@ public final class ArticleContract {
         public static final Uri CONTENT_URI =
                 BASE_CONTENT_URI.buildUpon().appendPath(PATH_ARTICLES).build();
         public static final String CONTENT_TYPE =
-                "vnd.android.cursor.dir/" + CONTENT_URI + "/" + PATH_ARTICLES;
+                "vnd.android.cursor.dir/vnd." + CONTENT_AUTHORITY + "." + PATH_ARTICLES;
         public static final String CONTENT_ITEM_TYPE =
-                "vnd.android.cursor.item/" + CONTENT_URI + "/" + PATH_ARTICLES;
+                "vnd.android.cursor.item/vnd." + CONTENT_AUTHORITY + "." + PATH_ARTICLES;
     }
 }
 ```
 
 ### Create SQLite Database
-After defining our database structure, we will need to create, manage, and access it accordingly using the SQLiteOpenHelper class. For detailed information on using this, refer to this [article](http://guides.codepath.com/android/Creating-Content-Providers#SQLiteOpenHelper). 
+After defining our database structure, we will need to create, manage, and access it accordingly using the SQLiteOpenHelper class. For detailed information on using this, refer to this [article](https://guides.codepath.org/android/Creating-Content-Providers#SQLiteOpenHelper). 
 
 There are several ways to build this class, but I'm using the Singleton pattern to provide access to the SQLiteDatabase class.
 ```java
@@ -200,7 +200,7 @@ Now that we've created the necessary components to implement a ContentProvider, 
 
 This ContentProvider is absolutely imperative as we use it to synchronize local data changes and utilize its content observer to potentially update the UI after syncing.
 
-For an in-depth tutorial on creating a ContentProvider, refer to this fantastic [article](http://guides.codepath.com/android/Creating-Content-Providers).
+For an in-depth tutorial on creating a ContentProvider, refer to this fantastic [article](https://guides.codepath.org/android/Creating-Content-Providers).
 ```java
 /**
  * This is the ContentProvider that will be used by our SyncAdapter to sync local data.
@@ -339,7 +339,7 @@ public class ArticleProvider extends ContentProvider {
 In order to use our ContentProvider, we need to declare it in the `manifest.xml` file. It is important to note that:
 1. `android:authorities` must match our ContentProvider's authority exactly, and
 2. `android:syncable` must be true.
-```
+```xml
 <provider
     android:name=".example.ArticleProvider"
     android:authorities="com.example.sync"
@@ -358,15 +358,15 @@ The next steps requires that we have an Account on the device. This seems like a
 There are many ways you can utilize account creation and authentication (check out the references), but for the scope of our example (syncing RSS feed), we just want a very simple account with stubbed authentication.
 
 ### Declare Proper Permissions
-Before continuing, we must add these NEEDED permissions to the `manifest.xml` so we can use SyncAdapter, AccountManager, and Sync Settings.
-```
-<uses-permission android:name="android.permission.GET_ACCOUNTS"/>
-<uses-permission android:name="android.permission.MANAGE_ACCOUNTS"/>
-<uses-permission android:name="android.permission.AUTHENTICATE_ACCOUNTS"/>
+Before continuing, we must add the permissions the sync framework requires to the `manifest.xml`. `INTERNET` lets our SyncAdapter talk to the server, `READ_SYNC_SETTINGS` and `WRITE_SYNC_SETTINGS` let us read and configure sync for our account (calling `addPeriodicSync()` requires `WRITE_SYNC_SETTINGS`), and `READ_SYNC_STATS` lets us read sync statistics.
+```xml
+<uses-permission android:name="android.permission.INTERNET"/>
 <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS"/>
 <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
 <uses-permission android:name="android.permission.READ_SYNC_STATS"/>
 ```
+
+Older versions of this guide also requested `GET_ACCOUNTS`, `MANAGE_ACCOUNTS`, and `AUTHENTICATE_ACCOUNTS`. The `MANAGE_ACCOUNTS` and `AUTHENTICATE_ACCOUNTS` permissions were removed from the platform in Android 6.0 (API level 23), and beginning with API level 23 an app that shares the signature of the authenticator that manages an account (as our app does here) does not need `GET_ACCOUNTS` to read information about that account — so none of the three are declared above.
 
 ### Create Contract Class for Account
 Again, it's a good idea to concretely define our account structure; especially since our account will be really simple.
@@ -513,7 +513,7 @@ public class AuthenticatorService extends Service {
 These preferences will be shown when accessing the account's preferences from the device Settings screen. This allows the user more control over their account. 
 
 To create this, we need to create a resource package in 'res' called, 'xml', if not already created, and create 'syncsettings.xml'.
-```
+```xml
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android">
@@ -531,11 +531,11 @@ We need to create a resource package in 'res' called, 'xml', if not already crea
 * `android:icon=(drawable)` - is the normal icon that will appear in the 'Accounts' Android settings
 * `android:smallIcon=(drawable)` - (optional) is the small icon the will show for the account
 * `android:accountPreferences=(xml)` - (optional) specifies extra settings for our account
-```
+```xml
 <?xml version="1.0" encoding="utf-8"?>
 <account-authenticator
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accountType="com.someonew.syncaccount"
+    android:accountType="com.example.syncaccount"
     android:icon="@mipmap/ic_launcher_round"
     android:smallIcon="@mipmap/ic_launcher_round"
     android:accountPreferences="@xml/syncsettings"
@@ -544,7 +544,7 @@ We need to create a resource package in 'res' called, 'xml', if not already crea
 
 ### Declare the Authenticator Service
 We need to declare our `AuthenticatorService` in the `manifest.xml` file.
-```
+```xml
 <service android:name=".example.AuthenticatorService">
     <intent-filter>
         <action android:name="android.accounts.AccountAuthenticator"/>
@@ -630,7 +630,7 @@ public class SyncAdapter extends AbstractThreadedSyncAdapter {
      * @param syncResult Write our stats to this
      */
     private void syncNewsFeed(SyncResult syncResult) throws IOException, JSONException, RemoteException, OperationApplicationException {
-        final String rssFeedEndpoint = "http://www.examplejsonnews.com";
+        final String rssFeedEndpoint = "https://www.examplejsonnews.com";
 
         // We need to collect all the network items in a hash table
         Log.i(TAG, "Fetching server entries...");
@@ -775,7 +775,7 @@ We need to create a resource package in 'res' called, 'xml', if not already crea
 * `android:allowParallelSyncs=(true|false)` - True if can sync in parallel
 * `android:isAlwaysSyncable=(true|false)` - True if can be synced at anytime
 * `android:supportsUploading=(true|false)` - True if uploads to the server
-```
+```xml
 <?xml version="1.0" encoding="utf-8"?>
 <sync-adapter
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -823,7 +823,7 @@ public class SyncService extends Service {
 
 ### Declare SyncService
 We need to declare our `SyncService` in the `manifest.xml` file.
-```
+```xml
 <service
     android:name=".example.SyncService"
     android:exported="true">
@@ -837,7 +837,7 @@ We need to declare our `SyncService` in the `manifest.xml` file.
 ```
 
 ## How to Use Your New SyncAdapter
-You now have created the wonderful ability of server synchronization! Here's an example of how to use `SynAdapter`.
+You now have created the wonderful ability of server synchronization! Here's an example of how to use `SyncAdapter`.
 ```java
 /**
  * Your SyncAdapter is good to go!
@@ -917,8 +917,8 @@ public class MainActivity extends AppCompatActivity {
 ```
 
 ## References
-* <https://developer.android.com/training/sync-adapters/creating-sync-adapter.html>
+* <https://developer.android.com/training/sync-adapters/creating-sync-adapter>
 * <http://www.c99.org/2010/01/23/writing-an-android-sync-provider-part-1>
-* <https://habrahabr.ru/company/e-Legion/blog/216857>
+* <https://habr.com/ru/companies/e-legion/articles/216857/>
 * <https://github.com/Udinic/AccountAuthenticator>
-* <http://guides.codepath.com/android/Creating-Content-Providers>
+* <https://guides.codepath.org/android/Creating-Content-Providers>
