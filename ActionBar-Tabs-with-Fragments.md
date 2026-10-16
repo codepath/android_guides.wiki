@@ -200,7 +200,7 @@ Tab tab1 = actionBar
 You have assigned the tag `FIRST_TAB_TAG` to that fragment during construction and you can access the fragment for this tab later using `findFragmentByTag`:
 
 ```java
-FirstFragment fragmentFirst = getSupportFragmentManager().findFragmentByTag(FIRST_TAB_TAG);
+FirstFragment fragmentFirst = (FirstFragment) getSupportFragmentManager().findFragmentByTag(FIRST_TAB_TAG);
 ```
 
 This will return the fragment instance embedded for that tab. 

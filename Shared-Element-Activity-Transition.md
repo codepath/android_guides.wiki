@@ -17,7 +17,7 @@ The nature of this transition forces the human eye to focus on the content and i
 
 ## Activity Shared Elements Transitions
 
-Note that the shared element transitions require Android 5.0 (API level 21) and above and will be ignored for any lower API versions. Be sure to [check the version at runtime](https://developer.android.com/training/material/compatibility.html#CheckVersion) before using API 21 specific features.
+Note that the shared element transitions require Android 5.0 (API level 21) and above and will be ignored for any lower API versions. Be sure to [check the version at runtime](https://developer.android.com/training/basics/supporting-devices/platforms#version-codes) before using API 21 specific features.
 
 ### 1. Enable Window Content Transitions
 
@@ -83,7 +83,7 @@ startActivity(intent, options.toBundle());
 
 That's it! Specifying the source view along with the transition name ensures that even if you have multiple views with the same transition name in the source hierarchy, it will essentially be able to pick the right view to start the animation from.
 
-To reverse the scene transition animation when you finish the second activity, call the `Activity.supportFinishAfterTransition()` method instead of `Activity.finish()`. Also, you will need to override the behavior of the home button in the `ToolBar/ ActionBar` for such cases:
+To reverse the scene transition animation when you finish the second activity, call the `supportFinishAfterTransition()` method (defined on `FragmentActivity`, which `AppCompatActivity` extends) instead of `Activity.finish()`. Also, you will need to override the behavior of the home button in the `ToolBar/ ActionBar` for such cases:
 
 ```java
 @Override
@@ -213,7 +213,7 @@ ivBackdrop.getViewTreeObserver().addOnPreDrawListener(
 If you are running into issues with shared element transitions such as unreliable transitions, the problem likely lies with the order of operation or race conditions associated with loading asynchronous data. For example, if the shared element relies on an image being loaded by Picasso, then we need to properly time the transition to animate reliably:
 
 ```java
-Picasso.with(this).load(photoUrl).resize(displayWidth, 0).into(ivCourse,
+Picasso.get().load(photoUrl).resize(displayWidth, 0).into(ivCourse,
     new Callback() {
         @Override
         public void onSuccess() {
@@ -224,7 +224,7 @@ Picasso.with(this).load(photoUrl).resize(displayWidth, 0).into(ivCourse,
         }
 
         @Override
-        public void onError() {
+        public void onError(Exception e) {
            // ...
         }
      });
@@ -287,7 +287,7 @@ protected void onResume() {
 
 Leveraging shared element transitions works with fragments too in a similar way as was shown above for activities.
 
-Note that the shared element transitions require Android 5.0 (API level 21) and above and will be ignored for any lower API versions. Be sure to [check the version at runtime](https://developer.android.com/training/material/compatibility.html#CheckVersion) before using API 21 specific features.
+Note that the shared element transitions require Android 5.0 (API level 21) and above and will be ignored for any lower API versions. Be sure to [check the version at runtime](https://developer.android.com/training/basics/supporting-devices/platforms#version-codes) before using API 21 specific features.
 
 ### Assign a Common Transition Name
 
