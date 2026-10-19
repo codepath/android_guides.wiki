@@ -201,11 +201,11 @@ Using the `ScaleGestureDetector` makes managing this fairly straightforward.
 
 #### Zooming Image View
 
-One of the most common use cases for a pinch or pannable view is for an ImageView that displays a Photo which can be zoomed or panned around on screen similar to the Facebook client. To achieve the zooming image view, rather than developing this yourself, be sure to check out the [PhotoView](https://github.com/chrisbanes/PhotoView) third-party library. Using the PhotoView just requires the XML:
+One of the most common use cases for a pinch or pannable view is for an ImageView that displays a Photo which can be zoomed or panned around on screen similar to the Facebook client. To achieve the zooming image view, rather than developing this yourself, be sure to check out the [PhotoView](https://github.com/Baseflow/PhotoView) third-party library. Using the PhotoView just requires the XML:
 
 ```xml
-<uk.co.senab.photoview.PhotoView
-    android:id="@+id/iv_photo"
+<com.github.chrisbanes.photoview.PhotoView
+    android:id="@+id/photo_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent" />
 ```
@@ -213,27 +213,23 @@ One of the most common use cases for a pinch or pannable view is for an ImageVie
 and then in the Java:
 
 ```java
-// Any implementation of ImageView can be used!
-mImageView = (ImageView) findViewById(R.id.iv_photo);
-// Set the image bitmap
-mImageView.setImageDrawable(someBitmap);
-// Setup view attacher
-PhotoViewAttacher mAttacher = new PhotoViewAttacher(mImageView);
+PhotoView photoView = (PhotoView) findViewById(R.id.photo_view);
+photoView.setImageResource(R.drawable.image);
 ```
 
-Check out the [PhotoView](https://github.com/chrisbanes/PhotoView) readme and sample for more details. You can also check the [TouchImageView](https://github.com/MikeOrtiz/TouchImageView) library which is a nice alternative.
+Check out the [PhotoView](https://github.com/Baseflow/PhotoView) readme and sample for more details. You can also check the [TouchImageView](https://github.com/MikeOrtiz/TouchImageView) library which is a nice alternative.
 
 ### Scrolling Lists
 
-Scrolling is a common gesture associated with lists of items within a `ListView` or `RecyclerView`. Often the scrolling is associated with the hiding of certain elements (toolbar) or the shrinking or morphing of elements such as a parallax header. If you are using a `RecyclerView`, check out the [addOnScrollListener](https://developer.android.com/reference/android/support/v7/widget/RecyclerView.html#addOnScrollListener\(android.support.v7.widget.RecyclerView.OnScrollListener\)). With a `ListView`, we can use the [setOnScrollListener](http://developer.android.com/reference/android/widget/AbsListView.html#setOnScrollListener\(android.widget.AbsListView.OnScrollListener\)) instead. 
+Scrolling is a common gesture associated with lists of items within a `ListView` or `RecyclerView`. Often the scrolling is associated with the hiding of certain elements (toolbar) or the shrinking or morphing of elements such as a parallax header. If you are using a `RecyclerView`, check out the [addOnScrollListener](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView#addOnScrollListener\(androidx.recyclerview.widget.RecyclerView.OnScrollListener\)). With a `ListView`, we can use the [setOnScrollListener](https://developer.android.com/reference/android/widget/AbsListView#setOnScrollListener\(android.widget.AbsListView.OnScrollListener\)) instead. 
 
-With Android "M" and the release of the [[Design Support Library]], the [CoordinatorLayout](https://developer.android.com/reference/android/support/design/widget/CoordinatorLayout.html) was introduced which enables handling changes associated with the scrolling of a `RecyclerView`. Review the [[Handling Scrolls with CoordinatorLayout]] guide for a detailed breakdown of how to manage scrolls using this new layout to collapse the toolbar or hide and reveal header content.  
+With Android "M" and the release of the [[Design Support Library]], the [CoordinatorLayout](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout) was introduced which enables handling changes associated with the scrolling of a `RecyclerView`. Review the [[Handling Scrolls with CoordinatorLayout]] guide for a detailed breakdown of how to manage scrolls using this new layout to collapse the toolbar or hide and reveal header content.  
 
 ### Dragging and Dropping
 
-Dragging and dropping views is not particularly difficult to do thanks to the [OnDragListener](http://developer.android.com/reference/android/view/View.OnDragListener.html) built in since API 11. Unfortunately, to support gingerbread managing drag and drop becomes much more manual as you have to implement it using the `onTouch` handlers. With API 11 and above, you can leverage the built in drag handling.
+Dragging and dropping views is not particularly difficult to do thanks to the built-in [OnDragListener](https://developer.android.com/reference/android/view/View.OnDragListener). Note that the original `startDrag(...)` method was deprecated in API 24 in favor of the equivalent [startDragAndDrop](https://developer.android.com/reference/android/view/View#startDragAndDrop\(android.content.ClipData, android.view.View.DragShadowBuilder, java.lang.Object, int\)) method used below, which is what the official [drag-and-drop guide](https://developer.android.com/develop/ui/views/touch-and-input/drag-drop/view) now shows.
 
-First, we want to attach an `onTouch` handler on the **views that are draggable** which will start the drag by creating a `DragShadow` with the [DragShadowBuilder](http://developer.android.com/reference/android/view/View.DragShadowBuilder.html) which is then dragged around the Activity once [startDrag](http://developer.android.com/reference/android/view/View.html#startDrag\(android.content.ClipData, android.view.View.DragShadowBuilder, java.lang.Object, int\)) is invoked on the view:
+First, we want to attach an `onTouch` handler on the **views that are draggable** which will start the drag by creating a `DragShadow` with the [DragShadowBuilder](https://developer.android.com/reference/android/view/View.DragShadowBuilder) which is then dragged around the Activity once [startDragAndDrop](https://developer.android.com/reference/android/view/View#startDragAndDrop\(android.content.ClipData, android.view.View.DragShadowBuilder, java.lang.Object, int\)) is invoked on the view:
 
 ```java
 // This listener is attached to the view that should be draggable
@@ -243,7 +239,7 @@ draggableView.setOnTouchListener(new OnTouchListener() {
             // Construct draggable shadow for view
 	    DragShadowBuilder shadowBuilder = new View.DragShadowBuilder(view);
             // Start the drag of the shadow
-	    view.startDrag(null, shadowBuilder, view, 0);
+	    view.startDragAndDrop(null, shadowBuilder, view, 0);
             // Hide the actual view as shadow is being dragged
 	    view.setVisibility(View.INVISIBLE);
 	    return true;
@@ -260,9 +256,10 @@ If we want to add "drag" or "drop" events, we should create a `DragListener` tha
 // This listener is attached to the view that should be a drop target
 viewDropZone.setOnDragListener(new OnDragListener() {
   // Drawable for when the draggable enters the drop target
-  Drawable enteredZoneBackground = getResources().getDrawable(R.drawable.shape_border_green);
+  // (Resources#getDrawable(int) is deprecated, so load through ContextCompat)
+  Drawable enteredZoneBackground = ContextCompat.getDrawable(MainActivity.this, R.drawable.shape_border_green);
   // Drawable for the default background of the drop target
-  Drawable defaultBackground = getResources().getDrawable(R.drawable.shape_border_red);
+  Drawable defaultBackground = ContextCompat.getDrawable(MainActivity.this, R.drawable.shape_border_red);
 
   @Override
   public boolean onDrag(View v, DragEvent event) {
@@ -318,7 +315,7 @@ viewDropZone.setOnDragListener(new OnDragListener() {
 });
 ```
 
-Check out the [vogella dragging tutorial](https://www.vogella.com/articles/AndroidDragAndDrop/article.html) or [the javapapers dragging tutorial](https://javapapers.com/android/android-drag-and-drop/) for a detailed look at handling dragging and dropping. Read the official [drag and drop](https://developer.android.com/guide/topics/ui/drag-drop.html) guide for a more detailed overview. 
+Check out the [vogella dragging tutorial](https://www.vogella.com/articles/AndroidDragAndDrop/article.html) or [the javapapers dragging tutorial](https://javapapers.com/android/android-drag-and-drop/) for a detailed look at handling dragging and dropping. Read the official [drag and drop](https://developer.android.com/develop/ui/views/touch-and-input/drag-drop/view) guide for a more detailed overview. 
 
 ### Shake Detection
 
@@ -413,7 +410,7 @@ The explanation above has been simplified and abridged for clarity. For addition
 
 * [Sensey](https://github.com/nisrulz/Sensey) - Android library which makes detecting gestures a breeze.
 * [AndroidSlidingUpPanel](https://github.com/umano/AndroidSlidingUpPanel) - Sliding panel up from the bottom
-* [PhotoView](https://github.com/chrisbanes/PhotoView) - ImageView for Android that supports zooming, by various touch gestures.
+* [PhotoView](https://github.com/Baseflow/PhotoView) - ImageView for Android that supports zooming, by various touch gestures.
 * [DraggablePanel](https://github.com/pedrovgs/DraggablePanel) - Cool draggable panels like YouTube
 * [AndroidSwipeLayout](https://github.com/daimajia/AndroidSwipeLayout) 
 * [android-swipelistview](https://github.com/47deg/android-swipelistview) - A List View with swipeable cells

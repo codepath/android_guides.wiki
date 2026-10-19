@@ -48,7 +48,9 @@ MediaPlayer has many key methods to control playback such as:
 MediaPlayer mediaPlayer = MediaPlayer.create(this, R.raw.sample_audio);
 mediaPlayer.start();              // start the audio from last location
 mediaPlayer.pause();              // pause audio
-mediaPlayer.reset();              // reset audio to beginning of track
+mediaPlayer.reset();              // reset player to its uninitialized state (set the
+                                  // data source and call prepare() again to reuse it);
+                                  // to restart the track instead, use seekTo(0)
 mediaPlayer.isPlaying();          // returns true/false indicating the song is playing
 mediaPlayer.seekTo(100);           // move song to that particular millisecond
 mediaPlayer.getCurrentPosition(); // current position of song in milliseconds
@@ -94,7 +96,7 @@ mediaPlayer.setOnPreparedListener(new OnPreparedListener() {
 });
 // Set the data source to the remote URL
 mediaPlayer.setDataSource(url);
-// Trigger an async preparation which will file listener when completed
+// Trigger an async preparation which will fire the listener when completed
 mediaPlayer.prepareAsync();
 ```
 
