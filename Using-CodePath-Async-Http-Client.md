@@ -25,6 +25,9 @@ Now, we just create an `AsyncHttpClient`, and then execute a request specifying 
 
 ```java
 import com.codepath.asynchttpclient.AsyncHttpClient;
+import com.codepath.asynchttpclient.RequestParams;
+import com.codepath.asynchttpclient.callback.TextHttpResponseHandler;
+import okhttp3.Headers;
 
 AsyncHttpClient client = new AsyncHttpClient();
 RequestParams params = new RequestParams();

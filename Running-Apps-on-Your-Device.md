@@ -8,6 +8,8 @@ If you want an ideal SIM-unlocked phone to test on, then you might [consider a P
 
 Plug in your device to your computer with a USB cable. If you're developing on Windows, you might need to install the [OEM USB driver for your device](https://developer.android.com/studio/run/oem-usb); a third-party [universal ADB USB driver](https://download.clockworkmod.com/test/UniversalAdbDriverSetup.msi) also exists as a fallback.
 
+Alternatively, Android 11 and higher supports deploying and debugging your app wirelessly over Wi-Fi — no cable required. With your workstation and device on the same wireless network, enable **Wireless debugging** in the device's developer options, then choose **Pair Devices Using Wi-Fi** from the run configurations menu in Android Studio and pair using a QR code or a six-digit pairing code. See the official [guide to running apps on a hardware device](https://developer.android.com/studio/run/device) for the full steps.
+
 ## Enable USB Debugging
 
 The next step is to enable USB debugging so your phone can interact with your computer in a developer mode. 

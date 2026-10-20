@@ -78,7 +78,7 @@ for the basic details of adding items and handling clicks.
 
 ### Configuring ActionBar Icon Order
 
-You can control the order of items within the ActionBar using `orderinCategory` where each menu item has an integer specified and lower integers are displayed with a higher priority:
+You can control the order of items within the ActionBar using `orderInCategory` where each menu item has an integer specified and lower integers are displayed with a higher priority:
 
 ```xml
 <item
@@ -156,7 +156,7 @@ Now your properties and styles will take affect within the ActionBar. This resul
 
 See the [actionbar styling demo code](https://github.com/codepath/android-actionbar-style-demo) for a working example. If you want to style the tabs for the ActionBar, see our [[Tabs Styling Cliffnotes|ActionBar-Tabs-with-Fragments#styling-tabs]]. 
 
-Check out this [styling the ActionBar](http://developer.android.com/guide/topics/ui/actionbar.html#Style) section for more details. For an easier way to skin the ActionBar, check out the [ActionBar Style Generator](http://jgilfelt.github.com/android-actionbarstylegenerator) tool for easy styling.
+Note that Google has retired the old ActionBar styling guide — it now redirects to the [app bar overview](https://developer.android.com/develop/ui/views/components/appbar), which covers the modern `Toolbar`-based app bar instead. For an easier way to skin the legacy ActionBar, check out the [ActionBar Style Generator](https://jgilfelt.github.io/android-actionbarstylegenerator/) tool for easy styling.
 
 ### Custom ActionBar Layout
 
@@ -180,7 +180,7 @@ In certain cases, you might want to change the styling of the ActionBar title mo
 </LinearLayout>
 ```
 
-Now we've defined the XML layout desired and we need to load this custom XML file and replace the ActionBar title with our customized XML inside the Activity by calling [setCustomView](http://developer.android.com/reference/android/app/ActionBar.html#setCustomView\(int\)):
+Now we've defined the XML layout desired and we need to load this custom XML file and replace the ActionBar title with our customized XML inside the Activity by calling [setCustomView](https://developer.android.com/reference/androidx/appcompat/app/ActionBar#setCustomView(int)):
 
 ```java
 import androidx.appcompat.app.ActionBar;
@@ -382,7 +382,7 @@ You can learn about this provider in the [[Sharing Content with Intents]] guide.
 
 ### Navigating Up with the App Icon
 
-To enable the app icon as an Up button, call [setDisplayHomeAsUpEnabled](http://developer.android.com/reference/androidx/appcompat/app/ActionBar.html#setDisplayHomeAsUpEnabled(boolean)). 
+To enable the app icon as an Up button, call [setDisplayHomeAsUpEnabled](https://developer.android.com/reference/androidx/appcompat/app/ActionBar#setDisplayHomeAsUpEnabled(boolean)). 
 
 ![Up Button](https://i.imgur.com/yEXdmG2.png)
 
@@ -438,7 +438,7 @@ To specify the "up" activity at compile-time we can set the logical parent of an
 
 And now when the home icon is pressed on the child, the parent activity will always be shown.
 
-If you want to navigate up from current activity to its parent, but want that parent activity to preserve its state, then also specify the <singleTop> launch mode for the parent activity in `AndroidManifest.xml`. The existing parent activity instance will be re-used, receiving the intent through `onNewIntent()`.
+If you want to navigate up from current activity to its parent, but want that parent activity to preserve its state, then also specify the `singleTop` launch mode for the parent activity in `AndroidManifest.xml`. The existing parent activity instance will be re-used, receiving the intent through `onNewIntent()`.
 ```xml
 android:launchMode="singleTop"
 ```
@@ -480,6 +480,8 @@ startActivity(intent);
 Read more about ["Up" navigation](http://developer.android.com/training/implementing-navigation/ancestral.html) within the official guide.
 
 ### Configuring the ActionBar from a Fragment
+
+> **Note:** The Fragment menu APIs shown below (`setHasOptionsMenu()`, `onCreateOptionsMenu()`, `onOptionsItemSelected()`) were deprecated in [Fragment 1.5.0](https://developer.android.com/jetpack/androidx/releases/fragment#1.5.0): "The Fragment APIs for providing a menu to your activity's ActionBar have been deprecated. The `MenuHost` and `MenuProvider` APIs … provide a testable, lifecycle aware equivalent API surface that fragments should use." For new code, register a [`MenuProvider`](https://developer.android.com/reference/androidx/core/view/MenuProvider) on the host activity instead — e.g. `requireActivity().addMenuProvider(menuProvider, getViewLifecycleOwner(), Lifecycle.State.RESUMED)`. The pattern below continues to work for existing code.
 
 Configuring the action bar from a fragment is very similar to how it's done from an activity, with a couple small differences. By default, Android assumes that fragments don't want to contribute items to the action bar. When a fragment actually wants to add items to the action bar, it needs to tell Android about this by calling `setHasOptionsMenu(true)` in its `onCreate()` method:
 
@@ -546,7 +548,7 @@ For **Holo-based themes**, to add support for the split-action bar, just add the
 ## Libraries
 
 * [AppCompatActivity](https://developer.android.com/reference/androidx/appcompat/app/AppCompatActivity.html) - The AndroidX AppCompat library for ActionBar which provides backwards compatibility to nearly all Android versions.
-* [StyleGenerator](http://jgilfelt.github.com/android-actionbarstylegenerator) - Use this nifty web tool to generate an ActionBar theme easily.
+* [StyleGenerator](https://jgilfelt.github.io/android-actionbarstylegenerator/) - Use this nifty web tool to generate an ActionBar theme easily.
 
 ## References
 
