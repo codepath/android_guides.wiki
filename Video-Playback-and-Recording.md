@@ -1,14 +1,14 @@
 ## Overview
 
-In Android apps, there are often cases where we need to play video files. Checking the [Supported Media Formats](http://developer.android.com/guide/appendix/media-formats.html) we can see that several video formats (H.264, MPEG-4) are playable by default. 
+In Android apps, there are often cases where we need to play video files. Checking the [Supported Media Formats](https://developer.android.com/media/platform/supported-formats) we can see that several video formats (H.264, MPEG-4) are playable by default. 
 
-In this guide we will take a look at how to play video content using the [VideoView](http://developer.android.com/reference/android/widget/VideoView.html) and capture video with the [MediaRecorder](http://developer.android.com/reference/android/media/MediaRecorder.html).
+In this guide we will take a look at how to play video content using the [VideoView](https://developer.android.com/reference/android/widget/VideoView) and capture video with the [MediaRecorder](https://developer.android.com/reference/android/media/MediaRecorder).
 
 ## Video Playback
 
 ### Playing Local Video
 
-Playing local video in a [supported format](http://developer.android.com/guide/appendix/media-formats.html) can be done using the `VideoView`. First, setup the `VideoView` in your layout:
+Playing local video in a [supported format](https://developer.android.com/media/platform/supported-formats) can be done using the `VideoView`. First, setup the `VideoView` in your layout:
 
 ```xml
 <VideoView
@@ -17,7 +17,7 @@ Playing local video in a [supported format](http://developer.android.com/guide/a
     android:layout_height="240px" />
 ```
 
-Next, we can store local files such as [small_video.mp4](http://techslides.com/demos/sample-videos/small.mp4) in `res/raw/small_video.mp4` and than play the video in the view with:
+Next, we can store a local file such as a short sample clip (for example, Google's [Big Buck Bunny sample video](https://storage.googleapis.com/androiddevelopers/samples_assets/exoplayer-test-media-0/BigBuckBunny_320x180.mp4) used by the official ExoPlayer codelab) in `res/raw/small_video.mp4` and then play the video in the view with:
 
 ```java
 VideoView mVideoView = (VideoView) findViewById(R.id.video_view);
@@ -27,11 +27,11 @@ mVideoView.requestFocus();
 mVideoView.start();
 ```
 
-See [this tutorial](https://mobiarch.wordpress.com/2014/02/18/showing-fullscreen-video-in-android/) for playing a video full-screen with a `VideoView`. See [this other edumobile tutorial](http://www.edumobile.org/android/android-beginner-tutorials/how-to-play-a-video-file/) for a more detailed look at using [VideoView](http://developer.android.com/reference/android/widget/VideoView.html).
+See [this tutorial](https://mobiarch.wordpress.com/2014/02/18/showing-fullscreen-video-in-android/) for playing a video full-screen with a `VideoView`. See [this other edumobile tutorial](https://www.edumobile.org/android/android-beginner-tutorials/how-to-play-a-video-file/) for a more detailed look at using [VideoView](https://developer.android.com/reference/android/widget/VideoView).
 
 ### Playing Streaming Video
 
-To play back remote video in a [supported format](http://developer.android.com/guide/appendix/media-formats.html), we can still use the `VideoView`. First, setup the correct permissions in the `Android Manifest.xml`:
+To play back remote video in a [supported format](https://developer.android.com/media/platform/supported-formats), we can still use the `VideoView`. First, setup the correct permissions in the `Android Manifest.xml`:
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
@@ -41,7 +41,7 @@ Now, we can play remote video with:
 
 ```java
 final VideoView mVideoView = (VideoView) findViewById(R.id.video_view);
-mVideoView.setVideoPath("http://techslides.com/demos/sample-videos/small.mp4");
+mVideoView.setVideoPath("https://storage.googleapis.com/androiddevelopers/samples_assets/exoplayer-test-media-0/BigBuckBunny_320x180.mp4");
 MediaController mediaController = new MediaController(this);
 mediaController.setAnchorView(mVideoView);
 mVideoView.setMediaController(mediaController);
@@ -86,7 +86,7 @@ You can read about [how fenster was developed](http://www.malmstein.com/blog/201
 
 ### Streaming from YouTube
 
-We can use the [YouTube Android Player API](https://developers.google.com/youtube/android/player/) to play YouTube videos within an Android app.  
+Google's official YouTube Android Player API has been discontinued — its documentation and download pages have been removed. To play YouTube videos within an Android app today, use the official [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) or, more conveniently, the actively maintained open-source [android-youtube-player](https://github.com/PierfrancescoSoffritti/android-youtube-player) library, which wraps the IFrame player in a native `YouTubePlayerView`.
 
 <img src="https://i.imgur.com/xeVSOyL.gif" width="600" />
 
@@ -102,13 +102,27 @@ You can check out our [[Playing Media with ExoPlayer or TubiPlayer]] or [[Quicks
 
 Capturing video can be done using intents to capture video using the camera. The snippet below saves the recording into the app's own external-files directory (`getExternalFilesDir`), which requires **no storage permissions** — the legacy `WRITE_EXTERNAL_STORAGE` approach with a shared-storage path no longer works under [scoped storage](https://developer.android.com/about/versions/11/privacy/storage). The output file is exposed to the camera app through a `content://` URI created with [`FileProvider.getUriForFile(...)`](https://developer.android.com/reference/androidx/core/content/FileProvider) — a raw `file://` URI from `Uri.fromFile(...)` throws a `FileUriExposedException` on Android 7.0+ (API 24+). This requires a one-time `FileProvider` declaration in the manifest — see the [[FileProvider setup|Sharing-Content-with-Intents#sharing-files-with-a-fileprovider]], and add an `<external-files-path name="videos" path="Movies" />` entry to its paths XML so the `Movies` directory used below is covered.
 
-We can trigger recording video by starting an intent triggering a video capture action:
+To receive the capture result, use the AndroidX [Activity Result APIs](https://developer.android.com/training/basics/intents/result) — Google strongly recommends them over the legacy `startActivityForResult()` / `onActivityResult()` pair. Register an [`ActivityResultLauncher`](https://developer.android.com/reference/androidx/activity/result/ActivityResultLauncher) as a field (registration must happen unconditionally every time the activity is created — a field initializer or `onCreate()` both work; registering lazily inside a click handler is too late), then launch the capture intent through it. Note also the camera check below uses `PackageManager.FEATURE_CAMERA_ANY`, which matches a camera facing any direction — [`FEATURE_CAMERA_FRONT`](https://developer.android.com/reference/android/content/pm/PackageManager#FEATURE_CAMERA_FRONT) would wrongly report "no camera" on a device with only a back camera.
 
 ```java
-private static final int VIDEO_CAPTURE = 101;
 Uri videoUri;
+
+// Register the launcher unconditionally as a field so the callback is
+// available again after the process or activity is recreated
+private final ActivityResultLauncher<Intent> videoCaptureLauncher =
+    registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+        if (result.getResultCode() == RESULT_OK) {
+            Toast.makeText(this, "Video has been saved to:\n" + videoUri, Toast.LENGTH_LONG).show();
+            playbackRecordedVideo();
+        } else if (result.getResultCode() == RESULT_CANCELED) {
+            Toast.makeText(this, "Video recording cancelled.", Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(this, "Failed to record video", Toast.LENGTH_LONG).show();
+        }
+    });
+
 public void startRecordingVideo() {
-    if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_FRONT)) {
+    if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
         Intent intent = new Intent(MediaStore.ACTION_VIDEO_CAPTURE);
         File mediaFile = new File(
            getExternalFilesDir(Environment.DIRECTORY_MOVIES), "myvideo.mp4");
@@ -117,29 +131,16 @@ public void startRecordingVideo() {
         videoUri = FileProvider.getUriForFile(this,
            getApplicationContext().getPackageName() + ".fileprovider", mediaFile);
         intent.putExtra(MediaStore.EXTRA_OUTPUT, videoUri);
-        startActivityForResult(intent, VIDEO_CAPTURE);
+        videoCaptureLauncher.launch(intent);
     } else {
         Toast.makeText(this, "No camera on device", Toast.LENGTH_LONG).show();
     }
 }
 ```
 
-and then we need to manage the `onActivityResult` for when the video has been captured:
+Once the video has been captured, the result callback registered above runs and we can play the recording back from the `videoUri` we handed to the camera app. Per the [`ACTION_VIDEO_CAPTURE`](https://developer.android.com/reference/android/provider/MediaStore#ACTION_VIDEO_CAPTURE) contract, the recording's `Uri` is only promised "in the data field" of the result when `EXTRA_OUTPUT` is *not* present — since we set `EXTRA_OUTPUT`, we keep our own reference in a field:
 
 ```java
-protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-    if (requestCode == VIDEO_CAPTURE) {
-        if (resultCode == RESULT_OK) {
-            Toast.makeText(this, "Video has been saved to:\n" + data.getData(), Toast.LENGTH_LONG).show();
-            playbackRecordedVideo();
-        } else if (resultCode == RESULT_CANCELED) {
-            Toast.makeText(this, "Video recording cancelled.",  Toast.LENGTH_LONG).show();
-        } else {
-            Toast.makeText(this, "Failed to record video",  Toast.LENGTH_LONG).show();
-        }
-    }
-}
-
 public void playbackRecordedVideo() {
     VideoView mVideoView = (VideoView) findViewById(R.id.video_view);
     mVideoView.setVideoURI(videoUri);
@@ -149,11 +150,11 @@ public void playbackRecordedVideo() {
 }
 ```
 
-For a more detailed look, check out the [techtopia tutorial](http://www.techotopia.com/index.php/Video_Recording_and_Image_Capture_on_Android_using_Camera_Intents#Calling_the_Video_Capture_Intent) on video recording.
+For a more detailed look, check out the [techtopia tutorial](https://www.techotopia.com/index.php/Video_Recording_and_Image_Capture_on_Android_using_Camera_Intents#Calling_the_Video_Capture_Intent) on video recording.
 
 ### Using MediaRecorder
 
-If we want to record video from within an app directly, we'll want to use the [MediaRecorder](http://developer.android.com/reference/android/media/MediaRecorder.html). We can find good references for using the recorder in the following resources below:
+If we want to record video from within an app directly, we'll want to use the [MediaRecorder](https://developer.android.com/reference/android/media/MediaRecorder). We can find good references for using the recorder in the following resources below:
 
  * [Grabbing a video using MediaRecorder](https://androidcookbook.com/Recipe.seam;jsessionid=9ACF6480A5FD9DDFEDE7ED6CD35C97EF?recipeId=1375)
  * [Recording and Playing Video on Android](http://www.codeproject.com/Articles/107270/Recording-and-Playing-Video-on-Android)
@@ -181,15 +182,15 @@ CamcorderProfile cpHigh = CamcorderProfile.get(CamcorderProfile.QUALITY_HIGH);
 recorder.setProfile(cpHigh);
 ```
 
-See the [available options here](http://developer.android.com/reference/android/media/CamcorderProfile.html#constants). You can also review [this stackoverflow post](http://stackoverflow.com/a/14581125) for more details.
+See the [available options here](https://developer.android.com/reference/android/media/CamcorderProfile#constants). You can also review [this stackoverflow post](https://stackoverflow.com/a/14581125) for more details.
 
 ## References
 
 * <http://mrbool.com/how-to-play-video-formats-in-android-using-videoview/28299>
-* <http://developer.android.com/guide/topics/media/mediaplayer.html>
-* <http://developer.android.com/guide/appendix/media-formats.html>
-* <https://developers.google.com/youtube/android/player/>
-* <http://www.vogella.com/tutorials/AndroidMedia/article.html>
+* <https://developer.android.com/media/platform/mediaplayer>
+* <https://developer.android.com/media/platform/supported-formats>
+* <https://developers.google.com/youtube/iframe_api_reference>
+* <https://www.vogella.com/tutorials/AndroidMedia/article.html>
 * <http://www.edumobile.org/android/android-beginner-tutorials/how-to-play-a-video-file/>
 * <http://www.androidbegin.com/tutorial/android-video-streaming-videoview-tutorial/>
-* <http://developer.android.com/reference/android/media/MediaPlayer.html>
+* <https://developer.android.com/reference/android/media/MediaPlayer>
