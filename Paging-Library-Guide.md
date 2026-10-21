@@ -81,7 +81,7 @@ The next step is to define our data sources.  If you are already making existing
 
 #### Using ItemKeyedDataSource
 
-The Twitter API provides an example of how ItemKeyedDataSource.  The size of the list is unknown, and usually fetching the next set of the data depends on the last known Twitter Post ID.  The last post ID can be used to retrieve the next set of posts, thanks to the [max_id](https://developer.twitter.com/en/docs/tweets/timelines/api-reference/get-statuses-home_timeline.html) parameter in the Twitter API:
+The Twitter API provides an example of how `ItemKeyedDataSource` can be used.  The size of the list is unknown, and usually fetching the next set of the data depends on the last known Twitter Post ID.  The last post ID can be used to retrieve the next set of posts, thanks to the [max_id](https://developer.twitter.com/en/docs/tweets/timelines/api-reference/get-statuses-home_timeline.html) parameter in the Twitter API:
 
 The first step is to define the key that will be used to determine the next page of data.  The ItemKeyedDataSource in the example below will use a Long type and rely on the Twitter Post ID.  The last seen Post ID will be used to fetch the next set of data.
 
@@ -225,7 +225,7 @@ In order to use the paging library with [[SwipeRefreshLayout|Implementing-Pull-t
 ```java
 public class TweetDataSourceFactory extends DataSource.Factory<Long, Tweet> {
 
-    // Use to hold a reference to the 
+    // Use to hold a reference to the data source
     public MutableLiveData<TweetDataSource> postLiveData;
 
     @Override
