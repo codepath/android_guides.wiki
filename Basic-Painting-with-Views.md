@@ -133,13 +133,13 @@ public class SimpleDrawingView extends View {
 }
 ```
 
-with this, a black circle is drawn each time we press down:
+With this, a black circle is drawn each time we press down:
 
 ![Circle 2](https://i.imgur.com/MmxcjsV.png)
 
 ### Drawing with Paths
 
-So far we have explored the `onDraw` method of a view and we were able to draw circles onto the view based on touch interactions with the view. Next, let's improve our drawing application by removing the list of circles and instead drawing with paths. The [Path](http://developer.android.com/reference/android/graphics/Path.html) class is ideal for allowing the user to draw on screen. A path can contain many lines, contours and even other shapes. First, let's add a `Path` variable to track our drawing:
+So far we have explored the `onDraw` method of a view and we were able to draw circles onto the view based on touch interactions with the view. Next, let's improve our drawing application by removing the list of circles and instead drawing with paths. The [Path](https://developer.android.com/reference/android/graphics/Path) class is ideal for allowing the user to draw on screen. A path can contain many lines, contours and even other shapes. First, let's add a `Path` variable to track our drawing:
 
 ```java
 public class SimpleDrawingView extends View {

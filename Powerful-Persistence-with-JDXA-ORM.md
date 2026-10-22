@@ -78,7 +78,7 @@ To use JDXA in your Android project, just add the libraries JDXAndroid-nn.n.jar 
 1. Create, if not already present, a directory named libs under the app directory of your project. Add the above two jar files (JDXAndroid-nn.n.jar and sqldroid.jar) in that libs directory.
 2. Within Android Studio, under the **Project** view, locate the JDXAndroid-nn.n.jar file in the libs directory and **right click** on it and then **click** on the menu item **Add as Library…**. You will see the dependency on this jar file added to your build.gradle file as:
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_compile files('libs/JDXAndroid-nn.n.jar')_
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_implementation files('libs/JDXAndroid-nn.n.jar')_
 
 3. Repeat the above step (2) for the sqldroid.jar file.
 
