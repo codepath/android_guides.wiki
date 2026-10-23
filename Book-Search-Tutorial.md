@@ -27,20 +27,20 @@ The full source code for this app can be [downloaded here](https://github.com/co
 Create a new project in Android Studio and call it 'BookSearch'. Select the defaults and rename 'MainActivity' to 'BookListActivity'.
 
 ### Install Library Dependencies
-Let's setup the [android-async-http-client](http://loopj.com/android-async-http/) for sending asynchronous network requests.
+Let's setup the [CodePath AsyncHttpClient](https://github.com/codepath/CPAsyncHttpClient) for sending asynchronous network requests (see [[Using CodePath Async Http Client]] for more details on this library).
 
-Let's also install a library for remote image loading called [Picasso](http://square.github.io/picasso/) so we can easily display cover images.
+Let's also install a library for remote image loading called [Picasso](https://square.github.io/picasso/) so we can easily display cover images. Note that Picasso is now in maintenance mode — its README recommends [Coil](https://github.com/coil-kt/coil) for new projects — but it remains a simple option for this tutorial.
 
 Open your `build.gradle` file and add these libraries as dependencies that can be downloaded via a remote repository:
 
 ```gradle
 repositories {
-  jcenter()
+  mavenCentral()
 }
 dependencies {
   // ...
-  implementation 'com.codepath.libraries:asynchttpclient:0.0.8'
-  implementation 'com.squareup.picasso:picasso:2.5.2'
+  implementation 'com.codepath.libraries:asynchttpclient:2.2.0'
+  implementation 'com.squareup.picasso:picasso:2.8'
 }
 ```
 
@@ -244,12 +244,12 @@ public class Book {
 
   // Get medium sized book cover from covers API
   public String getCoverUrl() {
-    return "http://covers.openlibrary.org/b/olid/" + openLibraryId + "-M.jpg?default=false";
+    return "https://covers.openlibrary.org/b/olid/" + openLibraryId + "-M.jpg?default=false";
   }
 
   // Get large sized book cover from covers API
   public String getLargeCoverUrl() {
-    return "http://covers.openlibrary.org/b/olid/" + openLibraryId + "-L.jpg?default=false";
+    return "https://covers.openlibrary.org/b/olid/" + openLibraryId + "-L.jpg?default=false";
   }
 }
 ```
@@ -369,7 +369,7 @@ Now, we need to define a layout to use for visualizing a particular book. Let's 
     android:layout_margin="8dp"
     android:layout_toRightOf="@+id/ivBookCover"
     android:text="Title"
-    android:textSize="24dp" />
+    android:textSize="24sp" />
 
   <TextView
     android:id="@+id/tvAuthor"
@@ -379,7 +379,7 @@ Now, we need to define a layout to use for visualizing a particular book. Let's 
     android:layout_toRightOf="@+id/ivBookCover"
     android:layout_below="@+id/tvTitle"
     android:text="Author"
-    android:textSize="12dp" />
+    android:textSize="12sp" />
 </RelativeLayout>
 ```
 
@@ -420,7 +420,7 @@ public class BookAdapter extends ArrayAdapter<Book> {
     // Populate the data into the template view using the data object
     viewHolder.tvTitle.setText(book.getTitle());
     viewHolder.tvAuthor.setText(book.getAuthor());
-    Picasso.with(getContext()).load(Uri.parse(book.getCoverUrl())).error(R.drawable.ic_nocover).into(viewHolder.ivCover);
+    Picasso.get().load(Uri.parse(book.getCoverUrl())).error(R.drawable.ic_nocover).into(viewHolder.ivCover);
     // Return the completed view to render on screen
     return convertView;
   }
@@ -451,7 +451,8 @@ Now let's make the call to the book search API from the activity using our clien
 
 ```java
 ...
-import cz.msebera.android.httpclient.Header;
+import com.codepath.asynchttpclient.callback.JsonHttpResponseHandler;
+import okhttp3.Headers;
 ...
 public class BookListActivity extends AppCompatActivity {
   ...
@@ -470,12 +471,12 @@ public class BookListActivity extends AppCompatActivity {
     client = new BookClient();
     client.getBooks("oscar Wilde", new JsonHttpResponseHandler() {
       @Override
-      public void onSuccess(int statusCode, Header[] headers, JSONObject response) {
+      public void onSuccess(int statusCode, Headers headers, JSON json) {
         try {
           JSONArray docs = null;
-          if(response != null) {
+          if(json.jsonObject != null) {
             // Get the docs json array
-            docs = response.getJSONArray("docs");
+            docs = json.jsonObject.getJSONArray("docs");
             // Parse json array into array of model objects
             final ArrayList<Book> books = Book.fromJson(docs);
             // Remove all books from the adapter
@@ -490,6 +491,11 @@ public class BookListActivity extends AppCompatActivity {
           // Invalid JSON format, show appropriate error.
           e.printStackTrace();
         }
+      }
+
+      @Override
+      public void onFailure(int statusCode, Headers headers, String response, Throwable throwable) {
+        // Handle the failed request here
       }
     });
   }
@@ -550,7 +556,7 @@ public class BookListActivity extends AppCompatActivity {
     // Inflate the menu; this adds items to the action bar if it is present.
     getMenuInflater().inflate(R.menu.menu_book_list, menu);
     final MenuItem searchItem = menu.findItem(R.id.action_search);
-    final SearchView searchView = (SearchView) MenuItemCompat.getActionView(searchItem);
+    final SearchView searchView = (SearchView) searchItem.getActionView();
     searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
       @Override
       public boolean onQueryTextSubmit(String query) {
@@ -625,7 +631,7 @@ public class BookListActivity extends AppCompatActivity {
 
     client.getBooks(query, new JsonHttpResponseHandler() {
       @Override
-      public void onSuccess(int statusCode, Header[] headers, JSONObject response) {
+      public void onSuccess(int statusCode, Headers headers, JSON json) {
         try {
           // hide progress bar
           progress.setVisibility(ProgressBar.GONE);
@@ -637,7 +643,7 @@ public class BookListActivity extends AppCompatActivity {
       }
 
       @Override
-      public void onFailure(int statusCode, Header[] headers, String responseString, Throwable throwable) {
+      public void onFailure(int statusCode, Headers headers, String responseString, Throwable throwable) {
         progress.setVisibility(ProgressBar.GONE);
       }
     });
@@ -808,15 +814,16 @@ public class BookDetailActivity extends AppCompatActivity {
     //change activity title
     this.setTitle(book.getTitle());
     // Populate data
-    Picasso.with(this).load(Uri.parse(book.getLargeCoverUrl())).error(R.drawable.ic_nocover).into(ivBookCover);
+    Picasso.get().load(Uri.parse(book.getLargeCoverUrl())).error(R.drawable.ic_nocover).into(ivBookCover);
     tvTitle.setText(book.getTitle());
     tvAuthor.setText(book.getAuthor());
     // fetch extra book data from books API
     client = new BookClient();
     client.getExtraBookDetails(book.getOpenLibraryId(), new JsonHttpResponseHandler() {
       @Override
-      public void onSuccess(int statusCode, Header[] headers, JSONObject response) {
+      public void onSuccess(int statusCode, Headers headers, JSON json) {
         try {
+          JSONObject response = json.jsonObject;
           if (response.has("publishers")) {
             // display comma separated list of publishers
             final JSONArray publisher = response.getJSONArray("publishers");
@@ -833,6 +840,11 @@ public class BookDetailActivity extends AppCompatActivity {
         } catch (JSONException e) {
           e.printStackTrace();
         }
+      }
+
+      @Override
+      public void onFailure(int statusCode, Headers headers, String response, Throwable throwable) {
+        // Handle the failed request here
       }
       });
     }
@@ -957,14 +969,7 @@ public class BookDetailActivity extends AppCompatActivity {
 }
 ```
 
-Here, `getLocalBitmapUri()` extracts the bitmap from the ImageView and loads it into a file in the default extranl storage directory. To do this, the app will need certain permissions.
-
-Make sure to add the appropriate permissions to your `AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
-<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-```
+Here, `getLocalBitmapUri()` extracts the bitmap from the ImageView and writes it to a file in the app-specific pictures directory on external storage. Because the file lives in an app-specific directory returned by `getExternalFilesDir()`, no storage permissions are needed: per the [official storage documentation](https://developer.android.com/training/data-storage/app-specific), "On Android 4.4 (API level 19) or higher, your app doesn't need to request any storage-related permissions to access app-specific directories within external storage."
 
 Here's the final detail view with share icon:
 

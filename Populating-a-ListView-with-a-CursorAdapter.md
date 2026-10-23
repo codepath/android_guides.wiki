@@ -123,4 +123,4 @@ todoAdapter.changeCursor(todoCursor);
 
 ## References
 
-* <http://www.gustekdev.com/2013/05/custom-cursoradapter-and-why-not-use.html>
+* <https://developer.android.com/reference/android/widget/CursorAdapter>
