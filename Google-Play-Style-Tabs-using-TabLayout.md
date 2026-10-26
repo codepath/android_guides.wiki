@@ -4,22 +4,24 @@ Prior to Android "M", the easiest way to setup tabs with Fragments was to use Ac
 
 ### Setup
 
-To implement Google Play style sliding tabs, make sure to add the [Material Design Components Library](https://material.io/develop/android/docs/getting-started/).  In your root `build.gradle`, make sure the `google()` entry is listed:
+To implement Google Play style sliding tabs, make sure to add the [Material Components for Android library](https://github.com/material-components/material-components-android/blob/master/docs/getting-started.md).  In your root `build.gradle`, make sure the `google()` and `mavenCentral()` entries are listed (projects created with current Android Studio versions declare these in the `dependencyResolutionManagement` block of `settings.gradle` instead — see [Manage remote repositories](https://developer.android.com/build/remote-repositories)):
 
 ```gradle
 allprojects {
     repositories {
       google()
-      jcenter()
+      mavenCentral()
     }
   }
 ```
 
-Add this dependency to your `app/build.gradle` list:
+Do not add `jcenter()`: the JCenter repository [became read-only on March 31, 2021](https://developer.android.com/build/remote-repositories).
+
+Add this dependency to your `app/build.gradle` list (Material Components [1.14.0](https://github.com/material-components/material-components-android/releases/tag/1.14.0) and later require `minSdkVersion` 23 or higher):
 
 ```gradle
 dependencies {
-    implementation 'com.google.android.material:material:1.1.0'
+    implementation 'com.google.android.material:material:1.14.0'
   }
 ```
 
@@ -253,8 +255,8 @@ After you setup your TabLayout, you can use the `getTabAt()` function to set the
 ```java
 // setup TabLayout first
 
-// configure icons
-private int[] imageResId = {
+// configure icons (a local variable, so no access modifier such as `private`)
+int[] imageResId = {
         R.drawable.ic_one,
         R.drawable.ic_two,
         R.drawable.ic_three };
@@ -278,7 +280,8 @@ Another approach is to use `SpannableString` to add icons and text to `TabLayout
 @Override
 public CharSequence getPageTitle(int position) {
     // Generate title based on item position
-    Drawable image = context.getResources().getDrawable(imageResId[position]);
+    // Resources#getDrawable(int) is deprecated; Context#getDrawable(int) returns a themed drawable
+    Drawable image = context.getDrawable(imageResId[position]);
     image.setBounds(0, 0, image.getIntrinsicWidth(), image.getIntrinsicHeight());
     // Replace blank spaces with image icon
     SpannableString sb = new SpannableString("   " + tabTitles[position]);
@@ -341,8 +344,11 @@ Next, we add the `getTabView(position)` method to the `SampleFragmentPagerAdapte
 
 ```java
 public class SampleFragmentPagerAdapter extends FragmentPagerAdapter {
-   private String tabTitles[] = new String[] { "Tab1", "Tab2" };
-   private int[] imageResId = { R.drawable.ic_one, R.drawable.ic_two };
+    // One entry per page: PAGE_COUNT is 3, so getTabView() is called for positions 0-2
+    private String tabTitles[] = new String[] { "Tab1", "Tab2", "Tab3" };
+    private int[] imageResId = { R.drawable.ic_one, R.drawable.ic_two, R.drawable.ic_three };
+
+    // PAGE_COUNT, context, the constructor, getCount() and getItem() are unchanged from above
 
     public View getTabView(int position) {
         // Given you have a custom layout in `res/layout/custom_tab.xml` with a TextView and ImageView
@@ -361,7 +367,7 @@ With this you can setup any custom tab content for each page in the adapter.
 
 ### Getting or Selecting the Current Page
 
-With the [recent updates](https://plus.google.com/+AndroidDevelopers/posts/XTtNCPviwpj) to the design support library, you can also get the selected tab position by calling `getSelectedTabPosition()`.  If you need to save or restore the selected tab position during screen rotation or other configuration changes, this method is helpful for restoring the original tab position.
+You can get the selected tab position by calling [`getSelectedTabPosition()`](https://developer.android.com/reference/com/google/android/material/tabs/TabLayout), which returns the position of the currently selected tab (or `-1` if no tab is selected).  If you need to save or restore the selected tab position during screen rotation or other configuration changes, this method is helpful for restoring the original tab position.
 
 First, move your `tabLayout` and `viewPager` as member variables of your main activity:
 

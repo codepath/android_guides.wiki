@@ -33,7 +33,7 @@ repositories {
 }
 ```
 
-The Material Components library depends on the AndroidX [AppCompat](https://developer.android.com/jetpack/androidx/releases/appcompat) library. If your project still uses the pre-AndroidX support libraries, check out this [[migration guide|Migrating-to-the-AppCompat-Library]]. Per the library's [getting started guide](https://github.com/material-components/material-components-android/blob/master/docs/getting-started.md), current releases require `compileSdkVersion` 35 or later and `minSdkVersion` 21 or later:
+The Material Components library depends on the AndroidX [AppCompat](https://developer.android.com/jetpack/androidx/releases/appcompat) library. If your project still uses the pre-AndroidX support libraries, check out this [[migration guide|Migrating-to-the-AppCompat-Library]]. Per the library's [getting started guide](https://github.com/material-components/material-components-android/blob/master/docs/getting-started.md), current releases require `compileSdkVersion` 35 or later. Starting with [version 1.14.0](https://github.com/material-components/material-components-android/releases/tag/1.14.0), the required `minSdkVersion` is 23 or later (the getting started guide still lists 21, which applies to releases before 1.14.0):
 
 ```gradle
 android {
@@ -45,7 +45,7 @@ Add these dependencies to your `app/build.gradle` file:
 
 ```gradle
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'com.google.android.material:material:1.14.0'
 }
 ```
@@ -62,7 +62,7 @@ dependencies {
 
 #### Adding Vector Drawable Library
 
-Vector drawables are rasterized at compile time into PNG assets for very old devices by default. Since the Material Components library requires `minSdkVersion` 21 or later — and vector drawables are natively supported from API 21 — new projects generally need no extra configuration. If you support a legacy project, you can enable the AndroidX vector drawable support explicitly:
+Vector drawables are rasterized at compile time into PNG assets for very old devices by default. Since the Material Components library requires `minSdkVersion` 23 or later (21 for releases before 1.14.0) — and vector drawables are natively supported from API 21 — new projects generally need no extra configuration. If you support a legacy project, you can enable the AndroidX vector drawable support explicitly:
 
 ```gradle
 android {
