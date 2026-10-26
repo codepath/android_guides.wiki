@@ -28,8 +28,8 @@ Open the module-level build script (typically `app/build.gradle.kts`) and add en
 ```kotlin
 dependencies {
     // Remote artifacts (Google's Maven, Maven Central)
-    implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("com.google.android.material:material:1.14.0")
 
     // Local JARs / AARs in the libs/ directory
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar", "*.aar"))))
@@ -39,6 +39,8 @@ dependencies {
 }
 ```
 
+(The AppCompat and Material versions shown here require `minSdk` 23 or higher — see the [AppCompat release notes](https://developer.android.com/jetpack/androidx/releases/appcompat) and the [Material Components 1.14.0 release](https://github.com/material-components/material-components-android/releases/tag/1.14.0).)
+
 After editing the file, click **Sync Now** in the notification bar so Android Studio re-imports the configuration.
 
 You can also drive this from the IDE: **File → Project Structure… → Dependencies**, pick a module, click the **+** button, and choose **Library Dependency** to search Maven for a coordinate. Android Studio appends the corresponding `implementation(...)` line to the module's build script.
@@ -47,7 +49,8 @@ The same dependencies in Groovy DSL (`build.gradle`):
 
 ```groovy
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'com.google.android.material:material:1.14.0'
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
     implementation project(':my-library')
 }
