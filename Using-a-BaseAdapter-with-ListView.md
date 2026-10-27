@@ -188,4 +188,4 @@ This guide was originally drafted by [Adegeye Mayowa](https://github.com/mayojav
 
 * [BaseAdapter Documentation](https://developer.android.com/reference/android/widget/BaseAdapter.html)
 * [http://www.pcsalt.com/android/listview-using-baseadapter-android/](http://www.pcsalt.com/android/listview-using-baseadapter-android/)
-* [http://lucasr.org/2012/04/05/performance-tips-for-androids-listview/](http://lucasr.org/2012/04/05/performance-tips-for-androids-listview/)
+* [Performance Tips for Android's ListView](https://lucasr.org/2012/04/05/performance-tips-for-androids-listview/)

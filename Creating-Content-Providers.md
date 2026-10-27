@@ -29,7 +29,7 @@ Before creating your ContentProvider, it is a good idea to create contract class
     public static final String PATH_GENRE = "genre";
 ```
 
-For each of the tables, you should create a class that extends from BaseColumns, which includes an `_ID` string that is used for the auto increment id of each table. In addition, you'll define a URI for that table, the MIME types of return queries (which are either a directory of multiple rows, or a single item), and a method to build a URI for an individual row in that table. Below are examples for our MovieTable and GenreTable:
+For each of the tables, you should create a class that implements the [BaseColumns](https://developer.android.com/reference/android/provider/BaseColumns) interface, which includes an `_ID` string that is used for the auto increment id of each table. In addition, you'll define a URI for that table, the MIME types of return queries (which are either a directory of multiple rows, or a single item), and a method to build a URI for an individual row in that table. Below are examples for our MovieTable and GenreTable:
 
 ```java
     /**
@@ -78,7 +78,7 @@ For each of the tables, you should create a class that extends from BaseColumns,
 ```
 
 ## SQLiteOpenHelper
-Now that we've defined what our database will look like, we need to actually create the database. To do this, we use the [SQLiteOpenHelper](http://developer.android.com/reference/android/database/sqlite/SQLiteOpenHelper.html) class. We can start by creating the constructor of the class, which calls the base class using the database version (which will be incremented every time the database changes), and the name of the database:
+Now that we've defined what our database will look like, we need to actually create the database. To do this, we use the [SQLiteOpenHelper](https://developer.android.com/reference/android/database/sqlite/SQLiteOpenHelper) class. We can start by creating the constructor of the class, which calls the base class using the database version (which will be incremented every time the database changes), and the name of the database:
 
 ```java
     public class MovieDBHelper extends SQLiteOpenHelper{
@@ -151,7 +151,7 @@ Lastly, we will write the SQL code to create the database tables. Since this is 
 ```
 
 ## ContentProvider
-Now that we have covered everything necessary to setup our provider, let's discuss how to actually write the [ContentProvider](http://developer.android.com/reference/android/content/ContentProvider.html) class. I'll break down step by step how to complete this class.
+Now that we have covered everything necessary to setup our provider, let's discuss how to actually write the [ContentProvider](https://developer.android.com/reference/android/content/ContentProvider) class. I'll break down step by step how to complete this class.
 
 First, we need to define an integer identifier for each URI or query we plan to write. In this case we will have two for each query; A URI for all rows, and a URI for an individual row:
 
@@ -405,7 +405,7 @@ The code seen above, as well as a sample project can be found on Github: https:/
 
 * <http://code.tutsplus.com/tutorials/android-sdk_content-providers--mobile-5549>
 * <http://www.grokkingandroid.com/android-tutorial-writing-your-own-content-provider/>
-* <http://developer.android.com/guide/topics/providers/content-providers.html>
+* <https://developer.android.com/guide/topics/providers/content-providers>
 * <https://thenewcircle.com/s/post/1375/android_content_provider_tutorial>
 * <http://www.grokkingandroid.com/android-tutorial-content-provider-basics/>
 * <http://androidessence.com/>

@@ -34,7 +34,7 @@ Check out the following links regarding optimizing performance:
 
 ## References
 
-* [Top Android performance problems](http://www.androidauthority.com/top-android-performance-problems-666234/)
-* [FlatBuffers in Android](http://frogermcs.github.io/flatbuffers-in-android-introdution/)
+* [Top Android performance problems](https://www.androidauthority.com/top-android-performance-problems-666234/)
+* [FlatBuffers in Android](https://frogermcs.github.io/flatbuffers-in-android-introdution/)
 * [Android Performance Patterns Video Series](https://www.youtube.com/playlist?list=PLWz5rJ2EKKc9CBxr3BVjPTPoDPLdPIFCE)
-* [Reducing Overdraw: Optimizing Layouts in Android](http://riggaroo.co.za/optimizing-layouts-in-android-reducing-overdraw/)
+* [Reducing Overdraw: Optimizing Layouts in Android](https://riggaroo.dev/optimizing-layouts-in-android-reducing-overdraw/)
