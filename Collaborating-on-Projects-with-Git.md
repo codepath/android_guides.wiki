@@ -84,13 +84,13 @@ git commit -am "Initial commit"
 
 You can check your current branch:
 
-```
+```bash
 git branch
 ```
 
 and push changes back to github in a branch with:
 
-```
+```bash
 git push -u origin my_branch_name
 ```
 
@@ -115,7 +115,7 @@ until all conflicts have been resolved.
 
 When a branch is ready to be merged, a pull request should be opened. Make sure your branch is up to date with master with the rebasing steps above. Then push branch to github with `git push -u origin my_branch_name`.
 
-Go the repository on github and look for:
+Go to the repository on github and look for:
 
 ![](https://i.imgur.com/hae8B6L.jpg)
 
@@ -125,9 +125,9 @@ Tag your team members so they can review your pull request. When you get approva
 
 ### Reverting Changes
 
-If you have a commit from the past that is working and you made changes locally and want to revert all of your changes since that commit, you can run:
+If your last commit is working and you want to throw away all of the changes to tracked files you have made since that commit, you can run (with no commit argument, `git reset` defaults to `HEAD`):
 
-```
+```bash
 git reset --hard
 ```
 
@@ -139,7 +139,7 @@ git log
 git reset --hard c1fc1c2d1aa1d37c
 ```
 
-That's it! After running that all of your local uncommitted changes will be reverted. For more information, check out this Github guide on [how to undo almost anything with Git](https://github.blog/open-source/git/how-to-undo-almost-anything-with-git/).
+That's it! After running that, your current branch points at the chosen commit and your working tree matches it: all uncommitted changes to tracked files are discarded, and any commits made after that commit are dropped from the branch. For more information, check out this Github guide on [how to undo almost anything with Git](https://github.blog/open-source/git/how-to-undo-almost-anything-with-git/).
 
 ## Google Maps Access Across Computers
 

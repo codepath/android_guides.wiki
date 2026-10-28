@@ -15,14 +15,14 @@ Open Android Studio. First, go to your menu and `View` -> `Tool Windows` -> `Log
 2. Open up the terminal and find the path to `adb` executable on your machine. 
 3. Run the `adb shell screenrecord` to start recording
 
-  ```
+  ```bash
   cd /Users/myusername/Library/Android/sdk/platform-tools
   ./adb shell screenrecord /sdcard/myapp.mp4
   ```
-4. Press `Ctrl-C` to stop recording when done
+4. Press `Ctrl-C` to stop recording when done. Otherwise the recording [stops automatically after three minutes](https://developer.android.com/tools/adb) (see "Record a video"), which is both the default and the maximum value of the `--time-limit` option.
 5. Copy the video from the device to your computer:
 
-  ```
+  ```bash
   ./adb pull /sdcard/myapp.mp4 ~/local/path
   ```
 
