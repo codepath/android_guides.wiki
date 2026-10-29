@@ -12,7 +12,7 @@ Clone [this repository](https://github.com/codepath/android-custom-progress-bar)
 
 <img src="https://i.imgur.com/n6LW1jL.png" width="300">
 
-The skeleton app contains a `GoalProgressBar` class which extends Android's [ProgressBar](http://developer.android.com/reference/android/widget/ProgressBar.html), but doesn't add any additional functionality. Clicking on the `Reset Progress` button will update the progress to a new value, which will help us test our changes during development. 
+The skeleton app contains a `GoalProgressBar` class which extends Android's [ProgressBar](https://developer.android.com/reference/android/widget/ProgressBar), but doesn't add any additional functionality. Clicking on the `Reset Progress` button will update the progress to a new value, which will help us test our changes during development. 
 
 
 ### Initialization
@@ -110,9 +110,9 @@ private void init(AttributeSet attrs) {
 }
 ```
 
-We will extract our custom attribute values from the given [AttributeSet](http://developer.android.com/reference/android/util/AttributeSet.html). 
+We will extract our custom attribute values from the given [AttributeSet](https://developer.android.com/reference/android/util/AttributeSet). 
 
-To extract the attributes from the `AttributeSet`, we'll use a [TypedArray](http://developer.android.com/reference/android/content/res/TypedArray.html). A `TypedArray` is basically a container to hold onto defined attributes. This object must be recycled once we're done using it, so we'll interact with it in a `try` block so we can be sure to call `recycle()` on it once we're finished: 
+To extract the attributes from the `AttributeSet`, we'll use a [TypedArray](https://developer.android.com/reference/android/content/res/TypedArray). A `TypedArray` is basically a container to hold onto defined attributes. This object must be recycled once we're done using it, so we'll interact with it in a `try` block so we can be sure to call `recycle()` on it once we're finished: 
 ```java
 TypedArray typedArray = getContext().getTheme().obtainStyledAttributes(attrs, R.styleable.GoalProgressBar, 0, 0);
 try {
@@ -249,7 +249,7 @@ Now we'll need to add logic to `onDraw` to draw the differently styled indicator
 
 ```java
 // draw the goal indicator
-float indicatorPosition = getIndicatorPosition();
+float indicatorPosition = getWidth() * goal / 100f;
 progressPaint.setColor(goalReachedColor);
 progressPaint.setStrokeWidth(goalIndicatorWidth);
 switch (indicatorType) {
@@ -262,15 +262,15 @@ switch (indicatorType) {
     break;
   case Circle:
     canvas.drawCircle(indicatorPosition, 
-                      goalIndicatorHeight / 2, 
+                      halfHeight, 
                       goalIndicatorHeight / 2, 
                       progressPaint); // minus the paint stroke width, otherwise you will get an incomplete circle
     break;
   case Square:
     canvas.drawRect(indicatorPosition - (goalIndicatorHeight / 2), 
-                    0, 
+                    halfHeight - (goalIndicatorHeight / 2), 
                     indicatorPosition + (goalIndicatorHeight / 2), 
-                    goalIndicatorHeight, 
+                    halfHeight + (goalIndicatorHeight / 2), 
                     progressPaint);
     break;
 }
@@ -278,7 +278,7 @@ switch (indicatorType) {
 
 ### Saving Instance State
 
-In order to maintain state across screen rotation, we'll need to handle saving and restoring instance state. To do so we'll override [onSaveInstanceState](http://developer.android.com/reference/android/view/View.html#onSaveInstanceState()) and [onRestoreInstanceState](http://developer.android.com/reference/android/view/View.html#onRestoreInstanceState(android.os.Parcelable)): 
+In order to maintain state across screen rotation, we'll need to handle saving and restoring instance state. To do so we'll override [onSaveInstanceState](https://developer.android.com/reference/android/view/View#onSaveInstanceState()) and [onRestoreInstanceState](https://developer.android.com/reference/android/view/View#onRestoreInstanceState(android.os.Parcelable)): 
 
 ```java
 @Override
@@ -313,32 +313,39 @@ public void onRestoreInstanceState(Parcelable state) {
 
 To make our progress bar animate when set, we'll overload `setProgress` to take an additional boolean flag for whether or not to animate filling of the progress bar. 
 
-We'll define a new member `ValueAnimator barAnimator;` to animate our progress value. When `setProgress` is called, and the flag for animation is set, we'll initialize and start the animator with the new progress value: 
+We'll define a new member `ValueAnimator barAnimator;` to animate our progress value. When `setProgress` is called, and the flag for animation is set, we'll initialize and start the animator with the new progress value. Note that inside this method `progress` refers to the `final` parameter (the target value), not the field, so resetting the field to zero does not affect the value the animation counts up to: 
 
 ```java
-barAnimator = ValueAnimator.ofFloat(0, 1);
+public void setProgress(final int progress, boolean animate) {
+  if (animate) {
+    barAnimator = ValueAnimator.ofFloat(0, 1);
 
-// animate over the course of 700 milliseconds
-barAnimator.setDuration(700);
+    // animate over the course of 700 milliseconds
+    barAnimator.setDuration(700);
 
-// reset progress to zero so it can animate up
-setProgress(0, false);
+    // reset progress to zero so it can animate up
+    setProgress(0, false);
 
-// use a decelerate interpolator which will slow down towards the end of animation
-barAnimator.setInterpolator(new DecelerateInterpolator());
+    // use a decelerate interpolator which will slow down towards the end of animation
+    barAnimator.setInterpolator(new DecelerateInterpolator());
 
-// call setProgress (without animating) to 
-// update the progress and invalidate the view
-barAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-  @Override
-    public void onAnimationUpdate(ValueAnimator animation) {
-      float interpolation = (float) animation.getAnimatedValue();
-      setProgress((int) (interpolation * progress), false);
+    // call setProgress (without animating) to 
+    // update the progress and invalidate the view
+    barAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+      @Override
+      public void onAnimationUpdate(ValueAnimator animation) {
+        float interpolation = (float) animation.getAnimatedValue();
+        setProgress((int) (interpolation * progress), false);
+      }
+    });
+
+    if (!barAnimator.isStarted()) {
+      barAnimator.start();
+    }
+  } else {
+    // no animation: delegate to the single-argument setter defined earlier
+    setProgress(progress);
   }
-});
-
-if (!barAnimator.isStarted()) {
-  barAnimator.start();
 }
 ```
 
