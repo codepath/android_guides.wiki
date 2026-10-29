@@ -10,10 +10,10 @@ Network sockets are endpoints of TCP/UDP connections between devices. An Android
 <uses-permission android:name="android.permission.INTERNET" />
 ```
 
-Two runtime constraints apply on every supported Android version:
+Two runtime considerations apply on every supported Android version:
 
 * All blocking socket I/O must run off the UI thread. Calling `Socket(...)`, `readLine()`, or `OutputStream.write(...)` on the main thread raises [`NetworkOnMainThreadException`](https://developer.android.com/reference/android/os/NetworkOnMainThreadException); the StrictMode network policy enforces this on every release since API 11.
-* Cleartext (non-TLS) TCP is blocked by default on API 28+. For a plain-TCP server on a development LAN, either set `android:usesCleartextTraffic="true"` on `<application>` (development only) or whitelist the host through a [Network Security Configuration](https://developer.android.com/training/articles/security-config). For production, wrap the socket with `javax.net.ssl.SSLSocketFactory` so the link uses TLS.
+* The cleartext-traffic setting does not cover raw sockets. Cleartext support is disabled by default for apps targeting API 28+ (see [Network Security Configuration](https://developer.android.com/training/articles/security-config)), but that setting is enforced by higher-level components such as the platform HTTP and FTP stacks, `DownloadManager`, and `MediaPlayer`. The [`android:usesCleartextTraffic` documentation](https://developer.android.com/guide/topics/manifest/application-element) states that "there's no expectation that the Socket API honors this flag, because it can't determine whether its traffic is in cleartext." A plain `java.net.Socket` therefore connects without any cleartext opt-in, and nothing encrypts the stream for you. For production, wrap the socket with `javax.net.ssl.SSLSocketFactory` so the link uses TLS.
 
 ## TCP client with Kotlin coroutines (recommended)
 
