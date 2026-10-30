@@ -17,7 +17,7 @@ Start by checking out our [push notifications setup guide for Parse](https://gui
 
 ### Sending Push Notifications
 
-Because of the implicit [security issues](https://github.com/ParsePlatform/parse-server/issues/396#issuecomment-183792657) with allowing push notifications to be sent through Android or iOS directly to other devices, this feature is disabled.  Normally in hosted Parse you can toggle an option to override this security restriction.  For open source Parse, you must implement pre-defined code written in JavaScript that can be called by the clients to execute, otherwise known as [Parse Cloud]( http://blog.parse.com/announcements/pushing-from-the-javascript-sdk-and-cloud-code/).
+Because of the implicit [security issues](https://github.com/ParsePlatform/parse-server/issues/396#issuecomment-183792657) with allowing push notifications to be sent through Android or iOS directly to other devices, this feature is disabled.  Normally in hosted Parse you can toggle an option to override this security restriction.  For open source Parse, you must implement pre-defined code written in JavaScript that can be called by the clients to execute, otherwise known as [Parse Cloud Code](https://docs.parseplatform.org/cloudcode/guide/).
 
 Your Java client should call this function:
 
@@ -28,39 +28,33 @@ test.put("customData", "abc");
 ParseCloud.callFunctionInBackground("pushChannelTest", test);
 ```
 
-You then need to implement a custom Parse function on your cloud server:
+You then need to implement a custom Parse function on your cloud server. Since Parse Server 3.0, Cloud Code functions no longer receive a `response` object: they are `async` functions that return their result (or throw an error):
 
 ```javascript
-Parse.Cloud.define('pushChannelTest', function(request, response) {
+Parse.Cloud.define('pushChannelTest', async (request) => {
 
   // request has 2 parameters: params passed by the client and the authorized user
-  var params = request.params;
-  var user = request.user;
+  const params = request.params;
+  const user = request.user;
 
-  var message = params.message;
-  var customData = params.customData;
+  const message = params.message;
+  const customData = params.customData;
 
   // use to custom tweak whatever payload you wish to send
-  var pushQuery = new Parse.Query(Parse.Installation);
+  const pushQuery = new Parse.Query(Parse.Installation);
   pushQuery.equalTo("deviceType", "android");
 
-  var payload = { "alert": message,
-                  "customdata": customData
-                };
-  };
+  const payload = { "alert": message,
+                    "customdata": customData
+                  };
 
   // Note that useMasterKey is necessary for Push notifications to succeed.
+  await Parse.Push.send({
+    where: pushQuery,      // for sending to a specific channel
+    data: payload,
+  }, { useMasterKey: true });
 
-  Parse.Push.send({
-  where: pushQuery,      // for sending to a specific channel
-  data: payload,
-  }, { success: function() {
-     console.log("#### PUSH OK");
-  }, error: function(error) {
-     console.log("#### PUSH ERROR" + error.message);
-  }, useMasterKey: true});
-
-  response.success('success');
+  return 'success';
 });
 ```
 
@@ -120,7 +114,7 @@ You can review examples of these [outlined in this more elaborate code sample](h
 
 By default, Parse will create dashboard notifications based on certain details of the push message that are sent if you specify the "alert" and "title" properties in the notification. In the event that you want to manually manage the notifications, all you have to do is avoid sending the `alert` or `title` so parse doesn't create the notification for you.
 
-Details of setting up custom push notifications can be found in the [[Notifications|Notifications#creating-a-notification]] guide for a detailed look at creating and managing these notices. See also how to [group notifications](http://developer.android.com/training/notify-user/managing.html) by modifying existing notices. This is useful if you want to avoid stacking a bunch of notifications and instead group messages or only show the latest one.
+Details of setting up custom push notifications can be found in the [[Notifications|Notifications#creating-a-notification]] guide for a detailed look at creating and managing these notices. See also how to [update an existing notification](https://developer.android.com/develop/ui/compose/notifications/create-notification#Updating) by reissuing it with the same ID. This is useful if you want to avoid stacking a bunch of notifications and instead group messages or only show the latest one.
 
 ##### Launching an Activity
 
