@@ -29,9 +29,21 @@ fun showSoftKeyboard(view: View) {
 }
 ```
 
+`showSoftInput()` can be ignored if it runs before the window has focus (for example, directly in `onCreate()`). To show the keyboard reliably at that point, the [official keyboard visibility guide](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/visibility) recommends `WindowInsetsControllerCompat`, whose call "is guaranteed to be scheduled after the window is focused" (here `editText` is the text field that should receive input, called from within the activity):
+
+```java
+editText.requestFocus();
+WindowCompat.getInsetsController(getWindow(), editText).show(WindowInsetsCompat.Type.ime());
+```
+
+```kotlin
+editText.requestFocus()
+WindowCompat.getInsetsController(window, editText)!!.show(WindowInsetsCompat.Type.ime())
+```
+
 ## Hiding the Soft Keyboard Programmatically
 
-You can force Android to hide the virtual keyboard using the [InputMethodManager](http://developer.android.com/reference/android/view/inputmethod/InputMethodManager.html), calling [hideSoftInputFromWindow](http://developer.android.com/reference/android/view/inputmethod/InputMethodManager.html#hideSoftInputFromWindow%28android.os.IBinder,%20int%29), passing in the token of the window containing your edit field.
+You can force Android to hide the virtual keyboard using the [InputMethodManager](https://developer.android.com/reference/android/view/inputmethod/InputMethodManager), calling [hideSoftInputFromWindow](https://developer.android.com/reference/android/view/inputmethod/InputMethodManager#hideSoftInputFromWindow%28android.os.IBinder,%20int%29), passing in the token of the window containing your edit field.
 
 ```java
 public void hideSoftKeyboard(View view){
@@ -48,7 +60,7 @@ fun hideSoftKeyboard(view: View) {
 }
 ```
 
-This will force the keyboard to be hidden in all situations. 
+`hideSoftInputFromWindow()` hides the soft keyboard regardless of how it was requested. Use it judiciously: in most situations the system hides the keyboard automatically when the user finishes with the text field, and the [keyboard visibility guide](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/visibility) warns that "closing the soft keyboard unexpectedly impairs the user experience."
 
 ## Adding a "Done" Key
 
@@ -70,15 +82,15 @@ myEditText.setImeOptions(EditorInfo.IME_ACTION_DONE);
 myEditText.setImeOptions(EditorInfo.IME_ACTION_DONE)
 ```
 
-See the [EditText documentation](http://developer.android.com/reference/android/widget/TextView.html#attr_android%3aimeActionLabel) for a more detailed look at `imeOptions`.
+See the [EditText documentation](https://developer.android.com/reference/android/widget/TextView#attr_android%3aimeActionLabel) for a more detailed look at `imeOptions`.
 
 ## Configuring the Soft Keyboard Mode
 
-The soft keyboard can be configured for each activity within the `AndroidManifest.xml` file using the [android:windowSoftInputMode](http://developer.android.com/guide/topics/manifest/activity-element.html#wsoft) attribute to adjust both default visibility and also how the keyboard affects the UI when displayed. 
+The soft keyboard can be configured for each activity within the `AndroidManifest.xml` file using the [android:windowSoftInputMode](https://developer.android.com/guide/topics/manifest/activity-element#wsoft) attribute to adjust both default visibility and also how the keyboard affects the UI when displayed. 
 
 ### Showing the Keyboard when Activity Starts
 
-Although Android gives focus to the first text field in your layout when the activity starts, it does not show the soft keyboard. To show the keyboard when your activity starts, add the [android:windowSoftInputMode](http://developer.android.com/guide/topics/manifest/activity-element.html#wsoft) attribute to the `<activity>` element with the `"stateVisible"` value within the Android manifest. Check out [this guide](http://developer.android.com/training/keyboard-input/visibility.html#ShowOnStart) for more details. Within the `AndroidManifest.xml` file:
+Although Android gives focus to the first text field in your layout when the activity starts, it does not show the soft keyboard. To show the keyboard when your activity starts, add the [android:windowSoftInputMode](https://developer.android.com/guide/topics/manifest/activity-element#wsoft) attribute to the `<activity>` element with the `"stateVisible"` value within the Android manifest. Check out [this guide](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/visibility#ShowOnStart) for more details. Within the `AndroidManifest.xml` file:
 
 ```xml
 <activity
@@ -86,7 +98,7 @@ Although Android gives focus to the first text field in your layout when the act
     android:windowSoftInputMode="stateVisible" />
 ```
 
-The options for the mode include two aspects: visibility of the keyboard and adjustment of the UI. Visibility options include `stateUnchanged`, `stateHidden`, `stateVisible` and [several others listed here](http://developer.android.com/guide/topics/manifest/activity-element.html#wsoft).
+The options for the mode include two aspects: visibility of the keyboard and adjustment of the UI. Visibility options include `stateUnchanged`, `stateHidden`, `stateVisible` and [several others listed here](https://developer.android.com/guide/topics/manifest/activity-element#wsoft).
 
 ### Changing UI Reaction
 
@@ -99,8 +111,7 @@ The virtual keyboard reduces the amount of space available for your app's UI. We
     android:windowSoftInputMode="adjustResize" />
 ```
 
-The options for the mode include two aspects: visibility and adjustment. Adjustment options include `adjustResize`, `adjustPan`, and `adjustUnspecified` and are [listed in full here](
-http://developer.android.com/guide/topics/manifest/activity-element.html#wsoft). Both visibility and adjustment can be combined with:
+The options for the mode include two aspects: visibility and adjustment. Adjustment options include `adjustResize`, `adjustPan`, and `adjustUnspecified` and are [listed in full here](https://developer.android.com/guide/topics/manifest/activity-element#wsoft). Both visibility and adjustment can be combined with:
 
 ```xml
 <!-- Configures the keyboard to be visible right away and for UI to be resized when shown -->
@@ -109,7 +120,7 @@ http://developer.android.com/guide/topics/manifest/activity-element.html#wsoft).
     android:windowSoftInputMode="stateVisible|adjustResize" />
 ```
 
-See the guide on [keyboard visibility](http://developer.android.com/training/keyboard-input/visibility.html) for more details.
+See the guide on [keyboard visibility](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/visibility) for more details.
 
 ## Troubleshooting
 
@@ -119,7 +130,7 @@ To avoid incorrect `Toolbar` height calculations, you can add `android:fitsSyste
 
 ## References
 
- * <http://developer.android.com/training/keyboard-input/style.html>
- * <http://developer.android.com/training/keyboard-input/navigation.html>
- * <http://developer.android.com/training/keyboard-input/commands.html>
- * <http://developer.android.com/training/keyboard-input/visibility.html>
+ * <https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/style>
+ * <https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/navigation>
+ * <https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/commands>
+ * <https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/visibility>

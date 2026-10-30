@@ -105,7 +105,7 @@ getSupportActionBar().show(); // RIGHT
 getActionBar().hide(); // WRONG
 ```
 
-In addition, styling the ActionBar needs to be done updated to use the [[material support styles|Extended-ActionBar-Guide#custom-actionbar-styles]] rather than the traditional ActionBar styles.
+In addition, styling the ActionBar needs to be updated to use the [[material support styles|Extended-ActionBar-Guide#custom-actionbar-styles]] rather than the traditional ActionBar styles.
 
 ### Material Design Icons
 

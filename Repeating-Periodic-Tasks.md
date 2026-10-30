@@ -16,7 +16,7 @@ We can use a [Handler](https://developer.android.com/reference/android/os/Handle
 
 Because the posted callbacks live on the process's message queue, a `Handler` schedule is **in-process and short-lived** by nature: it stops when the process is killed and is never restored after a reboot. Use it for while-on-screen repetition such as UI updates, manual animations, or foreground polling; for periodic work that must outlive the process, use the [WorkManager section](#workmanager) below.
 
-**Note:** The no-argument `Handler()` constructor is **deprecated since API 30 (Android 11)** because it implicitly picks up the current thread's `Looper`, which can lead to subtle bugs. New code should pass the `Looper` explicitly, e.g. `new Handler(Looper.getMainLooper())` to post to the main thread, or use a `java.util.concurrent.Executor`. The examples below use the legacy constructor; update them accordingly for modern projects. See the [Handler reference](https://developer.android.com/reference/android/os/Handler#Handler()).
+**Note:** The no-argument `Handler()` constructor is **deprecated since API 30 (Android 11)** because it implicitly picks up the current thread's `Looper`, which can lead to subtle bugs. New code should pass the `Looper` explicitly, e.g. `new Handler(Looper.getMainLooper())` to post to the main thread, or use a `java.util.concurrent.Executor`. The examples below pass the main `Looper` explicitly. See the [Handler reference](https://developer.android.com/reference/android/os/Handler#Handler()).
 
 <img src="https://i.imgur.com/2vg53fk.png" alt="handler" width="450" />
 
@@ -25,11 +25,12 @@ Because the posted callbacks live on the process's message queue, a `Handler` sc
 Using a `Handler`, we can execute arbitrary code a single time after a specified delay:
 
 ```java
-// We need to use this Handler package
+// We need to use these Handler and Looper packages
 import android.os.Handler;
+import android.os.Looper;
 
-// Create the Handler object (on the main thread by default)
-Handler handler = new Handler();
+// Create the Handler object bound to the main thread's Looper
+Handler handler = new Handler(Looper.getMainLooper());
 // Define the code block to be executed
 private Runnable runnableCode = new Runnable() {
     @Override
@@ -47,11 +48,12 @@ handler.postDelayed(runnableCode, 2000);
 Using a similar technique, we can also use a handler to execute a periodic runnable task as demonstrated below:
 
 ```java
-// We need to use this Handler package
+// We need to use these Handler and Looper packages
 import android.os.Handler;
+import android.os.Looper;
 
-// Create the Handler object (on the main thread by default)
-Handler handler = new Handler();
+// Create the Handler object bound to the main thread's Looper
+Handler handler = new Handler(Looper.getMainLooper());
 // Define the code block to be executed
 private Runnable runnableCode = new Runnable() {
     @Override
@@ -74,7 +76,7 @@ We can remove the scheduled execution of a runnable with:
 handler.removeCallbacks(runnableCode);
 ```
 
-Note that with a `Handler`, the `Runnable` executes in `UIThread` by default so you can safely update the user interface within the runnable code block. See [this handler post](http://www.mopri.de/2010/timertask-bad-do-it-the-android-way-use-a-handler/) and [this other handler post](http://androidtrainningcenter.blogspot.in/2013/12/handler-vs-timer-fixed-period-execution.html) for reference.
+Note that with a `Handler` bound to the main `Looper`, the `Runnable` executes on the UI thread, so you can safely update the user interface within the runnable code block. See [this handler post](http://www.mopri.de/2010/timertask-bad-do-it-the-android-way-use-a-handler/) and [this other handler post](http://androidtrainningcenter.blogspot.in/2013/12/handler-vs-timer-fixed-period-execution.html) for reference.
 
 Refer to our [[threads and handlers guide|Managing-Threads-and-Custom-Services#handler-and-loopers]] for a more advanced breakdown. 
 
@@ -86,12 +88,12 @@ A [pool of threads](https://developer.android.com/reference/java/util/concurrent
 
 For deferrable periodic background work that should run reliably even if the app exits or the device restarts (data sync, log uploads, scheduled refreshes), use **WorkManager** — this is the recommended approach for anything that must outlive the process. Per the [official guidance](https://developer.android.com/topic/libraries/architecture/workmanager): *"the WorkManager API is the recommended replacement for previous Android background scheduling APIs, including FirebaseJobDispatcher and GcmNetworkManager."* The system handles persistence across reboots, Doze, and battery-saving constraints automatically.
 
-First, add the WorkManager dependency to your `app/build.gradle` (2.11.2 is the current stable release — check the [WorkManager releases page](https://developer.android.com/jetpack/androidx/releases/work) for the latest):
+First, add the WorkManager dependency to your `app/build.gradle` (2.12.0, released September 23, 2026, is the current stable release and requires `minSdk` 24 — check the [WorkManager releases page](https://developer.android.com/jetpack/androidx/releases/work) for the latest):
 
 ```groovy
 dependencies {
     // WorkManager with Kotlin + coroutines support
-    implementation "androidx.work:work-runtime-ktx:2.11.2"
+    implementation "androidx.work:work-runtime-ktx:2.12.0"
 }
 ```
 

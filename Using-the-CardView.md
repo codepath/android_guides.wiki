@@ -8,7 +8,7 @@ Android 5.0 (Lollipop, API 21) introduced a widget called `CardView` which essen
 
 ### Using CardView
 
-Lets assume your layout looks something like this:
+Let's assume your layout looks something like this:
 
 ```xml
 <FrameLayout
@@ -18,9 +18,9 @@ Lets assume your layout looks something like this:
     android:layout_height="wrap_content">
 
     <!-- Main Content View -->
-    <RelativeLayout>
+    <androidx.constraintlayout.widget.ConstraintLayout>
         ...
-    </RelativeLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>
 ```
 
