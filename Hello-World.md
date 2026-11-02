@@ -8,7 +8,7 @@ If you are reading or maintaining an existing XML-Views codebase, start instead 
 
 Install the latest stable [Android Studio](https://developer.android.com/studio). It bundles the Kotlin plugin, the Compose tooling, and the SDK components you need; no separate downloads are required.
 
-Compose is Kotlin-only and targets `minSdk` of [API 21 (Lollipop) or higher](https://developer.android.com/develop/ui/compose/setup). The codelab template used below defaults to API 24.
+Compose works only with classes written in Kotlin, and the [Jetpack Compose quick start](https://developer.android.com/develop/ui/compose/setup) has you select a **Minimum API level** of API 21 or higher in the new-project wizard. The codelab followed below selects API 24 ("Android 7.0 (Nougat)") as the **Minimum SDK**.
 
 ## Creating the project
 
@@ -114,4 +114,4 @@ Switch the editor to **Split** or **Design** view (top-right of the file tab) to
 
 - [Create your first Android app — codelab](https://developer.android.com/codelabs/basic-android-kotlin-compose-first-app) — primary source for the template choice, default `MainActivity.kt` snippet, and "Hello Android!" greeting.
 - [Compose tutorial](https://developer.android.com/develop/ui/compose/tutorial) — context on composable functions as Compose's basic building blocks.
-- [Jetpack Compose quick start](https://developer.android.com/develop/ui/compose/setup) — minimum API level and Kotlin-only requirement.
+- [Jetpack Compose quick start](https://developer.android.com/develop/ui/compose/setup) — new-project wizard settings (minimum API level selection) and the Kotlin-only requirement.

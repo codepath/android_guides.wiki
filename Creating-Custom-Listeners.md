@@ -27,7 +27,7 @@ Listeners are a powerful mechanism for properly separating concerns in your code
 | Type            | Called By             | Description |
 | ----            | --------           | --------------------------------------------------              |
 | Intents         | `Activity`           | Intents should be created and executed within activities.     | 
-| Networking    | `Activity`, `Fragment` | Networking code should invoked in an activity or fragment.    |
+| Networking    | `Activity`, `Fragment` | Networking code should be invoked in an activity or fragment.    |
 | FragmentManager | `Activity`           | Fragment changes should be invoked by an activity.            |
 | Persistence   | `Activity`, `Fragment` | Writing to disk should be invoked by activity or fragment.    |
 
@@ -112,7 +112,7 @@ public class MyParentActivity extends Activity {
     	// ...
     	// Create the custom object
     	MyCustomObject object = new MyCustomObject();
-    	// Step 4 - Setup the listener for this object
+    	// Step 3 - Setup the listener for this object
     	object.setCustomObjectListener(new MyCustomObject.MyCustomObjectListener() {
     		@Override
     		public void onObjectReady(String title) {
@@ -197,6 +197,11 @@ childObject.setCustomObjectListener(new MyCustomObject.MyCustomObjectListener() 
     public void onObjectReady(String title) {
         // Code to handle object ready
     }
+
+    @Override
+    public void onDataLoaded(SomeData data) {
+        // Code to handle data loaded
+    }
 });
 ```
 
@@ -226,7 +231,7 @@ public MyCustomObject(MyCustomObjectListener listener) {
 }
 ```
 
-and then when we can create the child object from the parent we can do the following:
+and then when we create the child object from the parent we can do the following:
 
 ```java
 // Inside the parent object
@@ -234,7 +239,12 @@ MyCustomObject object = new MyCustomObject(new MyCustomObject.MyCustomObjectList
     @Override
     public void onObjectReady(String title) {
         // Code to handle object ready
-    });
+    }
+
+    @Override
+    public void onDataLoaded(SomeData data) {
+        // Code to handle data loaded
+    }
 });
 ```
 

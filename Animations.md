@@ -7,6 +7,8 @@ These can be applied to anything within the Android application. This is typical
 Animations like many resources for Android can be defined both through XML resources as well as 
 dynamically within the Java code.
 
+> **Note:** This guide covers the View-based animation APIs. The official [View animations overview](https://developer.android.com/develop/ui/views/animations/overview) notes that "Jetpack Compose is the recommended UI toolkit for Android"; for Compose UIs, see [Animations in Compose](https://developer.android.com/jetpack/compose/animation).
+
 ### Animation Types
 
 There are actually three distinct animation frameworks for Android:
@@ -194,7 +196,7 @@ We can also do property animations in an even simpler way using the `ViewPropert
 
 #### Without Support Library
 
-If we do not need the rely on the `ViewCompat#animate` support v4 library and only need to support Android v3.0 devices and above, we can invoke `animate()` directly on any view with:
+If we do not need to rely on the `ViewCompat#animate` support v4 library and only need to support Android v3.0 devices and above, we can invoke `animate()` directly on any view with:
 
 ```java
 Button btnExample = (Button) findViewById(R.id.btnExample);
@@ -217,6 +219,8 @@ btnExample.animate().alpha(0.5f).rotation(90f).
 This applies multiple property animations in parallel including opacity change, rotation, scale and modifying the position of the button. Here we also can modify the duration, introduce a start delay and even setup a listener at the beginning or end of the animation.
 
 #### Using the Support Library
+
+> **Note:** This subsection and the NineOldAndroids subsection below are kept as historical reference. In AndroidX Core, [`ViewCompat.animate()`](https://developer.android.com/reference/androidx/core/view/ViewCompat) is now deprecated; its javadoc says "Call `View#animate()` directly." Call `animate()` on the view itself as shown in the previous subsection instead.
 
 If we want to be able to compile the code to run on pre-ICS devices, we can leverage the support library's `ViewCompat.animate` static method instead. If you are an Android Studio user, first add the following dependency to your `app/build.gradle` file:
 
@@ -304,8 +308,8 @@ And that's all! We've now executed our predefined XML animation. Here's a more c
 and now let's execute this on the button by inflating the XML animation description:
 
 ```java
-Animator anim = AnimatorInflater.loadAnimator(this, R.animator.multi_button);
-anim.setTarget(tvBlah);
+Animator anim = AnimatorInflater.loadAnimator(this, R.animator.multi);
+anim.setTarget(btnExample);
 anim.setDuration(1000);
 anim.setStartDelay(10);
 anim.addListener(new AnimatorListenerAdapter() {
@@ -371,7 +375,7 @@ There have been misconceptions that Android did not use dedicated hardware ([GPU
 We can define our view animations using XML instead of using the Property XML Animations. First, we define
 our animations in the `res/anim` folder. You can see **several popular animations** by checking out [this Android Animation XML Pack](https://gist.github.com/nesquena/2dab264ed3bcec9e520a). 
 
-For example, a value animation XML file might look like this for fading in an object in `res/anim/fade_out.xml`:
+For example, a view animation XML file might look like this for fading out an object in `res/anim/fade_out.xml`:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -522,6 +526,20 @@ This results in the following:
 
 ![Activity Transition](https://i.imgur.com/lRU3wrn.gif)
 
+> **Note:** As of Android 14 (API 34), `overridePendingTransition()` is deprecated and `overrideActivityTransition()` was added to replace it (see the [API 34 diff for `Activity`](https://developer.android.com/sdk/api_diff/34/changes/android.app.Activity)). The platform javadoc calls the new method "a more robust method of overriding the transition animation at runtime without relying on `overridePendingTransition(int, int)` which doesn't work for predictive back". The same javadoc says the method "can be called at any time while the activity still alive". To customize the opening transition, the launched activity (here `SecondActivity`) calls it inside its `onCreate()` with `OVERRIDE_TRANSITION_OPEN`. To customize the transition when it finishes and returns to the previous activity, it calls the method with `OVERRIDE_TRANSITION_CLOSE`. `onBackPressed()` is also deprecated as of Android 13 (API 33) (see the [API 33 diff for `Activity`](https://developer.android.com/sdk/api_diff/33/changes/android.app.Activity)). Use an [`OnBackPressedDispatcher` callback](https://developer.android.com/guide/navigation/custom-back) if you need custom back handling. On API 34 and higher, `SecondActivity` can declare both transitions up front instead of overriding `onBackPressed()`:
+>
+> ```java
+> @Override
+> protected void onCreate(Bundle savedInstanceState) {
+>     super.onCreate(savedInstanceState);
+>     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+>         // enterAnim is for the incoming activity, exitAnim for the outgoing one
+>         overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, R.anim.right_in, R.anim.left_out);
+>         overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, R.anim.left_in, R.anim.right_out);
+>     }
+> }
+> ```
+
 #### Activity Transitions in Lollipop
 
 The Transitions API (only for Android 5.0 and above) introduces a new way of performing activity transitions, which obviously is not backwards compatible with older Android devices but provides the foundation for performing layout animations within activity [[view hierarchies|View Hierarchy Animations]].  You can create different types of XML tags `res/transition` include `slide`, `fade`, `explode`, `autoTransition`, and `recolor`.  For instance, a slide right could be defined as `slide_right.xml`:
@@ -568,7 +586,7 @@ public class SecondActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         // setup before inflating
-        Transition a = TransitionInflater.from(this).inflateTransition(R.transition.slide_right);
+        Transition a = TransitionInflater.from(this).inflateTransition(R.transition.slide_left);
         getWindow().setEnterTransition(a);
     }
 
@@ -597,7 +615,7 @@ You can see several complete examples of activity transitions in the following r
  * [Sliding In From Left Animation](http://android-er.blogspot.com/2013/04/custom-animation-while-switching.html)
  * [Sliding Drawer Animation](http://blog.blundell-apps.com/animate-an-activity/)
 
-Check out these above to get a deeper understanding of how to create custom and unique transitions. In **Android 5.0 and above** the ability for activities to "share elements" was introduced allowing an element in on activity to morph into an element within the child activity. Check out our [[Shared Element Activity Transition]] guide for more details.
+Check out these above to get a deeper understanding of how to create custom and unique transitions. In **Android 5.0 and above** the ability for activities to "share elements" was introduced allowing an element in one activity to morph into an element within the child activity. Check out our [[Shared Element Activity Transition]] guide for more details.
 
 #### Modifying the Default Transitions
 
@@ -654,9 +672,9 @@ FragmentTransaction fts = getSupportFragmentManager().beginTransaction();
 // Configure the "in" and "out" animation files
 fts.setCustomAnimations(R.anim.slide_in_left, R.anim.slide_out_right);
 // Perform the fragment replacement
-ft.replace(R.id.fragment_container, newFragment, "fragment");
+fts.replace(R.id.fragment_container, newFragment, "fragment");
 // Start the animated transition.
-ft.commit();
+fts.commit();
 ```
 
 This results in the following:
@@ -694,7 +712,7 @@ First, let's define an animation we'd like to use when the views in the layout a
 </set>
 ```
 
-and now we need to create a special `layoutAnimation` which references that animation:
+and now we need to create a special `layoutAnimation` in `res/anim/layout_slide_right.xml` which references that animation:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -710,10 +728,10 @@ and now we need to apply this `layoutAnimation` to our Layout or ViewGroup:
 ```xml
 <LinearLayout 
     ...
-    android:layoutAnimation="@anim/layout_bottom_to_top_slide" />
+    android:layoutAnimation="@anim/layout_slide_right" />
 ```
 
-and now when you launch the application, the views within this layout will slide in from the right. See more information about layout animation in [this guide by linkyan](http://linkyan.com/2013/06/layoutanimation/) or in this [layout animation tutorial](http://android-er.blogspot.com/2009/10/layout-animation.html) or in the [ui action layout tutorial](http://mobile.dzone.com/articles/android-ui-action-layout).
+and now when you launch the application, the views within this layout will slide in from the left. See more information about layout animation in [this guide by linkyan](http://linkyan.com/2013/06/layoutanimation/) or in this [layout animation tutorial](https://android-er.blogspot.com/2009/10/layout-animation.html) or in the [ui action layout tutorial](https://dzone.com/articles/android-ui-action-layout).
 
 ### Animating Changes
 
@@ -747,7 +765,7 @@ One of the simplest ways to display an animated gif is to use a third-party libr
 ```gradle
 dependencies {
     ...
-    implementation 'com.github.bumptech.glide:glide:3.6.0'
+    implementation 'com.github.bumptech.glide:glide:5.0.9'
 }
 ```
 
@@ -791,15 +809,15 @@ You can also check out the popular [android-gif-drawable](https://github.com/kor
 In Android 5.0, several new animation features were introduced including:
 
  * [[Shared Element Activity Transition]] - Transitions that have shared layout elements that transform as one activity is transitioned to the other.
- * [[Ripple Animation]] - Used provide an instantaneous visual confirmation at the point of contact when users interact with UI elements.
+ * [[Ripple Animation]] - Used to provide an instantaneous visual confirmation at the point of contact when users interact with UI elements.
  * [[Circular Reveal Animation]] - Reveal is a new animation introduced in Android L that animates the view's clipping boundaries. Often used in conjunction with [[material floating action buttons|Floating Action Buttons]].
  * [[View Hierarchy Animations]] - Provides an easy way to perform animation transitions within an activity.
 
-Note that these animations require **lollipop or newer** and do not work on devices with an Android version less than API 21. Around 70% of devices have at least lollipop running (April 2017), so the time spent using one of these animations requires thought to determine if it is worth the effort. Refer to this [Material Animations sample app](https://github.com/lgvalle/Material-Animations) for detailed explanations with examples.
+Note that these animations require **lollipop or newer** and do not work on devices with an Android version less than API 21. Current AndroidX libraries already require a higher floor (for example, [AppCompat 1.8.0](https://developer.android.com/jetpack/androidx/releases/appcompat) moved its default `minSdk` from API 21 to API 23), so apps built on them can use these animations without a version check. Refer to this [Material Animations sample app](https://github.com/lgvalle/Material-Animations) for detailed explanations with examples.
 
 ## Particle Effects
 
-Use the third-party [Leonids](https://github.com/plattysoft/Leonids) library for simple particle effects. Particle systems are often used in games for a wide range of purposes: explosions, fire, smoke, etc. This effects can also be used on normal apps to add elements of playful design. Here's an example of particle motion:
+Use the third-party [Leonids](https://github.com/plattysoft/Leonids) library for simple particle effects. Particle systems are often used in games for a wide range of purposes: explosions, fire, smoke, etc. These effects can also be used on normal apps to add elements of playful design. Here's an example of particle motion:
 
 ![Particles](https://i.imgur.com/gTnpLuk.gif)
 
@@ -807,7 +825,7 @@ Precisely because its main use is games, all engines have support for particle s
 
 ## Libraries
 
-The following animations library provide easy ways to plug-in animations into your app:
+The following animation libraries provide easy ways to plug-in animations into your app:
 
 * [AndroidViewAnimations](https://github.com/daimajia/AndroidViewAnimations) - Common property animations made easy.
 * [ViewAnimator](https://github.com/florent37/ViewAnimator) - A wrapper to simplify common property animations.
