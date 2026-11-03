@@ -132,15 +132,21 @@ or to any arbitrary bitmap with:
 
 ```java
 ImageView image = findViewById(R.id.test_image);
-Bitmap bMap = BitmapFactory.decodeFile("/sdcard/test2.png");
+// Decode an image file stored in the app's own internal storage directory
+File imageFile = new File(getFilesDir(), "test2.png");
+Bitmap bMap = BitmapFactory.decodeFile(imageFile.getAbsolutePath());
 image.setImageBitmap(bMap);
 ```
 
 ```kotlin
 val image: ImageView = findViewById(R.id.test_image)
-val bMap = BitmapFactory.decodeFile("/sdcard/test2.png")
+// Decode an image file stored in the app's own internal storage directory
+val imageFile = File(filesDir, "test2.png")
+val bMap = BitmapFactory.decodeFile(imageFile.absolutePath)
 image.setImageBitmap(bMap)
 ```
+
+This example reads from [app-specific storage](https://developer.android.com/training/data-storage/app-specific), which your app "doesn't require any system permissions to read and write to". Don't hard-code shared-storage paths such as `/sdcard/...`: apps that target Android 10 (API level 29) and higher get [scoped access to external storage](https://developer.android.com/training/data-storage#scoped-storage) by default. If the user should choose the image, use the [photo picker](https://developer.android.com/training/data-storage/shared/photo-picker). It returns a content URI for the selected item, not a file path.
 
 ### Scaling a Bitmap
 

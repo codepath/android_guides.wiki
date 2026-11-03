@@ -61,7 +61,9 @@ inflater.inflate(R.layout.my_layout, parent)
 
 ### Sending a local broadcast
 
-We use the context to fetch the `LocalBroadcastManager` when sending out or registering a receiver for a broadcast:
+We use the context to fetch the `LocalBroadcastManager` when sending out or registering a receiver for a broadcast.
+
+> **Note:** As of [`androidx.localbroadcastmanager` 1.1.0](https://developer.android.com/jetpack/androidx/releases/localbroadcastmanager) (January 12, 2022), the library "has been fully deprecated. There will be no further releases of this library." Google recommends replacing it with "other implementations of the observable pattern", such as `LiveData` or reactive streams. The example below is kept for reference when maintaining existing code.
 
 ```java
 // The context contains a reference to the main Looper, 
@@ -88,9 +90,12 @@ NotificationManager notificationManager =
 
 int notificationId = 1;
 
-// Context is required to construct RemoteViews
-Notification.Builder builder = 
-    new Notification.Builder(context).setContentTitle("custom title");
+// A context is also required to construct the notification.
+// CHANNEL_ID must name a notification channel your app has already registered.
+NotificationCompat.Builder builder =
+    new NotificationCompat.Builder(context, CHANNEL_ID)
+        .setSmallIcon(R.drawable.ic_notification)
+        .setContentTitle("custom title");
 
 notificationManager.notify(notificationId, builder.build());
 ```
@@ -101,13 +106,18 @@ val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as Noti
 
 val notificationId = 1
 
-// Context is required to construct RemoteViews
-val builder = Notification.Builder(context).setContentTitle("custom title")
+// A context is also required to construct the notification.
+// CHANNEL_ID must name a notification channel your app has already registered.
+val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+    .setSmallIcon(R.drawable.ic_notification)
+    .setContentTitle("custom title")
 
 notificationManager.notify(notificationId, builder.build())
 ```
 
-Refer to the **[list of all available system services](http://developer.android.com/reference/android/content/Context.html#getSystemService(java.lang.String))** that can be retrieved through a Context.
+The single-argument `Notification.Builder(Context)` constructor was [deprecated in API level 26](https://developer.android.com/sdk/api_diff/26/changes/android.app.Notification.Builder), which added a constructor that also takes a channel ID. Per the [official guide](https://developer.android.com/develop/ui/views/notifications/build-notification), the `NotificationCompat.Builder` constructor "requires you to provide a channel ID", and a small icon is "the only user-visible content that's required". Android 13 (API level 33) and higher also has a `POST_NOTIFICATIONS` runtime permission for posting non-exempt notifications. See [[Notifications]] for channel and permission setup.
+
+Refer to the **[list of all available system services](https://developer.android.com/reference/android/content/Context#getSystemService(java.lang.String))** that can be retrieved through a Context.
 
 ## Application vs Activity Context
 
@@ -161,6 +171,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
 
         TextView tvTest = (TextView) findViewById(R.id.abc);
         tvTest.setOnClickListener(new View.OnClickListener() {
@@ -178,11 +190,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-        // resource lookup using Kotlin extensions
-        val tvTest = abc
-        
-        tvTest.setOnClickListener({ view -> Toast.makeText(this@MainActivity, "hello", Toast.LENGTH_SHORT).show()}) 
+        val tvTest: TextView = findViewById(R.id.abc)
+
+        tvTest.setOnClickListener { view -> Toast.makeText(this@MainActivity, "hello", Toast.LENGTH_SHORT).show() }
     }
 }
 ```
@@ -278,16 +290,15 @@ class MyRecyclerAdapter : RecyclerView.Adapter<MyRecyclerAdapter.ViewHolder>() {
     inner class ViewHolder(imageView: View): RecyclerView.ViewHolder(imageView) {
         val customViewGroup : FrameLayout
 
-       init {
+        init {
             // Perform other view lookups.
-            // Kotlin extension view lookups
-           customViewGroup = imageView.customViewGroup
+            customViewGroup = imageView.findViewById(R.id.customViewGroup)
         }
     }
 }
 ```
 
-Whereas an `ArrayAdapter` requires a context to be passed into it's constructor, a `RecyclerView.Adapter` does not.  Instead, the correct context can be inferred from the parent view when inflation is necessary.
+Whereas an `ArrayAdapter` requires a context to be passed into its constructor, a `RecyclerView.Adapter` does not.  Instead, the correct context can be inferred from the parent view when inflation is necessary.
 
 The associated `RecyclerView` always passes itself as the parent view into the `RecyclerView.Adapter.onCreateViewHolder()` call.
 
@@ -375,10 +386,14 @@ public static CustomManager getInstance(Context context) {
 ```kotlin
 class CustomManager private constructor(private val context: Context) {
     companion object {
-        fun getInstance(context: Context): CustomManager {
-            // synchronized code
+        @Volatile
+        private var instance: CustomManager? = null
 
-            val created = CustomManager(context.applicationContext)
+        fun getInstance(context: Context): CustomManager {
+            instance?.let { return it }
+            return synchronized(this) {
+                instance ?: CustomManager(context.applicationContext).also { instance = it }
+            }
         }
     }
 }
