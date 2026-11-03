@@ -79,7 +79,9 @@ If you add this element and descriptor to your application's manifest, users wil
 
 ### Sensors in the Background
 
-In certain cases, an app wants to be listening to sensors in the background even while the app is not running. While this can be extremely draining to the battery if caution is not taken, this can be done with the use of a `Service`. 
+In certain cases, an app wants to keep listening to sensors while none of its activities are visible. This can be extremely draining to the battery if caution is not taken. Also, on devices running Android 9 (API level 28) or higher, [apps running in the background don't receive sensor events](https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview). This applies to continuous-reporting sensors such as accelerometers and gyroscopes, and also to on-change and one-shot sensors. The official guide recommends detecting sensor events "either when your app is in the foreground or as part of a [foreground service](https://developer.android.com/guide/components/services#Foreground)", so a plain background `Service` is not enough on current Android versions.
+
+The links below predate these restrictions.
 
 See [this sensors in the background](http://code.tutsplus.com/tutorials/android-barometer-logger-acquiring-sensor-data--mobile-10558). To get sensor readings while the phone is asleep, we can implement a [partial wake lock as described here](http://nosemaj.org/android-persistent-sensors). Here's [working sample code](https://github.com/AndroidExamples/android-sensor-example) for this as well.
 

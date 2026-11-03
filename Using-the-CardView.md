@@ -34,6 +34,8 @@ dependencies {
 }
 ```
 
+If your app uses the Material Components library, you can use [`com.google.android.material.card.MaterialCardView`](https://github.com/material-components/material-components-android/blob/master/docs/components/Card.md) instead. It extends `androidx.cardview.widget.CardView` and applies Material card styles. The rest of this guide uses the plain AndroidX `CardView`.
+
 Now replace the `FrameLayout` with `CardView`.
 
 ```xml
@@ -72,14 +74,20 @@ Now replace the `FrameLayout` with `CardView`.
 </androidx.cardview.widget.CardView>
 ```
 
-Note that the `card_view:cardElevation` is used to determine the size and softness of the shadow so as to realistically depict the depth. These properties can be set programmatically as well:
+Note that the `card_view:cardElevation` is used to determine the size and softness of the shadow so as to realistically depict the depth. These properties can be set programmatically as well. The `setRadius()` and `setCardElevation()` setters take values in pixels, so convert the `8dp` from the XML example with [`TypedValue.applyDimension()`](https://developer.android.com/reference/android/util/TypedValue#applyDimension(int,%20float,%20android.util.DisplayMetrics)) first:
 
 ```java
 CardView card = ...
+float eightDp = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP, 8, card.getResources().getDisplayMetrics());
 card.setCardBackgroundColor(Color.parseColor("#E6E6E6"));
-card.setMaxCardElevation(0.0f);
-card.setRadius(5.0f);
+card.setRadius(eightDp);
+// Raise the maximum first: before Lollipop, CardView clamps the shadow to it.
+card.setMaxCardElevation(eightDp);
+card.setCardElevation(eightDp);
 ```
+
+The separate `setMaxCardElevation()` setter (XML attribute `card_view:cardMaxElevation`) is not the same as `cardElevation`. On devices older than Lollipop (API level 21), CardView draws its own shadow and clamps it to this maximum, and `setCardElevation()` does not raise the maximum for you, so set the maximum first. When inflating from XML, CardView raises the maximum to match `cardElevation` automatically. According to its documentation, calling `setMaxCardElevation()` "has no effect if device OS version is Lollipop or newer and `getUseCompatPadding()` is `false`".
 
 See the [CardView docs](https://developer.android.com/reference/androidx/cardview/widget/CardView) for additional properties.
 
