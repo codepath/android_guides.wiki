@@ -82,10 +82,12 @@ float eightDp = TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP, 8, card.getResources().getDisplayMetrics());
 card.setCardBackgroundColor(Color.parseColor("#E6E6E6"));
 card.setRadius(eightDp);
+// Raise the maximum first: before Lollipop, CardView clamps the shadow to it.
+card.setMaxCardElevation(eightDp);
 card.setCardElevation(eightDp);
 ```
 
-There is also a separate `setMaxCardElevation()` setter (XML attribute `card_view:cardMaxElevation`), but it is not the same as `cardElevation`. According to its documentation, calling it "has no effect if device OS version is Lollipop or newer and `getUseCompatPadding()` is `false`".
+The separate `setMaxCardElevation()` setter (XML attribute `card_view:cardMaxElevation`) is not the same as `cardElevation`. On devices older than Lollipop (API level 21), CardView draws its own shadow and clamps it to this maximum, and `setCardElevation()` does not raise the maximum for you, so set the maximum first. When inflating from XML, CardView raises the maximum to match `cardElevation` automatically. According to its documentation, calling `setMaxCardElevation()` "has no effect if device OS version is Lollipop or newer and `getUseCompatPadding()` is `false`".
 
 See the [CardView docs](https://developer.android.com/reference/androidx/cardview/widget/CardView) for additional properties.
 
