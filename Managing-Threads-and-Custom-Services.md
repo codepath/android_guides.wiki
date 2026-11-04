@@ -1,6 +1,8 @@
 ## Overview
 
-This guide focuses on defining custom services including the various mechanisms for sending messages and managing threads to do background work. Android has many different abstractions related to messages and thread management which need to be summarized and understood. These threading abstractions are often related to [defining custom services](http://developer.android.com/guide/components/services.html) because a service by default still runs in the application's main thread and background work must be delegated to threads.
+This guide focuses on defining custom services including the various mechanisms for sending messages and managing threads to do background work. Android has many different abstractions related to messages and thread management which need to be summarized and understood. These threading abstractions are often related to [defining custom services](https://developer.android.com/develop/background-work/services) because a service by default still runs in the application's main thread and background work must be delegated to threads.
+
+> **Era note:** This guide was written around the Java-era framework APIs. Several of the classes it covers are now deprecated: [`AsyncTask`](https://developer.android.com/reference/android/os/AsyncTask) and [`IntentService`](https://developer.android.com/reference/android/app/IntentService) were both deprecated in API level 30, and the AndroidX [`LocalBroadcastManager`](https://developer.android.com/jetpack/androidx/releases/localbroadcastmanager) artifact is fully deprecated. For new code, the official [background tasks guide](https://developer.android.com/develop/background-work/background-tasks) lists Kotlin coroutines and Java threads as the common options for asynchronous work while the app is in use, and states that "In most cases, your best option for running background tasks is to use WorkManager." The `HandlerThread`, `ThreadPoolExecutor`, `Handler`/`Looper` and `Service` material below still describes how those platform classes work.
 
 ### Understanding the Main Thread
 
@@ -19,9 +21,9 @@ For additional details about how the UI Thread is constructed, refer to the [[ha
 
 ### Services and Threading
 
-[Services](http://developer.android.com/guide/components/services.html) and [thread management](http://developer.android.com/training/multiple-threads/index.html) are closely related but distinct topics. A service is a component that can run in the background **even when the user is not interacting with your app**. You should only create a service if you **need to perform work while your app isn't open**. 
+[Services](https://developer.android.com/develop/background-work/services) and [thread management](https://developer.android.com/develop/background-work/background-tasks) are closely related but distinct topics. A service is a component that can run in the background **even when the user is not interacting with your app**. You should only create a service if you **need to perform work while your app isn't open**. Note that if your app targets API level 26 or higher, the system imposes [restrictions on running background services](https://developer.android.com/about/versions/oreo/background) when the app itself isn't in the foreground, and the official services guide recommends scheduling such work with WorkManager instead.
 
-Thread management is important to understand because a custom service **still runs in your application's main thread by default**. If you create a custom `Service`, then you will still **need to manage the background threads** manually unless the [[IntentService|Starting-Background-Services]] is leveraged.
+Thread management is important to understand because a custom service **still runs in your application's main thread by default**. If you create a custom `Service`, then you will still **need to manage the background threads** manually. (The [[IntentService|Starting-Background-Services]] subclass that used to handle this for you was deprecated in API level 30.)
 
 ## Thread Management
 
@@ -29,11 +31,13 @@ As a result of the major problems with blocking the UI thread outlined above, ev
 
 | Type            | Description                                    | Built On |
 | --------------- | -----------------------------------            | -------- |
-| `AsyncTask`     |  Sequentially runs short tasks updating the UI | `ThreadPoolExecutor` |
+| `AsyncTask` (deprecated in API level 30) |  Sequentially runs short tasks updating the UI | `ThreadPoolExecutor` |
 | `HandlerThread` | Sequentially runs tasks on a single thread | `Handler`, `Looper` |
 | `ThreadPoolExecutor` | Concurrently runs tasks using a thread pool | `Executor`, `ExecutorService` |
 
 ### Using an AsyncTask
+
+> **Deprecated:** `AsyncTask` was deprecated in API level 30. Its [reference page](https://developer.android.com/reference/android/os/AsyncTask) says to "Use the standard `java.util.concurrent` or Kotlin concurrency utilities instead", and explains that integrating it into UI "would cause Context leaks, missed callbacks, or crashes on configuration changes." The description below is kept for readers maintaining existing code.
 
 [[AsyncTask|Creating-and-Executing-Async-Tasks]] allows for short sequential tasks to be performed within an activity context in the easiest way possible. Often the `AsyncTask` is used to run a background task, report progress and then update the UI thread with the results. `AsyncTask` is designed as a helper class around the [ThreadPoolExecutor](http://developer.android.com/reference/java/util/concurrent/ThreadPoolExecutor.html) which removes the need for a user to be exposed to threads and operations directly. However, the use of executing tasks in parallel with `AsyncTask` has [evolved and changed frequently](http://stackoverflow.com/questions/4068984/running-multiple-asynctasks-at-the-same-time-not-possible/4072832#4072832) and as such can be a [bit](http://blog.danlew.net/2014/06/21/the-hidden-pitfalls-of-asynctask/) [error](http://www.jayway.com/2012/11/28/is-androids-asynctask-executing-tasks-serially-or-concurrently/) [prone](http://bon-app-etit.blogspot.com/2013/04/the-dark-side-of-asynctask.html), so the latest implementation has been switched back to running tasks sequentially by default.
 
@@ -82,7 +86,7 @@ In the code above, we invoke the `post` method on the handler to enqueue a `Runn
 | Method                | Description |
 | ------                | ----------- |
 | `post`                | Immediately enqueue Runnable to be executed. |
-| `postAtTime`          | Enqueue Runnable to execute at absolute time specified in millis. |
+| `postAtTime`          | Enqueue Runnable to execute at an absolute time in millis, on the `SystemClock.uptimeMillis()` time base. |
 | `postDelayed`         | Enqueue Runnable to execute after the specified delay in millis.  |
 | `postAtFrontOfQueue`  | Immediately enqueue Runnable to the front to be executed.         |
 
@@ -94,7 +98,7 @@ Rather than running arbitrary code on the background thread using a `Runnable` a
  
 ```java
 // Secure a new message to send
-Message message = handler.obtainMessage();
+Message message = mHandler.obtainMessage();
 // Create a bundle
 Bundle b = new Bundle();
 b.putString("message", "foo");
@@ -110,9 +114,9 @@ In the code above, we invoke the `sendMessage` method on the handler to enqueue 
 
 | Method                    | Description |
 | ------                    | ----------- |
-| `sendMessage`             | Pushes a message onto the end of the message queue. |
-| `sendMessageDelayed`      | Pushes a message onto the end of the message queue. |
-| `sendMessageAtTime`       | Pushes a message onto the end of the message queue. |
+| `sendMessage`             | Pushes a message onto the end of the message queue, after all pending messages before the current time. |
+| `sendMessageDelayed`      | Enqueues a message after all pending messages before (current time + delay in millis). |
+| `sendMessageAtTime`       | Enqueues a message after all pending messages before the specified absolute time, on the `SystemClock.uptimeMillis()` time base. |
 | `sendEmptyMessage`        | Sends Message containing only a single int code.  |
 | `sendEmptyMessageDelayed` | Sends Message to be delivered after the specified time elapses. |
 | `sendEmptyMessageAtTime`  | Sends Message to be delivered at the specified absolute time.   |
@@ -158,7 +162,7 @@ ThreadPoolExecutor executor = new ThreadPoolExecutor(
 );
 ```
 
-If you are initializing `ThreadPoolExecutor` within a service, make sure to create it within `onStartCommand()`.  Putting it in `onCreate()` will likely trigger `RequestRejectedException` errors.
+If you are using a `ThreadPoolExecutor` within a service, create it once in `onCreate()` and shut it down in `onDestroy()`, following the [service lifecycle](https://developer.android.com/develop/background-work/services): the system calls `onCreate()` only when the service is first created, while `onStartCommand()` runs for every start request, so creating the pool there would build a new pool per request. Once an executor has been shut down it [rejects new tasks](https://developer.android.com/reference/java/util/concurrent/ThreadPoolExecutor), and with the default `AbortPolicy` handler, `execute()` throws a `RejectedExecutionException`.
 
 See additional options for control by reviewing [this advanced guide](http://thegreyblog.blogspot.com/2011/12/using-threadpoolexecutor-to-parallelize.html).
 
@@ -209,7 +213,7 @@ Note that often these objects are primarily used within the context of higher-or
 
 #### Runnable
 
-A `Runnable` represents code that can be executed on a thread usually scheduled through a `Handler`. Runnables is an abstract class that has a [`run` method to implement](https://developer.android.com/reference/java/lang/Runnable.html#run\(\)).   
+A `Runnable` represents code that can be executed on a thread usually scheduled through a `Handler`. `Runnable` is an interface with a single [`run` method to implement](https://developer.android.com/reference/java/lang/Runnable#run\(\)).   
 
 ```java
 Runnable taskToRun = new Runnable() {
@@ -273,11 +277,13 @@ Note that the `Handler` supports additional "scheduling" commands to execute run
 
 ### Background Services with IntentService 
 
-One very common use case for services is to generate a background service to process a defined task. Once the task is completed, the background service shuts down. If you want a simple service that fires up, does a job, and then completes, you'll want to [[leverage the IntentService|Starting-Background-Services]] as your first tool for the job. The `IntentService` start up a new service running a `HandlerThread` which processes incoming work until the queue is empty and then shuts down automatically. 
+> **Deprecated:** `IntentService` was deprecated in API level 30. Its [reference page](https://developer.android.com/reference/android/app/IntentService) explains that it "is subject to all the background execution limits imposed with Android 8.0 (API level 26)" and says to consider using WorkManager instead. The rest of this section describes how it worked, for existing code.
+
+One very common use case for services is to generate a background service to process a defined task. Once the task is completed, the background service shuts down. Historically, for a simple service that fires up, does a job, and then completes, the tool for the job was the [[IntentService|Starting-Background-Services]]. The `IntentService` starts up a new service running a `HandlerThread` which processes incoming work until the queue is empty and then shuts down automatically. 
 
 However, `IntentService` does have a few limitations. The biggest limitation is that the `IntentService` uses a **single worker thread** to handle start requests **one at a time** in sequence. As long as you don't require that your service handles multiple requests simultaneously, the `IntentService` should work just fine. One other limitation is that **IntentService** shuts down automatically when the worker queue is empty rather than waiting to be told to stop. 
 
-In specialized cases where you do need background tasks to be processed in parallel using a concurrent thread pool, `IntentService` should not be used and we will extend from [Service](http://developer.android.com/reference/android/app/Service.html) directly. The rest of this guide is focused on the case where we cannot use an `IntentService`.
+In cases where you do need background tasks to be processed in parallel using a concurrent thread pool, `IntentService` was never suitable, and you extend from [Service](https://developer.android.com/reference/android/app/Service) directly. The rest of this guide covers extending `Service` directly.
 
 ### Defining Custom Services
 
@@ -452,11 +458,15 @@ public class MainActivity extends Activity {
 }
 ```
 
-You can start the `Service` from any Activity or Fragment at any time during your application. Once you call `startService()`, the `Service` fires the method `onStartCommand()` method and runs until the service is explicitly shutdown.
+You can start the `Service` from any Activity or Fragment while your app is in the foreground. Once you call `startService()`, the `Service` fires the `onStartCommand()` method and runs until the service is explicitly shut down.
+
+Note that if your app targets API level 26 or higher, the system [imposes restrictions](https://developer.android.com/about/versions/oreo/background) on background services: a background app is not allowed to create a background service, and once the app has been in the background for several minutes the system stops its background services as if they had called `stopSelf()`. Work that must continue after the user leaves the app should use WorkManager or a foreground service started with `startForegroundService()`, as described in the [background tasks guide](https://developer.android.com/develop/background-work/background-tasks).
 
 ### Communicating with the Service
 
-If an `Activity` or other component wants to communicate with a service, the [LocalBroadcastManager](http://developer.android.com/reference/android/support/v4/content/LocalBroadcastManager.html) can be used. The service can send messages through a local broadcast that will be received by the `Activity`. A broadcast can be sent anytime to the activity from a service with:
+> **Deprecated:** `androidx.localbroadcastmanager` has been fully deprecated. Its [release notes](https://developer.android.com/jetpack/androidx/releases/localbroadcastmanager) state that "There will be no further releases of this library" and recommend replacing `LocalBroadcastManager` "with other implementations of the observable pattern", such as `LiveData` or reactive streams. The snippets below show the historical approach for existing code.
+
+If an `Activity` or other component wants to communicate with a service, the [LocalBroadcastManager](https://developer.android.com/jetpack/androidx/releases/localbroadcastmanager) was traditionally used. The service can send messages through a local broadcast that will be received by the `Activity`. A broadcast can be sent anytime to the activity from a service with:
 
 ```java
 public class MyCustomService extends Service {
@@ -537,13 +547,13 @@ Note that when a service is started, it has a lifecycle that's **independent of 
 
 ### Bound Services
 
-In the section above, we outlined how to communicate between an activity and a service using the [LocalBroadcastManager](http://developer.android.com/reference/android/support/v4/content/LocalBroadcastManager.html) to send and receive messages powered by the `Intent` messaging system. 
+In the section above, we outlined how to communicate between an activity and a service using the now-deprecated [LocalBroadcastManager](https://developer.android.com/jetpack/androidx/releases/localbroadcastmanager) to send and receive messages powered by the `Intent` messaging system. 
 
 Note that there is an additional concept of a [bound service](http://developer.android.com/guide/components/bound-services.html) which allows components (such as activities) to bind to the service, send requests, receive responses, and even perform interprocess communication (IPC). The bound service uses [AIDL](http://developer.android.com/guide/components/aidl.html) to communicate via an RPC protocol. 
 
 Since passing data using AIDL is quite tedious and verbose, the more efficient approach if bound communication is desired is to use the convenient [Messenger system](http://codetheory.in/android-interprocess-communication-ipc-messenger-remote-bound-services/) which wraps the binder into a much easier to use `Handler` object. 
 
-Note that in 99% of cases, the `LocalBroadcastManager` explained in a previous section should be favored to the bound `Messenger` approach to communication. In most cases, `LocalBroadcastManager` is just as fast, equally secure and significantly more robust. `Messenger`'s and `AIDL`'s are mainly used when your app needs to **communicate to other processes** via IPC. 
+For communication within a single process, the AndroidX release notes recommend replacing `LocalBroadcastManager` with an observable such as `LiveData` or reactive streams, noting that it "is an application-wide event bus and embraces layer violations in your app". `Messenger` and AIDL are mainly used when your app needs to **communicate to other processes** via IPC. 
 
 ### Learn More About Services
 

@@ -207,7 +207,9 @@ The following methods are used for configuring the individual `RecyclerView.View
 
 ```kotlin
     private fun configureDefaultViewHolder(vh: RecyclerViewSimpleTextViewHolder, position: Int) {
-        vh.label.text = items[position] as CharSequence
+        // Items that reach this branch are neither User nor String (Strings map to IMAGE),
+        // so an `as CharSequence` cast would usually throw ClassCastException; use toString().
+        vh.label.text = items[position].toString()
     }
 
     private fun configureViewHolder1(vh1: ViewHolder1, position: Int) {
