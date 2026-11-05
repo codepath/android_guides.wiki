@@ -190,18 +190,19 @@ android {
           proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
      }
   }  
+}
     
-  dependencies {
-     compile fileTree(dir: 'libs', include: ['*.jar'])
-     testCompile 'junit:junit:4.12'
-     implementation 'com.android.support:appcompat-v7:24.1.1'
-     implementation 'com.android.support:design:24.1.1'
-     androidTestCompile 'com.android.support.test:runner:0.4.1'
-     androidTestCompile 'com.android.support.test:rules:0.4.1'
-     androidTestCompile 'com.android.support:support-annotations:24.1.1'
-     implementation 'com.jayway.android.robotium:robotium-solo:5.6.3'    
-  }
-```      
+dependencies {
+  compile fileTree(dir: 'libs', include: ['*.jar'])
+  testCompile 'junit:junit:4.12'
+  implementation 'com.android.support:appcompat-v7:24.1.1'
+  implementation 'com.android.support:design:24.1.1'
+  androidTestCompile 'com.android.support.test:runner:0.4.1'
+  androidTestCompile 'com.android.support.test:rules:0.4.1'
+  androidTestCompile 'com.android.support:support-annotations:24.1.1'
+  androidTestCompile 'com.jayway.android.robotium:robotium-solo:5.6.3'
+}
+```
 
 #### Create `MainActivityTest` testing class
 
@@ -238,7 +239,7 @@ Just create a new Java class and write the code below:
 
 #### Running the tests    
 
-To run tests, **right-click** on the name of class or method and select `Run `[nameOfTest]``
+To run tests, **right-click** on the name of class or method and select `Run '[nameOfTest]'`
 
 #### Other annotations
 
