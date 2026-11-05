@@ -2,6 +2,8 @@
 
 In Android, the common "pull to refresh" UX concept is not built in to a ListView/RecyclerView. However, many Android applications would like to make use of this concept for their feeds. This is useful for all sorts of feeds such as a Twitter timeline. This effect can be achieved using the `SwipeRefreshLayout` [class](https://developer.android.com/reference/androidx/swiperefreshlayout/widget/SwipeRefreshLayout)
 
+> **Note:** According to the [SwipeRefreshLayout release notes](https://developer.android.com/jetpack/androidx/releases/swiperefreshlayout), the `androidx.swiperefreshlayout` library "is in maintenance mode and will only receive critical fixes; new features are not planned", and the same page recommends "using Jetpack Compose for building Android UIs". In Compose, use the Material 3 [`PullToRefreshBox`](https://developer.android.com/reference/kotlin/androidx/compose/material3/pulltorefresh/PullToRefreshBox.composable) composable described in the [Compose pull-to-refresh guide](https://developer.android.com/develop/ui/compose/components/pull-to-refresh). The rest of this page covers the View-based `SwipeRefreshLayout`.
+
 <img src="https://i.imgur.com/PtY0Ju1.gif" height="400" />
 <img src="https://web.archive.org/web/20170612043448im_/http://www.materialdoc.com/content/images/2016/02/custom_swipe.gif" height="400" />&nbsp;
 
@@ -12,7 +14,9 @@ In Android, the common "pull to refresh" UX concept is not built in to a ListVie
 Edit your `app/build.gradle` file to include the library:
 
 ```gradle
-apply plugin: 'com.android.application'
+plugins {
+    id 'com.android.application'
+}
 
 //...
 
@@ -22,13 +26,13 @@ dependencies {
 }
 ```
 
-Make sure your libraries are up to date by adding the Google Maven repository to your root `build.gradle`:
+The library is published to Google's Maven repository. New Android Studio projects already declare it in the `dependencyResolutionManagement` block of the root `settings.gradle` file (see "The Gradle settings file" in the [Android build configuration guide](https://developer.android.com/build)); if your project doesn't, add it there:
 
 ```gradle
-allprojects {
+dependencyResolutionManagement {
     repositories {
-        // requires Gradle v4.1+
         google()
+        mavenCentral()
     }
 }
 ```
@@ -272,7 +276,7 @@ public class MainActivity extends AppCompatActivity {
                 // To keep animation for 4 seconds
                 new Handler().postDelayed(new Runnable() {
                     @Override public void run() {
-                        // Stop animation (This will be after 3 seconds)
+                        // Stop animation (This will be after 4 seconds)
                         swipeLayout.setRefreshing(false);
                     }
                 }, 4000); // Delay in millis
@@ -280,11 +284,11 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // Scheme colors for animation
-        swipeLayout.setColorSchemeColors(
-                getResources().getColor(android.R.color.holo_blue_bright),
-                getResources().getColor(android.R.color.holo_green_light),
-                getResources().getColor(android.R.color.holo_orange_light),
-                getResources().getColor(android.R.color.holo_red_light)
+        swipeLayout.setColorSchemeResources(
+                android.R.color.holo_blue_bright,
+                android.R.color.holo_green_light,
+                android.R.color.holo_orange_light,
+                android.R.color.holo_red_light
         );
     }
 }
@@ -298,7 +302,7 @@ You could check this example on [GitHub](https://github.com/Luttos/Android/tree/
 
 If you aren't able to get the swipe to refresh working, check the following tips:
 
-* **Did you accidentally call `setContentView` twice?** Ensure that inside your activity, you've only called [`setContentView`](http://developer.android.com/reference/android/app/Activity.html#setContentView\(android.view.View\)) once as the 2nd line of your `onCreate` method. 
+* **Did you accidentally call `setContentView` twice?** Ensure that inside your activity, you've only called [`setContentView`](https://developer.android.com/reference/android/app/Activity#setContentView\(android.view.View\)) once as the 2nd line of your `onCreate` method. 
 
 * **Did you invoke `setRefreshing(false)` after data finished loading?** With the swipe to refresh control, you are responsible for notifying the system once the new data has been loaded into the list. You must make sure to invoke [setRefreshing](https://developer.android.com/reference/androidx/swiperefreshlayout/widget/SwipeRefreshLayout.html#setRefreshing\(boolean\)) only **after** the data has come back and not before. This means if you are loading data from the network, calling this within the `onSuccess` method.
 

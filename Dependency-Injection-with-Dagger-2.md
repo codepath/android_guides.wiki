@@ -6,7 +6,7 @@ Many Android apps rely on instantiating objects that often require other depende
 
 If you're not familiar with Dependency Injection, watch [this](https://www.youtube.com/watch?v=IKD2-MAkXyQ) quick video.
 
-Dagger 2 analyzes these dependencies for you and generates code to help wire them together.  While there are other Java dependency injection frameworks, many of them suffered limitations in relying on XML, required validating dependency issues at run-time, or incurred performance penalties during startup. [Dagger 2](http://google.github.io/dagger/) relies purely on using Java [annotation processors](https://www.youtube.com/watch?v=dOcs-NKK-RA) and compile-time checks to analyze and verify dependencies.  It is considered to be one of the most efficient dependency injection frameworks built to date.
+Dagger 2 analyzes these dependencies for you and generates code to help wire them together.  While there are other Java dependency injection frameworks, many of them suffered limitations in relying on XML, required validating dependency issues at run-time, or incurred performance penalties during startup. [Dagger 2](https://dagger.dev/) relies purely on using Java [annotation processors](https://www.youtube.com/watch?v=dOcs-NKK-RA) and compile-time checks to analyze and verify dependencies.  It is considered to be one of the most efficient dependency injection frameworks built to date.
 
 ### Advantages
 
@@ -33,34 +33,39 @@ public class MainActivity extends Activity {
 
 ### Setup
 
-Android Studio by default will not allow you to navigate to generated Dagger 2 code as legitimate classes because they are not normally added to the source path.  Adding the `annotationProcessor` plugin will add these files into the IDE classpath and enable you to have more visibility.
-
-Make sure to [[upgrade|Getting-Started-with-Gradle#upgrading-gradle]] to the latest Gradle version to use the `annotationProcessor` syntax: 
+Add the core Dagger runtime and the Dagger compiler to your module's `build.gradle`, as shown in the [Dagger README](https://github.com/google/dagger#gradle). If the module contains only Java sources, declare the compiler with the `annotationProcessor` configuration:
 
 ```gradle
 dependencies {
-  implementation 'com.google.dagger:dagger-android:2.59.2'
-  implementation 'com.google.dagger:dagger-android-support:2.59.2' // if you use the support libraries
-  annotationProcessor 'com.google.dagger:dagger-android-processor:2.59.2'
-  annotationProcessor 'com.google.dagger:dagger-compiler:2.59.2'
+  implementation 'com.google.dagger:dagger:2.60.1'
+  annotationProcessor 'com.google.dagger:dagger-compiler:2.60.1'
 }
 ```
 
-If you are using Kotlin, then you should use the following setup:
+If you are using Kotlin, use [KSP](https://developer.android.com/build/migrate-to-ksp) instead of kapt. The Android build documentation notes that "Kapt is now in maintenance mode", and [Dagger's KSP guide](https://dagger.dev/dev-guide/ksp) states that Dagger's KSP support is stable as of Dagger 2.60 and KSP 2.3.9. Declare the KSP plugin in the top-level `build.gradle` (see the [KSP releases page](https://github.com/google/ksp/releases) for the latest version):
 
 ```gradle
-...
-apply plugin: 'kotlin-kapt'
-
-dependencies {
-  implementation 'com.google.dagger:dagger-android:2.59.2'
-  implementation 'com.google.dagger:dagger-android-support:2.59.2' // if you use the support libraries
-  kapt 'com.google.dagger:dagger-android-processor:2.59.2'
-  kapt 'com.google.dagger:dagger-compiler:2.59.2'
+plugins {
+  id 'com.google.devtools.ksp' version '2.3.13' apply false
 }
 ```
 
-Note that the `compileOnly` keyword refers to dependencies that are only needed at compilation.  Since Dagger 2 generates code that is used by your app at runtime, the implementation configuration should be used for the dagger libraries. The Dagger compiler generates code that is used to create the dependency graph of the classes defined in your source code.  These classes are added to the IDE class path during compilation. The `annotationProcessor` keyword, which is understood by the Android Gradle plugin, does not add these classes to the class path, they are used only for annotation processing, which prevents accidentally referencing them.
+Then apply it in the module-level `build.gradle` and declare the Dagger compiler with the `ksp` configuration:
+
+```gradle
+plugins {
+  id 'com.google.devtools.ksp'
+}
+
+dependencies {
+  implementation 'com.google.dagger:dagger:2.60.1'
+  ksp 'com.google.dagger:dagger-compiler:2.60.1'
+}
+```
+
+The `dagger` runtime uses the `implementation` configuration because the code Dagger generates calls into it when your app runs. The compiler is only needed at build time to generate the `Dagger`-prefixed component classes described below, so it goes on the annotation processor classpath (`annotationProcessor` or `ksp`) rather than the compile classpath, as described in the [dependency configurations table](https://developer.android.com/build/dependencies#dependency_configurations).
+
+The `dagger-android`, `dagger-android-support` and `dagger-android-processor` artifacts belong to the separate [dagger.android](https://dagger.dev/dev-guide/android) extension, which this guide does not use. Dagger's documentation describes `dagger.android` as being "in maintenance mode" and points to Hilt instead.
 
 ### Creating Singletons
 ![Dagger Injections Overview](https://raw.githubusercontent.com/codepath/android_guides/master/images/dagger_general.png)
@@ -210,7 +215,7 @@ public interface AppComponent {
 
 #### Code generation
 
-An important aspect of Dagger 2 is that the library generates code for classes annotated with the `@Component` interface.  You can use a class prefixed with `Dagger` (i.e. `DaggerTwitterApiComponent.java`) that will be responsible for instantiating an instance of our dependency graph and using it to perform the injection work for fields annotated with `@Inject`.  See the [[setup guide|Dependency-Injection-with-Dagger-2#setup]].
+An important aspect of Dagger 2 is that the library generates code for classes annotated with the `@Component` interface.  You can use a class prefixed with `Dagger` (i.e. `DaggerAppComponent.java` for the `AppComponent` interface defined above) that will be responsible for instantiating an instance of our dependency graph and using it to perform the injection work for fields annotated with `@Inject`.  See the [[setup guide|Dependency-Injection-with-Dagger-2#setup]].
 ### Instantiating the component
 
 We should do all this work within a specialization of the `Application` class since these instances should be declared only once throughout the entire lifespan of the application:
@@ -395,7 +400,7 @@ Let's assume this GitHub module simply returns back an API interface to the GitH
 public class GitHubModule {
 
     public interface GitHubApiInterface {
-      @GET("/org/{orgName}/repos")
+      @GET("/orgs/{orgName}/repos")
       Call<List<Repository>> getRepository(@Path("orgName") String orgName);
     }
 
@@ -495,7 +500,7 @@ public class MyActivity extends Activity {
   public void onCreate(Bundle savedInstance) {
         // assign singleton instances to fields
         // We need to cast to `MyApp` in order to get the right method
-        ((MyApp) getApplication()).getApplicationComponent())
+        ((MyApp) getApplication()).getApplicationComponent()
             .newMyActivitySubcomponent(new MyActivityModule(this))
             .inject(this);
     } 
@@ -557,10 +562,10 @@ public class MyActivity extends Activity {
   public void onCreate(Bundle savedInstance) {
         // assign singleton instances to fields
         // We need to cast to `MyApp` in order to get the right method
-        MyActivitySubcomponent.Builder builder = (MyActivitySubcomponent.Builder)
-            ((MyApp) getApplication()).getApplicationComponent())
+        MyActivitySubComponent.Builder builder = (MyActivitySubComponent.Builder)
+            ((MyApp) getApplication()).getApplicationComponent()
             .subcomponentBuilders()
-            .get(MyActivitySubcomponent.Builder.class)
+            .get(MyActivitySubComponent.Builder.class)
             .get();
         builder.activityModule(new MyActivityModule(this)).build().inject(this);
     } 
@@ -577,7 +582,7 @@ Dagger 2 should work out of box without ProGuard, but if you start seeing `libra
 
 ## References
 
-* [Dagger 2 Github Page](http://google.github.io/dagger/)
+* [Dagger 2 documentation site](https://dagger.dev/)
 * [Sample project using Dagger 2](https://github.com/vinc3m1/nowdothis)
 * [Vince Mi's Codepath Meetup Dagger 2 Slides](https://docs.google.com/presentation/d/1bkctcKjbLlpiI0Nj9v0QpCcNIiZBhVsJsJp1dgU5n98/)
 * <http://code.tutsplus.com/tutorials/dependency-injection-with-dagger-2-on-android--cms-23345>
