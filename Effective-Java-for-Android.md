@@ -44,7 +44,7 @@ class Movie {
 
 ### Static Inner Classes
 
-If you define an inner class that does not depend on the outer class, don’t forget to define it as static. Failing to do so will result in each instance of the inner class to have references to the outer class.
+If you define an inner class that does not depend on the outer class, don’t forget to define it as static. Failing to do so will result in each instance of the inner class having a reference to the outer class.
 
 ```java
 class Movie {
@@ -111,7 +111,7 @@ Movie toyStory = Movie.create("Toy Story");
 Movie toyStory2 = toyStory.sequel();
 ```
 
-It might be difficult to make every class immutable. If that’s the case, make your class as immutable as possible (eg, fields private final and the class final). Object creation might be more expensive on mobile, therefore don’t over do it.
+It might be difficult to make every class immutable. If that’s the case, make your class as immutable as possible (eg, fields private final and the class final). Object creation might be more expensive on mobile, therefore don’t overdo it.
 
 ## References
 

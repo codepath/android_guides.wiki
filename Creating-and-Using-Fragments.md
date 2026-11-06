@@ -160,14 +160,21 @@ In this case, you want to add a "placeholder" container (a `FragmentContainerVie
 and then you can use the [FragmentManager](https://developer.android.com/reference/androidx/fragment/app/FragmentManager) to create a [FragmentTransaction](https://developer.android.com/reference/androidx/fragment/app/FragmentTransaction) which allows us to add fragments to the container at runtime:
 
 ```java
-// Begin the transaction
-FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
-// Replace the contents of the container with the new fragment
-ft.replace(R.id.your_placeholder, new FooFragment());
-// or ft.add(R.id.your_placeholder, new FooFragment());
-// Complete the changes added above
-ft.commit();
+// Within the activity's onCreate(), after setContentView()
+if (savedInstanceState == null) {
+    // Begin the transaction
+    FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
+    // Let the FragmentManager optimize the state changes of this transaction
+    ft.setReorderingAllowed(true);
+    // Replace the contents of the container with the new fragment
+    ft.replace(R.id.your_placeholder, new FooFragment());
+    // or ft.add(R.id.your_placeholder, new FooFragment());
+    // Complete the changes added above
+    ft.commit();
+}
 ```
+
+The `savedInstanceState == null` check ensures the fragment is added only once, when the activity is first created. After a configuration change the `FragmentManager` restores the fragment automatically, so adding it again would create a duplicate. The [official fragment guide](https://developer.android.com/guide/fragments/create) also recommends that you "always use `setReorderingAllowed(true)` when performing a `FragmentTransaction`".
 
 If the fragment should always be within the activity, use XML to statically add the fragment but in more complex cases be sure to use the Java-based approach.
 
@@ -269,6 +276,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // The statically embedded fragment exists once the layout is inflated
+        setContentView(R.layout.activity_main);
         if (savedInstanceState == null) {
           DemoFragment fragmentDemo = (DemoFragment) 
               getSupportFragmentManager().findFragmentById(R.id.fragmentDemo);
@@ -286,18 +295,28 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
         if (savedInstanceState == null) {
           // Let's first dynamically add a fragment into a frame container
-          getSupportFragmentManager().beginTransaction(). 
+          getSupportFragmentManager().beginTransaction().
+              setReorderingAllowed(true).
               replace(R.id.flContainer, new DemoFragment(), "SOMETAG").
               commit();
-          // Now later we can lookup the fragment by tag
-          DemoFragment fragmentDemo = (DemoFragment) 
-              getSupportFragmentManager().findFragmentByTag("SOMETAG");
+        }
+    }
+
+    // Now later (for example, in an event handler) we can lookup the fragment by tag
+    private void updateDemoFragment() {
+        DemoFragment fragmentDemo = (DemoFragment) 
+            getSupportFragmentManager().findFragmentByTag("SOMETAG");
+        if (fragmentDemo != null) {
+            // interact with the fragment
         }
     }
 }
 ```
+
+Note that `commit()` is asynchronous. The [FragmentTransaction reference](https://developer.android.com/reference/androidx/fragment/app/FragmentTransaction) says: "The commit does not happen immediately; it will be scheduled as work on the main thread to be done the next time that thread is ready." Calling `findFragmentByTag` on the line right after `commit()` therefore returns `null`. If you need the fragment to be added before the next line runs, use `commitNow()` instead, which "commits this transaction synchronously" (it cannot be combined with `addToBackStack()`).
 
 #### Finding Fragment Within Pager
 
@@ -335,7 +354,7 @@ In other words, communication should generally follow these principles:
 
 #### Fragment with Arguments
 
-In certain cases, your fragment may want to accept certain arguments. A common pattern is to create a static `newInstance` method for creating a Fragment with arguments. This is because a Fragment **must have only a constructor with no arguments**. Instead, we want to use the `setArguments` method such as:
+In certain cases, your fragment may want to accept certain arguments. A common pattern is to create a static `newInstance` method for creating a Fragment with arguments. This is because when the `FragmentManager` recreates a fragment (for example after a configuration change), its default `FragmentFactory` [invokes the fragment's **no-argument constructor**](https://developer.android.com/guide/fragments/fragmentmanager), so values passed through a custom constructor are not used during recreation. Arguments set with `setArguments` are saved and restored automatically, so we want to use the `setArguments` method such as:
 
 ```java
 public class DemoFragment extends Fragment {
@@ -360,7 +379,7 @@ public class DemoFragment extends Fragment {
    public void onCreate(Bundle savedInstanceState) {
        super.onCreate(savedInstanceState);
        // Get back arguments
-       int SomeInt = getArguments().getInt("someInt", 0);	
+       int someInt = getArguments().getInt("someInt", 0);	
        String someTitle = getArguments().getString("someTitle", "");	
    }
 }
@@ -397,6 +416,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Inflating the layout instantiates the statically embedded fragment
+        setContentView(R.layout.activity_main);
         DemoFragment fragmentDemo = (DemoFragment) 
             getSupportFragmentManager().findFragmentById(R.id.fragmentDemo);
         fragmentDemo.doSomething("some param");
