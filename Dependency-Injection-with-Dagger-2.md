@@ -472,7 +472,7 @@ public class MyActivityModule {
    
     @Provides @MyActivityScope @Named("my_list")
     public ArrayAdapter providesMyListAdapter() {
-        return new ArrayAdapter<String>(activity, android.R.layout.my_list);
+        return new ArrayAdapter<String>(activity, android.R.layout.simple_list_item_1);
     }
     ...
 }
@@ -499,7 +499,9 @@ public class MyActivity extends Activity {
 
   public void onCreate(Bundle savedInstance) {
         // assign singleton instances to fields
-        // We need to cast to `MyApp` in order to get the right method
+        // We need to cast to `MyApp` in order to get the right method.
+        // This assumes MyApp builds the MyApplicationComponent shown above and exposes it
+        // through a getApplicationComponent() getter (analogous to getAppComponent() earlier).
         ((MyApp) getApplication()).getApplicationComponent()
             .newMyActivitySubcomponent(new MyActivityModule(this))
             .inject(this);
@@ -561,7 +563,9 @@ public class MyActivity extends Activity {
 
   public void onCreate(Bundle savedInstance) {
         // assign singleton instances to fields
-        // We need to cast to `MyApp` in order to get the right method
+        // We need to cast to `MyApp` in order to get the right method.
+        // This assumes MyApp builds the ApplicationComponent shown above and exposes it
+        // through a getApplicationComponent() getter (analogous to getAppComponent() earlier).
         MyActivitySubComponent.Builder builder = (MyActivitySubComponent.Builder)
             ((MyApp) getApplication()).getApplicationComponent()
             .subcomponentBuilders()
@@ -574,7 +578,7 @@ public class MyActivity extends Activity {
 
 ## ProGuard
 
-Dagger 2 should work out of box without ProGuard, but if you start seeing `library class dagger.producers.monitoring.internal.Monitors$1 extends or implements program class javax.inject.Provider`, make sure your Gradle configuration uses the `annotationProcessor` declaration instead of `provided`. 
+Dagger 2 should work out of box without ProGuard, but if you start seeing `library class dagger.producers.monitoring.internal.Monitors$1 extends or implements program class javax.inject.Provider`, make sure the Dagger compiler is declared on the annotation processor classpath (`annotationProcessor` or `ksp`, as shown in the setup section above) rather than on the compile classpath. The [dependency configurations table](https://developer.android.com/build/dependencies#dependency_configurations) explains that annotation processors belong in these configurations and that the Android Gradle plugin "produces a build error" if it detects an annotation processor on the compile classpath.
 
 ## Troubleshooting
 
