@@ -19,12 +19,13 @@ void enterReveal() {
     int cx = myView.getMeasuredWidth() / 2;
     int cy = myView.getMeasuredHeight() / 2;
 
-    // get the final radius for the clipping circle
-    int finalRadius = Math.max(myView.getWidth(), myView.getHeight()) / 2;
+    // get the final radius for the clipping circle: the distance from the
+    // center to a corner, so the circle covers the whole view
+    float finalRadius = (float) Math.hypot(cx, cy);
 
     // create the animator for this view (the start radius is zero)
     Animator anim =
-        ViewAnimationUtils.createCircularReveal(myView, cx, cy, 0, finalRadius);
+        ViewAnimationUtils.createCircularReveal(myView, cx, cy, 0f, finalRadius);
 
     // make the view visible and start the animation
     myView.setVisibility(View.VISIBLE);
@@ -43,12 +44,13 @@ void exitReveal() {
     int cx = myView.getMeasuredWidth() / 2;
     int cy = myView.getMeasuredHeight() / 2;
 
-    // get the initial radius for the clipping circle
-    int initialRadius = myView.getWidth() / 2;
+    // get the initial radius for the clipping circle: the distance from the
+    // center to a corner, so the whole view is visible when the animation starts
+    float initialRadius = (float) Math.hypot(cx, cy);
 
     // create the animation (the final radius is zero)
     Animator anim =
-        ViewAnimationUtils.createCircularReveal(myView, cx, cy, initialRadius, 0);
+        ViewAnimationUtils.createCircularReveal(myView, cx, cy, initialRadius, 0f);
 
     // make the view invisible when the animation is done
     anim.addListener(new AnimatorListenerAdapter() {
@@ -109,7 +111,7 @@ protected void onCreate(Bundle savedInstanceState) {
 }
 ```
 
-Update `enterReveal()` method to remove this listener from the stop listening to this animation. This is done to disable reveal animation when the activity ends.
+Update the `enterReveal()` method to remove this listener so that it stops listening to the transition. This is done to disable reveal animation when the activity ends.
 
 ```java
 private void enterReveal() {
@@ -121,8 +123,8 @@ private void enterReveal() {
     int cy = myView.getMeasuredHeight() / 2;
 
     // get the final radius for the clipping circle
-    int finalRadius = Math.max(myView.getWidth(), myView.getHeight()) / 2;
-    Animator anim = ViewAnimationUtils.createCircularReveal(myView, cx, cy, 0, finalRadius);
+    float finalRadius = (float) Math.hypot(cx, cy);
+    Animator anim = ViewAnimationUtils.createCircularReveal(myView, cx, cy, 0f, finalRadius);
     myView.setVisibility(View.VISIBLE);
     anim.addListener(new Animator.AnimatorListener() {
         @Override
@@ -164,9 +166,22 @@ anim.addListener(new AnimatorListenerAdapter() {
     });
 ```
 
-To enable exit reveal transition on press of `ActionBar` up button or back button, call `exitReveal()` from `onOptionsItemSelected()` and `onBackPressed()` respectively.
+To enable the exit reveal transition when the user presses the `ActionBar` Up button or goes back, call `exitReveal()` from `onOptionsItemSelected()` and from an [`OnBackPressedCallback`](https://developer.android.com/guide/navigation/custom-back) registered in `onCreate()`. (Overriding `Activity.onBackPressed()` is deprecated as of [API level 33](https://developer.android.com/sdk/api_diff/33/changes/android.app.Activity).)
 
 ```java
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+
+  ...
+
+  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+      @Override
+      public void handleOnBackPressed() {
+          exitReveal();
+      }
+  });
+}
+
 @Override
 public boolean onOptionsItemSelected(MenuItem item) {
     switch (item.getItemId()) {
@@ -176,11 +191,6 @@ public boolean onOptionsItemSelected(MenuItem item) {
             return true;
     }
     return super.onOptionsItemSelected(item);
-}
-
-@Override
-public void onBackPressed() {
-    exitReveal();
 }
 ```
 
@@ -221,12 +231,13 @@ The reveal effect can be made to look more natural if it starts where the user t
 @Override
 public boolean onTouch(View view, MotionEvent motionEvent) {
     if (motionEvent.getAction() == MotionEvent.ACTION_UP) {
-      // get the final radius for the clipping circle
-      int finalRadius = Math.max(myView.getWidth(), myView.getHeight()) / 2;
+      // get the final radius for the clipping circle: the view's diagonal is
+      // long enough to reach every corner from any point inside the view
+      float finalRadius = (float) Math.hypot(myView.getWidth(), myView.getHeight());
 
       // create the animator for this view (the start radius is zero)
       Animator anim =
-          ViewAnimationUtils.createCircularReveal(myView, (int) motionEvent.getX(), (int) motionEvent.getY(), 0, finalRadius);
+          ViewAnimationUtils.createCircularReveal(myView, (int) motionEvent.getX(), (int) motionEvent.getY(), 0f, finalRadius);
 
       // make the view visible and start the animation
       myView.setVisibility(View.VISIBLE);

@@ -70,7 +70,6 @@ Save the file as `ic_favorite_white_24dp.xml`.  You can change the fill color af
 <path
    android:fillColor="#FFFFFFFF"
    android:pathData="M12,21.35l-1.45,-1.32C5.4,15.36 2,12.28 2,8.5 2,5.42 4.42,3 7.5,3c1.74,0 3.41,0.81 4.5,2.09C13.09,3.81 14.76,3 16.5,3 19.58,3 22,5.42 22,8.5c0,3.78 -3.4,6.86 -8.55,11.54L12,21.35z"/>
-</path>
 ```
 
 You can repeat this process for the other icons.  You can also download the icons directly from this [GitHub repo](https://github.com/hitherejoe/BottomNavigationViewSample/tree/master/app/src/main/res/drawable) too.
@@ -79,26 +78,28 @@ Finally, you will need to set the navigation select handler manually:
 
 **Note:** as of `com.google.android.material:material:1.4.0`, `setOnNavigationItemSelectedListener` has been deprecated. Use `setOnItemSelectedListener` instead.
 
+**Note:** Android Gradle Plugin 8.0 and higher [generates `R` classes with non-final fields by default](https://developer.android.com/build/releases/past-releases/agp-8-0-0-release-notes) (`android.nonFinalResIds=true`). A non-final field is not a [constant variable](https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html#jls-4.12.4), so Java code can't use `R.id` values as `switch` case labels. Compare the item ID with `if`/`else` instead, as below. Kotlin's [`when`](https://kotlinlang.org/docs/control-flow.html) branches accept non-constant expressions, so the Kotlin version is unaffected.
+
 ```java
 BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
 
 bottomNavigationView.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
   @Override
   public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-    switch (item.getItemId()) {
-      case R.id.action_favorites:
-        // do something here
-        return true;
-      case R.id.action_schedules:
-       // do something here
-        return true;
-      case R.id.action_music:
-        // do something here
-        return true;
-      default: return true;
-    } 
+    int itemId = item.getItemId();
+    if (itemId == R.id.action_favorites) {
+      // do something here
+      return true;
+    } else if (itemId == R.id.action_schedules) {
+      // do something here
+      return true;
+    } else if (itemId == R.id.action_music) {
+      // do something here
+      return true;
+    }
+    return true;
   }
-});      
+});
 ```
 ```kotlin
 val bottomNavigationView: BottomNavigationView = findViewById(R.id.bottom_navigation)
@@ -121,37 +122,38 @@ bottomNavigationView.setOnItemSelectedListener { item ->
 
 ### Using with Fragments
 
-You can use the bottom navigation drawer to swap Fragments:
+You can use the bottom navigation view to swap Fragments:
 
 ```java
 public class MainActivity extends AppCompatActivity {
    @Override
    protected void onCreate(Bundle savedInstanceState) {
+     super.onCreate(savedInstanceState);
+     setContentView(R.layout.activity_main);
+
      final FragmentManager fragmentManager = getSupportFragmentManager();
 
      // define your fragments here
      final Fragment fragment1 = new FirstFragment();
      final Fragment fragment2 = new SecondFragment();
-     final Fragment fragment3 = new ThirdFragment(); 
+     final Fragment fragment3 = new ThirdFragment();
+
+     BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
 
      // handle navigation selection
-     bottomNavigationView.setOnItemSelectedListener(               
+     bottomNavigationView.setOnItemSelectedListener(
         new NavigationBarView.OnItemSelectedListener() {
           @Override
           public boolean onNavigationItemSelected(@NonNull MenuItem item) {
             Fragment fragment;
-            switch (item.getItemId()) {
-              case R.id.action_favorites:
-                  fragment = fragment1;
-                  break;
-              case R.id.action_schedules:
-                  fragment = fragment2;
-                  break;
-              case R.id.action_music:
-              default:
-                  fragment = fragment3;
-                  break;
-              }
+            int itemId = item.getItemId();
+            if (itemId == R.id.action_favorites) {
+                fragment = fragment1;
+            } else if (itemId == R.id.action_schedules) {
+                fragment = fragment2;
+            } else {
+                fragment = fragment3;
+            }
             fragmentManager.beginTransaction().replace(R.id.rlContainer, fragment).commit();
             return true;
          }
@@ -197,7 +199,7 @@ class MainActivity : AppCompatActivity() {
 ### Customizing styles
 
 The bottom navigation view also can be customized with several different options, including:
-`app:itemBackground`, `app:itemIcontint`, and `app:ItemTextColor`:
+`app:itemBackground`, `app:itemIconTint`, and `app:itemTextColor`:
 - `app:itemBackground` - The background for the bottom navigation's items
 - `app:itemIconTint` - The tinting for the bottom navigation's items' icons
 - `app:itemTextColor` - The text color for the bottom navigation's items' text

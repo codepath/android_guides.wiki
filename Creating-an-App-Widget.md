@@ -1,6 +1,6 @@
 ## Overview
 This guide covers how to create an app widget.
-A widget is a small gadget or control of your android application placed on the home screen. Widgets can be very handy as they allow you to put your favourite applications on your home screen in order to quickly access them. You have probably seen some common widgets, such as music widget, weather widget, clock widget e.t.c
+A widget is a small gadget or control of your android application placed on the home screen. Widgets can be very handy as they allow you to put your favourite applications on your home screen in order to quickly access them. You have probably seen some common widgets, such as music widget, weather widget, clock widget, etc.
 
 Widgets could be of many types such as information widgets, collection widgets, control widgets and hybrid widgets. Android provides us a complete framework to develop our own widgets — see the official [App widgets overview](https://developer.android.com/develop/ui/views/appwidgets/overview). This guide covers the classic View-based (`RemoteViews`) approach; for Compose-style widget development, check out [Jetpack Glance](https://developer.android.com/develop/ui/compose/glance/create-app-widget).
 

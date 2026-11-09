@@ -97,7 +97,13 @@ For example, consider what you would need to do to implement a `SearchView` that
 
 ```java 
 RxTextView.textChanges(searchTextView)
-	.filter(new Func1<String, Boolean> (){
+	.map(new Func1<CharSequence, String>() {
+		@Override
+		public String call(CharSequence text) {
+			return text.toString();
+		}
+	})
+	.filter(new Func1<String, Boolean>() {
 		@Override
 		public Boolean call(String s) {
 			return s.length() > 2;
@@ -105,14 +111,18 @@ RxTextView.textChanges(searchTextView)
 	})
 	.debounce(100, TimeUnit.MILLISECONDS)
 	.switchMap(new Func1<String, Observable<List<Result>>>() {
-		makeApiCall(s);
+		@Override
+		public Observable<List<Result>> call(String s) {
+			return makeApiCall(s).subscribeOn(Schedulers.io());
+		}
 	})
-	.subscribeOn(Schedulers.io())
 	.observeOn(AndroidSchedulers.mainThread())
 	.subscribe(/* attach observer */);
 ```
 
-The `filter` operation will only trigger if there is more than 2 characters, the `debounce` operation will filter multiple events that occur within 100 ms, and the `switchMap` operation will return an API response in the form of another `Observable` to make the API call. SwitchMap is preferred over FlatMap because it ignores stale response - http://stackoverflow.com/questions/28175702/what-is-the-difference-between-flatmap-and-switchmap-in-rxjava
+`RxTextView.textChanges()` emits `CharSequence` values that are owned by the `TextView` and are not safe to read later or on another thread, so the `map` step first copies each one into a `String`. The `filter` operation will only trigger if there are more than 2 characters, the `debounce` operation will filter multiple events that occur within 100 ms, and the `switchMap` operation will return an API response in the form of another `Observable` to make the API call. SwitchMap is preferred over FlatMap because it ignores stale responses - https://stackoverflow.com/questions/28175702/what-is-the-difference-between-flatmap-and-switchmap-in-rxjava
+
+Note that `subscribeOn(Schedulers.io())` is applied only to the API call inside `switchMap`, not to the whole chain. `subscribeOn` takes effect no matter where it appears in a chain, and RxBinding's observables throw an `IllegalStateException` ("Must be called from the main thread") when they are subscribed to off the main thread.
 
 ## Attribution
 
