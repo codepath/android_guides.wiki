@@ -182,20 +182,21 @@ override fun onOptionsItemSelected(item: MenuItem): Boolean {
 @Override
 public boolean onOptionsItemSelected(MenuItem item) {
     // Handle presses on the action bar items
-    switch (item.getItemId()) {
-        case R.id.miCompose:
-            composeMessage();
-            return true;
-        case R.id.miProfile:
-            showProfileView();
-            return true;
-        default:
-            return super.onOptionsItemSelected(item);
+    int itemId = item.getItemId();
+    if (itemId == R.id.miCompose) {
+        composeMessage();
+        return true;
+    } else if (itemId == R.id.miProfile) {
+        showProfileView();
+        return true;
     }
+    return super.onOptionsItemSelected(item);
 }
 ```
 
 and then you can handle all the action buttons in this single method.
+
+**Note:** Android Gradle Plugin 8.0 and higher [generates `R` classes with non-final fields by default](https://developer.android.com/build/releases/past-releases/agp-8-0-0-release-notes) (`android.nonFinalResIds=true`). Java requires every `case` label to be a [constant expression](https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.11.1), so the Java version compares the item ID with `if`/`else` rather than a `switch` statement. Kotlin's [`when`](https://kotlinlang.org/docs/control-flow.html) branches accept non-constant expressions, so the Kotlin version is unaffected.
 
 ## Understanding ToolBar
 

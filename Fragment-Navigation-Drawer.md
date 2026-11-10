@@ -245,18 +245,14 @@ public class MainActivity extends AppCompatActivity {
         // Create a new fragment and specify the fragment to show based on nav item clicked
         Fragment fragment = null;
         Class fragmentClass;
-        switch(menuItem.getItemId()) {
-            case R.id.nav_first_fragment:
-                fragmentClass = FirstFragment.class;
-                break;
-            case R.id.nav_second_fragment:
-                fragmentClass = SecondFragment.class;
-                break;
-            case R.id.nav_third_fragment:
-                fragmentClass = ThirdFragment.class;
-                break;
-            default:
-                fragmentClass = FirstFragment.class;
+        int itemId = menuItem.getItemId();
+        if (itemId == R.id.nav_second_fragment) {
+            fragmentClass = SecondFragment.class;
+        } else if (itemId == R.id.nav_third_fragment) {
+            fragmentClass = ThirdFragment.class;
+        } else {
+            // R.id.nav_first_fragment and any unmatched item
+            fragmentClass = FirstFragment.class;
         }
 
         try {
@@ -280,6 +276,8 @@ public class MainActivity extends AppCompatActivity {
     // ...
 }
 ```
+
+**Note:** Android Gradle Plugin 8.0 and higher [generates `R` classes with non-final fields by default](https://developer.android.com/build/releases/past-releases/agp-8-0-0-release-notes) (`android.nonFinalResIds=true`). Java requires every `case` label to be a [constant expression](https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.11.1), so `selectDrawerItem()` compares the item ID with `if`/`else` rather than a `switch` statement. Framework IDs such as `android.R.id.home` are still constants, so the `switch` in `onOptionsItemSelected()` above compiles unchanged.
 
 ### Add Navigation Header
 

@@ -104,22 +104,20 @@ CompoundButton.OnCheckedChangeListener checkListener = new CompoundButton.OnChec
         // compoundButton is the checkbox
         // boolean is whether or not checkbox is checked
         // Check which checkbox was clicked
-        switch(view.getId()) {
-            case R.id.checkbox_meat:
-                if (checked) {
-                    // Put some meat on the sandwich
-                } else {
-                    // Remove the meat
-                }
-                break;
-            case R.id.checkbox_cheese:
-                if (checked) {
-                    // Cheese me
-                } else {
-                    // I'm lactose intolerant
-                }
-                break;
-          }
+        int id = view.getId();
+        if (id == R.id.checkbox_meat) {
+            if (checked) {
+                // Put some meat on the sandwich
+            } else {
+                // Remove the meat
+            }
+        } else if (id == R.id.checkbox_cheese) {
+            if (checked) {
+                // Cheese me
+            } else {
+                // I'm lactose intolerant
+            }
+        }
     }
 };
 
@@ -168,18 +166,20 @@ public void onRadioButtonClicked(View view) {
     boolean checked = ((RadioButton) view).isChecked();
     
     // Check which radio button was clicked
-    switch(view.getId()) {
-        case R.id.radio_pirates:
-            if (checked)
-                // Pirates are the best
-            break;
-        case R.id.radio_ninjas:
-            if (checked)
-                // Ninjas rule
-            break;
+    int id = view.getId();
+    if (id == R.id.radio_pirates) {
+        if (checked) {
+            // Pirates are the best
+        }
+    } else if (id == R.id.radio_ninjas) {
+        if (checked) {
+            // Ninjas rule
+        }
     }
 }
 ```
+
+**Note:** Android Gradle Plugin 8.0 and higher [generates `R` classes with non-final fields by default](https://developer.android.com/build/releases/past-releases/agp-8-0-0-release-notes) (`android.nonFinalResIds=true`). Java requires every `case` label to be a [constant expression](https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.11.1), so the checkbox and radio button handlers compare `view.getId()` with `if`/`else` instead of a `switch` statement.
 
 Check out the [official radio buttons guide](http://developer.android.com/guide/topics/ui/controls/radiobutton.html) for more details.
 

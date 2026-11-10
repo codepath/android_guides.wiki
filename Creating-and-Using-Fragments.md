@@ -541,15 +541,15 @@ Clicks can be handled using `onClick` property as usual or more typically in thi
 @Override
 public boolean onOptionsItemSelected(MenuItem item) {
    // handle item selection
-   switch (item.getItemId()) {
-      case R.id.edit_item:
-         // do s.th.
-         return true;
-      default:
-         return super.onOptionsItemSelected(item);
+   if (item.getItemId() == R.id.edit_item) {
+      // do s.th.
+      return true;
    }
+   return super.onOptionsItemSelected(item);
 }
 ```
+
+The item ID is compared with `if`/`else` because Android Gradle Plugin 8.0 and higher [generates `R` classes with non-final fields by default](https://developer.android.com/build/releases/past-releases/agp-8-0-0-release-notes) (`android.nonFinalResIds=true`), and Java requires every `case` label to be a [constant expression](https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.11.1), so app `R.id` values can't be used in a `switch` statement.
 
 Note that the fragment’s method is called only when the Activity didn’t consume the event first. Be sure to check out a more detailed guide about [fragments and action bar](https://www.grokkingandroid.com/adding-action-items-from-within-fragments/) if you have more questions.
 

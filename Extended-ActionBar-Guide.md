@@ -518,15 +518,15 @@ Handling clicks is exactly the same as if you were in an activity. The only diff
 @Override
 public boolean onOptionsItemSelected(MenuItem item) {
    // handle item selection
-   switch (item.getItemId()) {
-      case R.id.my_item:
-         // Handle this selection
-         return true;
-      default:
-         return super.onOptionsItemSelected(item);
+   if (item.getItemId() == R.id.my_item) {
+      // Handle this selection
+      return true;
    }
+   return super.onOptionsItemSelected(item);
 }
 ```
+
+**Note:** Android Gradle Plugin 8.0 and higher [generates `R` classes with non-final fields by default](https://developer.android.com/build/releases/past-releases/agp-8-0-0-release-notes) (`android.nonFinalResIds=true`). Java requires every `case` label to be a [constant expression](https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.11.1), so app `R.id` values must be compared with `if`/`else` rather than used in a `switch` statement. Framework IDs such as `android.R.id.home` in the "Up" example above are still constants and can stay in a `switch`.
 
 ### Configuring a Split-Action Bar
 

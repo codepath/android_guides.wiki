@@ -60,18 +60,17 @@ public class MainActivity extends Activity {
     // Called when the user selects a contextual menu item
     @Override
     public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
-      switch (item.getItemId()) {
-      case R.id.menu_edit:
+      int itemId = item.getItemId();
+      if (itemId == R.id.menu_edit) {
         Toast.makeText(MainActivity.this, "Editing!", Toast.LENGTH_SHORT).show();
         mode.finish(); // Action picked, so close the contextual menu
         return true;
-      case R.id.menu_delete:
+      } else if (itemId == R.id.menu_delete) {
         // Trigger the deletion here
         mode.finish(); // Action picked, so close the contextual menu
         return true;
-      default:
-        return false;
       }
+      return false;
     }
     
     // Called when the user exits the action mode
@@ -82,6 +81,8 @@ public class MainActivity extends Activity {
   };
 }
 ```
+
+**Note:** Android Gradle Plugin 8.0 and higher [generates `R` classes with non-final fields by default](https://developer.android.com/build/releases/past-releases/agp-8-0-0-release-notes) (`android.nonFinalResIds=true`). Java requires every `case` label to be a [constant expression](https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.11.1), so app `R.id` values can't be used in a `switch` statement. The snippets on this page compare the item ID with `if`/`else` instead.
 
 Now that we have an ActionMode we can enable for any view (i.e TextView) or AdapterView (such as a ListView) which will display a contextual action bar for that element.
 
@@ -166,15 +167,13 @@ private ActionMode.Callback modeCallBack = new ActionMode.Callback() {
   // Called when the user selects a contextual menu item
   @Override
   public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
-    switch (item.getItemId()) {
-    case R.id.menu_delete:
+    if (item.getItemId() == R.id.menu_delete) {
       arrayItems.remove(currentListItemIndex); // Remove current item
       adapterItems.notifyDataSetChanged(); // Refresh adapter
       mode.finish(); // Action picked, so close the contextual menu
       return true;
-    default:
-      return false;
     }
+    return false;
   }
   // ...
 };
@@ -233,16 +232,15 @@ public class MainActivity extends Activity {
     // Setup menu item selection
     popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
         public boolean onMenuItemClick(MenuItem item) {
-            switch (item.getItemId()) {
-            case R.id.menu_keyword:
+            int itemId = item.getItemId();
+            if (itemId == R.id.menu_keyword) {
               Toast.makeText(MainActivity.this, "Keyword!", Toast.LENGTH_SHORT).show();
               return true;
-            case R.id.menu_popularity:
+            } else if (itemId == R.id.menu_popularity) {
               Toast.makeText(MainActivity.this, "Popularity!", Toast.LENGTH_SHORT).show();
               return true;
-            default:
-              return false;
             }
+            return false;
         }
     });
     // Handle dismissal with: popup.setOnDismissListener(...);
