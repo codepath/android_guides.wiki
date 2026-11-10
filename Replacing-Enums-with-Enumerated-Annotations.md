@@ -4,7 +4,7 @@
 
 This annotation can then decorate a return value or a method parameter, giving hints to tools you use about the values that are accepted or can be expected. Their main purpose is to enforce type safety for method parameters and/or method return values while writing the source code.
 
-This is typically used to **replace enums**. Google discourages the use of enums on Android app development as stated on their developer guidelines: "Enums often require more than twice as much memory as static constants. You should strictly avoid using enums on Android."
+This is typically used to **replace enums**. Earlier versions of Google's memory guidance discouraged enums ("Enums often require more than twice as much memory as static constants"), but the current [Manage your app's memory](https://developer.android.com/topic/performance/memory/manage-app-memory) guide no longer contains that advice. It now says more generally: "If your abstractions aren't significantly beneficial, avoid them." The [Android framework API guidelines](https://android.googlesource.com/platform/developers/docs/+/refs/heads/main/api-guidelines/framework.md) still state that "IntDefs must be used over enums in all platform APIs, and should be strongly considered in unbundled, library APIs", mainly because an `IntDef` lets an API add values over time. The same guidelines list the trade-off: enums are an idiomatic language feature with compile-time verification, while `IntDef` values stay plain primitives at runtime.
 
 ## IntDef
 
@@ -39,6 +39,8 @@ public class ItemTypeDescriptor {
   public static final int TYPE_MUSIC = 0;
   public static final int TYPE_PHOTO = 1;
   public static final int TYPE_TEXT = 2;
+
+  public final int itemType;
 
   // Mark the argument as restricted to these enumerated types
   public ItemTypeDescriptor(@ItemTypeDef int itemType) {
@@ -83,6 +85,8 @@ public class FilterColorDescriptor {
   public static final String FILTER_RED = "red";
   public static final String FILTER_GRAY = "gray";
 
+  public final String filterColor;
+
   // Mark the argument as restricted to these enumerated types
   public FilterColorDescriptor(@FilterColorDef String filterColor) {
     this.filterColor = filterColor;
@@ -95,5 +99,5 @@ The same constructor call from the last example will now show an error in Androi
 ## References
 
 * <https://developer.android.com/studio/write/annotations#typedef-annotations>
-* <https://infinum.co/the-capsized-eight/articles/magic-constants-in-android-development>
-* <http://blog.shamanland.com/2016/02/int-string-enum.html>
+* <https://infinum.com/blog/magic-constants-in-android-development/>
+* <https://blog.shamanland.com/2016/02/int-string-enum.html>
