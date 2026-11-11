@@ -334,18 +334,20 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
           inflateTransition(android.R.transition.explode);
  
     // Setup exit transition on first fragment
-    fragmentOne.setSharedElementReturnTransition(changeTransform);
     fragmentOne.setExitTransition(explodeTransform);
 
-    // Setup enter transition on second fragment
+    // Setup enter transitions on second fragment. Its shared element
+    // enter transition is also used as the return transition when the
+    // transaction is popped, unless setSharedElementReturnTransition()
+    // is called on this (second) fragment.
     fragmentTwo.setSharedElementEnterTransition(changeTransform);
     fragmentTwo.setEnterTransition(explodeTransform);
 
     // Find the shared element (in Fragment A)
-    ImageView ivProfile = (ImageView) findViewById(R.id.ivProfile);
+    ImageView ivProfile = findViewById(R.id.ivProfile);
 
     // Add second fragment by replacing first 
-    FragmentTransaction ft = getFragmentManager().beginTransaction()
+    FragmentTransaction ft = getSupportFragmentManager().beginTransaction()
             .replace(R.id.container, fragmentTwo)
             .addToBackStack("transaction")
             .addSharedElement(ivProfile, "profile");
@@ -357,10 +359,10 @@ else {
 }
 ```
 
-Note that we need use methods on the exiting fragment such as `setSharedElementReturnTransition` and `setExitTransition`. On the entering fragment, we call `setSharedElementEnterTransition` and `setEnterTransition`. Finally we need to find the instance of the shared element and then call `addSharedElement(view, transitionName)` as part of building the `FragmentTransaction`. Additional external resources for fragment-to-fragment shared element transitions include:
+Note that we call `setExitTransition` on the exiting fragment. On the entering fragment, we call `setSharedElementEnterTransition` and `setEnterTransition`. The shared element *return* transition (used when the transaction is popped off the back stack) is also read from the second fragment: per the [`Fragment` source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/fragment/fragment/src/main/java/androidx/fragment/app/Fragment.java), it "acts in the leaving Fragment", which during the pop is the second fragment, and it defaults to the shared element enter transition, so only call [`setSharedElementReturnTransition()`](https://developer.android.com/reference/androidx/fragment/app/Fragment#setSharedElementReturnTransition(java.lang.Object)) on the second fragment if you want a different return animation. The transaction uses `getSupportFragmentManager()` for AndroidX fragments, as in the official [fragment transitions guide](https://developer.android.com/guide/fragments/animate); the framework `Activity.getFragmentManager()` was [deprecated in API 28](https://developer.android.com/sdk/api_diff/28/changes/android.app.Activity). Finally we need to find the instance of the shared element and then call `addSharedElement(view, transitionName)` as part of building the `FragmentTransaction`. Additional external resources for fragment-to-fragment shared element transitions include:
 
  * [Fragment Transitions Detailed Tutorial](https://medium.com/@bherbst/fragment-transitions-with-shared-elements-7c7d71d31cbb)
- * [Android Authority article](http://www.androidauthority.com/using-shared-element-transitions-activities-fragments-631996/) covering the basics
+ * [Android Authority article](https://www.androidauthority.com/using-shared-element-transitions-activities-fragments-631996/) covering the basics
  * [Medium article on fragment shared element transitions](https://medium.com/@bherbst/fragment-transitions-with-shared-elements-7c7d71d31cbb#.gx3casxjb)
  * [Useful stackoverflow post](http://stackoverflow.com/questions/26561579/how-to-start-shared-element-transition-using-fragments/27173907#27173907) for more details
  * [Sample repo with working code](https://github.com/bherbst/FragmentTransitionSample)

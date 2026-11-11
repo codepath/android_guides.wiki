@@ -27,8 +27,11 @@ public class ItemTypeDescriptor {
 Right now there is no validation to ensure that the type passed into the constructor is valid. We can use `IntDef` to ensure that the value is one of the expected values by adding annotations:
 
 ```java
+import androidx.annotation.IntDef;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+
 public class ItemTypeDescriptor {
-  // ... type definitions
   // Describes when the annotation will be discarded
   @Retention(RetentionPolicy.SOURCE)
   // Enumerate valid values for this interface
@@ -49,7 +52,27 @@ public class ItemTypeDescriptor {
 }
 ```
 
-The same constructor call from the last example will now show an error in Android Studio because now it knows what values to expect. Refer to the [official Android annotations guide](https://developer.android.com/studio/write/annotations#typedef-annotations) for more details.
+Now a call such as `new ItemTypeDescriptor(5)` is flagged by Android Studio's code inspection (and by the `lint` task) because the argument isn't one of the declared constants, while `new ItemTypeDescriptor(ItemTypeDescriptor.TYPE_PHOTO)` passes. As the [official Android annotations guide](https://developer.android.com/studio/write/annotations#typedef-annotations) notes, annotation conflicts generate warnings and don't prevent the app from compiling. Refer to that guide for more details.
+
+In Kotlin, the same typedef is declared with an `annotation class` and `AnnotationRetention.SOURCE`, following the official guide's Kotlin sample:
+
+```kotlin
+import androidx.annotation.IntDef
+
+// Describes when the annotation will be discarded
+@Retention(AnnotationRetention.SOURCE)
+// Enumerate valid values for this annotation
+@IntDef(TYPE_MUSIC, TYPE_PHOTO, TYPE_TEXT)
+annotation class ItemTypeDef
+
+// Declare the constants
+const val TYPE_MUSIC = 0
+const val TYPE_PHOTO = 1
+const val TYPE_TEXT = 2
+
+// Mark the argument as restricted to these enumerated types
+class ItemTypeDescriptor(@ItemTypeDef val itemType: Int)
+```
 
 ## StringDef
 
@@ -72,8 +95,11 @@ public class FilterColorDescriptor {
 Right now there is no validation to ensure that the type passed into the constructor is valid. We can use `StringDef` to ensure that the value is one of the expected values by adding annotations:
 
 ```java
+import androidx.annotation.StringDef;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+
 public class FilterColorDescriptor {
-  // ... type definitions
   // Describes when the annotation will be discarded
   @Retention(RetentionPolicy.SOURCE)
   // Enumerate valid values for this interface
@@ -94,7 +120,7 @@ public class FilterColorDescriptor {
 }
 ```
 
-The same constructor call from the last example will now show an error in Android Studio because now it knows what values to expect. Refer to the [official Android annotations guide](https://developer.android.com/studio/write/annotations#typedef-annotations) for more details.
+Now a call such as `new FilterColorDescriptor("green")` is flagged by Android Studio's code inspection because the argument isn't one of the declared constants, while `new FilterColorDescriptor(FilterColorDescriptor.FILTER_RED)` passes. Refer to the [official Android annotations guide](https://developer.android.com/studio/write/annotations#typedef-annotations) for more details.
 
 ## References
 
