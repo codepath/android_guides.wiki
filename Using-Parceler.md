@@ -75,10 +75,15 @@ startActivity(intent);
 
 ### Unwrapping a Parcel
 
-On the receiving side, we need to unwrap the object:
+On the receiving side, we need to unwrap the object. The single-argument `Intent.getParcelableExtra(String)` overload was [deprecated in API 33](https://developer.android.com/sdk/api_diff/33/changes/android.content.Intent), so read the extra through [`IntentCompat.getParcelableExtra()`](https://developer.android.com/reference/androidx/core/content/IntentCompat#getParcelableExtra(android.content.Intent,java.lang.String,java.lang.Class%3CT%3E)) from `androidx.core` (1.10.0 or later), which takes the expected type and checks it on older API levels too:
 
 ```java
-User user = (User) Parcels.unwrap(getIntent().getParcelableExtra("user"));
+import android.os.Parcelable;
+import androidx.core.content.IntentCompat;
+import org.parceler.Parcels;
+
+User user = Parcels.unwrap(
+        IntentCompat.getParcelableExtra(getIntent(), "user", Parcelable.class));
 ```
 
 The Parceler library works by using the `@Parcel` annotation to generate the wrapper classes for you.  It works with many of the most standard Java types, including the ones defined [here](https://github.com/johncarl81/parceler#parcel-attribute-types).
@@ -110,7 +115,8 @@ In this case only parameters from User class will be serialized avoiding any fie
   * Be sure to call `Parcels.unwrap` when extracting the parcel from the `Bundle`:
 
     ```java
-    User user = (User) Parcels.unwrap(someIntent.getParcelableExtra("user"));
+    User user = Parcels.unwrap(
+            IntentCompat.getParcelableExtra(someIntent, "user", Parcelable.class));
     ```
 
 * Getting a null exception when accessing a member instance stored within a `Parceler` object? 

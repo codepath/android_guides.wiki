@@ -162,7 +162,7 @@ Supporting Pinch to Zoom in and out is fairly straightforward thanks to the [Sca
 
 ```java
 public class ScalableTextView extends TextView 
-        implements OnTouchListener, OnScaleGestureListener {
+        implements OnScaleGestureListener {
 
   ScaleGestureDetector mScaleDetector = 
       new ScaleGestureDetector(getContext(), this);
@@ -189,7 +189,8 @@ public class ScalableTextView extends TextView
   }
 
   @Override
-  public boolean onTouch(View v, MotionEvent event) {
+  public boolean onTouchEvent(MotionEvent event) {
+    // Let the ScaleGestureDetector inspect all events.
     if (mScaleDetector.onTouchEvent(event))
       return true;
     return super.onTouchEvent(event);
@@ -197,7 +198,7 @@ public class ScalableTextView extends TextView
 }
 ```
 
-Using the `ScaleGestureDetector` makes managing this fairly straightforward. 
+Using the `ScaleGestureDetector` makes managing this fairly straightforward. Note that the view overrides its own `onTouchEvent()` to feed every event to the detector, as in the official [scaling example](https://developer.android.com/develop/ui/views/touch-and-input/gestures/scale). Implementing `OnTouchListener` inside the view would not work on its own, because that listener is only invoked after it is registered with `setOnTouchListener()`.
 
 #### Zooming Image View
 

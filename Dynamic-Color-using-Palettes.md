@@ -6,7 +6,7 @@ The Palette API ships only as the [AndroidX Palette library](https://developer.a
 
 ```gradle
 dependencies {
-    implementation "androidx.palette:palette:1.0.0"
+    implementation "androidx.palette:palette:1.1.0"
 }
 ```
 
@@ -41,7 +41,7 @@ Because `generate()` blocks the calling thread, invoke it from a background thre
 
 ### Asynchronously (deprecated `PaletteAsyncListener`)
 
-The `Palette.Builder.generate(PaletteAsyncListener)` overload accepts a [PaletteAsyncListener](https://developer.android.com/reference/androidx/palette/graphics/Palette.PaletteAsyncListener) and dispatches the work through an `AsyncTask` internally. The overload has been [`@Deprecated`](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-main/palette/palette/src/main/java/androidx/palette/graphics/Palette.java) since AndroidX Palette 1.0.0 in favor of "the standard `java.util.concurrent` or [Kotlin concurrency utilities](https://developer.android.com/topic/libraries/architecture/coroutines) to call `generate()` instead." The example below is retained for reference on legacy code:
+The `Palette.Builder.generate(PaletteAsyncListener)` overload accepts a [PaletteAsyncListener](https://developer.android.com/reference/androidx/palette/graphics/Palette.PaletteAsyncListener) and dispatches the work through an `AsyncTask` internally. The overload was [deprecated in AndroidX Palette 1.1.0](https://developer.android.com/reference/androidx/palette/graphics/Palette.Builder#generate(androidx.palette.graphics.Palette.PaletteAsyncListener)) ([source](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-main/palette/palette/src/main/java/androidx/palette/graphics/Palette.java)) in favor of "the standard `java.util.concurrent` or [Kotlin concurrency utilities](https://developer.android.com/topic/libraries/architecture/coroutines) to call `generate()` instead." The example below is retained for reference on legacy code:
 
 ```java
 // This is the quick and easy integration path. 
@@ -62,7 +62,7 @@ Palette.from(bitmap).maximumColorCount(numberOfColors).generate(new Palette.Pale
 ```
 ### Adjusting the Number of Colors
 
-Good values for `numberOfColors` depend on the source image type. For landscapes, good values are in the range 12-16. For images which are largely made up of people's faces then this value should be increased to 24-32. Keep in mind that increasing the number of colors increases the computation time.
+Good values for `numberOfColors` depend on the source image type. Per the [`maximumColorCount` documentation](https://developer.android.com/reference/androidx/palette/graphics/Palette.Builder#maximumColorCount(int)), good values for landscapes are in the range 10-16. For images which are largely made up of people's faces, this value should be increased to ~24. Keep in mind that increasing the number of colors increases the computation time.
 
 ### Palette Properties
 
