@@ -2,9 +2,9 @@
 
 ## Overview
 
-Google provides an [Android Testing framework](https://developer.android.com/studio/test) that is part of the Android SDK and is built on top of standard JUnit testing extended with a instrumentation framework and Android-specific testing classes.
+Google provides an [Android Testing framework](https://developer.android.com/studio/test) that is part of the Android SDK and is built on top of standard JUnit testing extended with an instrumentation framework and Android-specific testing classes.
 
-Note: **You must be running at least version 1.1.0 of the Android plug-in for Gradle, since unit testing with Android Studio was only recently supported.**  More information can be found [here](http://tools.android.com/tech-docs/unit-testing-support).  
+Note: **Local unit test support (tests that run on the local JVM from the `src/test/java/` source folder) was added in version 1.1.0 of the Android plug-in for Gradle, released in February 2015; every later plugin version, including the one pinned in the snippet below, supports it.** More information can be found in the [Android plugin for Gradle 1.1.0 release notes](https://developer.android.com/build/releases/past-releases/agp-1-1-0-release-notes).  
 
 ```gradle
 buildscript {
@@ -17,9 +17,9 @@ buildscript {
 }
 ```
 
-Tests in Android are organized into their own projects. A test project is a directory in which you create a test application that contains unit test source files that run on top of the Android SDK.  In a default Gradle project, the source code for your app is typically located in the `app/src/main/java` folder.  The source code for your local unit tests would then be placed under a `app/src/test/java/folder`.  See the [setup instructions](http://developer.android.com/training/testing/unit-testing/local-unit-tests.html#setup) from the official Android documentations for more information.
+Tests in Android are organized into their own projects. A test project is a directory in which you create a test application that contains unit test source files that run on top of the Android SDK.  In a default Gradle project, the source code for your app is typically located in the `app/src/main/java` folder.  The source code for your local unit tests would then be placed under the `app/src/test/java` folder.  See the official [local tests guide](https://developer.android.com/training/testing/local-tests) for more information.
 
-The Android testing API also provides hooks into the Android component and application life cycle. These hooks are called the instrumentation API and allow your tests to control the life cycle events. The Android instrumentation API allows you to run the test project and the normal Android project in the same process so that the test project can call methods of the Android project directly.  These tests should be placed in `app/src/androidTest/java/folder` instead of `app/src/test/java/folder`.
+The Android testing API also provides hooks into the Android component and application life cycle. These hooks are called the instrumentation API and allow your tests to control the life cycle events. The Android instrumentation API allows you to run the test project and the normal Android project in the same process so that the test project can call methods of the Android project directly.  These tests should be placed in the `app/src/androidTest/java` folder instead of `app/src/test/java`.
 
 #### Creating a Test Project
 
@@ -33,7 +33,7 @@ Let's take a look at how to test this very simple application using the Android 
 
 ![Test Project](https://i.imgur.com/7APmagr.png)
 
-Select the "Test Target" as SimpleApp. Now we have our brand new test project for writing out app test cases. If we want to embed the test project within our existing application within a folder, check out [this step-by-step guide](https://web.archive.org/web/20140117014928/http://jonblack.org/2012/11/24/creating-an-android-test-project-within-a-project/). 
+Select the "Test Target" as SimpleApp. Now we have our brand new test project for writing our app test cases. If we want to embed the test project within our existing application within a folder, check out [this step-by-step guide](https://web.archive.org/web/20140117014928/http://jonblack.org/2012/11/24/creating-an-android-test-project-within-a-project/). 
 
 #### Unit Testing
 

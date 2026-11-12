@@ -28,7 +28,7 @@ distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
 zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
-distributionUrl=http\://services.gradle.org/distributions/gradle-4.2-all.zip
+distributionUrl=https\://services.gradle.org/distributions/gradle-4.2-all.zip
 ```
 
 #### Upgrading Gradle
@@ -37,10 +37,10 @@ If you wish to upgrade Gradle versions, you need to update the `distributionUrl`
 
 ```
 #Wed Apr 10 15:27:10 PDT 2013
-distributionUrl=http\://services.gradle.org/distributions/gradle-4.2-all.zip
+distributionUrl=https\://services.gradle.org/distributions/gradle-4.2-all.zip
 ```
 
-You can check [this link](https://services.gradle.org/distributions) to find the latest version.  Note that the Gradle releases are independent of the Android Gradle plugin, which is defined in your `build.gradle` config.
+You can check [this link](https://services.gradle.org/distributions) to find the latest version. Alternatively, let the wrapper update itself by running `./gradlew :wrapper --gradle-version latest` (or a specific version number in place of `latest`). That run updates only `gradle-wrapper.properties`; run the command a second time to also refresh `gradle-wrapper.jar`. See the [Gradle Wrapper documentation](https://docs.gradle.org/current/userguide/gradle_wrapper.html) for details.  Note that the Gradle releases are independent of the Android Gradle plugin, which is defined in your `build.gradle` config.
 
 Gradle will use this configuration to see if the version has already been installed.  If not, it will be downloaded and stored in a separate directory.  (For Unix machines, the various Gradle downloads will live in ~/.gradle/wrapper.)
 
@@ -62,7 +62,7 @@ If you are using the `android-apt` plugin, Gradle v2.3.0 now supports the `annot
 * Remove the android-apt plugin from your build scripts
 * Change all apt, androidTestApt and testApt dependencies to `annotationProcessor`, `androidTestAnnotationProcessor`, and `testAnnotationProcessor` respectively.
 
-Google maintains the Android Gradle plugin and you can find the latest version at http://tools.android.com/tech-docs/new-build-system.  Both Gradle and the Android Studio plugin are constantly evolving, so you check the site to see what versions of Gradle are supported for which plugin.  
+Google maintains the Android Gradle plugin, and the [Android Gradle plugin release notes](https://developer.android.com/build/releases/gradle-plugin) list the latest version. Both Gradle and the Android Gradle plugin are constantly evolving, so check the compatibility table in those release notes to see the minimum Gradle (and JDK) version each plugin release requires.  
 
 Also, keep in mind that the Android Gradle plugin finds your SDK by what is defined in the local.properties file.  You should already find this local.properties file in your project directory:
 
@@ -143,15 +143,21 @@ Total time: 5.738 secs
 
 Then Gradle is successfully set up for your project. If you get an error, try googling the error. Usually, the issue is that you need to [install the build tools](http://stackoverflow.com/questions/16619773/failed-to-import-new-gradle-project-failed-to-find-build-tools-revision-17-0-0).
 
-If you have integration tests you want to run, make sure you have an open emulator or connected device and run this command in the root directory:
+To build the APK and also run your local unit tests, run this command in the root directory:
 
 ```
 ./gradlew build
 ```
 
-This will build the APK, then automatically compile and run your integration tests.
+The `build` task depends on both `assemble` and `check`, and `check` runs your local unit tests along with any other verification tasks that plugins attach to it. It does **not** run instrumented tests. If you have instrumented (integration) tests you want to run, make sure you have an open emulator or connected device and run:
 
-If you want to delete old APKs before you re-run either `./gradlew` (build without tests) or `./gradlew build` (build with tests), run:
+```
+./gradlew connectedAndroidTest
+```
+
+The `connectedCheck` task runs those instrumented tests plus any other device checks added by plugins. See [Test from the command line](https://developer.android.com/studio/test/command-line) for more options.
+
+If you want to delete old APKs before you re-run either `./gradlew assemble` (build without tests) or `./gradlew build` (build with local tests), run:
 
 ```
 ./gradlew clean
@@ -159,33 +165,29 @@ If you want to delete old APKs before you re-run either `./gradlew` (build witho
 
 ## Declaring Dependencies
 
-To add dependencies to your project, you need to modify the `build.gradle` file and add extra lines configuring the packages you require. For example, for certain Google or Android, dependencies look like:
+To add dependencies to your project, you need to modify the module-level `build.gradle` file (for example `app/build.gradle`) and add lines to its `dependencies` block. The `dependencies` block sits at the top level of the file, next to the `android { }` block rather than inside it. For example, AndroidX and Google Play services dependencies look like:
 
 ```gradle
 android {
   ...
-  dependencies {
-      // Google Play Services
-      implementation 'com.google.android.gms:play-services:6.5.+'
+}
 
-      // Support Libraries
-      implementation 'com.android.support:support-v4:22.2.1'
-      implementation 'com.android.support:appcompat-v7:22.2.+'
-      implementation 'com.android.support:gridlayout-v7:22.2.+'
-      implementation 'com.android.support:support-v7-mediarouter:22.2.0+'
-      implementation 'com.android.support:support-v13:22.2.0+'
+dependencies {
+    // AndroidX (Jetpack) libraries
+    implementation 'androidx.appcompat:appcompat:1.8.0'
 
-      // Note: these libraries require the "Google Repository" and "Android Repository"
-      //       to be installed via the SDK manager.
-  }
+    // Google Play services (each API is a separate artifact)
+    implementation 'com.google.android.gms:play-services-maps:20.1.0'
 }
 ```
+
+Both libraries are resolved from Google's Maven repository, which new projects already declare with `google()` in the `settings.gradle` file. Avoid dynamic version numbers such as `1.+`, which the [Add build dependencies](https://developer.android.com/build/dependencies) guide warns "can cause unexpected version updates, difficulty resolving version differences, and poor performance". New Android Studio projects manage these versions in a [version catalog](https://developer.android.com/build/dependencies) (`gradle/libs.versions.toml`) instead of hard-coding them in each build file.
 
 You can also add dependencies hosted on [Maven Central](https://central.sonatype.com/) or [Google's Maven repository](https://maven.google.com/). The recommended way to look up the latest coordinates of a library is the Maven Central search UI or Android Studio's built-in dependency picker (`File > Project Structure > Dependencies`). The legacy `gradleplease.appspot.com` tool referenced in older versions of this guide has been taken offline.
 
 ### How to setup the Gradle wrapper
 
-If you are planning to setup your own project without Android Studio (i.e. via Eclipse), the current recommendation is to setup the Gradle wrapper (http://www.gradle.org/docs/current/userguide/gradle_wrapper.html).  The reason is that other people trying to use your project do not need to install Gradle themselves once you've generated the files needed to bootstrap the process.  
+If you are planning to setup your own project without Android Studio (i.e. via Eclipse), the current recommendation is to setup the [Gradle wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html).  The reason is that other people trying to use your project do not need to install Gradle themselves once you've generated the files needed to bootstrap the process.  
 
 To generate this initial set of files (Android Studio will automatically handle this work for you), you need to add these lines to your build.gradle file: 
 
@@ -225,9 +227,13 @@ Project
   |    |--build.gradle
 ```
 
-You need to modify the `settings.gradle` file to specify that what projects are available.  Note that this new directory prefixed with a ":" operator:
+You need to modify the `settings.gradle` file to specify which projects are available.  Note that the new directory is prefixed with a ":" operator:
 
-Next, go to your `app/build.gradle` and make sure to specify the `implementation project(':material-intro:')` is included:
+```gradle
+include ':app', ':material-intro'
+```
+
+Next, go to your `app/build.gradle` and make sure that `implementation project(':material-intro')` is included:
 
 ```gradle
 dependencies {
@@ -274,7 +280,7 @@ Check out the following links for more details:
 
  * [Automating Android Builds with Gradle](http://paulemtz.blogspot.com/2013/04/automating-android-builds-with-gradle.html)
  * [Building with Gradle](http://www.vogella.com/articles/AndroidBuild/article.html)
- * [Gradle User Guide](http://tools.android.com/tech-docs/new-build-system/user-guide)
+ * [Configure your build](https://developer.android.com/build) (official Android build guide)
  * [Gradle Example Project](https://github.com/pestrada/android-tdd-playground)
  * [Building Android Projects with Gradle](https://spring.io/guides/gs/gradle-android/) This resource covers creating a Gradle wrapper for use with Android Studio.
- * [Gradle wrapper](http://www.gradle.org/docs/current/userguide/gradle_wrapper.html) More background information of the Gradle wrapper.
+ * [Gradle wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html) More background information of the Gradle wrapper.

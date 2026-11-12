@@ -102,7 +102,7 @@ Then restart Android Studio.  Note that a `-XX:MaxPermSize` setting has no effec
 
 ### Getting "No resource found that matches given name."
 
-If you are using [multiple layout folders](http://stackoverflow.com/questions/4930398/can-the-android-layout-folder-contain-subfolders) and decide to rename any of your ID tags in your XML files, you may get "No resource found that matches given name."    There is a current bug in how changes are detected in [nested subfolders](http://stackoverflow.com/a/31187196/961939) so your best option is to not use this approach until the problem is fixed.  Otherwise, you will need to do a `Rebuild Project` so that the entire resource files can be regenerated and the build/ directories are fully removed.  Note: `Clean Project` may not work. 
+If you are using [multiple layout folders](https://stackoverflow.com/questions/4930398/can-the-android-layout-folder-contain-subfolders) and decide to rename any of your ID tags in your XML files, you may get "No resource found that matches given name."    There is a current bug in how changes are detected in [nested subfolders](https://stackoverflow.com/a/31187196/961939) so your best option is to not use this approach until the problem is fixed.  Otherwise, you will need to run `Build` -> `Clean and Assemble Project with Tests` (named `Rebuild Project` before Android Studio Meerkat) so that the entire resource files can be regenerated and the build/ directories are fully removed.  Note: `Clean Project` may not work. 
 
 ### Getting "tooling.GradleConnectionException" errors
 
@@ -154,7 +154,7 @@ sudo mv /System/Library/Java/JavaVirtualMachines/1.6.0.jdk /tmp
 
 ### INSTALL_FAILED_OLDER_SDK error message 
 
-If your `minSdkVersion` is higher than the Android version you are using (i.e. using an emulator that supports API 19 and your target version is for API 23), then you may see an error message that appears similar to the following:
+If your `minSdkVersion` is higher than the Android version you are using (i.e. using an emulator that supports API 19 while your `minSdkVersion` is 23), then you may see an error message that appears similar to the following:
 
 <img src="https://imgur.com/RKlXMGV.png"/>
 
