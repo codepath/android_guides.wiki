@@ -228,7 +228,7 @@ Most common issue is seeing `java.lang.NullPointerException: Attempt to invoke v
  * Pin to the final stable version `10.2.3` (see the [Butterknife GitHub releases page](https://github.com/JakeWharton/butterknife/releases)). For any other Gradle dependency, Android Studio's built-in [`GradleDependency` lint check](https://googlesamples.github.io/android-custom-lint-rules/checks/GradleDependency.md.html) flags outdated coordinates directly in `build.gradle`. Make sure both `implementation 'com.jakewharton:butterknife:X.X.X'` and `annotationProcessor 'com.jakewharton:butterknife-compiler:X.X.X'` are present and have the exact same version.	
  * Make sure the lines above are within the "app/build.gradle" (`build.gradle (Module: App)`) inside the `dependencies` block. 	
  * Remove any mention of `apply plugin: 'com.neenbedankt.android-apt` as this is no longer needed, you should just need the two lines mentioned above. 	
- * Try to flush the caches and build files with `Build -> Clean`, `Build -> Rebuild Project`, `File -> Invalidate Caches and Restart` and then re-run the project.	
+ * Try to flush the caches and build files with `Build -> Clean`, `Build -> Clean and Assemble Project with Tests` (named `Build -> Rebuild Project` before Android Studio Meerkat), `File -> Invalidate Caches and Restart` and then re-run the project.	
  * Try restarting the emulator or device and then re-running the app	
 
 ## Workarounds	

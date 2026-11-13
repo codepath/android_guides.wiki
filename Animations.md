@@ -14,7 +14,7 @@ dynamically within the Java code.
 There are actually three distinct animation frameworks for Android:
 
  - [Property Animations](http://developer.android.com/guide/topics/graphics/prop-animation.html) - The most powerful and flexible animation system introduced in Android 3.0.
- - [View Animations](http://developer.android.com/guide/topics/graphics/view-animation.html) - Slower and less flexible; deprecated since property animations were introduced
+ - [View Animations](https://developer.android.com/guide/topics/graphics/view-animation) - The older tween system, which the official property animation guide calls the "legacy view animation framework". It can only animate a few aspects of `View` objects and only changes where the view is drawn, not the view itself (a moved button stays clickable at its original location). It is not deprecated, though: it "takes less time to setup and requires less code to write", and the guide says there is no need to switch if it already does what you need.
  - [Transition Animations](https://developer.android.com/training/transitions/overview.html) - For Android 4.4 devices and above, the Transitions API framework enables layout changes within an activity.  Using the [[design support library|Design-Support-Library]], [[view hierarchy animations]] can be supported down to Android 4.0 devices.
 
 Powered by these animation frameworks, there are five relevant types of animations:

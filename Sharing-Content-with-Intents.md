@@ -247,12 +247,12 @@ Note that there are other XML tags you can use in the `fileprovider.xml`, which 
 | XML tag                   | Corresponding storage call                | When to use      |
 |---------------------------|-------------------------------------------|------------------
 | &lt;files-path>           | Context.getFilesDir()                     | data can only be viewed by app, deleted when uninstalled (`/data/data/[packagename]/files`) |
-| &lt;external-files-path>   | Context.getExternalFilesDir()             | data can be read/write by the app, any apps granted with READ_STORAGE permission can read too, deleted when uninstalled (`/Android/data/[packagename]/files`) |
+| &lt;external-files-path>   | Context.getExternalFilesDir()             | app-specific external storage: your app needs no storage permission to read/write it on API 19+; on Android 9 (API 28) and lower, other apps holding storage permissions can read it, but scoped storage (on by default for apps targeting Android 10, API 29, and higher) keeps other apps out; deleted when uninstalled (`/Android/data/[packagename]/files`) |
 | &lt;cache-path>           | Context.getCacheDir()                     | temporary file storage |
 | &lt;external-path>        | Environment.getExternalStoragePublicDirectory() | data can be read/write by the app, any apps can view, files not deleted when uninstalled  |
 | &lt;external-cache-path>  | Context.getExternalCacheDir()             | temporary file storage with usually larger space |
 
-If you are **using API 23 or above**, then you'll need to [[request runtime permissions|Managing-Runtime-Permissions-with-PermissionsDispatcher]] for `Manifest.permission.READ_EXTERNAL_STORAGE` and `Manifest.permission.WRITE_EXTERNAL_STORAGE` in order to share the image as shown above since newer versions require explicit permissions at runtime for accessing external storage. 
+You do **not** need `READ_EXTERNAL_STORAGE` or `WRITE_EXTERNAL_STORAGE` to share images as shown above. The snippets write to the app-specific directory returned by `getExternalFilesDir()`, and the official [app-specific storage guide](https://developer.android.com/training/data-storage/app-specific) states that on Android 4.4 (API level 19) or higher, "your app doesn't need to request any storage-related permissions to access app-specific directories within external storage." The receiving app reads the image through the `content://` URI and the `FLAG_GRANT_READ_URI_PERMISSION` grant on the intent, not through a storage permission.
 
 **Note:** There is a [common bug on emulators](https://code.google.com/p/android/issues/detail?id=75447) that will cause `MediaStore.Images.Media.insertImage` to fail with `E/MediaStore﹕ Failed to insert image` unless the media directory is first initialized as described in the link.
 
@@ -340,7 +340,9 @@ public void prepareShareIntent(Bitmap drawableImage) {
     shareIntent = new Intent();
     shareIntent.setAction(Intent.ACTION_SEND);
     shareIntent.putExtra(Intent.EXTRA_STREAM, bmpUri);
-    shareIntent.setType("image/*");   
+    shareIntent.setType("image/*");
+    // Let the receiving app read the FileProvider content:// URI
+    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 }
 
 // Attaches the share intent to the share menu item provider

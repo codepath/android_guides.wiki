@@ -429,11 +429,11 @@ If you see an error message such as `cannot resolve symbol 'ActivityMainBinding'
 
 If you see an error message such as `**.**.databinding does not exist`, it's likely that there is an error in your data binding XML templates that needs to be resolved.  Make sure to look for errors (i.e. forgetting to import a Java/Kotlin class when referencing it within your template). 
 
-Make sure that **all your XML files with data binding have their errors fully resolved** and the files are saved. Then be sure to `Project -> Clean` and `Project -> Rebuild Project` the project in order to regenerate the binding classes with latest properties. 
+Make sure that **all your XML files with data binding have their errors fully resolved** and the files are saved. Then be sure to rebuild the project with `Build -> Clean and Assemble Project with Tests` (named `Build -> Rebuild Project` before Android Studio Meerkat) in order to regenerate the binding classes with latest properties. 
 
 **Data Binding is not picking up certain layout fields**
 
-Be sure to `Project -> Clean Project` and `Project -> Rebuild Project` the project in order to regenerate the binding classes with latest layout properties. 
+Be sure to rebuild the project with `Build -> Clean and Assemble Project with Tests` (named `Build -> Rebuild Project` before Android Studio Meerkat) in order to regenerate the binding classes with latest layout properties. 
 
 **Identifiers must have user defined types from the XML file. View is missing it**
 
@@ -445,7 +445,7 @@ This usually means that you have a missing import statement or a mismatch betwee
  * <https://stackoverflow.com/a/36938816/313399>
  * <https://stackoverflow.com/questions/31980342/android-data-binding-style>
 
-Please refer to these and carefully check for missing imports or type mismatches. Also try `Build -> Clean -> Rebuild Project` to recompile the binding classes as well to see if this helps. 
+Please refer to these and carefully check for missing imports or type mismatches. Also try `Build -> Clean and Assemble Project with Tests` (named `Build -> Rebuild Project` before Android Studio Meerkat) to recompile the binding classes as well to see if this helps. 
 
 **Dagger 2 compatibility errors**
 
