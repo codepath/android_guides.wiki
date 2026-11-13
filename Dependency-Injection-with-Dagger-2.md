@@ -247,7 +247,7 @@ public class MyApp extends Application {
 }
 ```
 
-Make sure to rebuild the project (in Android Studio, select _Build > Rebuild Project_) if you cannot reference the Dagger component.
+Make sure to rebuild the project (in Android Studio, select _Build > Clean and Assemble Project with Tests_, named _Build > Rebuild Project_ before Android Studio Meerkat) if you cannot reference the Dagger component.
 
 Because we are extending the default `Application` class with the class `MyApp`, we have to specify `MyApp` as the application `name` in the AndroidManifest.xml in order for it to be instantiated. This way your app will launch `MyApp` to handle the initial instantiation.
 

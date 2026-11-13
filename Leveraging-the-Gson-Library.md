@@ -8,7 +8,7 @@ Add the following line to your Gradle configuration:
 
 ```gradle
 dependencies {
-  implementation 'com.google.code.gson:gson:2.14.0'
+  implementation 'com.google.code.gson:gson:2.15.0'
 }
 ```
 
@@ -73,7 +73,7 @@ movies: [
     id: "771305050",
     title: "Straight Outta Compton",
     production: {
-      director: "F. Gary Gray"
+      director: "F. Gary Gray",
       screenplay: "Jonathan Herman"
     },
     year: 2015,
@@ -148,7 +148,7 @@ public class BoxOfficeMovieResponse {
 
 #### Mapping Enums
 
-Enums are not necessarily recommended by Google as described in this [section](https://developer.android.com/training/articles/memory.html#Overhead).  However, if you need to use them for decoding JSON responses, you can map them from string names.   Suppose we had an enum of different colors:
+Earlier versions of Google's memory guidance discouraged enums, but the current [Manage your app's memory](https://developer.android.com/topic/performance/memory/manage-app-memory) guide no longer contains that advice (see [[Replacing Enums with Enumerated Annotations|Replacing-Enums-with-Enumerated-Annotations]] for the trade-offs).  If you use enums for decoding JSON responses, you can map them from string names.   Suppose we had an enum of different colors:
 
 ```java
     public ColorTypes colorType;
@@ -254,7 +254,7 @@ If an API uses different Date formats, then a custom type adapter can be used to
 
 ```java
 GsonBuilder gsonBuilder = new GsonBuilder();
-gsonBuilder.registerTypeAdapter(Date.class, new DateDeserializer());
+gsonBuilder.registerTypeAdapter(Date.class, new DateAdapter());
 Gson Gson = gsonBuilder.create();
 ```
 
@@ -266,12 +266,18 @@ Add this line to your Gradle file:
     implementation 'org.apache.commons:commons-lang3:3.3.2'
 ```
 
-We can then use the [parseDate()](https://commons.apache.org/proper/commons-lang/javadocs/api-3.1/org/apache/commons/lang3/time/DateUtils.html#parseDate) method to try multiple date formats:
+We can then use the [parseDate()](https://commons.apache.org/proper/commons-lang/javadocs/api-release/org/apache/commons/lang3/time/DateUtils.html#parseDate-java.lang.String-java.util.Locale-java.lang.String...-) method to try multiple date formats:
 
 ```java
 final class DateAdapter implements JsonDeserializer<Date> {
 
     DateAdapter() {
+    }
+
+    @Override
+    public Date deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
+            throws JsonParseException {
+        return deserializeToDate(json);
     }
 
     public static Date convertISO8601ToDate(String date) throws ParseException {
@@ -306,9 +312,10 @@ Gson gson = gsonBuilder.create();
 If we are deserializing the string directly, we can use this custom type using the `fromJson()` method:
 
 ```java
+// jsonString holds a JSON array such as "[{...}, {...}]"
 Type collectionType = new TypeToken<List<ImageResult>>(){}.getType();
-Gson gson = gsonBuilder.create();
-List<ImageResult> imageResults = gson.fromJson(jsonObject, collectionType);
+Gson gson = new GsonBuilder().create();
+List<ImageResult> imageResults = gson.fromJson(jsonString, collectionType);
 ```
 
 This approach essentially creates a custom type for a list of objects for the Gson library.  See this Stack Overflow [discussion](http://stackoverflow.com/questions/15479724/why-the-typetoken-construction-in-gson-is-so-weird) for more details.
@@ -402,5 +409,5 @@ call.enqueue(new Callback<BoxOfficeMovieResponse>() {
 
 ### References
 
-* <https://github.com/google/gson/blob/master/UserGuide.md/>
+* <https://github.com/google/gson/blob/main/UserGuide.md>
 * <http://www.javacreed.com/gson-deserialiser-example//>

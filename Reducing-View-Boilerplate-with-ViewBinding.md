@@ -1,17 +1,18 @@
 ## Overview
 
-The View Binding library makes it easy to reduce the need to use `findViewById()` lookups.  Once this option is enabled in your project, special binding classes will be generated from any of your layout XML files.  If you have a layout called `activity_simple.xml`, for instance, a special class called `ActivitySimpleBinding` will be generated that will have references automatically created for you.  Some major advantages are:
-* improved null safety
-* better type safety
-* greater efficiency with complex views
+The View Binding library makes it easy to reduce the need to use `findViewById()` lookups.  Once this option is enabled in your project, special binding classes will be generated from any of your layout XML files.  If you have a layout called `activity_simple.xml`, for instance, a special class called `ActivitySimpleBinding` will be generated that will have references automatically created for you.  The [official View Binding guide](https://developer.android.com/topic/libraries/view-binding) lists these advantages over `findViewById()`:
+* **Null safety:** the binding class holds direct references to views, so there's no risk of a null pointer exception from an invalid view ID (views present only in some configurations of a layout are marked `@Nullable`)
+* **Type safety:** each field's type matches the view it references in the XML file, so there's no risk of a class cast exception
+
+As a result, mismatches between your layout and your code fail the build at compile time rather than crashing at runtime.
 
 NOTE: the View Binding library is separate from the [Data Binding Library](https://guides.codepath.com/android/Applying-Data-Binding-for-Views), which provides two-way and layout variables support.  
 
 ## Setup
 
-Add the following to `app/build.gradle` file:
+View binding is enabled per module. Add the following to the module-level build file (`app/build.gradle.kts`, or `app/build.gradle` in Groovy projects). The snippet below is the Kotlin DSL form from the official guide; its Groovy tab writes the line as `viewBinding true`:
 
-```gradle
+```kotlin
 android {
     buildFeatures {
         viewBinding = true
@@ -19,7 +20,7 @@ android {
 }
 ```
 
-Once you have enabled this option, make sure to click `Rebuild Project`.  You will need to rebuild your entire project in order to make sure the view binding classes are created.
+Once you have enabled this option, sync Gradle and rebuild the project (`Build` -> `Clean and Assemble Project with Tests` in Android Studio Meerkat (2024.3) and later; the action was named `Rebuild Project` in earlier versions).  You will need to rebuild your entire project in order to make sure the view binding classes are created.
 
 ## Activity View Lookups
 
@@ -145,7 +146,7 @@ class FancyFragment : Fragment() {
 
 ## Troubleshooting
 
-* If you are missing a view binding class even though it is imported, try to `Build` -> `Rebuild Project`.
+* If you are missing a view binding class even though it is imported, try `Build` -> `Clean and Assemble Project with Tests` (named `Rebuild Project` before Android Studio Meerkat).
 
 ## References
 
