@@ -184,8 +184,9 @@ To resolve these theme attributes properly, make sure to use the `ContextCompat`
 // getResources().getColor() is deprecated, ContextCompat will properly resolve
 ContextCompat.getColor(this, R.color.button_text_state_list);
 
-// resolve the default color 
-ColorStateList colorState = AppCompatResources.getColorStateList(this, R.color.button_text_state_list).getDefaultColor();
+// resolve the color state list, then its default color
+ColorStateList colorState = AppCompatResources.getColorStateList(this, R.color.button_text_state_list);
+int defaultColor = colorState.getDefaultColor();
 ```
 
 To allow the theme attributes to be resolved, you should also do the same for drawables:
