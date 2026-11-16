@@ -3,7 +3,7 @@ Service is a component which runs in the background, without direct interaction 
 
 ### JobScheduler
 
-Writing a job simply requires extending the `JobService` class.  This `onStartJob()` method will run on the main thread, so you can generate Toast messages that will be rendered on the activity.  Any background work should be performed asynchronously.  The expected result for this method should be true, especially if the work done has to be completed.
+Writing a job simply requires extending the `JobService` class.  This `onStartJob()` method will run on the main thread, so you can generate Toast messages that will be rendered on the activity.  Any background work should be performed asynchronously.  Return `false` if the job's work is already finished when `onStartJob()` returns.  Return `true` if the work continues on another thread; the job then stays active (and the system keeps holding a wakelock for it) until you call [`jobFinished()`](https://developer.android.com/reference/android/app/job/JobService#jobFinished(android.app.job.JobParameters,%20boolean)) or the system stops the job.
 
 ```java
 public class MyJobService extends JobService {
@@ -12,7 +12,8 @@ public class MyJobService extends JobService {
     public boolean onStartJob(JobParameters jobParameters) {
        // runs on the main thread, so this Toast will appear
        Toast.makeText(this, "test", Toast.LENGTH_SHORT).show();
-       // perform work here, i.e. network calls asynchronously
+       // perform work here, i.e. network calls asynchronously,
+       // and call jobFinished(jobParameters, false) when that work completes
 
        // returning false means the work has been done, return true if the job is being run asynchronously
        return true;
@@ -24,7 +25,8 @@ class MyJobService : JobService() {
     override fun onStartJob(parameters: JobParameters?): Boolean {
        // runs on the main thread, so this Toast will appear
        Toast.makeText(this, "test", Toast.LENGTH_SHORT).show()
-       // perform work here, i.e. network calls asynchronously
+       // perform work here, i.e. network calls asynchronously,
+       // and call jobFinished(parameters, false) when that work completes
 
        // returning false means the work has been done, return true if the job is being run asynchronously
        return true
@@ -89,7 +91,7 @@ jobScheduler.schedule(jobInfo)
 
 #### Limitations
 
-There are currently bugs in the JobScheduler, especially in Android API 21 and API 22.  In reality, JobScheduler should only be used if apps target API 23 or above.  **Note:** The Firebase Job Dispatcher library was [deprecated in 2020](https://github.com/firebase/firebase-jobdispatcher-android) and its repository has been archived.  The [WorkManager API](https://developer.android.com/jetpack/androidx/releases/work) is the recommended solution for deferrable, guaranteed background work; it reached stable release in March 2019 and is currently at version 2.11.2. (For immediate user-visible work, use a foreground service; for exact-time scheduling, see `AlarmManager`.)
+There are currently bugs in the JobScheduler, especially in Android API 21 and API 22.  In reality, JobScheduler should only be used if apps target API 23 or above.  **Note:** The Firebase Job Dispatcher library was [deprecated in 2020](https://github.com/firebase/firebase-jobdispatcher-android) and its repository has been archived.  The [WorkManager API](https://developer.android.com/jetpack/androidx/releases/work) is the recommended solution for deferrable, guaranteed background work; it reached stable release in March 2019 and is currently at version 2.12.0. (For immediate user-visible work, use a foreground service; for exact-time scheduling, see `AlarmManager`.)
  
 ### IntentService
 
@@ -97,13 +99,13 @@ There are currently bugs in the JobScheduler, especially in Android API 21 and A
 
 The [IntentService](https://developer.android.com/reference/android/app/IntentService) class used to be the way for running an operation on a single background thread within the application's process.  Its support-library successor, [JobIntentService](https://developer.android.com/reference/androidx/core/app/JobIntentService), has since been deprecated as well — per its reference documentation, "in favor of the Android Jetpack WorkManager library, which makes it easy to schedule deferrable, asynchronous tasks that are expected to run even if the app exits or the device restarts."  
 
-On pre-Android O devices, a normal IntentService will be dispatched in the background. A few limitations of an IntentService to be aware of:
+A few limitations of an IntentService to be aware of:
 
  * You cannot affect the user interface from this background service directly
  * Requests are handled on a single worker thread and processes just one request at a time.
  * You cannot easily cancel an intent service once you start one
 
-On Android O devices, this work will be added to the JobScheduler.  As a result, jobs will not execute right away. 
+On Android O (API 26) and later, `JobIntentService` enqueued its work as a job through `JobScheduler`; on older versions it fell back to `Context.startService()`, as a plain `IntentService` is started. As a result, on Android O and later its work does not necessarily execute right away. 
 The WorkManager API addresses this deficiency and is the preferred long-term approach.
 
 ### In Comparison to AsyncTask
@@ -179,7 +181,7 @@ Each service needs to be **registered in the manifest** for your app:
         <service
           android:name=".MyTestService"
           android:exported="false"/>
-<application/>
+</application>
 ```
 
 Notice that we specify this in the manifest file with the `name` and `exported` properties set. `exported` determines whether or not the service can be executed by other applications.
@@ -487,7 +489,7 @@ public class MainActivity extends Activity {
 }
 ```
 
-This will cause the alarm to trigger immediately and then fire every half hour from that point forward. Each time the alarm fires, the `MyAlarmReceiver` broadcast intent is triggered which starts up the `IntentService`. The `PendingIntent.FLAG_UPDATE_CURRENT` flag ensures that if the alarm fires very quickly, that the events will replace each other rather than stack up. See the [scheduling alarms docs](https://developer.android.com/training/scheduling/alarms.html#set) for more examples of different types of scheduling. 
+This will cause the alarm to trigger immediately and then fire every half hour from that point forward. Each time the alarm fires, the `MyAlarmReceiver` broadcast intent is triggered which starts up the `IntentService`. The [`PendingIntent.FLAG_UPDATE_CURRENT`](https://developer.android.com/reference/android/app/PendingIntent#FLAG_UPDATE_CURRENT) flag means that if a matching `PendingIntent` already exists (for example, from an earlier call to `scheduleAlarm()`), the system keeps it but replaces its extras with the ones in the new `Intent`. See the [scheduling alarms docs](https://developer.android.com/training/scheduling/alarms.html#set) for more examples of different types of scheduling. 
 
 Note that for apps whose `targetSdkVersion` is 31 or higher, when running on Android 12 (API 31) or higher, you [must specify the mutability](https://developer.android.com/guide/components/intents-filters#DeclareMutabilityPendingIntent) of every `PendingIntent` your app creates — in most cases with [`PendingIntent.FLAG_IMMUTABLE`](https://developer.android.com/reference/android/app/PendingIntent#FLAG_IMMUTABLE) as shown above. One documented exception applies here: if you need the system to fill in the `EXTRA_ALARM_COUNT` extra for repeating alarms, use `PendingIntent.FLAG_MUTABLE` instead.
 

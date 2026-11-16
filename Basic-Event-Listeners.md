@@ -215,7 +215,6 @@ First, we need to setup an "action" button for our text field. To setup an "acti
 ```xml
 <EditText
    android:inputType="text"
-   android:singleLine="true"
    android:imeOptions="actionDone"
    android:id="@+id/etValue"
    android:layout_width="wrap_content"
@@ -224,7 +223,7 @@ First, we need to setup an "action" button for our text field. To setup an "acti
 </EditText>
 ```
 
-In particular, `singleLine` and `imeOptions` are required for the [Done button](https://imgur.com/WAwMn9k.png) to display. Now, we can hook into a [editor listener](http://developer.android.com/reference/android/widget/TextView.html#setOnEditorActionListener\(android.widget.TextView.OnEditorActionListener\)) for when the done button is pressed with:
+In particular, `imeOptions` requests the [Done button](https://imgur.com/WAwMn9k.png), and the field must be single-line for it to display. Setting any `inputType` (without the `textMultiLine` flag) already makes the field single-line, so the deprecated `android:singleLine` attribute is not needed; see the [`singleLine` attribute reference](https://developer.android.com/reference/android/R.attr#singleLine). Now, we can hook into a [editor listener](https://developer.android.com/reference/android/widget/TextView#setOnEditorActionListener(android.widget.TextView.OnEditorActionListener)) for when the done button is pressed with:
 
 ```java
 etValue.setOnEditorActionListener(new OnEditorActionListener() {
