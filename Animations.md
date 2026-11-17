@@ -356,7 +356,7 @@ See the [ValueAnimator](http://developer.android.com/reference/android/animation
 
 ## View Animations
 
-View animations is a slower and less flexible system for animation that predates the property animation system that was introduced later. **Property animations are generally preferred** but let's take a look at the older system and how to apply animations using the original XML syntax.
+View animations is an older, more limited animation system that predates the property animation system. It can only animate `View` objects, exposes only a few of their properties, and only changes where the view is drawn rather than the view itself. On the other hand, per the [official property animation overview](https://developer.android.com/develop/ui/views/animations/prop-animation), it "takes less time to setup and requires less code to write". **Property animations are generally preferred** but let's take a look at the older system and how to apply animations using the original XML syntax.
 
 The primary motivations for the introduction of the property animations system are outlined clearly in this [post from 2011 introducing property animations](http://android-developers.blogspot.com/2011/02/animation-in-honeycomb.html).   Some of the major differences include:
 

@@ -88,7 +88,7 @@ We can create a `Call` object and dispatch the network request synchronously:
 Response response = client.newCall(request).execute();
 ```
 
-Because Android disallows network calls on the main thread, you can only make synchronous calls if you do so on a separate thread or a background service.  You can also use [[AsyncTask|Creating-and-Executing-Async-Tasks]] for lightweight network calls.
+Because Android disallows network calls on the main thread, you can only make synchronous calls if you do so on a separate thread or a background service.  Avoid [[AsyncTask|Creating-and-Executing-Async-Tasks]] for this in new code: it was [deprecated in API level 30](https://developer.android.com/reference/android/os/AsyncTask) in favor of the standard `java.util.concurrent` utilities or [Kotlin coroutines](https://developer.android.com/topic/libraries/architecture/coroutines). In most cases the asynchronous `enqueue()` call below is simpler.
 
 ### Asynchronous Network Calls
 
@@ -136,14 +136,10 @@ client.newCall(request).enqueue(new Callback() {
         MainActivity.this.runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                try {
-                    TextView myTextView = (TextView) findViewById(R.id.myTextView);
-                    myTextView.setText(responseData);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                TextView myTextView = (TextView) findViewById(R.id.myTextView);
+                myTextView.setText(responseData);
             }
-       }
+        });
     }
 });
 ```
@@ -236,7 +232,7 @@ client.newCall(request).enqueue(new Callback() {
         GitUser user = gson.fromJson(response.body().charStream(), GitUser.class);
         // Access deserialized user object here
     }
-}
+});
 ```
 
 ### Sending Authenticated Requests

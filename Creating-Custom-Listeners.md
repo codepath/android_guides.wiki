@@ -133,46 +133,80 @@ Here we've created the child object and passed in the callback implementation fo
 
 ### 4. Trigger Listener Events
 
-Now the child object should trigger events to the listener whenever appropriate and pass along the data to the parent object through the event. These events can be triggered when a user action is taken or when an asynchronous task such as networking or persistence is completed. For example, we will trigger the `onDataLoaded(SomeData data)` event once this network request comes back on the child:
+Now the child object should trigger events to the listener whenever appropriate and pass along the data to the parent object through the event. These events can be triggered when a user action is taken or when an asynchronous task such as networking or persistence is completed. For example, we will trigger the `onDataLoaded(SomeData data)` event once this network request comes back on the child. The request below uses [[OkHttp|Using-OkHttp]]:
 
 ```java
 public class MyCustomObject {
-   // Listener defined earlier
-   public interface MyCustomObjectListener {
-      public void onObjectReady(String title);
-      public void onDataLoaded(SomeData data);
-   }
-   
-   // Member variable was defined earlier
-   private MyCustomObjectListener listener;
+    // Listener defined earlier
+    public interface MyCustomObjectListener {
+        public void onObjectReady(String title);
+        public void onDataLoaded(SomeData data);
+    }
+
+    // Member variable was defined earlier
+    private MyCustomObjectListener listener;
+
+    // In a real app, share a single OkHttpClient instance across the app
+    private final OkHttpClient client = new OkHttpClient();
+    // OkHttp runs callbacks on a background thread, so we post events back to the main thread
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     // Constructor where listener events are ignored
     public MyCustomObject() {
         // set null or default listener or accept as argument to constructor
-        this.listener = null; 
+        this.listener = null;
         loadDataAsync();
     }
-  
+
     // ... setter defined here as shown earlier
 
     public void loadDataAsync() {
-        AsyncHttpClient client = new AsyncHttpClient();
-        client.get("https://mycustomapi.com/data/get.json", new JsonHttpResponseHandler() {         
+        Request request = new Request.Builder()
+                .url("https://mycustomapi.com/data/get.json")
+                .build();
+        client.newCall(request).enqueue(new Callback() {
             @Override
-            public void onSuccess(int statusCode, Header[] headers, JSONObject response) {
-                // Networking is finished loading data, data is processed
-                SomeData data = SomeData.processData(response.get("data"));
-                // Do some other stuff as needed....
-                // Now let's trigger the event
-                if (listener != null)
-                  listener.onDataLoaded(data); // <---- fire listener here
+            public void onFailure(Call call, IOException e) {
+                // Connectivity problem, timeout, or cancellation
+                Log.e("MyCustomObject", "Request failed", e);
+            }
+
+            @Override
+            public void onResponse(Call call, Response response) throws IOException {
+                try (Response r = response) {
+                    if (!r.isSuccessful()) {
+                        Log.e("MyCustomObject", "Unexpected HTTP status " + r.code());
+                        return;
+                    }
+                    // Networking is finished loading data, data is processed
+                    JSONObject json = new JSONObject(r.body().string());
+                    final SomeData data = SomeData.processData(json.get("data"));
+                    // Do some other stuff as needed....
+                    // Now let's trigger the event on the main thread
+                    mainHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (listener != null) {
+                                listener.onDataLoaded(data); // <---- fire listener here
+                            }
+                        }
+                    });
+                } catch (JSONException e) {
+                    // The response body was not the JSON we expected
+                    Log.e("MyCustomObject", "Could not parse response", e);
+                }
             }
         });
     }
 }
 ```
 
-Notice that we fire the listener event `listener.onDataLoaded(data)` when the asynchronous network request has completed. Whichever callback has been passed by the parent (shown in the previous step) will be fired.
+Notice that we fire the listener event `listener.onDataLoaded(data)` when the asynchronous network request has completed. Whichever callback has been passed by the parent (shown in the previous step) will be fired. A few details matter here:
+
+ * OkHttp's dispatcher runs calls on its own [`ExecutorService`](https://github.com/lysine-dev/okhttp/blob/master/okhttp/src/commonJvmAndroid/kotlin/okhttp3/Dispatcher.kt) threads, not the main thread, so the event is posted through a `Handler` on [`Looper.getMainLooper()`](https://developer.android.com/reference/android/os/Looper#getMainLooper()) so the parent can safely update views.
+ * [`JSONObject.get()`](https://developer.android.com/reference/org/json/JSONObject#get(java.lang.String)) and the `JSONObject(String)` constructor throw the checked [`JSONException`](https://developer.android.com/reference/org/json/JSONException), so the parsing code must catch it (or declare it) for the snippet to compile.
+ * OkHttp calls `onResponse()` for any HTTP response, including 404 or 500 errors, so check `isSuccessful()` before using the body. The `try`-with-resources block closes the response.
+ * Failures are only logged here. If the parent needs to react to errors, add an event such as `onDataFailed(Exception e)` to the listener interface.
 
 ### Conclusion
 
