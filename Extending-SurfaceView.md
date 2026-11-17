@@ -12,11 +12,10 @@ A [SurfaceView Demo](https://github.com/anaredmond/surfaceviewdemo) for rocket b
 
 ## References
 
-* <http://infinut.com/2013/10/10/to-opengl-or-to-surfaceview/>
 * <https://developer.android.com/reference/android/view/SurfaceView>
+* <https://source.android.com/docs/core/graphics/arch-sv-glsv>
+* <https://developer.android.com/reference/android/opengl/GLSurfaceView>
 * <http://javandroidevelop.blogspot.com/2012/09/all-about-surfaceview-android-lessons.html>
-* <http://blog.wisecells.com/surface-view-android//> 
-* <http://blog.lemberg.co.uk/surface-view-playing-video>
 * <https://github.com/google/grafika/blob/master/app/src/main/java/com/android/grafika/PlayMovieSurfaceActivity.java>
 * <https://gist.github.com/ErikHellman/5840101>
 * <https://stackoverflow.com/questions/12273976/camera-tutorial-for-android-using-surfaceview>
