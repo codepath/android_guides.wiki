@@ -119,12 +119,17 @@ client.newCall(request).enqueue(new Callback() {
 
 OkHttp normally creates a new worker thread to dispatch the network request and uses the same thread to handle the response.  It is built [primarily as a Java library](http://stackoverflow.com/questions/24246783/okhttp-response-callbacks-on-the-main-thread#comment45410547_24248963) so it does not handle the Android framework limitations that only permit views to be updated on the main UI thread.
 
-For this reason, if you try to **access or update views from outside the main thread** in the `Callback`, you will probably receive an exception: `android.view.ViewRootImpl$CalledFromWrongThreadException: Only the original thread that created a view hierarchy can touch its views`. Read more about the [relationship between the main thread and views here](http://guides.codepath.com/android/Managing-Threads-and-Custom-Services#understanding-the-main-thread).
+For this reason, if you try to **access or update views from outside the main thread** in the `Callback`, you will probably receive an exception: `android.view.ViewRootImpl$CalledFromWrongThreadException: Only the original thread that created a view hierarchy can touch its views`. Read more about the [[relationship between the main thread and views here|Managing-Threads-and-Custom-Services#understanding-the-main-thread]].
 
 If you need to update any views from within a response, you will need to use `runOnUiThread()` or post the result back on the main thread:  
 
 ```java
 client.newCall(request).enqueue(new Callback() {
+    @Override
+    public void onFailure(Call call, IOException e) {
+        e.printStackTrace();
+    }
+
     @Override
     public void onResponse(Call call, final Response response) throws IOException {
         // ... check for failure using `isSuccessful` before proceeding
@@ -192,13 +197,21 @@ We can also decode the data by converting it to a `JSONObject` or `JSONArray`, d
 ```java
 client.newCall(request).enqueue(new Callback() {
     @Override
-    public void onResponse(Call call, final Response response) throws IOException {  
+    public void onFailure(Call call, IOException e) {
+        e.printStackTrace();
+    }
+
+    @Override
+    public void onResponse(Call call, final Response response) throws IOException {
         try {
             String responseData = response.body().string();
             JSONObject json = new JSONObject(responseData);
             final String owner = json.getString("name");
+            // Use `owner` here; post back to the main thread before touching any views
+            Log.d("DEBUG", "Owner: " + owner);
         } catch (JSONException e) {
-
+            // The response body was not the JSON we expected
+            Log.e("DEBUG", "Could not parse response", e);
         }
     }
 });
@@ -225,6 +238,11 @@ We can then use the Gson parser to convert the data directly to a Java model:
 final Gson gson = new Gson();
 // Get a handler that can be used to post to the main thread
 client.newCall(request).enqueue(new Callback() {
+    @Override
+    public void onFailure(Call call, IOException e) {
+        e.printStackTrace();
+    }
+
     // Parse response using gson deserializer
     @Override
     public void onResponse(Call call, final Response response) throws IOException {

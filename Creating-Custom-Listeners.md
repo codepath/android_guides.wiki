@@ -289,17 +289,17 @@ The third case is most common with fragments or other android components that ne
 ```java
 public class MyListFragment extends Fragment {
   // Member variable storing the listener
-  private MyCustomObjectListener listener;
+  private MyCustomObject.MyCustomObjectListener listener;
 
   // Store the listener that will have events fired once the fragment is attached
   @Override
   public void onAttach(Context context) {
     super.onAttach(context);
-    if (context instanceof MyCustomObjectListener) {
-        listener = (MyCustomObjectListener) context;
+    if (context instanceof MyCustomObject.MyCustomObjectListener) {
+        listener = (MyCustomObject.MyCustomObjectListener) context;
     } else {
         throw new ClassCastException(context.toString()
-            + " must implement MyListFragment.MyCustomObjectListener");
+            + " must implement MyCustomObject.MyCustomObjectListener");
     }
   }
 }
@@ -310,4 +310,4 @@ For the full details on this approach, check out the [[fragments guide|Creating-
 ## References 
 
 * <https://gist.github.com/nesquena/8265f057fef203a2c67e>
-* <http://www.vogella.com/tutorials/DesignPatternObserver/article.html>
+* <https://www.vogella.com/tutorials/DesignPatternObserver/article.html>

@@ -46,7 +46,7 @@ android {
 Add the Media3 modules you need. At minimum you want the ExoPlayer engine and the UI module that provides `PlayerView`:
 
 ```groovy
-def media3_version = "1.10.1"
+def media3_version = "1.11.1"
 
 implementation "androidx.media3:media3-exoplayer:$media3_version"
 implementation "androidx.media3:media3-ui:$media3_version"

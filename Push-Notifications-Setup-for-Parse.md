@@ -43,7 +43,7 @@ If you are deploying the server to a hosting platform, make sure the following c
 
 #### Add Parse Cloud Code
 
-Modify [cloud/main.js](https://github.com/codepath/parse-server-example/blob/master/cloud/main.js) yourself to add custom code to send Push notifications.  See the [Parse Cloud code](http://parseplatform.github.io/docs/cloudcode/guide/#cloud-code-cloud-functions) documentation and [Parse JavaScript guide](https://parseplatform.github.io/docs/js/guide/#queries) to see what types of queries can be performed. Also take a look at the [Parse Push wiki](https://github.com/ParsePlatform/parse-server/wiki/Push#api) about the types of push data that can be sent.  Finally, see [these examples](https://github.com/ParsePlatform/parse-server/issues/401#issuecomment-183767065) for other ways of sending too.  
+Modify [cloud/main.js](https://github.com/codepath/parse-server-example/blob/master/cloud/main.js) yourself to add custom code to send Push notifications.  See the "Cloud Functions" section of the [Parse Cloud Code guide](https://docs.parseplatform.org/cloudcode/guide/) and the "Queries" section of the [Parse JavaScript guide](https://docs.parseplatform.org/js/guide/) to see what types of queries can be performed. Also take a look at the "Push Notifications" section of the [Parse Server guide](https://docs.parseplatform.org/parse-server/guide/) about the types of push data that can be sent.  Finally, see [these examples](https://github.com/ParsePlatform/parse-server/issues/401#issuecomment-183767065) for other ways of sending too.  
 
 #### Redeploy Code
 
@@ -126,7 +126,7 @@ Add the ParsePushBroadcast Receiver to handle opening up the appropriate activit
 </application>
 ```
 
-You can also create your own custom broadcast receiver too.  If you use Parse's default [ParsePushBroadcastReceiver](https://github.com/ParsePlatform/Parse-SDK-Android/blob/master/Parse/src/main/java/com/parse/ParsePushBroadcastReceiver.java#L155-L160), using either `alert` or `title` as a key/value pair will trigger a notification message. See [this section](http://docs.parseplatform.org/android/guide/#receiving-pushes) of the Parse documentation.
+You can also create your own custom broadcast receiver too.  If you use Parse's default [ParsePushBroadcastReceiver](https://github.com/parse-community/Parse-SDK-Android/blob/master/parse/src/main/java/com/parse/ParsePushBroadcastReceiver.java), using either `alert` or `title` as a key/value pair will trigger a notification message. See [this section](https://docs.parseplatform.org/android/guide/#receiving-pushes) of the Parse documentation.
 
 ### Receiving Pushes on Android
 
@@ -144,7 +144,7 @@ public void onCreate() {
 After following the steps outlined above, be sure to check out the following resources for more information:
 
  * [ParsePlatform Push Docs](http://docs.parseplatform.org/android/guide/#push-notifications)
- * [ParsePlatform Push QuickStart](https://github.com/ParsePlatform/parse-server/wiki/Push#quick-start)
+ * [Parse Server Guide](https://docs.parseplatform.org/parse-server/guide/) (see "Push Notifications Quick Start")
  * [CodePath Parse Push Example](https://github.com/codepath/ParsePushNotificationExample) 
 
 Refer to these resources for more information on Parse Server push. 
@@ -164,10 +164,15 @@ public class MapDemoActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+     super.onCreate(savedInstanceState);
      markerUpdatesReceiver = new MarkerUpdatesReceiver(this);
-     // implicit broadcast, Android O still allows doing so inside activity, fragment, or service
-     IntentFilter intentFilter = new IntentFilter("com.parse.push.intent.RECEIVE");  
-     registerReceiver(markerUpdatesReceiver, intentFilter);
+     IntentFilter intentFilter = new IntentFilter("com.parse.push.intent.RECEIVE");
+     // Parse sends this broadcast with setPackage() scoped to your own app, so the receiver
+     // doesn't need to be exported. Apps whose targetSdkVersion is 34 or higher must pass an
+     // export flag when registering a receiver at runtime on Android 14 (API 34) or higher;
+     // ContextCompat.registerReceiver also works on older devices.
+     ContextCompat.registerReceiver(this, markerUpdatesReceiver, intentFilter,
+             ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override
@@ -190,31 +195,34 @@ Let's setup a quick way to validate push is setup correctly.  First, we need to 
 
 ```javascript
 // Defined in cloud/main.js on Parse server side
-Parse.Cloud.define('pingReply', function(request, response) {
-  var params = request.params;
-  var customData = params.customData;
+Parse.Cloud.define('pingReply', async (request) => {
+  const customData = request.params.customData;
 
   if (!customData) {
-    response.error("Missing customData!")
+    throw 'Missing customData!';
   }
 
-  var sender = JSON.parse(customData).sender;
-  var query = new Parse.Query(Parse.Installation);
-  query.equalTo("installationId", sender);
+  const sender = JSON.parse(customData).sender;
+  const query = new Parse.Query(Parse.Installation);
+  query.equalTo('installationId', sender);
 
-  Parse.Push.send({
-  where: query,
-  // Parse.Push requires a dictionary, not a string.
-  data: {"alert": "The Giants scored!"},
-  }, { success: function() {
-     console.log("#### PUSH OK");
-  }, error: function(error) {
-     console.log("#### PUSH ERROR" + error.message);
-  }, useMasterKey: true});
+  try {
+    await Parse.Push.send({
+      where: query,
+      // Parse.Push requires a dictionary, not a string.
+      data: { alert: 'The Giants scored!' },
+    }, { useMasterKey: true });
+    console.log('#### PUSH OK');
+  } catch (error) {
+    console.log('#### PUSH ERROR' + error.message);
+    throw error;
+  }
 
-  response.success('success');
+  return 'success';
 });
 ```
+
+Since Parse Server 3.0, cloud functions no longer receive a `response` object (`response.success` / `response.error` were removed): return a value to succeed or throw to fail. Cloud Code also runs on Parse JS SDK 2.0 or later, which removed Backbone-style `success` / `error` callback options in favor of promises, so `Parse.Push.send` is awaited above.
 
 On the client side, we need to execute this Parse Cloud function:
 
