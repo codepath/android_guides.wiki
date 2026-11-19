@@ -43,7 +43,7 @@ If you are deploying the server to a hosting platform, make sure the following c
 
 #### Add Parse Cloud Code
 
-Modify [cloud/main.js](https://github.com/codepath/parse-server-example/blob/master/cloud/main.js) yourself to add custom code to send Push notifications.  See the "Cloud Functions" section of the [Parse Cloud Code guide](https://docs.parseplatform.org/cloudcode/guide/) and the "Queries" section of the [Parse JavaScript guide](https://docs.parseplatform.org/js/guide/) to see what types of queries can be performed. Also take a look at the "Push Notifications" section of the [Parse Server guide](https://docs.parseplatform.org/parse-server/guide/) about the types of push data that can be sent.  Finally, see [these examples](https://github.com/ParsePlatform/parse-server/issues/401#issuecomment-183767065) for other ways of sending too.  
+Modify [cloud/main.js](https://github.com/codepath/parse-server-example/blob/master/cloud/main.js) yourself to add custom code to send Push notifications.  See the "Cloud Functions" section of the [Parse Cloud Code guide](https://docs.parseplatform.org/cloudcode/guide/) and the "Queries" section of the [Parse JavaScript guide](https://docs.parseplatform.org/js/guide/) to see what types of queries can be performed. Also take a look at the "Push Notifications" section of the [Parse Server guide](https://docs.parseplatform.org/parse-server/guide/) about the types of push data that can be sent.  Finally, see [these examples](https://github.com/parse-community/parse-server/issues/401#issuecomment-183767065) for other ways of sending too.  
 
 #### Redeploy Code
 
@@ -130,20 +130,24 @@ You can also create your own custom broadcast receiver too.  If you use Parse's 
 
 ### Receiving Pushes on Android
 
-If you wish to listen to any pushes sent to a specific channel, you can subscribe by doing the following:
+If you wish to listen to any pushes sent to a specific channel, you can subscribe by doing the following in your `Application` subclass (registered with `android:name` on the manifest's `<application>` element). The Parse push guide's troubleshooting section says `Parse.initialize()` "must be in your `Application.onCreate`", so subscribe after that call:
 
 ```java
-public static final String CHANNEL_NAME = "abcd";
+public class ParseApplication extends Application {
+  public static final String CHANNEL_NAME = "abcd";
 
-@Override
-public void onCreate() {
-  ParsePush.subscribeInBackground(CHANNEL_NAME);
+  @Override
+  public void onCreate() {
+    super.onCreate();
+    // Parse.initialize(...) goes here
+    ParsePush.subscribeInBackground(CHANNEL_NAME);
+  }
 }
 ```
 
 After following the steps outlined above, be sure to check out the following resources for more information:
 
- * [ParsePlatform Push Docs](http://docs.parseplatform.org/android/guide/#push-notifications)
+ * [ParsePlatform Push Docs](https://docs.parseplatform.org/android/guide/#push-notifications)
  * [Parse Server Guide](https://docs.parseplatform.org/parse-server/guide/) (see "Push Notifications Quick Start")
  * [CodePath Parse Push Example](https://github.com/codepath/ParsePushNotificationExample) 
 
@@ -324,8 +328,10 @@ You might also see an abbreviated version similar to the following if the FCM to
  curl -X POST -H "X-Parse-Application-Id: myAppId" -H "X-Parse-Master-Key: myMasterKey" \
 -H "Content-Type: application/json" \
 -d '{"where": {"deviceType": "android"}, "data": {"action": "com.example.UPDATE_STATUS", "newsItem": "Man bites dog", "name": "Vaughn", "alert": "Ricky Vaughn was injured during the game last night!"}}' \
-https://parse-testing-port.herokuapp.com/parse/push/
+https://YOUR.PARSE-SERVER.HERE/parse/push
 ```
+
+Replace `YOUR.PARSE-SERVER.HERE` with your own Parse Server host, the same placeholder the [Parse REST push guide](https://docs.parseplatform.org/rest/guide/) uses.
 
 * Use `heroku logs --app <app_name>` to see what is happening on the server side:
 

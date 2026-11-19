@@ -604,19 +604,25 @@ private FragmentC fragmentC;
 protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_main);
-    if (savedInstanceState == null) {
-        fragmentA = FragmentA.newInstance("foo");
-        fragmentB = FragmentB.newInstance("bar");
-        fragmentC = FragmentC.newInstance("baz");
-    }
+    FragmentManager fragmentManager = getSupportFragmentManager();
+    // After a configuration change the FragmentManager recreates every fragment
+    // that was added before it, so look those up by tag instead of creating duplicates
+    fragmentA = (FragmentA) fragmentManager.findFragmentByTag("A");
+    fragmentB = (FragmentB) fragmentManager.findFragmentByTag("B");
+    fragmentC = (FragmentC) fragmentManager.findFragmentByTag("C");
+    // Create any fragment that is not currently added (first launch, or never shown yet)
+    if (fragmentA == null) { fragmentA = FragmentA.newInstance("foo"); }
+    if (fragmentB == null) { fragmentB = FragmentB.newInstance("bar"); }
+    if (fragmentC == null) { fragmentC = FragmentC.newInstance("baz"); }
 }
 
 protected void displayFragmentA() {
     FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
-    // removes the existing fragment calling onDestroy
-    ft.replace(R.id.flContainer, fragmentA); 
+    // removes the existing fragment calling onDestroy; the "A" tag lets onCreate find it again
+    ft.replace(R.id.flContainer, fragmentA, "A");
     ft.commit();
 }
+// displayFragmentB() and displayFragmentC() follow the same pattern with the tags "B" and "C"
 ```
 
 to this approach instead leveraging `add`, `show`, and `hide` in the `FragmentTransaction`:
@@ -641,7 +647,7 @@ protected void displayFragmentA() {
 }
 ```
 
-Using this approach, all three fragments will remain in the container once added initially and then we are simply revealing the desired fragment and hiding the others within the container. Check out [this stackoverflow](https://stackoverflow.com/a/13185025/313399) for a discussion on deciding when to replace vs hide and show.
+Using this approach, all three fragments will remain in the container once added initially and then we are simply revealing the desired fragment and hiding the others within the container. Because every fragment is added with a tag, the `findFragmentByTag()` lookups in `onCreate()` pick up the instances that the [`FragmentManager` recreates after a configuration change](https://developer.android.com/guide/fragments/fragmentmanager) rather than leaving the fields `null`. Check out [this stackoverflow](https://stackoverflow.com/a/13185025/313399) for a discussion on deciding when to replace vs hide and show.
 
 ### Nesting Fragments within Fragments
 

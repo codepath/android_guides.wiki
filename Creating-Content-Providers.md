@@ -406,6 +406,6 @@ The code seen above, as well as a sample project can be found on Github: https:/
 * <http://code.tutsplus.com/tutorials/android-sdk_content-providers--mobile-5549>
 * <http://www.grokkingandroid.com/android-tutorial-writing-your-own-content-provider/>
 * <https://developer.android.com/guide/topics/providers/content-providers>
-* <https://thenewcircle.com/s/post/1375/android_content_provider_tutorial>
+* <https://developer.android.com/guide/topics/providers/content-provider-creating>
 * <http://www.grokkingandroid.com/android-tutorial-content-provider-basics/>
 * <http://androidessence.com/>

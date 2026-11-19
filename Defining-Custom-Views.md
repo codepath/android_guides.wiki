@@ -10,11 +10,11 @@ Customizing your own views involves extending `View` or an existing subclass, ov
 
 Creating custom views is centered around five primary aspects that we may need to control or modify:
 
- 1. [Drawing](http://developer.android.com/training/custom-views/custom-drawing.html) - Control the rendering of the view on screen visually by overriding the <a href="http://developer.android.com/reference/android/view/View.html#onDraw(android.graphics.Canvas)">onDraw</a> method. 
- 2. [Interaction](http://developer.android.com/training/custom-views/making-interactive.html) - Control the ways the user can interact with the view with the <a href="http://developer.android.com/reference/android/view/View.html#onTouchEvent(android.view.MotionEvent)">onTouchEvent</a> and gestures.
- 3. [Measurement](http://developer.android.com/guide/topics/ui/custom-components.html#custom) - Control the content dimensions of the view on screen by overriding the <a href="http://developer.android.com/reference/android/view/View.html#onMeasure(int, int)">onMeasure</a> method.
- 4. [Attributes](http://developer.android.com/training/custom-views/create-view.html#customattr) - Defining custom XML attributes for your view and using them to control behavior with [TypedArray](http://developer.android.com/reference/android/content/res/TypedArray.html)
- 5. [Persistence](http://stackoverflow.com/questions/3542333/how-to-prevent-custom-views-from-losing-state-across-screen-orientation-changes) - Storing and restoring state on configuration changes to avoid losing the state with [onSaveInstanceState](http://developer.android.com/reference/android/view/View.html#onSaveInstanceState\(\)) and [onRestoreInstanceState](http://developer.android.com/reference/android/view/View.html#onRestoreInstanceState(android.os.Parcelable))
+ 1. [Drawing](https://developer.android.com/develop/ui/views/layout/custom-views/custom-drawing) - Control the rendering of the view on screen visually by overriding the <a href="https://developer.android.com/reference/android/view/View#onDraw(android.graphics.Canvas)">onDraw</a> method. 
+ 2. [Interaction](https://developer.android.com/develop/ui/views/layout/custom-views/making-interactive) - Control the ways the user can interact with the view with the <a href="https://developer.android.com/reference/android/view/View#onTouchEvent(android.view.MotionEvent)">onTouchEvent</a> and gestures.
+ 3. [Measurement](https://developer.android.com/develop/ui/views/layout/custom-views/custom-components) (see "Fully customized components") - Control the content dimensions of the view on screen by overriding the <a href="https://developer.android.com/reference/android/view/View#onMeasure(int,%20int)">onMeasure</a> method.
+ 4. [Attributes](https://developer.android.com/develop/ui/views/layout/custom-views/create-view) (see "Define custom attributes") - Defining custom XML attributes for your view and using them to control behavior with [TypedArray](https://developer.android.com/reference/android/content/res/TypedArray)
+ 5. [Persistence](https://stackoverflow.com/questions/3542333/how-to-prevent-custom-views-from-losing-state-across-screen-orientation-changes) - Storing and restoring state on configuration changes to avoid losing the state with [onSaveInstanceState](https://developer.android.com/reference/android/view/View#onSaveInstanceState\(\)) and [onRestoreInstanceState](https://developer.android.com/reference/android/view/View#onRestoreInstanceState(android.os.Parcelable))
 
 To take a closer look, suppose we want to **create our own view control that allows the user to select between different shapes**. The view will display a single shape (square, circle or triangle) and clicking on the view will toggle the shape selected between the different options.
 
@@ -199,10 +199,19 @@ public class ShapeSelectorView extends View {
       paintShape.setColor(shapeColor);
       paintShape.setTextSize(30);
    }
+
+  // Updated from "Add Property Methods": onDraw paints with paintShape, so the
+  // setter must update the Paint too, or the new color never appears on screen
+  public void setShapeColor(int color) {
+    this.shapeColor = color;
+    paintShape.setColor(color);
+    invalidate();
+    requestLayout();
+  }
 }
 ```
 
-This will paint the square based on the `shapeColor` specified in the XML and will paint the shape name if specified within the `displayShapeName` property. Result looks like:
+This will paint the square based on the `shapeColor` specified in the XML and will paint the shape name if specified within the `displayShapeName` property. Because `setupPaint()` copies `shapeColor` into the `Paint` only once, `setShapeColor()` now also calls `paintShape.setColor()`. Result looks like:
 
 ![ShapeView 1](https://i.imgur.com/CUJnh0b.png)
 
@@ -238,7 +247,7 @@ public class ShapeSelectorView extends View {
 }
 ```
 
-Note that the calculations take into account the view's padding and calculate the content size. Also note that the `onMeasure` method must call the <a href="http://developer.android.com/reference/android/view/View.html#setMeasuredDimension(int, int)">setMeasuredDimension</a>. Widths and heights are discussed using the <a href="http://developer.android.com/reference/android/view/View.MeasureSpec.html">MeasureSpec</a> which encapsulates all the different types of constraints imposed by the parent layout for a view. The helper method <a href="http://developer.android.com/reference/android/view/View.html#resolveSizeAndState(int, int, int)">resolveSizeAndState()</a> returns an appropriate value by comparing the view's desired size to the spec passed into the method.
+Note that the calculations take into account the view's padding and calculate the content size. Also note that the `onMeasure` method must call the <a href="https://developer.android.com/reference/android/view/View#setMeasuredDimension(int,%20int)">setMeasuredDimension</a>. Widths and heights are discussed using the <a href="https://developer.android.com/reference/android/view/View.MeasureSpec">MeasureSpec</a> which encapsulates all the different types of constraints imposed by the parent layout for a view. The helper method <a href="https://developer.android.com/reference/android/view/View#resolveSizeAndState(int,%20int,%20int)">resolveSizeAndState()</a> returns an appropriate value by comparing the view's desired size to the spec passed into the method.
 
 ### Toggling Between Shapes
 
@@ -315,7 +324,7 @@ Now every time that we click the view, a different shape appears rotating betwee
 
 ![ShapeView 2](https://i.imgur.com/uJnup7s.png)
 
-For more advanced view user interaction, check out the [Making the View Interactive](http://developer.android.com/training/custom-views/making-interactive.html) official docs.
+For more advanced view user interaction, check out the [Making the View Interactive](https://developer.android.com/develop/ui/views/layout/custom-views/making-interactive) official docs.
 
 ### Finishing The View
 
@@ -363,7 +372,7 @@ There are many events which can be customized for a view, check out the [Custom 
 
 ### Saving View Instance State
 
-Views are responsible for maintaining their own state when configuration changes (i.e phone is rotated) occur. You can do this by implementing [View#onSaveInstanceState](http://developer.android.com/reference/android/view/View.html#onSaveInstanceState%28%29) and [View#onRestoreInstanceState](http://developer.android.com/reference/android/view/View.html#onRestoreInstanceState%28android.os.Parcelable%29) in order to save and then restore the view state. For example, to maintain the selected shape index for our shape selector:
+Views are responsible for maintaining their own state when configuration changes (i.e phone is rotated) occur. You can do this by implementing [View#onSaveInstanceState](https://developer.android.com/reference/android/view/View#onSaveInstanceState%28%29) and [View#onRestoreInstanceState](https://developer.android.com/reference/android/view/View#onRestoreInstanceState%28android.os.Parcelable%29) in order to save and then restore the view state. For example, to maintain the selected shape index for our shape selector:
 
 ```java
 public class ShapeSelectorView extends View {
@@ -408,7 +417,7 @@ There is an even easier option for creating a custom View which is useful in cer
 
 **Incomplete: Fill this in with a relevant example**
 
-Read more about this in the [Extending View Types](http://developer.android.com/guide/topics/ui/custom-components.html#modifying) guide for more details.
+Read more about this in the "Modify an existing view type" section of the official [Custom view components](https://developer.android.com/develop/ui/views/layout/custom-views/custom-components) guide.
  
 ## Creating Compound Views
 
@@ -416,7 +425,7 @@ If you don't want to create a completely customized component, but instead are l
 
 **Incomplete: Fill this in with a relevant example**
 
-Check out this [tutorial on Medium](https://medium.com/@Sserra90/android-writing-a-compound-view-1eacbf1957fc) for a detailed overview of developing a compound view. Read more about this in the [Custom Compound Components](http://developer.android.com/guide/topics/ui/custom-components.html#compound) guide for more details.
+Check out this [tutorial on Medium](https://medium.com/@Sserra90/android-writing-a-compound-view-1eacbf1957fc) for a detailed overview of developing a compound view. Read more about this in the "Compound controls" section of the official [Custom view components](https://developer.android.com/develop/ui/views/layout/custom-views/custom-components) guide.
 
 ## Libraries
 

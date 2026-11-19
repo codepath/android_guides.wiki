@@ -29,7 +29,7 @@ Check out the following links regarding optimizing performance:
 
 ## Memory Management
 
-* [Stopping Memory Leaks](http://blog.nimbledroid.com/2016/09/06/stop-memory-leaks.html)
+* [Capture a heap dump](https://developer.android.com/studio/profile/capture-heap-dump) - Official Android Studio guide; its "Find memory leaks" section covers the **Show activity/fragment leaks** filter and common leak causes such as long-lived `Activity`/`Context` references.
 * [Memory Performance 101 Video](https://www.youtube.com/watch?v=OrLEoIsMIAc)
 
 ## References
