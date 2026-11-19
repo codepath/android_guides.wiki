@@ -20,6 +20,13 @@ Simply declare a `BottomNavigationView` instance and make sure to set `alignPare
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- Container for the screen content (used by the "Using with Fragments" section below) -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/flContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@+id/bottom_navigation" />
+
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
@@ -28,6 +35,8 @@ Simply declare a `BottomNavigationView` instance and make sure to set `alignPare
         app:menu="@menu/menu_bottom_navigation" />
 </RelativeLayout>
 ```
+
+The content container uses `android:layout_above` so that its bottom edge stops at the top of the navigation bar. Without a positioning rule, a `RelativeLayout` child is [drawn at the top-left of the layout](https://developer.android.com/develop/ui/views/layout/relative) and would overlap the bar.
 
 Next, similar to how menu items in the [[Toolbar|Using-the-App-ToolBar]], declare the tabbed items and the icons that will be displayed in a `res/menu/menu_bottom_navigation.xml` file:
 
@@ -122,7 +131,7 @@ bottomNavigationView.setOnItemSelectedListener { item ->
 
 ### Using with Fragments
 
-You can use the bottom navigation view to swap Fragments:
+You can use the bottom navigation view to swap Fragments. Replace the fragment inside the dedicated `FragmentContainerView` (`R.id.flContainer`) from the layout above, not the root `RelativeLayout`. Replacing into the root would add the fragment's view beside the navigation bar, where it overlaps the bar. The official [Create a fragment](https://developer.android.com/guide/fragments/create) guide strongly recommends always using a `FragmentContainerView` as the container for fragments:
 
 ```java
 public class MainActivity extends AppCompatActivity {
@@ -154,7 +163,7 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 fragment = fragment3;
             }
-            fragmentManager.beginTransaction().replace(R.id.rlContainer, fragment).commit();
+            fragmentManager.beginTransaction().replace(R.id.flContainer, fragment).commit();
             return true;
          }
      });
@@ -180,13 +189,12 @@ class MainActivity : AppCompatActivity() {
 
         // handle navigation selection
         bottomNavigationView.setOnItemSelectedListener { item ->
-            lateinit var fragment: Fragment
-            when (item.itemId) {
-                R.id.action_favorites -> fragment = fragment1
-                R.id.action_schedules -> fragment = fragment2
-                R.id.action_music -> fragment = fragment3
+            val fragment: Fragment = when (item.itemId) {
+                R.id.action_favorites -> fragment1
+                R.id.action_schedules -> fragment2
+                else -> fragment3
             }
-            fragmentManager.beginTransaction().replace(R.id.rlContainer, fragment).commit()
+            fragmentManager.beginTransaction().replace(R.id.flContainer, fragment).commit()
             true
         }
 

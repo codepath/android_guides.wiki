@@ -2,6 +2,8 @@
 
 ListView is a ViewGroup that displays a list of vertically scrollable items. The list items are automatically inserted into the list using an `adapter` that is connected to a source, such as an array or a database query, and each item is converted into a row in the ListView. 
 
+> **Views-era pattern:** `ListView` with a custom `BaseAdapter` is the original `AdapterView` approach to scrolling lists, and it remains useful for maintaining existing code. For new View-based screens, the official [Layouts in views](https://developer.android.com/develop/ui/views/layout/declaring-layout) guide's "Build dynamic lists" section says "`RecyclerView` is generally the better option, because it uses memory more efficiently than `AdapterView`" (see [[Using the RecyclerView|Using-the-RecyclerView]] and the official [RecyclerView guide](https://developer.android.com/develop/ui/views/layout/recyclerview)). For Jetpack Compose UIs, use [lazy lists](https://developer.android.com/develop/ui/compose/lists) such as `LazyColumn`.
+
 ## BaseAdapter
 
 BaseAdapter, as its name implies, is the base class for so many concrete adapter implementations on Android. It is abstract and therefore, cannot be directly instantiated.
@@ -186,6 +188,6 @@ This guide was originally drafted by [Adegeye Mayowa](https://github.com/mayojav
 
 ## References
 
-* [BaseAdapter Documentation](https://developer.android.com/reference/android/widget/BaseAdapter.html)
-* [http://www.pcsalt.com/android/listview-using-baseadapter-android/](http://www.pcsalt.com/android/listview-using-baseadapter-android/)
+* [BaseAdapter Documentation](https://developer.android.com/reference/android/widget/BaseAdapter)
+* [Layouts in views: Fill an adapter view with data](https://developer.android.com/develop/ui/views/layout/declaring-layout)
 * [Performance Tips for Android's ListView](https://lucasr.org/2012/04/05/performance-tips-for-androids-listview/)
