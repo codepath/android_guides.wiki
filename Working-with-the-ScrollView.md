@@ -90,7 +90,7 @@ Adding a ScrollView within another ScrollView can be difficult. Most of the time
 
 * <http://examples.javacodegeeks.com/android/core/ui/scrollview/android-scrollview-example/>
 * <http://www.curious-creature.org/2010/08/15/scrollviews-handy-trick/>
-* <http://www.androidhub4you.com/2013/05/simple-scroll-view-example-in-android.html>
+* <https://www.androidhub4you.com/2013/05/simple-scroll-view-example-in-android.html>
 * <https://developer.android.com/reference/android/widget/ScrollView>
 * <https://developer.android.com/reference/android/widget/HorizontalScrollView>
 * <http://www.whitesof.com/?q=tutorials/android/android-scroll-view-tutorial>
