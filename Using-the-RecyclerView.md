@@ -1,6 +1,6 @@
 ## Overview
 
-The `RecyclerView` is a `ViewGroup` that renders any adapter-based view in a similar way. It is supposed to be the successor of [[ListView|Using-an-ArrayAdapter-with-ListView]] and [GridView](http://developer.android.com/guide/topics/ui/layout/gridview.html). One of the reasons is that `RecyclerView` has a more extensible framework, especially since it provides the ability to implement both horizontal and vertical layouts. Use the `RecyclerView` widget when you have data collections whose elements change at runtime based on user action or network events.
+The `RecyclerView` is a `ViewGroup` that renders any adapter-based view in a similar way. It is supposed to be the successor of [[ListView|Using-an-ArrayAdapter-with-ListView]] and [GridView](https://developer.android.com/reference/android/widget/GridView). One of the reasons is that `RecyclerView` has a more extensible framework, especially since it provides the ability to implement both horizontal and vertical layouts. Use the `RecyclerView` widget when you have data collections whose elements change at runtime based on user action or network events.
 
 If you want to use a `RecyclerView`, you will need to work with the following:
 * `RecyclerView.Adapter` - To handle the data collection and bind it to the view
@@ -11,7 +11,7 @@ If you want to use a `RecyclerView`, you will need to work with the following:
 
 Furthermore, it provides animation support for `RecyclerView` items whenever they are added or removed, which had been extremely difficult to do with `ListView`.  `RecyclerView` also begins to enforce the [[ViewHolder pattern|Using-an-ArrayAdapter-with-ListView#improving-performance-with-the-viewholder-pattern]] too, which was already a recommended practice but now deeply integrated with this new framework.
 
-For more details, see [this detailed overview](http://www.grokkingandroid.com/first-glance-androids-recyclerview/).
+For more details, see [this detailed overview](https://www.grokkingandroid.com/first-glance-androids-recyclerview/).
 
 ### Compared to ListView
 
@@ -149,7 +149,7 @@ Before we create the adapter, let's define the XML layout file that will be used
 <img src="https://i.imgur.com/wPRTc76.png" width="300" />
 <img src="https://i.imgur.com/fu3FzsV.png" width="300" />
 
-This layout file can be created in `res/layout/item_contact.xml` and will be rendered for each item row.  **Note** that you should be using `wrap_content` for the `layout_height`. See [this link](http://android-developers.blogspot.com/2016/02/android-support-library-232.html) for more context.
+This layout file can be created in `res/layout/item_contact.xml` and will be rendered for each item row.  **Note** that you should be using `wrap_content` for the `layout_height`. Since auto-measurement was added in Support Library 23.2, `RecyclerView` respects `match_parent` in the scroll direction, so in a vertical list a row with a `match_parent` height takes up the full height of the `RecyclerView`. See [this link](https://android-developers.googleblog.com/2016/02/android-support-library-232.html) for more context.
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -378,6 +378,9 @@ class UserListActivity : AppCompatActivity() {
     lateinit var contacts: ArrayList<Contact>
     override fun onCreate(savedInstanceState: Bundle?) { 
         // ...
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_users)
+
         // Lookup the recyclerview in activity layout
         val rvContacts = findViewById<View>(R.id.rvContacts) as RecyclerView
         // Initialize contacts
@@ -482,7 +485,7 @@ adapter.notifyItemRangeInserted(curSize, newItems.size)
 
 ### Diffing Larger Changes
 
-Often times there are cases when changes to your list are more complex (i.e. sorting an existing list) and it cannot be easily determined whether each row changed.  In this cases, you would normally have to call `notifyDataSetChanged()` on the entire adapter to update the entire screen, which eliminates the ability to perform animation sequences to showcase what changed.
+Often times there are cases when changes to your list are more complex (i.e. sorting an existing list) and it cannot be easily determined whether each row changed.  In these cases, you would normally have to call `notifyDataSetChanged()` on the entire adapter to update the entire screen, which eliminates the ability to perform animation sequences to showcase what changed.
 
 #### Using with ListAdapter
 
@@ -513,6 +516,7 @@ public static final DiffUtil.ItemCallback<Contact> DIFF_CALLBACK =
         new DiffUtil.ItemCallback<Contact>() {
             @Override
             public boolean areItemsTheSame(Contact oldItem, Contact newItem) {
+                // add a unique ID property on Contact and expose a getId() method
                 return oldItem.getId() == newItem.getId();
             }
             @Override
@@ -525,6 +529,7 @@ public static final DiffUtil.ItemCallback<Contact> DIFF_CALLBACK =
 companion object {
         val DIFF_CALLBACK: DiffUtil.ItemCallback<Contact> = object : DiffUtil.ItemCallback<Contact>() {
             override fun areItemsTheSame(oldItem: Contact, newItem: Contact): Boolean {
+                // add a unique ID property on Contact and expose a getId() method
                 return oldItem.id == newItem.id
             }
 
@@ -566,18 +571,18 @@ override fun getItemCount(): Int {
 }
 ```
 
-We will also add a helper function to add more contacts.  Anytime we wish to add more contacts, we will use this method instead.  A [submitList()](https://developer.android.com/reference/androidx/recyclerview/widget/ListAdapter#submitList(java.util.List%3CT%3E)) function provided by the `ListAdapter` will trigger the comparison.  **Note:** always pass a *new* list (or a copy) to `submitList()` — the underlying `AsyncListDiffer` skips the diff entirely when it receives the same list instance it is already displaying, so mutating the current list in place and resubmitting it will not update the `RecyclerView`.
+We will also add a helper function to add more contacts.  Anytime we wish to add more contacts, we will use this method instead.  A [submitList()](https://developer.android.com/reference/androidx/recyclerview/widget/ListAdapter#submitList(java.util.List%3CT%3E)) function provided by the `ListAdapter` will trigger the comparison.  **Note:** always pass a *new* list (or a copy) to `submitList()` — the underlying `AsyncListDiffer` skips the diff entirely when it receives the same list instance it is already displaying, so mutating the current list in place and resubmitting it will not update the `RecyclerView`. The adapter no longer receives a contacts list in its constructor, so read the displayed items with [`getCurrentList()`](https://developer.android.com/reference/androidx/recyclerview/widget/ListAdapter#getCurrentList()). The list it returns may not be mutated, so copy it before adding the new items:
 
 ```java
 public void addMoreContacts(List<Contact> newContacts) {
-  mContacts.addAll(newContacts);
-  submitList(new ArrayList<>(mContacts)); // submit a copy; DiffUtil takes care of the check
+  List<Contact> updated = new ArrayList<>(getCurrentList()); // copy; the current list may not be mutated
+  updated.addAll(newContacts);
+  submitList(updated); // DiffUtil takes care of the check
 }
 ```
 ```kotlin
 fun addMoreContacts(newContacts: List<Contact>) {
-    contacts.addAll(newContacts)
-    submitList(contacts.toList()) // submit a copy; DiffUtil takes care of the check
+    submitList(currentList + newContacts) // `+` creates a new list; DiffUtil takes care of the check
 }
 ```
 
@@ -747,7 +752,7 @@ The `RecyclerView` is quite flexible and customizable. Several of the options av
 
 ### Performance
 
-We can also enable optimizations if the items are static and will not change for significantly smoother scrolling:
+If the size of the `RecyclerView` itself does not depend on the adapter contents (for example, it uses `match_parent` or fixed dimensions rather than `wrap_content`), we can tell it so and let it skip some layout work when the adapter changes. The flag is about the `RecyclerView`'s own size, not about whether the items change. See [`setHasFixedSize()`](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView#setHasFixedSize(boolean)):
 
 ```java
 recyclerView.setHasFixedSize(true);
@@ -827,7 +832,7 @@ Decorators can also be used for adding consistent spacing around items displayed
 
 ### Animators
 
-RecyclerView supports custom animations for items as they enter, move, or get deleted using [ItemAnimator](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView.ItemAnimator.html).  The default animation effects is defined by [DefaultItemAnimator](https://developer.android.com/reference/androidx/recyclerview/widget/DefaultItemAnimator.html), and the complex implementation (see [source code](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-recyclerview-release/recyclerview/recyclerview/src/main/java/androidx/recyclerview/widget/DefaultItemAnimator.java)) shows the logic necessary to ensure that animation effects are performed in a specific sequence (remove, move, and add).
+RecyclerView supports custom animations for items as they enter, move, or get deleted using [ItemAnimator](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView.ItemAnimator.html).  The default animation effects are defined by [DefaultItemAnimator](https://developer.android.com/reference/androidx/recyclerview/widget/DefaultItemAnimator.html), and the complex implementation (see [source code](https://android.googlesource.com/platform/frameworks/support/+/refs/heads/androidx-recyclerview-release/recyclerview/recyclerview/src/main/java/androidx/recyclerview/widget/DefaultItemAnimator.java)) shows the logic necessary to ensure that animation effects are performed in a specific sequence (remove, move, and add).
 
 Currently, the fastest way to implement animations with RecyclerView is to use third-party libraries.  The [third-party recyclerview-animators library](https://github.com/wasabeef/recyclerview-animators) contains a lot of animations that you can use without needing to build your own.  Simply edit your `app/build.gradle.kts`:
 
@@ -1030,7 +1035,7 @@ public class ContactsAdapter extends RecyclerView.Adapter<ContactsAdapter.ViewHo
             itemView.setOnClickListener(this);
         }
 
-        // Handles the row being being clicked
+        // Handles the row being clicked
         @Override
         public void onClick(View view) {
             int position = getAbsoluteAdapterPosition(); // gets item position
@@ -1061,7 +1066,7 @@ class ContactsAdapter : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
             itemView.setOnClickListener(this)
         }
 
-        // Handles the row being being clicked
+        // Handles the row being clicked
         override fun onClick(v: View?) {
             val position = absoluteAdapterPosition // gets item position
             if (position != RecyclerView.NO_POSITION) { // Check if an item was deleted, but the user clicked it before the UI removed it
@@ -1082,7 +1087,7 @@ If we want the item to show a "selected" effect when pressed, we can set the `an
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="horizontal" android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:background="?android:attr/selectableItemBackground">
   <!-- ... -->
 </LinearLayout>
@@ -1154,7 +1159,9 @@ class ContactsAdapter : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
     }
 
     // Define listener member variable
-    private lateinit var listener: OnItemClickListener
+    // (nullable rather than lateinit: reading an unset lateinit property throws
+    // UninitializedPropertyAccessException, so a click before a listener is set would crash)
+    private var listener: OnItemClickListener? = null
 
     // Define the method that allows the parent activity or fragment to define the listener
     fun setOnItemClickListener(listener: OnItemClickListener) {
@@ -1171,7 +1178,7 @@ class ContactsAdapter : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
                 // Triggers click upwards to the adapter on click
                 val position = absoluteAdapterPosition
                 if (position != RecyclerView.NO_POSITION) {
-                    listener.onItemClick(itemView, position)
+                    listener?.onItemClick(itemView, position)
                 }
             }
         }

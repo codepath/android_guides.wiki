@@ -167,8 +167,12 @@ public class MainActivity extends AppCompatActivity {
             return true;
          }
      });
-     // Set default selection
-     bottomNavigationView.setSelectedItemId(R.id.action_favorites);
+     // Set default selection only on first launch. After a configuration change,
+     // the FragmentManager restores the displayed fragment and the
+     // BottomNavigationView restores its selected item.
+     if (savedInstanceState == null) {
+         bottomNavigationView.setSelectedItemId(R.id.action_favorites);
+     }
   }
 }
 ```
@@ -198,11 +202,17 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
-        // Set default selection
-        bottomNavigationView.selectedItemId = R.id.action_favorites
+        // Set default selection only on first launch. After a configuration change,
+        // the FragmentManager restores the displayed fragment and the
+        // BottomNavigationView restores its selected item.
+        if (savedInstanceState == null) {
+            bottomNavigationView.selectedItemId = R.id.action_favorites
+        }
     }
 }
 ```
+
+The default selection is guarded with `savedInstanceState == null` for the same reason the [Create a fragment](https://developer.android.com/guide/fragments/create) guide guards its initial transaction. When the activity is recreated after a configuration change, the fragment in the container is restored automatically. Selecting the default item again would replace it with a fresh instance and lose its state.
 
 ### Customizing styles
 
