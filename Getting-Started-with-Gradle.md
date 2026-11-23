@@ -57,7 +57,7 @@ buildscript {
 }
 ```
 
-If you are using the `android-apt` plugin, Gradle v2.3.0 now supports the `annotationProcessor` syntax natively.  See [here](https://bitbucket.org/hvisser/android-apt/wiki/Migration) for migration details.  Basically, the process involves:
+If an older project still uses the `android-apt` plugin, migrate it to the built-in `annotationProcessor` configuration. That support comes from the Android Gradle plugin, not Gradle itself: the plugin added the `annotationProcessor` dependency scope in [version 2.2.0](https://developer.android.com/build/releases/past-releases/agp-2-2-0-release-notes), after which the android-apt author [wrote that there was not much reason to keep using `android-apt`](https://www.littlerobots.nl/blog/Whats-next-for-android-apt/). [Android Gradle plugin 3.0.0 and higher no longer supports `android-apt`](https://developer.android.com/build/annotation-processors).  Basically, the migration involves:
 
 * Remove the android-apt plugin from your build scripts
 * Change all apt, androidTestApt and testApt dependencies to `annotationProcessor`, `androidTestAnnotationProcessor`, and `testAnnotationProcessor` respectively.

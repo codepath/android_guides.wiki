@@ -6,8 +6,8 @@ Apps often need to provide the user with a consistent experience for executing a
 
 In modern Android apps, there are a few mechanisms for displaying secondary content or actions related to an Activity:
 
-* [Contextual Action Modes](http://developer.android.com/guide/topics/ui/menus.html#CAB) - An "action mode" which is enabled when a user selects an item. Upon the item selection, the actionbar switches to a contextual mode that presents relevant actions.
-* [PopupMenu](http://developer.android.com/guide/topics/ui/menus.html#PopupMenu) - A modal menu that is anchored to a particular view within an activity. The menu appears below that view when it is selected. Used to provide an overflow menu that allows for secondary actions on an item.
+* [Contextual Action Modes](https://developer.android.com/develop/ui/views/components/menus#CAB) - An "action mode" which is enabled when a user selects an item. Upon the item selection, the actionbar switches to a contextual mode that presents relevant actions.
+* [PopupMenu](https://developer.android.com/develop/ui/views/components/menus#PopupMenu) - A modal menu that is anchored to a particular view within an activity. The menu appears below that view when it is selected. Used to provide an overflow menu that allows for secondary actions on an item.
 * [PopupWindow](http://mrbool.com/how-to-implement-popup-window-in-android/28285) - A simple dialog box that gains focus when appearing on screen. It is used to display additional information on screen and is simpler but less flexible than a DialogFragment.
 * [[DialogFragment|Using DialogFragment]] - A fully customizable dialog overlay that appears on top of the activity and can contain arbitrary content as defined within the fragment. This is the most flexible but also the heaviest approach to displaying overlay content.
 
@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
       // Called when the user long-clicks on someView
       public boolean onLongClick(View view) {
          if (currentActionMode != null) { return false; }
-         startActionMode(modeCallBack);
+         currentActionMode = startActionMode(modeCallBack);
          view.setSelected(true);
          return true;
       }
@@ -183,7 +183,7 @@ This will result in the following after being defined correctly:
 
 ![ListView CAB](https://i.imgur.com/hdSxf9e.png)
 
-Using this approach we can easily allow users to act on items within a list. Note that in certain cases we may want to also **support batch modes** where more then one item can be affected by a contextual action. In that case, we need to use a [MultiChoiceModeListener](http://developer.android.com/reference/android/widget/AbsListView.MultiChoiceModeListener.html) as the ActionMode as explained in [the official menus docs](http://developer.android.com/guide/topics/ui/menus.html#CABforListView).
+Using this approach we can easily allow users to act on items within a list. Note that in certain cases we may want to also **support batch modes** where more than one item can be affected by a contextual action. In that case, we need to use a [MultiChoiceModeListener](https://developer.android.com/reference/android/widget/AbsListView.MultiChoiceModeListener), which acts as the `ActionMode.Callback` for a list in `CHOICE_MODE_MULTIPLE_MODAL` and is also notified as items are checked and unchecked. See the [contextual action mode section](https://developer.android.com/develop/ui/views/components/menus#CAB) of the official menus docs for more.
 
 ### Popup Menu
 
@@ -256,7 +256,7 @@ With that setup, whenever the button is pressed, the menu will be displayed and 
 
 ### Popup Window
 
-In addition to contextual action modes and popup menus, there are also a more customizable [PopupWindow](http://developer.android.com/reference/android/widget/PopupWindow.html) concept. `PopupWindow` is a floating content container that appears over the current activity like a simplified [[DialogFragment|Using DialogFragment]] that is less flexible but easier to implement. Popups are usually used to show some additional information or something user wants to know after an event takes place.
+In addition to contextual action modes and popup menus, there is also a more customizable [PopupWindow](https://developer.android.com/reference/android/widget/PopupWindow) concept. `PopupWindow` is a floating content container that appears over the current activity like a simplified [[DialogFragment|Using DialogFragment]] that is less flexible but easier to implement. Popups are usually used to show some additional information or something user wants to know after an event takes place.
 
 To display a `PopupWindow`, let's first [download a background](https://i.imgur.com/C89eYBC.png/popup_bg.9.png) to use for the popup within `res/drawable/popup_bg.9.png`. The background is a nine-patch image which will be used as the background for the popup content. 
 
@@ -318,7 +318,7 @@ public class DemoWindowActivity extends Activity {
     // Set content width and height
     popup.setHeight(WindowManager.LayoutParams.WRAP_CONTENT);
     popup.setWidth(WindowManager.LayoutParams.WRAP_CONTENT);
-    // Closes the popup window when touch outside of it - when looses focus
+    // Closes the popup window when touch outside of it - when it loses focus
     popup.setOutsideTouchable(true);
     popup.setFocusable(true);
     // Show anchored to button
@@ -334,12 +334,12 @@ The result of this is a dismissable popup window with our content and which look
 
 Read more details on the [PopupWindow tutorial](http://mrbool.com/how-to-implement-popup-window-in-android/28285). You might also want to check out this extended [DismissablePopupWindow](https://gist.github.com/raquibulbari/6059845) for a simple re-usable popup that had a dismiss button embedded within the window.
 
-### Deprecated Menu Strategies
+### Options Menu and Floating Context Menu
 
-Prior to Android 3.0, there were several other relevant menu strategies which are now discouraged. The strategies that have been deprecated in modern apps are listed below:
+The [official menus guide](https://developer.android.com/develop/ui/views/components/menus) documents two more menu types alongside the contextual action mode and popup menu covered above. Neither is deprecated:
 
- * [Options Menu](http://developer.android.com/guide/topics/ui/menus.html#options-menu) - This was a menu that appeared when a hardware "menu button" was pressed. This menu button has been deprecated and should no longer be used in modern apps. You can read more in the [Creating an Options Menu](http://developer.android.com/guide/topics/ui/menus.html#options-menu) official guide.
- * [Floating Context Menu](http://developer.android.com/guide/topics/ui/menus.html#FloatingContextMenu) - This was a contextual menu that appeared to float above the activity with a list of menu items to select. This approach is deprecated in favor of the aforementioned Contextual Action Mode in modern apps. See [this tutorial](http://mobile.tutsplus.com/tutorials/android/android-sdk-context-menus/) for another look at the deprecated floating context approach.
+ * [Options Menu](https://developer.android.com/develop/ui/views/components/menus#options-menu) - "The options menu is the primary collection of menu items for an activity", used for actions with a global impact on the app such as "Search" or "Settings". Before Android 3.0 it opened from a hardware Menu button. [Android no longer requires a dedicated Menu button](https://android-developers.googleblog.com/2012/01/say-goodbye-to-menu-button.html), so options menu items now appear as action items in the app bar, and items that don't fit go into the action overflow. See [[Defining The ActionBar]] for how to populate it from `onCreateOptionsMenu()`.
+ * [Floating Context Menu](https://developer.android.com/develop/ui/views/components/menus#FloatingContextMenu) - A floating list of menu items, similar to a dialog, that appears when the user performs a touch & hold on a view registered with `registerForContextMenu()`. Users act on one item at a time. Use the Contextual Action Mode described above when users need to act on several selected items at once.
  
 ### Menu Groups
 
@@ -361,7 +361,7 @@ In certain cases, we may want to group menu items together within a menu XML. To
 </menu>
 ```
 
-Check out more details in the [Menu Groups](http://developer.android.com/guide/topics/ui/menus.html#groups) official docs which shows you how to create "checkable" items as well.
+Check out more details in the [Create a menu group](https://developer.android.com/develop/ui/views/components/menus#groups) official docs which shows you how to create "checkable" items as well.
 
 ## Libraries
 
@@ -370,7 +370,7 @@ Check out more details in the [Menu Groups](http://developer.android.com/guide/t
 
 ## References
 
-* <http://developer.android.com/guide/topics/ui/menus.html>
+* <https://developer.android.com/develop/ui/views/components/menus>
 * <http://mobile.tutsplus.com/tutorials/android/android-sdk-context-menus/>
 * <http://gurushya.com/android-popup-menus/>
 * <http://learnandroideasily.blogspot.com/2013/01/creating-context-menu-in-android.html>
