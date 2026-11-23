@@ -489,7 +489,7 @@ For more context, watch this [video talk](https://vimeo.com/144812843).
 * <https://www.youtube.com/watch?v=va1d4MqLUGY&feature=youtu.be/>
 * <https://speakerdeck.com/benjchristensen/reactive-streams-with-rx-at-javaone-2014>
 * <http://www.philosophicalhacker.com/2015/06/12/an-introduction-to-rxjava-for-android/>
-* <http://www.oreilly.com/programming/free/files/rxjava-for-android-app-development.pdf>
+* <https://www.oreilly.com/content/rxjava-for-android-app-development/>
 * <https://medium.com/@LiudasSurvila/droidcon-2015-london-part-1-698a6b750f30#.tvinpqa2q>
 * <https://speakerdeck.com/passsy/get-reactive>
 * <http://www.grokkingandroid.com/rxjavas-side-effect-methods/>

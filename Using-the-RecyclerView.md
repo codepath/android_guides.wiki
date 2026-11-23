@@ -828,7 +828,7 @@ This decorator displays dividers between each item within the list as illustrate
 
 #### Grid Spacing Decorations
 
-Decorators can also be used for adding consistent spacing around items displayed in a grid layout or staggered grid. Copy over this [SpacesItemDecoration.java decorator](https://gist.github.com/nesquena/db922669798eba3e3661) into your project and apply to a `RecyclerView` using the `addItemDecoration` method. Refer to [this staggered grid tutorial](http://blog.grafixartist.com/pinterest-masonry-layout-staggered-grid/) for a more detailed outline.
+Decorators can also be used for adding consistent spacing around items displayed in a grid layout or staggered grid. Copy over this [SpacesItemDecoration.java decorator](https://gist.github.com/nesquena/db922669798eba3e3661) into your project and apply to a `RecyclerView` using the `addItemDecoration` method. The decorator works by overriding `getItemOffsets()`, where each field of the `outRect` it fills in insets the item view "similar to padding or margin". See the [`RecyclerView.ItemDecoration` reference](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView.ItemDecoration) for details.
 
 ### Animators
 
