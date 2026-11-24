@@ -111,5 +111,5 @@ So how should we store shared application data? We should store shared data in o
 * <https://androidresearch.wordpress.com/2012/03/22/defining-global-variables-in-android/>
 * <http://www.helloandroid.com/tutorials/maintaining-global-application-state>
 * <https://www.mobomo.com/2011/5/how-to-use-application-object-of-android/>
-* <http://www.developerphil.com/dont-store-data-in-the-application-object/>
+* <https://www.developerphil.com/dont-store-data-in-the-application-object/>
 * <https://www.vogella.com/tutorials/AndroidLifeCycle/article.html#managing-the-application-life-cycle>

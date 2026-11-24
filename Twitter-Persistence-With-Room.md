@@ -29,7 +29,7 @@ Within your `app/build.gradle`, add Room to your dependency list.  We create a s
 
 ```gradle
 ext {
-   roomVersion = "2.8.4"
+   roomVersion = "2.8.5"
 }
 
 dependencies {
@@ -39,7 +39,9 @@ dependencies {
 }
 ```
 
-**Note:** you only need to set path to schema location if you planning on using [migrations](https://developer.android.com/training/data-storage/room/migrating-db-versions#export-schema). In this guide you can skip this step.
+**Note:** this guide uses Room 2.x (`androidx.room`) with Java sources and `annotationProcessor`. [Room 3.0](https://developer.android.com/jetpack/androidx/releases/room3) moved to new `androidx.room3` coordinates, generates Kotlin only and requires KSP, so the setup above doesn't carry over to it unchanged. See the version note at the top of the [[Room Guide|Room-Guide]] for details.
+
+**Note:** Room can also export your database schema to a folder, which you only need if you're planning on using [migrations](https://developer.android.com/training/data-storage/room/migrating-db-versions#export-schema). This guide doesn't need it, so the setup above skips that step.
 
 
 ## Entities - defining tables for User and Tweets
@@ -193,7 +195,7 @@ public class Tweet {
 }
 ```
 
-**Note:** Defining foreign key will help ensure compile time checks. However, it won't automatically populate `User` objects when requesting `Tweet`s from Tweet table. We will learn how to do it later in this guide.
+**Note:** A foreign key lets SQLite ensure that the relationship is valid whenever you modify the database, which is why the code later in this guide inserts users before the tweets that reference them. Room also checks at compile time that the referenced parent column is the parent's primary key or covered by a unique index, and it prints a `MISSING_INDEX_ON_FOREIGN_KEY_CHILD` warning when the child column (`userId`) has no index (see the [`ForeignKey` reference](https://developer.android.com/reference/androidx/room/ForeignKey)). However, a foreign key won't automatically populate `User` objects when requesting `Tweet`s from Tweet table. We will learn how to do it later in this guide.
 
 ## Creating Data Access Objects aka DAOs
 
@@ -290,11 +292,11 @@ Conflict resolution strategy allows you to decide how to handle cases when you'r
 
 ## Accessing Room database
 
-Access to Room database is achieved via a special Database class. It has a couple requirements:
+Access to Room database is achieved via a special Database class. It has a few [requirements](https://developer.android.com/training/data-storage/room):
 
-1. It has to be abstract
-2. Should be inherited from `RoomDatabase`
-3. All methods should be abstract
+1. It has to be annotated with `@Database`, listing every entity in its `entities` array
+2. It has to be an abstract class that extends `RoomDatabase`
+3. For each DAO, it has to declare an abstract method that takes no arguments and returns the DAO
 
 Here is what our TwitterDatabase might look like:
 
@@ -358,7 +360,7 @@ public class TimelineActivity extends AppCompatActivity {
 }
 ```
 
-**Note:** An important limitation of the Room library is that all interactions with the database should be handled off of the main thread. In this guide we call `execute()` on an `AsyncTask` instance to perform a call on a non-UI thread. **`AsyncTask` was deprecated in API 30** — in new code prefer `Executors.newSingleThreadExecutor().execute(() -> { ... })` (Java) or `viewModelScope.launch(Dispatchers.IO) { ... }` (Kotlin).
+**Note:** An important limitation of the Room library is that all interactions with the database should be handled off of the main thread. In this guide we pass a `Runnable` to the static `AsyncTask.execute()` method to perform a call on a non-UI thread. Code running on that background thread must not touch views or the adapter directly: [Android's UI toolkit isn't thread-safe](https://developer.android.com/guide/components/processes-and-threads), so the snippet below that loads tweets from the database hands its results back to the UI thread with `runOnUiThread()`. **`AsyncTask` was [deprecated in API 30](https://developer.android.com/reference/android/os/AsyncTask)** — in new code prefer `Executors.newSingleThreadExecutor().execute(() -> { ... })` (Java) or `viewModelScope.launch(Dispatchers.IO) { ... }` (Kotlin).
 
 Before we will be able to retrieve any data we should store it in the database. A good rule of thumb is to store data as soon as it was received from the server. Modify `populateHomeTimeline()` method to save received data into the database:
 
@@ -415,12 +417,19 @@ protected void onCreate(Bundle savedInstanceState) {
         public void run() {
         	// Request list of Tweets with Users using DAO
             List<TweetWithUser> tweetsFromDatabase = tweetDao.recentItems();
-            adapter.clear();
-            Log.i(TAG, "Showing data from database");
 
             // TweetWithUser has to be converted Tweet objects with nested User objects (see next snippet) 
-            List<Tweet> tweetList = TweetWithUser.getTweetList(tweetsFromDatabase);
-            adapter.addAll(tweetList);
+            final List<Tweet> tweetList = TweetWithUser.getTweetList(tweetsFromDatabase);
+
+            // The adapter drives the RecyclerView, so it may only be updated on the UI thread
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Log.i(TAG, "Showing data from database");
+                    adapter.clear();
+                    adapter.addAll(tweetList);
+                }
+            });
         }
     });
 }
