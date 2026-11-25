@@ -251,11 +251,11 @@ Set SwipeRefreshLayout at the Layout you want the SwipeRefresh functionality
 ```
 _You could use a ScrollView instead a ListView_
 
-### Step 3: Now in your main_activity set your code
+### Step 3: Now in your MainActivity set your code
 
-In the activity who points to activity_main.xml, which is main_activity(in this example), this code should be enough
+In the activity that uses activity_main.xml (`MainActivity` in this example), this code should be enough
 
-**main_activity.java**
+**MainActivity.java**
 ```java
 public class MainActivity extends AppCompatActivity {
     SwipeRefreshLayout swipeLayout;
@@ -273,8 +273,9 @@ public class MainActivity extends AppCompatActivity {
             public void onRefresh() {
                 // Your code here
                 Toast.makeText(getApplicationContext(), "Works!", Toast.LENGTH_LONG).show();
-                // To keep animation for 4 seconds
-                new Handler().postDelayed(new Runnable() {
+                // To keep animation for 4 seconds. Pass the main Looper explicitly:
+                // the no-argument Handler() constructor is deprecated.
+                new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                     @Override public void run() {
                         // Stop animation (This will be after 4 seconds)
                         swipeLayout.setRefreshing(false);

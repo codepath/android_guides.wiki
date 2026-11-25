@@ -20,11 +20,11 @@ In this guide, we will walk you through the step by step process of getting an e
 4. Make sure you have these dependencies listed in your `app/build.gradle` file:
       ```gradle
       dependencies {
-        implementation "com.google.android.gms:play-services-maps:20.0.0"
+        implementation "com.google.android.gms:play-services-maps:20.1.0"
         implementation "com.google.android.gms:play-services-location:21.4.0"
       }
       ```
-5. Make sure to select `Build => Rebuild project` to clear any errors with `MapDemoActivityPermissionsDispatcher` in `MapDemoActivity.java`.
+5. Make sure to select `Build => Clean and Assemble Project with Tests` (named `Build => Rebuild Project` before Android Studio Meerkat) to clear any errors with `MapDemoActivityPermissionsDispatcher` in `MapDemoActivity.java`.
 
 If Gradle does not find the Play Services Gradle packages, make sure you followed step 3 and verified that the Google Maven repository has been added.
 
@@ -58,7 +58,7 @@ Click the `Credentials` link in the left sidebar, follow the next link `Credenti
 
 Copy your API Key into the `res/values/strings.xml` file for the `google_maps_api_key`:
 
-```java
+```xml
 <resources>
     <string name="google_maps_api_key">YOUR-API-KEY here</string>
 </resources>
@@ -79,6 +79,8 @@ The metadata for `com.google.android.maps.v2.API_KEY` within the **application**
 
 </application>
 ```
+
+**Note:** For new apps, the [Maps SDK configuration guide](https://developers.google.com/maps/documentation/android-sdk/config) recommends the `com.google.android.geo.API_KEY` metadata name, which can authenticate to several Google Maps-based APIs on Android. `com.google.android.maps.v2.API_KEY` is the legacy name, which is still supported for backwards compatibility but only authenticates to the Android Maps API v2. An app can specify only one of the two names.
 
 ## Installing on a Device
 
@@ -112,7 +114,7 @@ Once you have downloaded the emulator, you will be asked to sign-in with a Googl
 
 <img src="https://imgur.com/YCtAboU.png" width="400"/>
 
-> ***Note:** Make sure to install `HAXM` if Android Studio prompts you to do so.
+> **Note:** Older versions of this guide said to install Intel `HAXM`. HAXM has been deprecated since January 2023 because Intel discontinued its development, and Android Emulator 36.2 and later no longer use it. On Windows, enable the Windows Hypervisor Platform (WHPX) instead, as described in the [emulator hardware acceleration guide](https://developer.android.com/studio/run/emulator-acceleration).
 
 This emulator is now configured to run Google Play Services. When you start this emulator, you may notice some loss of crispness, especially on text. This happens because the emulator launches to fill the window and may result in a non-power of 2 scaling. To fix this, you can edit the AVD and select a scale of `2dp = 1px on screen` and go into advanced settings and turn off `Enable Device Frame`.
 
@@ -156,7 +158,7 @@ Now we can finally run our own maps app demo, and if everything goes well we sho
 
 <img src="https://i.imgur.com/PQJhTf7.png" width="400" alt="Demo app" />
 
-**Note:** If you don't see the "Maps" app or the map, you may have not properly installed the Google Play services on the emulator (see instructions in genymotion setup above) or you may need to update the Google Play services on your emulator by following the instructions given in the app.
+**Note:** If you don't see the "Maps" app or the map, you may have not properly installed the Google Play services on the emulator (see the "Updating Google Play" section above) or you may need to update the Google Play services on your emulator by following the instructions given in the app.
 
 ### Conclusion
 
@@ -179,7 +181,7 @@ Use this checklist for troubleshooting below:
    * Does the Android Key on the Google API Console **match the package namespace of the maps demo app** i.e `<YOURSHA1KEY>;com.example.mapdemo`?  The error messages should include the Key and package namespace you should be using.
 
    * Did you enter the correct API Key into the `AndroidManifest.xml` as explained in the map demo setup?
-   * Did you enable the "Google Maps Android API v2" toggle switch on the Google API Console under "APIs & Auth" tab => APIs?
+   * Did you enable the `Maps SDK for Android` API for your project under `APIs & Services`, as described in the "Get API Key" section above?
 
 Other things to check:
 

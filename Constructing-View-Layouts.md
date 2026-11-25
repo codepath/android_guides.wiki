@@ -544,4 +544,3 @@ This is just the beginning. Refer to our [[profiling apps guide|Debugging-and-Pr
  * <http://www.androidhive.info/2011/07/android-layouts-linear-layout-relative-layout-and-table-layout/>
  * <http://logc.at/2011/10/18/when-to-use-linearlayout-vs-relativelayout/>
  * <http://developer.android.com/reference/android/widget/FrameLayout.html>
- * <https://plus.google.com/+AndroidDevelopers/posts/C8oaLunpEEj>

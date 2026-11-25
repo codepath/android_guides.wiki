@@ -22,7 +22,7 @@ Note that a typical app **utilizes all of these storage options** in different w
 
 Settings can be persisted for your application by using [SharedPreferences](https://developer.android.com/reference/android/content/SharedPreferences) to persist key-value pairs.  
 
-To retrieve an existing `username` key from your Shared Preferences, you can type:
+To retrieve an existing `username` key from your Shared Preferences, you can type the following. `PreferenceManager` here is `androidx.preference.PreferenceManager` from the `androidx.preference:preference` library; the framework `android.preference.PreferenceManager` is deprecated in favor of the [AndroidX Preference Library](https://developer.android.com/reference/androidx/preference/PreferenceManager). See [[Storing and Accessing SharedPreferences|Storing-and-Accessing-SharedPreferences]] for the dependency line.
 
 ```java
 SharedPreferences pref =   
@@ -35,7 +35,7 @@ SharedPreferences can be edited by getting access to the Editor instance:
 ```java
 SharedPreferences pref =   
     PreferenceManager.getDefaultSharedPreferences(this);
-Editor edit = pref.edit();
+SharedPreferences.Editor edit = pref.edit();
 edit.putString("username", "billy");
 edit.putString("user_id", "65");
 edit.apply();

@@ -731,7 +731,7 @@ and now we need to apply this `layoutAnimation` to our Layout or ViewGroup:
     android:layoutAnimation="@anim/layout_slide_right" />
 ```
 
-and now when you launch the application, the views within this layout will slide in from the left. See more information about layout animation in [this guide by linkyan](http://linkyan.com/2013/06/layoutanimation/) or in this [layout animation tutorial](https://android-er.blogspot.com/2009/10/layout-animation.html) or in the [ui action layout tutorial](https://dzone.com/articles/android-ui-action-layout).
+and now when you launch the application, the views within this layout will slide in from the left. See more information about layout animation in this [layout animation tutorial](https://android-er.blogspot.com/2009/10/layout-animation.html) or in the [ui action layout tutorial](https://dzone.com/articles/android-ui-action-layout).
 
 ### Animating Changes
 
@@ -850,7 +850,6 @@ The following animation libraries provide easy ways to plug-in animations into y
  * <http://java.dzone.com/articles/using-view-animations-android>
  * <http://mobile.dzone.com/articles/android-ui-action-layout>
  * <http://www.google.com/design/spec/animation/authentic-motion.html> 
- * <https://plus.google.com/+JakeWharton/posts/hPZYyEXaSqk>
  * <https://twitter.com/jakewharton/status/486346048755884034>
  * <https://github.com/lgvalle/Material-Animations>
  * <http://cogitolearning.co.uk/?p=1224>

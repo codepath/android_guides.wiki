@@ -289,12 +289,13 @@ If you sure to enable access to the external storage to save to the public image
 
 ### Building a Custom Camera
 
-Instead of using the capture intent to capture photos "the easy way", a custom camera can be used within your app directly leveraging the [Camera2 API](https://developer.android.com/reference/android/hardware/camera2/package-summary.html). This custom camera is much more complicated to implement but [sample code can be found here](https://github.com/googlesamples/android-Camera2Basic) and this [CameraView](https://github.com/google/cameraview?files=1) from Google aims to help Android developers easily integrate Camera features. There is also a  [Google video overview of Camera2](https://www.youtube.com/watch?v=Xtp3tH27OFs) which explains how `Camera2` works.  
+Instead of using the capture intent to capture photos "the easy way", a custom camera can be built directly into your app. For new apps, the official [CameraX overview](https://developer.android.com/media/camera/camerax) recommends starting with CameraX, a Jetpack library that provides a consistent, easy-to-use API across the vast majority of Android devices, back to Android 5.0 (API level 21). See the [Getting Started with CameraX codelab](https://developer.android.com/codelabs/camerax-getting-started) and the [CameraX sample apps](https://github.com/android/camera-samples).
+
+For lower-level control you can use the [Camera2 API](https://developer.android.com/reference/android/hardware/camera2/package-summary) directly, but a custom camera built this way is much more complicated to implement. Google's older [Camera2Basic sample](https://github.com/googlearchive/android-Camera2Basic) and its [CameraView](https://github.com/google/cameraview) library are both archived on GitHub, and CameraView is marked deprecated. There is also a [Google video overview of Camera2](https://www.youtube.com/watch?v=Xtp3tH27OFs) which explains how `Camera2` works.  
 
 There are a number of `Camera2` tutorials you can review:
 
- * [Android Lollipop's New Camera](http://willowtreeapps.com/blog/camera2-and-you-leveraging-android-lollipops-new-camera/)
- * [Android Camera Tutorial](http://inducesmile.com/android/android-camera-api-tutorial/).'
+ * [Android Camera Tutorial](http://inducesmile.com/android/android-camera-api-tutorial/)
  * [Android Camera2 Tutorial](http://coderzpassion.com/android-working-camera2-api/)
  * [Android Camera2 Video Tutorial](https://www.youtube.com/watch?v=dfeencf-TpM)
  * [Camera2 Explained](http://pierrchen.blogspot.com/2015/01/android-camera2-api-explained.html)

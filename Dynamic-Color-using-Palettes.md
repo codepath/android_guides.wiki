@@ -92,5 +92,4 @@ The different text colors roughly match up to the material design standard style
 ## References
 
 * <https://chrisbanes.me/posts/palette-v21/>
-* <http://www.willowtreeapps.com/blog/palette-the-new-api-for-android/>
 * <https://android-developers.googleblog.com/2014/10/implementing-material-design-in-your.html>

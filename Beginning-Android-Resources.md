@@ -191,7 +191,7 @@ And more specifically, here are two examples of dealing with this problem when u
  - <http://stackoverflow.com/questions/17629463/fragmentpageradapter-how-to-handle-orientation-changes> 
  - <http://stackoverflow.com/questions/18425646/fragmentpageradapter-not-restoring-fragments-upon-orientation-change>
 
-In a more abstract sense but still related to the topic, [an old post on avoiding memory leaks](http://www.curious-creature.org/2008/12/18/avoid-memory-leaks-on-android/ ) is probably worthy of your time as well. This was written by Romain Guy, a Google employee very active in the Android community. It is certainly worth [following him on Google+](https://plus.google.com/+RomainGuy).
+In a more abstract sense but still related to the topic, [an old post on avoiding memory leaks](https://android-developers.googleblog.com/2009/01/avoiding-memory-leaks.html) is probably worthy of your time as well. This was written by Romain Guy, a Google employee very active in the Android community, and republished on the Android Developers Blog from his personal blog.
 
 ### Parcelable
 

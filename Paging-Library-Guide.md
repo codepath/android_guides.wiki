@@ -220,7 +220,7 @@ The Paging Library requires that the data used in the RecyclerView, regardless o
 
 ### Using with SwipeRefreshLayout
 
-In order to use the paging library with [[SwipeRefreshLayout|Implementing-Pull-to-Refresh-Guide#1-recyclerview-with-swiperefreshlayout]], we need to be able to invalidate the data source to force a refresh.  In order to do so, we first need a reference to the data source.  We can do so by creating a `MutableLiveData` instance, which is lifecycle aware, that will hold this value.  
+In order to use the paging library with [[SwipeRefreshLayout|Implementing-Pull-to-Refresh-Guide#recyclerview-with-swiperefreshlayout]], we need to be able to invalidate the data source to force a refresh.  In order to do so, we first need a reference to the data source.  We can do so by creating a `MutableLiveData` instance, which is lifecycle aware, that will hold this value.  
 
 ```java
 public class TweetDataSourceFactory extends DataSource.Factory<Long, Tweet> {
