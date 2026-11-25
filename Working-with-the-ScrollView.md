@@ -38,7 +38,7 @@ To make any content vertically scrollable, simply wrap that content in a `Scroll
 
 **Note** that a ScrollView can only contain a **single child element** so if you need multiple things to be scrollable, you need to wrap that content into a layout as shown above. 
 
-In certain situations, you want to position content beneath the end of the scrollable content area. For example for a "terms of service" where you can only accept once you've scrolled through all the content. In this case, you might need to apply the [android:fillViewport](https://developer.android.com/reference/android/widget/ScrollView#attr_android:fillViewport) property to "true". Read [this post by Romain Guy](http://www.curious-creature.org/2010/08/15/scrollviews-handy-trick/) for a detailed look at this use case.
+In certain situations, you want to position content beneath the end of the scrollable content area. For example for a "terms of service" where you can only accept once you've scrolled through all the content. In this case, you might need to apply the [android:fillViewport](https://developer.android.com/reference/android/widget/ScrollView#attr_android:fillViewport) property to "true".
 
 ### Scrollable TextView
 
@@ -89,8 +89,6 @@ Adding a ScrollView within another ScrollView can be difficult. Most of the time
 ## Resources
 
 * <http://examples.javacodegeeks.com/android/core/ui/scrollview/android-scrollview-example/>
-* <http://www.curious-creature.org/2010/08/15/scrollviews-handy-trick/>
 * <https://www.androidhub4you.com/2013/05/simple-scroll-view-example-in-android.html>
 * <https://developer.android.com/reference/android/widget/ScrollView>
 * <https://developer.android.com/reference/android/widget/HorizontalScrollView>
-* <http://www.whitesof.com/?q=tutorials/android/android-scroll-view-tutorial>

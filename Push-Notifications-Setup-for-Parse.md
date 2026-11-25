@@ -318,7 +318,7 @@ You might also see an abbreviated version similar to the following if the FCM to
 
 #### Server Issues
 
-* Make sure you are on latest open source Parse version: [![npm version](https://img.shields.io/npm/v/parse-server.svg?style=flat)](https://www.npmjs.com/package/parse-server)  You will want to verify what version is set in your `package.json` file (i.e. https://github.com/ParsePlatform/parse-server-example/blob/master/package.json#L15).  Make sure to update this file and redeploy.
+* Make sure you are on latest open source Parse version: [![npm version](https://img.shields.io/npm/v/parse-server.svg?style=flat)](https://www.npmjs.com/package/parse-server)  You will want to verify which version the `parse-server` entry in the `dependencies` block of your `package.json` file is set to (see the [example server's package.json](https://github.com/parse-community/parse-server-example/blob/master/package.json)).  Make sure to update this file and redeploy.
 
 * Add `VERBOSE=1` to your server's environment variables — the push adapter writes detailed send/error information into the Parse Server logs.
 

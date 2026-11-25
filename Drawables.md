@@ -302,13 +302,13 @@ Be sure to check out this great [age of vectors blog post](https://medium.com/@c
 
 #### Finding Vector Drawables
 
-Vector drawables can now be found directly within Android Studio and also on many Android resource websites. Assuming you have updated to Android Studio v2.2, you can check for vector drawables inside the `File => New => Vector Asset` wizard:
+Vector drawables can now be found directly within Android Studio and also on many Android resource websites. In Android Studio, right-click the `res` folder in the Android view of the Project window and select `New > Vector Asset` to open [Vector Asset Studio](https://developer.android.com/studio/write/vector-asset-studio), which lets you pick from the Material icons clip art:
 
 <img src="https://i.imgur.com/VkmWDpP.png" height="250" />&nbsp;<img src="https://i.imgur.com/EjI3mm9.png" height="250" />
 
-You can find additional icons on the [material design icons website](https://materialdesignicons.com/) which includes community-contributed icons as well.
+You can find additional icons on the [Material Design Icons library](https://pictogrammers.com/library/mdi/) (formerly materialdesignicons.com, now maintained by Pictogrammers) which includes community-contributed icons as well.
 
-<a href="https://materialdesignicons.com/"><img src="https://i.imgur.com/PfulMMj.png" width="400" /></a>
+<a href="https://pictogrammers.com/library/mdi/"><img src="https://i.imgur.com/PfulMMj.png" width="400" /></a>
 
 Learn more about [[finding icons here|Material-Design-Primer#material-design-icons]] for use within your app. 
 
@@ -316,18 +316,18 @@ Learn more about [[finding icons here|Material-Design-Primer#material-design-ico
 
 In addition, there are several ways to create vector drawables directly from SVG graphics:
 
- * [Vector Asset Studio](http://developer.android.com/tools/help/vector-asset-studio.html) is a utility included in Android Studio (shown above) for converting SVG assets into vector drawables. 
+ * [Vector Asset Studio](https://developer.android.com/studio/write/vector-asset-studio) is a utility included in Android Studio (shown above) for converting SVG assets into vector drawables. 
  * [SVG2Android Online Utility](http://inloop.github.io/svg2android/) converts SVG into vectors right in your browser.
  * [Command-line SVG Converter](https://github.com/a-student/SvgToVectorDrawableConverter) can batch convert SVGs to vectors.
  * [Vectorizer](https://www.vectorizer.io) - Transform a PNG image into an SVG to be converted to a vector drawable.
 
-You can refer to [this VectorDrawables guide for more details](http://developer.android.com/training/material/drawables.html#VectorDrawables). 
+You can refer to [the official vector drawables overview for more details](https://developer.android.com/develop/ui/views/graphics/vector-drawable-resources). 
 
 ## Customizing a Button
 
 Let's take a look at an end-to-end example of customizing a button using drawables to govern the styling and the pressed states.
 
-Creating a custom button require combining at least a state list drawable with a shape drawable. First, let's create our shape drawable which represents the "default" button background in `res/drawable/nice_button_enabled.xml`:
+Creating a custom button requires combining at least a state list drawable with a shape drawable. First, let's create our shape drawable which represents the "default" button background in `res/drawable/nice_button_enabled.xml`:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -554,7 +554,7 @@ Here we have customized the `divider` color and `dividerHeight` as well as the `
 
 ![Customized ListView](https://i.imgur.com/MLpQC8W.png)
 
-We've now successfully customized the appearance of our ListView and it's items using a series of drawables. You can use these techniques to make a list look however you want based on the needs for your app.
+We've now successfully customized the appearance of our ListView and its items using a series of drawables. You can use these techniques to make a list look however you want based on the needs for your app.
 
 ## Drawables at Runtime
 
@@ -605,7 +605,7 @@ imageView.setBackground(drawable);
 
 ## Applying Tints to Drawables
 
-Starting in Android 5.0 and above, a tint color can now be applied to drawables.  The advantage is that images to be styled according to the current theme used.  For instance, in Twitter's recent [Android UI update](https://androidcommunity.com/twitter-rolls-out-new-look-ui-changes-in-latest-update-20170616/), most of the images are stored as vector drawables in black color:
+Starting in Android 5.0 and above, a tint color can now be applied to drawables.  The advantage is that images can be styled according to the current theme used.  For instance, in Twitter's recent [Android UI update](https://androidcommunity.com/twitter-rolls-out-new-look-ui-changes-in-latest-update-20170616/), most of the images are stored as vector drawables in black color:
 
 <img src="https://imgur.com/zRYnrnD.png" width="200"/>
 
@@ -654,7 +654,7 @@ Drawable icon = DrawableCompat.wrap(drawable);
 DrawableCompat.setTintList(icon, colors);
 ```
 
-Note that tinting color used can also use a state list drawable.  For instance, if we wish for the tint to be change colors depending on whether the icon has been selected, we can create a `res/color/tab_selector.xml`:
+Note that the tint color can also be a color state list.  For instance, if we wish for the tint to change colors depending on whether the icon has been selected, we can create a `res/color/tab_selector.xml`:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
