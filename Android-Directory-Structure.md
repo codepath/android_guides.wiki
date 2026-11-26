@@ -20,7 +20,7 @@ Other less edited folders include:
 
 * `build` - Build outputs produced by Gradle, including generated source files (the modern equivalent of the Eclipse-era `gen` directory) under `build/generated/` and the final APK/AAB under `build/outputs/`. This folder is regenerated on every build and should be excluded from source control.
 * `assets` - Uncompiled source files associated with your project; Rarely used.
-* `libs` - Module-local libraries. Drop any private `.jar`/`.aar` files here and reference them from `build.gradle` with `implementation(fileTree("libs"))`; remote dependencies are pulled from Maven repositories declared in the project-level `build.gradle` instead.
+* `libs` - Module-local libraries. Drop any private `.jar`/`.aar` files here and reference them from `build.gradle` with `implementation(fileTree("libs"))`; remote dependencies are pulled from the Maven repositories declared in the `dependencyResolutionManagement { repositories { ... } }` block of the project's `settings.gradle` (or `settings.gradle.kts`) file instead, as described in the [remote repositories guide](https://developer.android.com/build/remote-repositories).
 
 ## References
 

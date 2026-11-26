@@ -251,7 +251,7 @@ public class MyRecyclerAdapter extends RecyclerView.Adapter<MyRecyclerAdapter.Vi
 
        public ViewHolder(View imageView) {
            // Very important to call the parent constructor
-           // as this ensures that the imageView field is populated.
+           // as this ensures that the itemView field is populated.
            super(imageView);
            
            // Perform other view lookups.
@@ -403,4 +403,4 @@ class CustomManager private constructor(private val context: Context) {
 * [Context, what context - Possible Mobile](https://possiblemobile.com/2013/06/context/)
 * [Context: What, where, & how? - 101 Apps](http://www.101apps.co.za/index.php/articles/all-about-using-android-s-context-class.html)
 * [What is a context - Stack Overflow](http://stackoverflow.com/questions/3572463/what-is-context-in-android)
-* [Avoiding memory leaks](http://android-developers.blogspot.com.tr/2009/01/avoiding-memory-leaks.html)
+* [Avoiding memory leaks](https://android-developers.googleblog.com/2009/01/avoiding-memory-leaks.html)
