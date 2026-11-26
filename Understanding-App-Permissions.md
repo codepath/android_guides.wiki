@@ -121,9 +121,9 @@ To request several permissions in one prompt, use the `ActivityResultContracts.R
 
 ### Permission Groups
 
-[Permission Groups](http://developer.android.com/preview/features/runtime-permissions.html#perm-groups) avoids spamming the user with a lot of permission requests while allowing the app developer to only request the minimal amount of permissions needed at any point in time.
+[Permission groups](https://developer.android.com/guide/topics/permissions/overview) help the system minimize the number of dialogs shown to the user when an app requests closely related permissions, while still letting the app developer request only the minimal set of permissions needed at any point in time.
 
-Related permissions are grouped into [one of the permission groups](http://developer.android.com/reference/android/Manifest.permission_group.html). When an app requests a permission that belongs to a particular permission group (i.e. [READ_CONTACTS](http://developer.android.com/reference/android/Manifest.permission.html#READ_CONTACTS)), Android asks the user about the higher level group instead ([CONTACTS](http://developer.android.com/reference/android/Manifest.permission_group.html#CONTACTS)). This way when the app later needs the [WRITE_CONTACTS](http://developer.android.com/reference/android/Manifest.permission.html#WRITE_CONTACTS) permission, Android can automatically grant this itself without prompting the user.
+Related permissions are grouped into [one of the permission groups](https://developer.android.com/reference/android/Manifest.permission_group). When an app requests a permission that belongs to a particular permission group (e.g. [READ_CONTACTS](https://developer.android.com/reference/android/Manifest.permission#READ_CONTACTS)), the permissions in that group are presented to the user in the same prompt. For apps targeting Android 8.0 (API 26) or higher, the system grants only the permissions the app explicitly requested (see "Permissions" in the [Android 8.0 behavior changes](https://developer.android.com/about/versions/oreo/android-8.0-changes)): your app must still request [WRITE_CONTACTS](https://developer.android.com/reference/android/Manifest.permission#WRITE_CONTACTS) before using it, although once the user has granted a permission in a group, later requests for other permissions in that group are granted without prompting. (Apps targeting API 25 or lower were also granted the group's other manifest-declared permissions at the same time.) Permissions can change groups without notice, so don't assume that a particular permission is grouped with any other permission.
 
 In most of your interaction with the permission API's you'll be working with the individual permissions and not the permission groups, but pay close attention to what the API expects as both permissions and permission groups are Strings.
 
@@ -192,4 +192,4 @@ $adb install -g myAPP.apk
 
 * <https://developer.android.com/guide/topics/permissions/overview>
 * <https://developer.android.com/training/permissions/requesting>
-* <https://github.com/googlesamples/android-RuntimePermissions>
+* <https://github.com/android/platform-samples/tree/main/samples/privacy/permissions>

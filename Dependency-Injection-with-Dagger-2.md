@@ -123,7 +123,11 @@ We create a class called `NetModule.java` and annotate it with `@Module` to sign
 
 The methods that will actually expose available return types should also be annotated with the `@Provides` annotation.  The `@Singleton` annotation also signals to the Dagger compiler that the instance should be created only once in the application.  In the following example, we are specifying `SharedPreferences`, `Gson`, `Cache`, `OkHttpClient`, and `Retrofit` as the return types that can be used as part of the dependency list.  
 
+The `PreferenceManager` used in these snippets is `androidx.preference.PreferenceManager` from the AndroidX Preference Library (add `implementation 'androidx.preference:preference:1.2.1'` to your module's `build.gradle`). The framework `android.preference.PreferenceManager` class is deprecated in favor of the AndroidX Preference Library.
+
 ```java
+import androidx.preference.PreferenceManager;
+
 @Module
 public class NetModule {
 
