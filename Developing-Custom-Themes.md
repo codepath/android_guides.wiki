@@ -157,7 +157,7 @@ There may be cases where we want to define attributes not exposed in the origina
 
 An `<attr>` element has two XML attributes `name` and `format`. `name` lets you title the attribute and this is how you refer to each in code, e.g., `R.attr.my_attribute`. The format attribute can have different values depending on the 'type' of attribute you want. 
 
-In this case, it is a "reference" to another attribute i.e. it references another resource id (e.g, `@color/my_color`, `@layout/my_layout`). Other examples of possible formats are `pixels`, `color`, `boolean`, `dimension`, `integer`, and `float`, `string`, `fraction`, `enum` and `flag`.
+In this case, it is a "reference" to another attribute i.e. it references another resource id (e.g, `@color/my_color`, `@layout/my_layout`). The other formats the resource compiler accepts are `string`, `integer`, `boolean`, `color`, `float`, `dimension`, `fraction`, `enum` and `flags`.
 
 These attributes can be defined in each theme later and then applied to views on the page by adding a `style` property indicating the attribute to apply.  We will implement this part in [[step 6|Developing-Custom-Themes#6-create-themesxml-file]].
 
@@ -409,7 +409,7 @@ Above in the `styles.xml` is where we define the "implementation" of the style a
 
 ## 6. Create `themes.xml` file
 
-To define the theme attributes we use a `themes.xml` file. In our theme definition, we set some custom styles using the `item` element. Note how the default OS attribute `android:actionBarStyle` has been overridden to style the action bar along with the custom attributes. For more information on styling action bar, check out [[styling the action bar|Extended-ActionBar-Guide#custom-actionbar-styles]] cliffnotes. 
+To define the theme attributes we use a `themes.xml` file. In our theme definition, we set some custom styles using the `item` element. Note how the AppCompat theme attribute `actionBarStyle` (no `android:` prefix, because the theme extends `Theme.AppCompat`) has been overridden to style the action bar along with the custom attributes. For more information on styling action bar, check out [[styling the action bar|Extended-ActionBar-Guide#custom-actionbar-styles]] cliffnotes. 
 
 In addition, note how we implement the custom attributes in the theme [[defined in step 3|Developing-Custom-Themes#3-custom-attributes]], such as `pageBackground`, `textSubheader`, etc. in the theme.
 
@@ -558,7 +558,7 @@ Edit `res/layout/activity_theme.xml` to apply the theme attributes to each item 
 </RelativeLayout>
 ```
 
-Note that the `style="?somethemeattr" is the [syntax for a reference to a resource value](http://www.linuxtopia.org/online_books/android/devguide/guide/topics/resources/android_resources-i18n_ReferencesToThemeAttributes.html) in the currently applied theme. 
+Note that `style="?somethemeattr"` is the syntax for referencing the value of an attribute in the currently applied theme (see "Reference style attributes" in the [App resources overview](https://developer.android.com/topic/architecture/views/resources/providing-resources-views)). 
 
 ## 8. Apply Dynamic Themes
 
