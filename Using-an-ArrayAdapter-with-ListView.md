@@ -198,7 +198,7 @@ For more details, check out our guide on [[converting JSON into a model|Converti
 
 ## Attaching Event Handlers Within Adapter
 
-Within a `ListView`, we can easily [attach event listeners](http://guides.codepath.com/android/Basic-Event-Listeners#view-event-listeners) onto any of the views that are item position-aware with:
+Within a `ListView`, we can easily [[attach event listeners|Basic-Event-Listeners#view-event-listeners]] onto any of the views that are item position-aware with:
 
 ```java
 public class UsersAdapter extends ArrayAdapter<User> {
@@ -300,6 +300,6 @@ In this example, we also have a private static class called `ViewHolder`.  Makin
 
 ## References
 
- * <http://lucasr.org/2012/04/05/performance-tips-for-androids-listview/>
+ * <https://lucasr.org/2012/04/05/performance-tips-for-androids-listview/>
  * <http://www.doubleencore.com/2013/05/layout-inflation-as-intended/>
  * <http://www.bignerdranch.com/blog/customizing-android-listview-rows-subclassing/>

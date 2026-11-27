@@ -15,12 +15,14 @@ The `CursorAdapter` fits in between a `Cursor` (data source from SQLite query) a
 
 ### Defining our Table
 
-First, we need to define a table within the database from which we will load our cursor. In this case, we will define a database table called **todo_items** for a collection of todo items with a string **body** and an integer **priority**. 
+First, we need to define a table within the database from which we will load our cursor. In this case, we will define a database table called **todo_items** for a collection of todo items with an integer primary key **_id**, a string **body** and an integer **priority**. 
 
-| body     | priority | 
-| ------   |--------- |
-| Get milk | 2        |
-| Do laundry | 3      |
+| _id | body     | priority | 
+| --- | ------   |--------- |
+| 1   | Get milk | 2        |
+| 2   | Do laundry | 3      |
+
+**Note:** The table needs the `_id` column because the [`CursorAdapter` source](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/core/java/android/widget/CursorAdapter.java) states: "The Cursor must include a column named "_id" or this class will not work." The adapter looks the column up with [`getColumnIndexOrThrow("_id")`](https://developer.android.com/reference/android/database/Cursor#getColumnIndexOrThrow(java.lang.String)), which throws an `IllegalArgumentException` when the column does not exist. If your table uses a different key name, alias it in the query, for example `SELECT id AS _id, body, priority FROM todo_items`.
 
 To create this database table, we would use [[SQLite persistence|Persisting-Data-to-the-Device#sqlite]] or an ORM that allows us to define objects mapped to tables. 
 

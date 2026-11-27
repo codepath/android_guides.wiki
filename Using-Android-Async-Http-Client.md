@@ -1,6 +1,6 @@
 ## Overview
 
-A popular third-party library called [android-async-http](http://loopj.com/android-async-http/) helps handle the entire process of sending and parsing network requests for us in a more robust and easy-to-use way.
+A popular third-party library called [android-async-http](https://github.com/android-async-http/android-async-http) helps handle the entire process of sending and parsing network requests for us in a more robust and easy-to-use way.
 
 ### Setup
 
@@ -8,9 +8,11 @@ Add this library to our `app/build.gradle` file:
 
 ```gradle
 dependencies {
-  implementation 'com.codepath.libraries:asynchttpclient:2.1.1'
+  implementation 'com.loopj.android:android-async-http:1.4.11'
 }
 ```
+
+`1.4.11`, released June 29, 2020, is the newest version of the library on [Maven Central](https://repo1.maven.org/maven2/com/loopj/android/android-async-http/maven-metadata.xml), and it's the one the [project README](https://github.com/android-async-http/android-async-http) lists. The `com.loopj.android.http` and `cz.msebera.android.httpclient` imports used throughout this guide come from this artifact. The similarly named `com.codepath.libraries:asynchttpclient` artifact is a separate OkHttp-based library with a different API; see [[Using CodePath Async Http Client|Using-CodePath-Async-Http-Client]] for that one.
 
 If you are upgrading from previous versions, you need to change these import statements for the `Header` class from:
 
@@ -62,7 +64,7 @@ This will automatically execute the request asynchronously and fire the `onSucce
 
 ### Sending a JSON Request
 
-Similar to sending a regular HTTP request, [android-async-http](http://loopj.com/android-async-http/) can also be used for sending JSON API requests:
+Similar to sending a regular HTTP request, [android-async-http](https://github.com/android-async-http/android-async-http) can also be used for sending JSON API requests:
 
 ```java
 String url = "https://ajax.googleapis.com/ajax/services/search/images";
