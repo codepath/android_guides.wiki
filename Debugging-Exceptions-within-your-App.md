@@ -4,7 +4,7 @@ When building Android apps, your app is bound to crash from time to time or exhi
 
 <img src="https://i.imgur.com/lMTPBfk.png" />
 
-Don't worry though! This is totally normal and there's a specific set of steps you can take to solve these. Refer to our guide below and/or [these debugging slides](https://docs.google.com/presentation/d/1DUigTm6Uh43vatHkB4rFkVVIt1zf7zB7Z5tpGTy2oFY/edit#slide=id.g38d66bc5a_0175) for more a detailed look at debugging crashes and investigating unexpected problems with your app. 
+Don't worry though! This is totally normal and there's a specific set of steps you can take to solve these. Refer to our guide below and/or [these debugging slides](https://docs.google.com/presentation/d/1DUigTm6Uh43vatHkB4rFkVVIt1zf7zB7Z5tpGTy2oFY/edit#slide=id.g38d66bc5a_0175) for a more detailed look at debugging crashes and investigating unexpected problems with your app. 
 
 ### Debugging Mindset
 
@@ -197,7 +197,7 @@ In addition to finding and googling errors, often additional methods have to be 
 2. **Logging** - Using the [logging system](https://developer.android.com/studio/debug/index.html#systemLogWrite) to print out values
 3. **Breakpoints** - Using the [breakpoint system](https://developer.android.com/studio/debug/index.html#breakPoints) to investigate values
 
-Both methods are intended for us to be able to determine why a value isn't as we expect. Let's take a look at how to use each. 
+All three methods are intended for us to be able to determine why a value isn't as we expect. Let's take a look at how to use each. 
 
 Let's start with the same app from above and suppose we are trying to get the app so that when the image at the top of the movie details page is clicked, then the movie trailer begins playing.
 
@@ -218,7 +218,7 @@ public class InfoActivity extends YouTubeBaseActivity {
                 // Launch youtube video with key if not null
                 if (videoKey != null) {
                     Intent i = new Intent(InfoActivity.this, VideoActivity.class);
-                    i.putExtra("videoKey", videoKey);
+                    i.putExtra("video_key", videoKey);
                     startActivity(i);
                 }
             }
@@ -243,7 +243,7 @@ Toast.makeText(this, "Message saved as draft.", Toast.LENGTH_SHORT).show();
 
 would produce:
 
-![Toast](http://developer.android.com/images/toast.png)
+![Toast](https://developer.android.com/images/toast.png)
 
 In `InfoActivity.java`, we will add the following toast message inside the `onClick` listener method:
 
@@ -261,7 +261,7 @@ public class InfoActivity extends YouTubeBaseActivity {
                 // Launch youtube video with key if not null
                 if (videoKey != null) {
                     Intent i = new Intent(InfoActivity.this, VideoActivity.class);
-                    i.putExtra("videoKey", videoKey);
+                    i.putExtra("video_key", videoKey);
                     startActivity(i);
                 } else {
                     // ----> ADD A TOAST HERE. This means video key is null
@@ -287,7 +287,7 @@ Using a [[toast message|Displaying-Toasts]] we can easily notify ourselves when 
 Next, let's fix the problem the toast clarified for us. We now know the problem is that the **youtube video key is null** where as it should have a value. Let's take a look at the method that fetches the video key for us:
 
 ```java
-public void fetchMovies(int videoId) {
+public void fetchMovies(int movie_id) {
     // URL should be: https://api.themoviedb.org/3/movie/246655/videos?api_key=KEY
     String url = "https://api.themoviedb.org/3/movie" + movie_id + "/videos?api_key=" + KEY;
     client.get(url, new JsonHttpResponseHandler(){
@@ -295,13 +295,18 @@ public void fetchMovies(int videoId) {
         public void onSuccess(int statusCode, Headers headers, JSON response) {
             JSONArray movieJsonResults = null;
             try {
-                movieJsonResults = response.getJSONArray("results");
+                movieJsonResults = response.jsonObject.getJSONArray("results");
                 JSONObject result = movieJsonResults.getJSONObject(0);
                 // Get the key from the JSON
                 videoKey = result.getString("key");
             } catch (JSONException e) {
                 e.printStackTrace();
             }
+        }
+
+        @Override
+        public void onFailure(int statusCode, Headers headers, String response, Throwable throwable) {
+            // Failure handling not added yet
         }
     });
 }
@@ -332,12 +337,17 @@ client.get(url, new JsonHttpResponseHandler(){
         try {
             // LOG the entire JSON response string below
             Log.e("VIDEOS", response.toString()); // <------------ LOGGING
-            movieJsonResults = response.getJSONArray("results");
+            movieJsonResults = response.jsonObject.getJSONArray("results");
             JSONObject result = movieJsonResults.getJSONObject(0);
             videoKey = result.getString("key");
         } catch (JSONException e) {
             e.printStackTrace();
         }
+    }
+
+    @Override
+    public void onFailure(int statusCode, Headers headers, String response, Throwable throwable) {
+        // Failure handling not added yet
     }
 });
 ```
@@ -360,7 +370,7 @@ Now, we need to run the app using the "debugger" rather than the normal run comm
 
 <img src="https://i.imgur.com/A4gqK6r.gif" />
 
-Once the debugger connects, we can click on the movie to trigger the code to run. Once the code hits the spot with a breakpoint, the entire code pauses and let's us inspect everything:
+Once the debugger connects, we can click on the movie to trigger the code to run. Once the code hits the spot with a breakpoint, the entire code pauses and lets us inspect everything:
 
 <img src="https://i.imgur.com/TFfpOSi.gif" />
 
@@ -375,7 +385,7 @@ Breakpoints are incredibly powerful and worthy of additional investigation. To l
 Now that we know the issue is the URL being incorrectly formed, we can fix that in the original code in `InfoActivity.java`:
 
 ```java
-public void fetchMovies(int videoId) {
+public void fetchMovies(int movie_id) {
     // ADD trailing slash to the URL to fix the issue
     String url = "https://api.themoviedb.org/3/movie/" + // <----- add trailing slash
        movie_id + "/videos?api_key=" + KEY;
@@ -396,7 +406,7 @@ Great! The video now plays exactly as expected!
 In this section, we looked at three important ways to investigate your application:
 
 1. **Toasts** - Display messages inside the app emulator. Good for notifying you of common failure cases.
-2. **Logs** - Display messages in the Android monitor. Good to printing out values and seeing if code is running.
+2. **Logs** - Display messages in the Android monitor. Good for printing out values and seeing if code is running.
 3. **Breakpoints** - Halt execution of your code with breakpoints and inspect the entire environment to figure out which values are incorrect or what code hasn't run. 
 
 With these tools and the power of Google, you should be well-equipped to debug any errors or issues that come up as you are developing your apps. Good luck!

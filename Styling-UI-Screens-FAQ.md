@@ -75,7 +75,7 @@ Use `android:fitsSystemWindows="true"` in the root view of your layout. This is 
 Be sure to review the following key tips about images:
 
  * **Icons vs Images.** Don't use the "Image Asset" dialog in Android Studio unless **you want to generate small icons**.
- * **Image Densities**. Instead use [Final Android Resizer](http://guides.codepath.com/android/Working-with-the-ImageView#final-android-resizer) to create appropriate image sizes.
+ * **Image Densities**. Instead use [[Final Android Resizer|Working-with-the-ImageView#generating-density-buckets]] to create appropriate image sizes.
  * **Memory Errors.** Image files larger than `1776 x 1080px` in dimensions will cause Android apps to crash.
  * **Resource Names.** Filenames only include **lowercase letters, numbers and underscores** (i.e `image_1.png`)
  * **Scaling Images.** Understand and adjust the [scaleType](http://guides.codepath.com/android/Working-with-the-ImageView#scale-types) of your `ImageView` to control how the image is displayed.
@@ -133,7 +133,7 @@ For this, we'd use a custom [ToggleButton as described here](http://mirhoseini.c
 
 #### How would I display an animated GIF image?
 
-To display animated GIFs, we can't use Picasso. Instead, we can use the alternative image loading library called [[Glide from Bumptech|http://guides.codepath.com/android/Animations#animated-images]].
+To display animated GIFs, we can't use Picasso. Instead, we can use the alternative image loading library called [[Glide from Bumptech|Animations#animated-images]].
 
 ### Views
 
@@ -198,12 +198,14 @@ The `TextView` has [[basic support for HTML text formatting|Working-with-the-Tex
 
 ```java
 TextView view = (TextView)findViewById(R.id.sampleText);
-view.setText(Html.fromHtml("This <i>is</i> a <b>test</b>"));
+view.setText(HtmlCompat.fromHtml("This <i>is</i> a <b>test</b>", HtmlCompat.FROM_HTML_MODE_LEGACY));
 ```
 ```kotlin
 val view = findViewById<TextView>(R.id.sampleText)
-view.setText(Html.fromHtml("This <i>is</i> a <b>test</b>"))
+view.text = HtmlCompat.fromHtml("This <i>is</i> a <b>test</b>", HtmlCompat.FROM_HTML_MODE_LEGACY)
 ```
+
+The single-argument `Html.fromHtml(String)` is deprecated in favor of the overload that takes a flags argument; [`androidx.core.text.HtmlCompat`](https://developer.android.com/reference/androidx/core/text/HtmlCompat) is the backwards-compatible version of `Html`, and `FROM_HTML_MODE_LEGACY` keeps the legacy (pre-Android 7.0) formatting behavior.
 
 and can even [[autolink URLs contained within the text|Working-with-the-TextView#autolinking-urls]]:
 

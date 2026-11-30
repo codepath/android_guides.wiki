@@ -149,7 +149,7 @@ public class Bunny {
 
 Now we can create, modify and delete records for these models backed by SQLite:
 
-#####Create items
+##### Create items
 ```java
 // Create a Bunny
 Bunny bunny = ...
@@ -157,7 +157,7 @@ long id = cupboard().withDatabase(db).put(bunny);
 ```
 If Bunny has it's _id field set, then any existing Bunny with that id will be replaced. If _id is null then a new Bunny will be created in the table. In both cases the corresponding id is returned from put().
 
-#####Read items
+##### Read items
 
 We can query records with a simple query syntax `get` method.
 
@@ -170,7 +170,7 @@ This will return the bunny with _id = 12. If no such bunny exists, then it will 
 We can also use the `get` command.
 ```java
 // get the first bunny in the result
-Bunny bunny = cupboard().withDatabase(db).query(Bunny.class).get();
+Bunny firstBunny = cupboard().withDatabase(db).query(Bunny.class).get();
 // Get the cursor for this query
 Cursor bunnies = cupboard().withDatabase(db).query(Bunny.class).getCursor();
 try {
@@ -184,10 +184,10 @@ try {
   bunnies.close();
 }
 // Get the first matching Bunny with name Max
-Bunny bunny = cupboard().withDatabase(db).query(Bunny.class).withSelection( "name = ?", "Max").get();
+Bunny max = cupboard().withDatabase(db).query(Bunny.class).withSelection( "name = ?", "Max").get();
 ```
 
-#####Update items
+##### Update items
 
 To update an item, simply retrieve it from the database, update it's accessible fields, and use `put()` to get it back into the database
 
@@ -200,12 +200,12 @@ However, if you're doing a larger update of items, you can use the `update()` co
 ```java
 //Let's consider the problem in which we've forgotten to capitalize the 'M' in all bunnies named 'Max'
 ContentValues values = new ContentValues(1);
-values.put("name", "Max")
+values.put("name", "Max");
 // update all bunnies where the name is 'max' to 'Max', thus capitalizing the name
 cupboard().withDatabase(db).update(Bunny.class, values, "name = ?", "max");
 ```
 
-#####Delete items
+##### Delete items
 ```java
 // Delete an item, in this case the item where _id = 12
 cupboard().withDatabase(db).delete(Bunny.class, 12L);
@@ -236,7 +236,7 @@ If you need to add a field to your an existing model or need to add a new model 
   ...
   ```
 
-2. Change the database version in the AndroidManifest.xml's metadata. Increment by 1 from the last version:
+2. Change the `DATABASE_VERSION` constant in your `PracticeDatabaseHelper`. Increment by 1 from the last version:
 
   ```java
   public class PracticeDatabaseHelper extends SQLiteOpenHelper {

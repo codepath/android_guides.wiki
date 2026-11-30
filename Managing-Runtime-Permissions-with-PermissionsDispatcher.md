@@ -4,7 +4,7 @@ As of API 23 (Marshmallow), the permission model for Android [[has changed signi
 
 For a full breakdown of how runtime permissions work, check out the [[understanding app permissions|Understanding-App-Permissions#permission-updates-in-marshmallow]] guide. This guide is focused on the practical approach for managing runtime permissions, requesting access to a feature, and managing error cases where the permission is denied.
 
-The easiest way to manage runtime permissions is by using third-party libraries. In this guide, we will be taking a look at the [PermissionsDispatcher](https://github.com/hotchemi/PermissionsDispatcher) library. The library is 100% reflection-free and as such does not cause significant performance penalties. 
+The easiest way to manage runtime permissions is by using third-party libraries. In this guide, we will be taking a look at the [PermissionsDispatcher](https://github.com/permissions-dispatcher/PermissionsDispatcher) library. The library is 100% reflection-free and as such does not cause significant performance penalties. 
 
 ### Dangerous Permissions
 
@@ -34,16 +34,16 @@ And on your app module in `app/build.gradle`:
 
 ```gradle
 dependencies {
-  implementation 'com.github.hotchemi:permissionsdispatcher:3.1.0'
-  annotationProcessor 'com.github.hotchemi:permissionsdispatcher-processor:3.1.0'
+  implementation 'com.github.permissions-dispatcher:permissionsdispatcher:4.9.2'
+  annotationProcessor 'com.github.permissions-dispatcher:permissionsdispatcher-processor:4.9.2'
 }
 ```
 
-Be sure to use the latest version: [![Download](https://api.bintray.com/packages/hotchemi/maven/permissionsdispatcher/images/download.svg)](https://bintray.com/hotchemi/maven/permissionsdispatcher/_latestVersion) available.
+The library is published to Maven Central under the `com.github.permissions-dispatcher` group (older 3.x releases used the `com.github.hotchemi` group on the now-retired JCenter/Bintray). 4.9.2 is the [latest release on Maven Central](https://repo1.maven.org/maven2/com/github/permissions-dispatcher/permissionsdispatcher/maven-metadata.xml), and the 4.x line only supports Jetpack (AndroidX) projects. Kotlin projects use `kapt` instead of `annotationProcessor`, as shown in the [project README](https://github.com/permissions-dispatcher/PermissionsDispatcher).
 
 ### Usage
 
-Suppose we wanted to record be able to call a number using the phone's dialer. Since this is a dangerous permission, we need to ask the user for the permission at runtime with the `Manifest.permission.CALL_PHONE` permission. This requires us to do the following:
+Suppose we wanted to be able to call a number using the phone's dialer. Since this is a dangerous permission, we need to ask the user for the permission at runtime with the `Manifest.permission.CALL_PHONE` permission. This requires us to do the following:
 
 1. Annotate the activity or fragment with `@RuntimePermissions`
 2. Annotate the method that requires the permission with `@NeedsPermission`
@@ -89,7 +89,7 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 
-In the code base, we can trigger the call with the appropriate runtime permission checks using the generated methods suffixed with `WithCheck` on the helper class:
+In the code base, we can trigger the call with the appropriate runtime permission checks using the generated methods suffixed with `WithPermissionCheck` on the helper class:
 
 ```java
 // NOTE: delegate the permission handling to generated method
@@ -138,7 +138,7 @@ With that we can easily handle all of our runtime permission needs.
 
 ## Alternatives
 
-In addition to the [PermissionsDispatcher](https://github.com/hotchemi/PermissionsDispatcher) outlined above, there are many other popular permissions libraries with various APIs and alternate designs including the following: 
+In addition to the [PermissionsDispatcher](https://github.com/permissions-dispatcher/PermissionsDispatcher) outlined above, there are many other popular permissions libraries with various APIs and alternate designs including the following: 
 
 * [Dexter](https://github.com/Karumi/Dexter)
 * [easypermissions](https://github.com/googlesamples/easypermissions)
@@ -152,4 +152,4 @@ A full list of permissions libraries [can be found here](https://gist.github.com
 
 ## References
 
-* <https://github.com/hotchemi/PermissionsDispatcher>
+* <https://github.com/permissions-dispatcher/PermissionsDispatcher>
