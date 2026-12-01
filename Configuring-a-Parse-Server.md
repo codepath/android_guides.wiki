@@ -17,15 +17,15 @@ You can review this [Wiki](https://github.com/parse-community/parse-server/wiki)
 
 * **File upload limitations**: The backend for open source is backed by MongoDB, and the default storage layer relies on Mongo's GridFS layer.  The current upload limit is set to 20 MB, but if you depend on storing large files, you should really configure the server to use Amazon's Simple Storage Service (S3).
 
-Many of the options need to be configured by tweaking your own configuration.  You may wish to fork the [code](https://github.com/parse-community/parse-server-example/) that helps instantiate a Parse server and change it based on your own needs.  The guide below includes instructions on [[how to add push notifications|Configuring-a-Parse-Server#enabling push notifications]] and [[storing files with Parse|Configuring-a-Parse-Server#storing files with parse]].
+Many of the options need to be configured by tweaking your own configuration.  You may wish to fork the [code](https://github.com/parse-community/parse-server-example/) that helps instantiate a Parse server and change it based on your own needs.  The guide below includes instructions on [[how to add push notifications|Configuring-a-Parse-Server#enabling-push-notifications]] and [[storing files with Parse|Configuring-a-Parse-Server#storing-files-with-parse]].
 
 ### Setting up a new Parse Server
 
-The steps described this guide walk through most of the process of setting up an open source Parse server.  There are obviously many other [hosting options](https://github.com/parse-community/parse-server#running-parse-server), but the one-click deploy made available with [back4app](https://www.back4app.com/) is the simplest option. 
+The steps described in this guide walk through most of the process of setting up an open source Parse server.  There are obviously many other [hosting options](https://github.com/parse-community/parse-server#running-parse-server), but the one-click deploy made available with [back4app](https://www.back4app.com/) is the simplest option. 
 
 #### Deploying with back4app
 
-Use back4app if you have little or no experience with setting up web sites. back4app allows you to manage changes to deploy easily by specifying a GitHub repository to use.  In addition, it comes with a UI data viewer from mLab.
+Use back4app if you have little or no experience with setting up web sites. back4app allows you to manage changes to deploy easily by specifying a GitHub repository to use.  In addition, it comes with its own Database Browser for viewing your data (see [[Browsing Parse Data|Configuring-a-Parse-Server#browsing-parse-data]] below), not the mLab data viewer that older hosting setups used; [mLab is now part of MongoDB](https://mongodb.com/atlas-signup-from-mlab), which points former mLab users to MongoDB Atlas.
 
 1. Sign Up / Sign in at [back4app](https://www.back4app.com/)
 
@@ -105,12 +105,23 @@ Make sure you have the latest Parse-Android SDK <img src="https://jitpack.io/v/p
 
    Open up `chrome://inspect`.  You can use the Chrome debugging tools to set breakpoints in the JavaScript code.
 
-   Point your Android client to this server::
+   Point your Android client to this server:
 
    ```java
    Parse.initialize(new Parse.Configuration.Builder(this)
         .applicationId("myAppId")
         .server("http://192.168.3.116:1337/parse/")  // lookup your IP address of your machine
+   ```
+
+   This local server speaks plain `http://`. For apps whose `targetSdkVersion` is 28 or higher, running on Android 9 (API level 28) or higher, cleartext traffic is disabled by default, so the request above fails unless you opt in for that host. Per the [Network Security Configuration guide](https://developer.android.com/privacy-and-security/security-config), add a `domain-config` for your machine's IP in `res/xml/network_security_config.xml` and reference it from the `<application>` element with `android:networkSecurityConfig="@xml/network_security_config"`:
+
+   ```xml
+   <?xml version="1.0" encoding="utf-8"?>
+   <network-security-config>
+       <domain-config cleartextTrafficPermitted="true">
+           <domain includeSubdomains="false">192.168.3.116</domain>
+       </domain-config>
+   </network-security-config>
    ```
 
 * **Running into issues with mLab and MongoDB or `MONGODB_URL`?** Check the [more detailed instructions here](https://gist.github.com/nesquena/7786c5a876e335737fb28d037400fd40) for getting the `MONGODB_URL` setup properly. 
@@ -133,7 +144,7 @@ By default, the open source version of Parse relies on MongoDB's GridFS layer to
 
 ### Adding Support for Live Queries
 
-One of the newer features of Parse is that you can monitor for live changes made to objects in your database (i.e. creation, updates, and deletes)  To get started, make sure you have defined the ParseObjects that you want in your NodeJS server.  Make sure to define a list of all the objects by declaring it in the `liveQuery` and `classNames listing`:
+One of the newer features of Parse is that you can monitor for live changes made to objects in your database (i.e. creation, updates, and deletes).  To get started, make sure you have defined the ParseObjects that you want in your NodeJS server.  Make sure to define a list of all the objects by declaring it in the `liveQuery` and `classNames listing`:
 
 ```javascript
 let api = new ParseServer({
