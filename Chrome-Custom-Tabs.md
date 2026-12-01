@@ -76,7 +76,7 @@ builder.setShareState(CustomTabsIntent.SHARE_STATE_ON);
 
 <img src="https://i.imgur.com/8Rh0qw4.png"/>
 
-If you want to add a specific icon (such as the share icon) to the toolbar, you need to first should add the icon using `New` -> `Image Asset` (currently, Chrome Tabs do not support [[vector drawables|Drawables#vector-drawables]] so you should be using PNG files as your icons):
+If you want to add a specific icon (such as the share icon) to the toolbar, you should first add the icon using `New` -> `Image Asset` (currently, Chrome Tabs do not support [[vector drawables|Drawables#vector-drawables]] so you should be using PNG files as your icons):
 
 <img src="https://i.imgur.com/dPw0tBM.png" width="600"/>
 
@@ -131,6 +131,7 @@ A complete, copy-pasteable sample lives in the official guide above; a runnable 
 To fall back to the default browser when no Custom Tabs–capable browser is installed, ask `CustomTabsClient.getPackageName(context, null)` for the preferred Custom Tabs provider — it returns `null` if none is available. When a provider is found, pin the intent to that package via `customTabsIntent.intent.setPackage(...)` so the tab is actually rendered by that browser instead of being silently re-routed to whatever the system default `ACTION_VIEW` handler happens to be:
 
 ```java
+Uri uri = Uri.parse("https://www.codepath.com/");
 String packageName = CustomTabsClient.getPackageName(this, null);
 if (packageName != null) {
     CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder().build();
@@ -139,6 +140,16 @@ if (packageName != null) {
 } else {
     startActivity(new Intent(Intent.ACTION_VIEW, uri));
 }
+```
+
+If your app targets Android API level 30 or higher, Chrome's [warm-up and pre-fetch guide](https://developer.chrome.com/docs/android/custom-tabs/guide-warmup-prefetch) notes that `CustomTabsClient.getPackageName(...)` requires a `<queries>` section in your `AndroidManifest.xml` that matches browsers with Custom Tabs support; without it, the call can return `null` even when such a browser is installed, sending the snippet above down the fallback branch:
+
+```xml
+<queries>
+    <intent>
+        <action android:name="android.support.customtabs.action.CustomTabsService" />
+    </intent>
+</queries>
 ```
 
 ## Next Steps

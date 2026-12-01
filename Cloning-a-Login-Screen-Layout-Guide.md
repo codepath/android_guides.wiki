@@ -1,6 +1,6 @@
 ## Overview
 
-This guide is going to walk us through the step-by-step process of recreating this screenshot in an Android app.
+This guide is going to walk us through the step-by-step process of recreating a login screen from a mockup in an Android app. The finished screen is shown in the [Conclusion](#conclusion).
 
 **Note:** Jump to the [[Styling Screens Q&A|Styling-UI-Screens-FAQ]] for more general answers to common questions.
 
@@ -16,7 +16,7 @@ Download those and import the images one by one into the drawable folder as show
 
 <img width="500" src="https://i.imgur.com/OiIeLdK.gif" />
 
-Note that in production applications you would want multiple sizes of these images for [different image densities](http://developer.android.com/guide/practices/screens_support.html#DesigningResources).
+Note that in production applications you would want multiple sizes of these images for [different image densities](https://developer.android.com/training/multiscreen/screendensities#TaskProvideAltBmp).
 
 ### Create Project
 
@@ -97,12 +97,14 @@ Here we've aligned the first button to the top of the parent, used `layout_cente
 
 #### Step 3: Basic TextViews
 
-Now, let's drag in the TextViews for the screen. (There's five of these). First, let's store the strings for each of these TextView controls in the `res/values/strings.xml` file for use in our TextViews later:
+Now, let's drag in the TextViews for the screen. (There's five of these). First, let's store the strings for each of these TextView controls in the `res/values/strings.xml` file for use in our TextViews later, along with the `facebook_desc` and `linkedin_desc` content descriptions that the ImageButtons from Step 2 already reference:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="highlight_preamble">To use Highlight, please sign in with one of the services below:</string>
+    <string name="facebook_desc">Sign in with Facebook</string>
+    <string name="linkedin_desc">Sign in with LinkedIn</string>
     <string name="why_not_email_title">Why not email?</string>
     <string name="why_not_email_body">Highlight is based on real identity and mutual friends.
         Using these services allows us to show you how you\'re connected to the people around you.
@@ -322,7 +324,7 @@ While this guide gets us pretty close, keep in mind that in a production app you
 
  * Images for all drawable density sizes
  * Click states for the buttons (so the graphic changes when I press)
- * Testing across multiple device sizes (might use a [nine-patch](http://developer.android.com/tools/help/draw9patch.html) for scalable buttons)
+ * Testing across multiple device sizes (might use a [nine-patch](https://developer.android.com/studio/write/draw9patch) for scalable buttons)
 
 ### Common Q&A
 

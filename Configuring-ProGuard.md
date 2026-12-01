@@ -1,6 +1,6 @@
 By Balwinder Singh
 
-ProGuard is a tool to help minify, obfuscate, and optimize your code.  It is not only especially useful for reducing the overall size of your Android application as well as removing unused classes and methods that contribute towards the intrinsic [64k method limit](https://developer.android.com/build/multidex#avoid-the-64k-limit) of Android applications.  Because of the latter issue, ProGuard is often recommended to be used both in development and production especially for larger applications.  
+ProGuard is a tool to help minify, obfuscate, and optimize your code.  It is especially useful both for reducing the overall size of your Android application and for removing unused classes and methods that contribute towards the intrinsic [64k method limit](https://developer.android.com/build/multidex#avoid-the-64k-limit) of Android applications.  Because of the latter issue, ProGuard is often recommended to be used both in development and production especially for larger applications.  
 
 ProGuard can be enabled by using the `minifyEnabled` option for any build type.  If you intend to use it for production, it is highly recommended you also enable it on your development.  Without fully testing ProGuard on your development builds, you may encounter unexpected crashes or situations where the app does not function as expected.
 
@@ -41,7 +41,7 @@ When using in development/debug testing, you may wish to turn on a few settings 
 
 An alternative is to request only to remove unwanted code (shrink) but not obfuscate. Details [here](https://developer.android.com/build/shrink-code).
 
-On modern AGP (3.4.0+), R8 is the only shrinker — the historical `useProguard` flag has been removed. To skip obfuscation in a specific build type, include a build-type-specific rules file that sets `-dontobfuscate`:
+On current AGP versions, R8 is the only shrinker — the historical `useProguard` flag has been removed. To skip obfuscation in a specific build type, include a build-type-specific rules file that sets `-dontobfuscate`:
 
 ```groovy
 buildTypes {
@@ -64,13 +64,13 @@ Then in `proguard-rules-debug.pro`, add `-dontobfuscate` (and `-dontoptimize` if
 
 ### Third-Party Libraries
 
-Before you start adding any ProGuard rules, check whether the libraries you use already ship their own shrinker rules — most actively maintained libraries do, and R8 picks them up automatically. Android libraries (`.aar` files) bundle them as a `consumer-proguard-rules.pro` file; plain Java/Kotlin libraries (`.jar` files) bundle them under `META-INF/proguard/`. For example, [OkHttp bundles its rules inside the published JAR](https://lysine.dev/okhttp/features/r8_proguard/) ("If you use OkHttp as a dependency in an Android project which uses R8 as a default compiler you don't have to do anything"), and [Gson ships `META-INF/proguard/gson.pro`](https://github.com/google/gson/blob/main/gson/src/main/resources/META-INF/proguard/gson.pro) — as does Retrofit (see below). Only add hand-written rules for libraries that do not bundle any.
+Before you start adding any ProGuard rules, check whether the libraries you use already ship their own shrinker rules — most actively maintained libraries do, and R8 picks them up automatically. Android libraries (`.aar` files) bundle the rules their authors declare with `consumerProguardFiles` as a [`/proguard.txt` entry inside the AAR](https://developer.android.com/studio/projects/android-library#aar-contents); plain Java/Kotlin libraries (`.jar` files) bundle them under `META-INF/proguard/`. For example, [OkHttp bundles its rules inside the published JAR](https://lysine.dev/okhttp/features/r8_proguard/) ("If you use OkHttp as a dependency in an Android project which uses R8 as a default compiler you don't have to do anything"), and [Gson ships `META-INF/proguard/gson.pro`](https://github.com/google/gson/blob/main/gson/src/main/resources/META-INF/proguard/gson.pro) — as does Retrofit (see below). Only add hand-written rules for libraries that do not bundle any.
 
 To see the full merged rule set R8 actually applied (defaults + your files + every library's bundled rules), add `-printconfiguration ~/tmp/full-r8-config.txt` to `proguard-rules.pro` and inspect the output file — details in the [shrink-code guide](https://developer.android.com/build/shrink-code).
 
 #### Common ProGuard configs
 
-Some annotation-processing and reflection-heavy libraries generate or look up classes at runtime that the shrinker cannot see, so they need explicit keep rules. This was common in the 2015-era library stack — ButterKnife (now [deprecated in favor of view binding](https://github.com/JakeWharton/butterknife)) and Square's Otto event bus (repository [archived since 2018](https://github.com/square/otto)) both required the hand-written rules that used to circulate in collections like [android-proguard-snippets](https://github.com/krschultz/android-proguard-snippets) (itself archived and predating R8). The per-library rules below are retained **for legacy projects only** — for anything actively maintained, prefer the library's own documentation and bundled rules.
+Some annotation-processing and reflection-heavy libraries generate or look up classes at runtime that the shrinker cannot see, so they need explicit keep rules. This was common in the 2015-era library stack — ButterKnife (now [deprecated in favor of view binding](https://github.com/JakeWharton/butterknife)) and Square's Otto event bus (repository [archived since April 2019](https://github.com/square/otto)) both required the hand-written rules that used to circulate in collections like [android-proguard-snippets](https://github.com/krschultz/android-proguard-snippets) (itself archived and predating R8). The per-library rules below are retained **for legacy projects only** — for anything actively maintained, prefer the library's own documentation and bundled rules.
 
 #### ButterKnife (legacy)
 
@@ -96,13 +96,13 @@ Retrofit 2 ships bundled R8/ProGuard rules under `META-INF/proguard/retrofit2.pr
 
 #### OkHttp3
 
-OkHttp bundles its shrinker rules inside the published JAR, so [no configuration is needed when building with R8](https://lysine.dev/okhttp/features/r8_proguard/) (the default on modern AGP). Only if you shrink with standalone ProGuard instead of R8 do you need to apply the rules from the library's [`okhttp3.pro`](https://github.com/square/okhttp/blob/master/okhttp/okhttp3.pro) file manually, plus the rules for its Okio dependency. Avoid the old blanket `-keep class okhttp3.** { *; }` rules that used to circulate — keeping the entire package defeats the point of shrinking.
+OkHttp bundles its shrinker rules inside the published JAR, so [no configuration is needed when building with R8](https://lysine.dev/okhttp/features/r8_proguard/) (the default on modern AGP). Only if you shrink with standalone ProGuard instead of R8 do you need to apply the rules from the library's [`okhttp3.pro`](https://github.com/lysine-dev/okhttp/blob/master/okhttp/okhttp3.pro) file manually, plus the rules for its Okio dependency. Avoid the old blanket `-keep class okhttp3.** { *; }` rules that used to circulate — keeping the entire package defeats the point of shrinking.
 
 #### Gson
 
 Gson bundles baseline rules in its JAR under [`META-INF/proguard/gson.pro`](https://github.com/google/gson/blob/main/gson/src/main/resources/META-INF/proguard/gson.pro). You still need to keep the fields of your own model classes if you obfuscate, because Gson looks them up reflectively by name — see the [Code obfuscation](#code-obfuscation) section below.
 
-### Parceler library
+#### Parceler library
 
 ```
 -keep interface org.parceler.Parcel

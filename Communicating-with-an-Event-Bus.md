@@ -69,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
 
 ### Creating an Event
 
-Create a new Event from a standard Java class.   You can define any set of members variables.  For now, we create a class to accept a result code and a String values.
+Create a new Event from a standard Java class.   You can define any set of member variables.  For now, we create a class to accept a result code and a String value.
 
 ```java
 public class IntentServiceResult {
@@ -94,7 +94,7 @@ public class IntentServiceResult {
 
 ### Creating a publisher
 
-Inside our Intent service, we can should publish the event.  We will simply pass an `OK` result with
+Inside our Intent service, we should publish the event.  We will simply pass an `OK` result with
 a message that will be displayed when the event is received on the Activity.
 
 ```java
@@ -108,7 +108,7 @@ protected void onHandleIntent(Intent intent) {
 
 ### Creating a subscriber
 
-We simply need to annotate a method that has this specific event type with the `@Subscribe` decorator.  The method must also take in the parameter of the event for which it is listening.  In this case, it's `IntentServiceResult`.
+We simply need to annotate a method that has this specific event type with the `@Subscribe` annotation.  The method must also take in the parameter of the event for which it is listening.  In this case, it's `IntentServiceResult`.
 
 Because the `IntentService` is executed on a separate thread, the subscribers will normally also execute on the same thread.   If we need to make UI changes on the main thread, we need to be explicit that the actions executed should be done on the main thread.  See [this section](http://greenrobot.org/eventbus/documentation/delivery-threads-threadmode/) for more information. 
 
