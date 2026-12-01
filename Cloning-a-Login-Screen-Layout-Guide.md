@@ -105,15 +105,17 @@ Now, let's drag in the TextViews for the screen. (There's five of these). First,
     <string name="highlight_preamble">To use Highlight, please sign in with one of the services below:</string>
     <string name="why_not_email_title">Why not email?</string>
     <string name="why_not_email_body">Highlight is based on real identity and mutual friends.
-        Using these services allows us to show you how you\\'re connected to the people around you.
+        Using these services allows us to show you how you\'re connected to the people around you.
         It also makes it super easy to create a Highlight profile.
     </string>
-    <string name="feedback_label">Please <a href="http://highlight.com">let us know</a> if you have feedback
+    <string name="feedback_label">Please &lt;a href="https://example.com">let us know&lt;/a> if you have feedback
         on this or if you would like to log in with another identity service. Thanks!
     </string>
-    <string name="permission_label">We won\\'t post things without your permission.</string>
+    <string name="permission_label">We won\'t post things without your permission.</string>
 </resources>
 ```
+
+Note that apostrophes in string resources must be escaped with a single backslash (`\'`), and that the link markup in `feedback_label` is HTML-escaped (`&lt;a ...>`). Of the two retrieval methods, only `getText()` retains rich text styling, so an unescaped `<a>` tag would not reach `Html.fromHtml()` through `getString()`; the escaped form comes back from `getString()` as literal `<a>` markup for `Html.fromHtml()` to convert (see [String resources](https://developer.android.com/topic/architecture/views/resources/string-resource-views)).
 
 Now let's drag on the different TextView and set the appropriate text values. Without any styling or proper positioning it might look like this screen:
 
@@ -298,11 +300,13 @@ public class MainActivity extends Activity {
 		setContentView(R.layout.activity_main);
 		tvFeedback = (TextView) findViewById(R.id.textView4);
 		tvFeedback.setText(Html.fromHtml(getString(R.string.feedback_label)));
+		// Links only respond to taps when the TextView uses LinkMovementMethod
+		tvFeedback.setMovementMethod(LinkMovementMethod.getInstance());
 	}
 }
 ```
 
-This applies the text to the TextView as HTML and displays a clickable link in the body.
+This applies the text to the TextView as HTML and displays the link in the body. Setting `LinkMovementMethod` is what makes it clickable: per the [`ClickableSpan`](https://developer.android.com/reference/android/text/style/ClickableSpan) documentation, link spans can be selected and clicked only when the TextView has a movement method of `LinkMovementMethod`.
 
 ### Conclusion
 

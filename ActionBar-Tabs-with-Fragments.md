@@ -141,7 +141,7 @@ Using [ActionBarSherlock](http://actionbarsherlock.com/), the code looks almost 
 
 With ActionBarSherlock installed and added to your app, add [the gist code](https://gist.github.com/nesquena/0f0a1f50a2a64721309e) as the `SherlockTabListener` within your application.
 
-Once you have created the `SherlockTabListener` [from this snippet](https://gist.github.com/nesquena/0f0a1f50a2a64721309e) within your app, setup the ActionBar and define which tabs you would like to display and attaches listeners for each tab:
+Once you have created the `SherlockTabListener` [from this snippet](https://gist.github.com/nesquena/0f0a1f50a2a64721309e) within your app, setup the ActionBar and define which tabs you would like to display and attach listeners for each tab:
 
 ```java
 public class ActionBarSherlockActivity extends SherlockFragmentActivity {
@@ -187,7 +187,7 @@ With this approach you can have easy tab navigation switching quickly between fr
 
 ### Reference a Fragment in the Activity
 
-If you need to reference a fragment instance from within the activity, you can refer to the fragment by it's "tag". For example, if you created the following tab:
+If you need to reference a fragment instance from within the activity, you can refer to the fragment by its "tag". For example, if you created the following tab:
 
 ```java
 private final String FIRST_TAB_TAG = "first";
@@ -471,7 +471,7 @@ To define a selector to choose different text color based on tab state, create `
 </selector>
 ```
 
-Sometimes its required to change the text typeface depending on the tab state. e.g. You might want to change the text typeface to bold for the selected tab. We can achieve this in the 'onTabSelected' and 'onTabUnselected' methods in 'SherlockTabListener.java' class.
+Sometimes it's required to change the text typeface depending on the tab state. e.g. You might want to change the text typeface to bold for the selected tab. We can achieve this in the 'onTabSelected' and 'onTabUnselected' methods in 'SherlockTabListener.java' class.
 
 ```java
 public void onTabSelected(Tab tab, FragmentTransaction ft) {
