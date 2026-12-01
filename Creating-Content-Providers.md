@@ -153,7 +153,7 @@ Lastly, we will write the SQL code to create the database tables. Since this is 
 ## ContentProvider
 Now that we have covered everything necessary to setup our provider, let's discuss how to actually write the [ContentProvider](https://developer.android.com/reference/android/content/ContentProvider) class. I'll break down step by step how to complete this class.
 
-First, we need to define an integer identifier for each URI or query we plan to write. In this case we will have two for each query; A URI for all rows, and a URI for an individual row:
+First, we need to define an integer identifier for each URI or query we plan to write. In this case we will have two for each query: a URI for all rows, and a URI for an individual row:
 
 ```java
 public class MovieProvider extends ContentProvider {
@@ -404,8 +404,8 @@ The code seen above, as well as a sample project can be found on Github: https:/
 ## References
 
 * <http://code.tutsplus.com/tutorials/android-sdk_content-providers--mobile-5549>
-* <http://www.grokkingandroid.com/android-tutorial-writing-your-own-content-provider/>
+* <https://www.grokkingandroid.com/android-tutorial-writing-your-own-content-provider/>
 * <https://developer.android.com/guide/topics/providers/content-providers>
 * <https://developer.android.com/guide/topics/providers/content-provider-creating>
-* <http://www.grokkingandroid.com/android-tutorial-content-provider-basics/>
-* <http://androidessence.com/>
+* <https://www.grokkingandroid.com/android-tutorial-content-provider-basics/>
+* <https://androidessence.com/>
