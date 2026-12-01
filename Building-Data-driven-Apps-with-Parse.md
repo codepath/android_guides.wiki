@@ -815,15 +815,16 @@ todoItem.deleteEventually();
 
 ## Local Storage Mode
 
-Parse now supports a more powerful form of [local data storage](https://docs.parseplatform.org/android/guide/#local-datastore) out of the box which can be used to store and retrieve ParseObjects, even when the network is unavailable. To enable this functionality, simply call Parse.enableLocalDatastore() before your call to initialize:
+Parse now supports a more powerful form of [local data storage](https://docs.parseplatform.org/android/guide/#local-datastore) out of the box which can be used to store and retrieve ParseObjects, even when the network is unavailable. To enable this functionality, call `enableLocalDataStore()` on the `Parse.Configuration.Builder` you pass to `Parse.initialize`. (Do not combine it with a separate `Parse.enableLocalDatastore(this)` call: `initialize(Configuration)` overwrites that setting with the builder's value, which is off unless `enableLocalDataStore()` was called.)
 
 ```java
 // Within the Android Application where Parse is initialized
-Parse.enableLocalDatastore(this);
 Parse.initialize(new Parse.Configuration.Builder(this)
         .applicationId(PARSE_APPLICATION_ID)
         .clientKey(PARSE_CLIENT_KEY)
-        .server(PARSE_SERVER_URL).build());
+        .server(PARSE_SERVER_URL)
+        .enableLocalDataStore()
+        .build());
 ```
 
 ### Saving To Local Store
