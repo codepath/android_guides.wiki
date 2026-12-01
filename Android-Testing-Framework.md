@@ -238,5 +238,5 @@ You can check out the [Testing API](http://developer.android.com/tools/testing/t
 * <http://developer.android.com/tools/testing/testing_eclipse.html>
 * <http://developer.android.com/tools/testing/activity_testing.html>
 * <http://www.vogella.com/articles/AndroidTesting/article.html>
-* <http://corner.squareup.com/2013/04/the-resurrection-of-testing-for-android.html>
+* <https://developer.squareup.com/blog/the-resurrection-of-testing-for-android/>
 * <https://www.guru99.com/why-android-testing.html>
