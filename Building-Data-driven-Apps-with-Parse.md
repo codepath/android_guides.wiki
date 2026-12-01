@@ -658,11 +658,13 @@ you can then use your Parse object within the child Activity:
 
 ```java
 TodoItem todoItem;
-if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-    // type-safe overload added in API 33
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+    // type-safe overload; it was added in API 33 but is only used from API 34,
+    // because on API 33 it can reject subclasses like TodoItem that inherit
+    // ParseObject's CREATOR (AndroidX IntentCompat skips it on API 33 for the same reason)
     todoItem = getIntent().getParcelableExtra("todo_object", TodoItem.class);
 } else {
-    // deprecated in API 33, still needed on older devices
+    // deprecated in API 33, still needed on API 33 and older devices
     todoItem = getIntent().getParcelableExtra("todo_object");
 }
 
