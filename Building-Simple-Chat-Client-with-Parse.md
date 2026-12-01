@@ -60,13 +60,16 @@ Let's setup Parse into a brand new Android app following the steps below.
         public void onCreate() {
             super.onCreate();
 
-            // Use for monitoring Parse network traffic        
+            // Use for monitoring Parse network traffic in debug builds only:
+            // HEADERS and BODY logging can leak credentials and session data to Logcat.
             OkHttpClient.Builder builder = new OkHttpClient.Builder();
-            HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
-            // Can be Level.BASIC, Level.HEADERS, or Level.BODY
-            httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
-            // any network interceptors must be added with the Configuration Builder given this syntax
-            builder.networkInterceptors().add(httpLoggingInterceptor);
+            if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
+                // Can be Level.BASIC, Level.HEADERS, or Level.BODY
+                httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+                // any network interceptors must be added with the Configuration Builder given this syntax
+                builder.networkInterceptors().add(httpLoggingInterceptor);
+            }
 
             // Set applicationId and server based on the values in the Back4App settings.
             Parse.initialize(new Parse.Configuration.Builder(this)
@@ -80,6 +83,7 @@ Let's setup Parse into a brand new Android app following the steps below.
 
   * ⚠️ **WARNING:**  In the above code, replace `PASTE_APP_ID_HERE`, `PASTE_CLIENT_KEY_HERE`, and `PASTE_SERVER_URL_HERE` with a valid Application ID, Client Key, and Server URL now.
     * _If you are working on this as part of a CodePath Lab, an Application ID, Client Key and Server URL is provided to you in the Lab instructions._
+  * The logging interceptor is added only in debug builds because the OkHttp [logging interceptor documentation](https://github.com/lysine-dev/okhttp/blob/master/okhttp-logging-interceptor/README.md) warns that `HEADERS` and `BODY` logs can leak sensitive information. Android Gradle Plugin 8.0 and higher no longer generate `BuildConfig` by default ([AGP 8.0 release notes](https://developer.android.com/build/releases/agp-8-0-0-release-notes)), so add `buildFeatures { buildConfig = true }` inside the `android` block of `app/build.gradle`.
 
 * Add the qualified `android:name` of your `Application` subclass to the `<application>` tag in your `AndroidManifest.xml`.
 
@@ -625,10 +629,11 @@ public class ChatApplication extends Application {
 
         ParseObject.registerSubclass(Message.class);
 
-        // Use for monitoring Parse OkHttp traffic
+        // Use for monitoring Parse OkHttp traffic (debug builds only, as above)
         OkHttpClient.Builder builder = new OkHttpClient.Builder();
-        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
-        // Can be Level.BASIC, Level.HEADERS, or Level.BODY
+        if (BuildConfig.DEBUG) {
+            // ...
+        }
         // ...
 
     }

@@ -97,13 +97,16 @@ public class ParseApplication extends Application {
         // Use for troubleshooting -- remove this line for production
         Parse.setLogLevel(Parse.LOG_LEVEL_DEBUG);
 
-        // Use for monitoring Parse OkHttp traffic        
+        // Use for monitoring Parse OkHttp traffic in debug builds only:
+        // HEADERS and BODY logging can leak credentials and session data to Logcat.
         // Can be Level.BASIC, Level.HEADERS, or Level.BODY
         // See https://lysine.dev/okhttp/3.x/logging-interceptor/ to see the options.
         OkHttpClient.Builder builder = new OkHttpClient.Builder();
-        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
-        httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
-        builder.networkInterceptors().add(httpLoggingInterceptor);
+        if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
+            httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+            builder.networkInterceptors().add(httpLoggingInterceptor);
+        }
 
         // set applicationId and server based on the values in the back4app settings.
         // any network interceptors must be added with the Configuration Builder given this syntax
@@ -124,13 +127,16 @@ class ParseApplication : Application() {
         // Use for troubleshooting -- remove this line for production
         Parse.setLogLevel(Parse.LOG_LEVEL_DEBUG)
 
-        // Use for monitoring Parse OkHttp traffic        
+        // Use for monitoring Parse OkHttp traffic in debug builds only:
+        // HEADERS and BODY logging can leak credentials and session data to Logcat.
         // Can be Level.BASIC, Level.HEADERS, or Level.BODY
         // See https://lysine.dev/okhttp/3.x/logging-interceptor/ to see the options.
         val builder = OkHttpClient.Builder()
-        val httpLoggingInterceptor = HttpLoggingInterceptor()
-        httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
-        builder.networkInterceptors().add(httpLoggingInterceptor)
+        if (BuildConfig.DEBUG) {
+            val httpLoggingInterceptor = HttpLoggingInterceptor()
+            httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
+            builder.networkInterceptors().add(httpLoggingInterceptor)
+        }
 
         // set applicationId and server based on the values in the back4app settings.
         // any network interceptors must be added with the Configuration Builder given this syntax
@@ -140,6 +146,16 @@ class ParseApplication : Application() {
                 .clientKey("yourClientKey")  // should correspond to Client key env variable
                 .clientBuilder(builder) // passes the OkHttp builder with the logging interceptor to Parse
                 .server("https://parseapi.back4app.com").build())
+    }
+}
+```
+
+The logging interceptor is installed only when `BuildConfig.DEBUG` is true, because the OkHttp [logging interceptor documentation](https://github.com/lysine-dev/okhttp/blob/master/okhttp-logging-interceptor/README.md) warns that `HEADERS` and `BODY` logs can leak sensitive information such as `Authorization` or `Cookie` headers and request and response bodies, and should only be produced "in a controlled way or in a non-production environment". Android Gradle Plugin 8.0 and higher no longer generate the `BuildConfig` class by default ([AGP 8.0 release notes](https://developer.android.com/build/releases/agp-8-0-0-release-notes)), so enable it in the module-level `build.gradle` file:
+
+```gradle
+android {
+    buildFeatures {
+        buildConfig = true
     }
 }
 ```
