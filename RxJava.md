@@ -2,7 +2,7 @@
 
 > **Note:** The setup and sample code on this page target **RxJava 1.x**, which [reached end-of-life on March 31, 2018](https://github.com/ReactiveX/RxJava#version-1x-jcenter). For new code, use **RxJava 3.x** (`io.reactivex.rxjava3:rxjava`) — the API shape differs (e.g. `onCompleted()` → `onComplete()`, separate `Observable`/`Flowable`/`Single`/`Maybe`/`Completable` types, package `io.reactivex.rxjava3.*`). Consider also `kotlinx.coroutines` + `Flow`, which is the Android team's recommended approach for new asynchronous code.
 
-[RxJava](https://github.com/ReactiveX/RxAndroid) is described officially as "a library for composing asynchronous and event-based programs by using observable sequences". But what does this actually mean? Let's put this library into context.
+[RxJava](https://github.com/ReactiveX/RxJava) is described officially as "a library for composing asynchronous and event-based programs by using observable sequences". But what does this actually mean? Let's put this library into context.
 
 One of the challenges in writing robust Android apps is the dynamic nature of changing inputs.   In traditional imperative programming models, values have to be explicitly set on variables for them to be updated.  If one dependent value changes, the value will not be updated without adding another line of code.   Consider the following example:
 
@@ -55,7 +55,7 @@ If you plan to use RxJava, it is highly recommended that you setup [[lambda expr
 
 The basic building blocks of reactive code are `Observables` and `Observers`. An `Observable` emits items; an `Observer` consumes those items. An `Observable` **may emit any number of items** (including zero items), then it terminates either by successfully completing, or due to an error. 
 
-An `Observable` can then have **any number of observers**. For each `Observer` attached, an Observable calls `Observer#onNext()` for every item, followed by either `Observer#onComplete()` or `Observer#onError()`. Keep in mind that `Observables` often don't start emitting items until there's at least one subscriber. 
+An `Observable` can then have **any number of observers**. For each `Observer` attached, an Observable calls `Observer#onNext()` for every item, followed by either `Observer#onCompleted()` or `Observer#onError()`. Keep in mind that `Observables` often don't start emitting items until there's at least one subscriber. 
 
 ### Defining Observables
 
@@ -201,8 +201,8 @@ RxJava is synchronous by default, but work can be defined asynchronously using s
 ```java
 Observable.from(Arrays.asList(1,2,3,4,5))
 	.subscribeOn(Schedulers.newThread())
-	.observeOn(AndroidSchedulers.mainThread()))
-	.subscribe(new Subscriber<String>() {
+	.observeOn(AndroidSchedulers.mainThread())
+	.subscribe(new Subscriber<Integer>() {
 		@Override
 		public void onCompleted() {
 			//called on completion
@@ -214,16 +214,16 @@ Observable.from(Arrays.asList(1,2,3,4,5))
 		}
 		
 		@Override
-		public void onNext(final String s) {
-			Log.d("emit", s);
+		public void onNext(final Integer i) {
+			Log.d("emit", String.valueOf(i));
 		}
 	});
 ```
 
 Here are the things to note from the example code above:
 * `subscribeOn(Schedulers.newThread())`:  This will make the `Observable` do its background work in a new thread
-* `.observeOn(AndroidSchedulers.mainThread()))`: This makes the subscriber action to execute its result on Android's main UI thread. This is very important especially when change to a UI component needs to be made based on the result.
-* `.subscribe()`: Subscribes an `Observer` to the `Observable`. The `Observers` `onNext` method is called on each emitted item, followed by either `onCompletion` if it runs successfully or `onError` if an error occurs. 
+* `.observeOn(AndroidSchedulers.mainThread())`: This makes the subscriber action to execute its result on Android's main UI thread. This is very important especially when change to a UI component needs to be made based on the result.
+* `.subscribe()`: Subscribes an `Observer` to the `Observable`. The `Observers` `onNext` method is called on each emitted item, followed by either `onCompleted` if it runs successfully or `onError` if an error occurs. 
 
 Using schedulers relies on queuing the work through bounded or unbounded thread pools.  Here are a few options available that come with RxJava.  See [this link](http://reactivex.io/RxJava/javadoc/rx/schedulers/Schedulers.html) for all the possible options.  
 
@@ -319,7 +319,7 @@ call.subscribeOn(Schedulers.io())
     public void onError(Throwable e) {
       // cast to retrofit.HttpException to get the response code
       if (e instanceof HttpException) {
-         HttpException response;
+         HttpException response = (HttpException) e;
          int code = response.code();
       }
     }
@@ -361,8 +361,9 @@ Observer<User> observer1 = new Observer<User>() {
 };        
 
 // define 2nd observer here
-Observer<User> observer2 = new Observer<User>() { 
-}
+Observer<User> observer2 = new Observer<User>() {
+   // implement onCompleted(), onError() and onNext() as in observer1
+};
 
 // observer is subscribing
 connectedObservable.observeOn(AndroidSchedulers.mainThread()).subscribe(observer1);
@@ -381,8 +382,9 @@ You can also turn a hot observable back to a cold observable by using `autoConne
 Observable<User> observable = connectedObservable.autoConnect();  
 
 // define 3rd observer here
-Observer<User> observer3 = new Observer<User>() { 
-}
+Observer<User> observer3 = new Observer<User>() {
+   // implement onCompleted(), onError() and onNext() as in observer1
+};
 
 observable.subscribe(observer3);
 ```
@@ -424,7 +426,9 @@ public class MainActivity extends AppCompatActivity {
 
     private CompositeSubscription subscriptions;
 
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
+       super.onCreate(savedInstanceState);
        subscriptions = new CompositeSubscription();
     }
 }
@@ -433,8 +437,8 @@ public class MainActivity extends AppCompatActivity {
 We can then use `CompositeSubscription` to track any subscriptions created by using the `add()` method:
 
 ```java
-subscriptions.add(connectedObservable.observeOn(AndroidSchedulers.mainThread()).subscribe(observer1))
 subscriptions.add(connectedObservable.observeOn(AndroidSchedulers.mainThread()).subscribe(observer1));
+subscriptions.add(connectedObservable.observeOn(AndroidSchedulers.mainThread()).subscribe(observer2));
 ```
 
 Canceling these subscriptions should occur during the `onPause()` method when the Activity or Fragment is suspended:

@@ -22,6 +22,7 @@ Once you have included the library and synced with Gradle, we can use the `Pager
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -43,7 +44,7 @@ Once you have included the library and synced with Gradle, we can use the `Pager
 </LinearLayout>
 ```
 
-Make sure to **add the `xmlns:app` namespace** as shown above to your root layout.
+Make sure to **add the `xmlns:app` namespace** as shown above to your root layout. The `app:psts...` styling attributes used later in this guide are custom view attributes, which belong to the `http://schemas.android.com/apk/res-auto` namespace rather than the `android` one (see [Create a view class](https://developer.android.com/develop/ui/views/layout/custom-views/create-view)).
 
 ### Create Fragment
 
@@ -101,7 +102,7 @@ public class PageFragment extends Fragment {
 }
 ```
 
-You would need to do redo this process for **each section** you want to have a tab for in your activity.
+You would need to redo this process for **each section** you want to have a tab for in your activity.
 
 ### Implement FragmentPagerAdapter
 
@@ -172,7 +173,7 @@ Read the [[ViewPager and FragmentPagerAdapter|ViewPager-with-FragmentPagerAdapte
 
 ### Setup OnPageChangeListener
 
-If the Activity needs to be able listen for changes to the page selected or other events surrounding the `ViewPager`, then we just need to hook into the [ViewPager.OnPageChangeListener](http://developer.android.com/reference/android/support/v4/view/ViewPager.OnPageChangeListener.html) on the `PagerSlidingTabStrip` to handle the events:
+If the Activity needs to be able to listen for changes to the page selected or other events surrounding the `ViewPager`, then we just need to hook into the [ViewPager.OnPageChangeListener](https://developer.android.com/reference/androidx/viewpager/widget/ViewPager.OnPageChangeListener) on the `PagerSlidingTabStrip` to handle the events:
 
 ```java
 // Attach the page change listener to tab strip and **not** the view pager inside the activity
@@ -181,7 +182,7 @@ tabsStrip.setOnPageChangeListener(new OnPageChangeListener() {
 	// This method will be invoked when a new page becomes selected.
 	@Override
 	public void onPageSelected(int position) {
-		Toast.makeText(HomeActivity.this, 
+		Toast.makeText(MainActivity.this, 
                     "Selected page position: " + position, Toast.LENGTH_SHORT).show();
 	}
 	
@@ -227,7 +228,7 @@ and the result of this is:
 
 In addition to the above, there are several other attributes that can be set:
 
- * `pstsIndicatorHeight`Height of the sliding indicator
+ * `pstsIndicatorHeight` Height of the sliding indicator
  * `pstsUnderlineHeight` Height of the full-width line on the bottom of the view
  * `pstsDividerPadding` Top and bottom padding of the dividers
  * `pstsScrollOffset` Scroll offset of the selected tab
