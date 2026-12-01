@@ -53,7 +53,7 @@ The most basic thing we get with data binding is the elimination of `findViewByI
 
 The `layout` container tag tells Android Studio that this layout should take the extra processing during compilation time to find all the interesting Views and note them for use with the data binding library.  
 
-Essentially creating this outer `layout` tag causes a special reserved class file to be generated at compile time based on the name of the file.  For instance, `activity_main.xml` will generate a class called `ActivityMainBinding`.  Although this class is not generated at compile-time, it can still be referenced in Android Studio thanks to [integrated support](https://developer.android.com/topic/libraries/data-binding/index.html#studio_support) for data binding.
+Essentially creating this outer `layout` tag causes a special reserved class file to be generated at compile time based on the name of the file.  For instance, `activity_main.xml` will generate a class called `ActivityMainBinding`.  Although this class is not generated until compile time, it can still be referenced in Android Studio thanks to [integrated support](https://developer.android.com/topic/libraries/data-binding/start) for data binding.
   
 Now, we can use the `Binding` object to access the view.  In our activity, we can now inflate the layout content using the binding:
  
@@ -171,7 +171,7 @@ The `user` variable within the data block describes a property that can now be u
     android:text='@{user.firstName + " " + user.lastName}' />
 ```
 
-We can use conditional logic and other operations as part of the [binding expression language](https://developer.android.com/topic/libraries/data-binding/index.html#expression_language) for more complex cases. Finally, we need to assign that user data variable to the binding at runtime:
+We can use conditional logic and other operations as part of the [binding expression language](https://developer.android.com/topic/libraries/data-binding/expressions) for more complex cases. Finally, we need to assign that user data variable to the binding at runtime:
 
 ```java
 public class MainActivity extends AppCompatActivity {
@@ -235,10 +235,11 @@ Next, you can test for a condition (i.e. first name is null) and determine wheth
 
 Unlike TextViews, you cannot bind values directly.  In this case, you need to create a custom attribute.
 
-First, make sure to define the `res-auto` namespace in your layout.  You cannot declare it in the `<layout>` outer tag, so it should be placed in the outermost tag after the `<data>` tag:
+First, make sure to define the `res-auto` namespace in your layout.  As in the [official data binding examples](https://developer.android.com/topic/libraries/data-binding), it can be declared on the outer `<layout>` tag alongside the `android` namespace:
 
 ```xml
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
   
   <data>
@@ -248,7 +249,7 @@ First, make sure to define the `res-auto` namespace in your layout.  You cannot 
     </variable>
   </data>
 
-  <RelativeLayout xmlns:app="http://schemas.android.com/apk/res-auto">
+  <RelativeLayout>
   </RelativeLayout>
 
 </layout>
@@ -279,7 +280,7 @@ fun loadImage(view: ImageView, url: String?) {
 
 ### Event Handling
 
-Data Binding allows you to write expressions handling events that are dispatched from the views (e.g. onClick). To attach events to views, we can use [method references](https://developer.android.com/topic/libraries/data-binding/index.html#method_references) or [listener bindings](https://developer.android.com/topic/libraries/data-binding/index.html#listener_bindings).
+Data Binding allows you to write expressions handling events that are dispatched from the views (e.g. onClick). To attach events to views, we can use [method references](https://developer.android.com/topic/libraries/data-binding/expressions#method_references) or [listener bindings](https://developer.android.com/topic/libraries/data-binding/expressions#listener_bindings).
 
 ### Using Data Binding inside RecyclerView 
 
@@ -313,7 +314,7 @@ Next, we modify the `onBindViewHolder()` to associate the User object with the u
 
 ```java
 @Override 
-   public void onBindViewHolder(BindingHolder holder, int position) { 
+   public void onBindViewHolder(SamplesViewHolder holder, int position) { 
       final User user = users.get(position); 
 
       // add these lines
@@ -322,7 +323,7 @@ Next, we modify the `onBindViewHolder()` to associate the User object with the u
    } 
 ```
 ```kotlin
-override fun onBindViewHolder(holder: BindingHolder, position: Int) {
+override fun onBindViewHolder(holder: SamplesViewHolder, position: Int) {
       val user = users[position]
 
       // add these lines
@@ -343,13 +344,13 @@ Refer also to these tutorials for how to work with data binding in `RecyclerView
 
 Refer to the following resources related to the include tag and binding:
 
- * [Includes tag with binding](https://developer.android.com/topic/libraries/data-binding/index.html#includes)
+ * [Includes tag with binding](https://developer.android.com/topic/libraries/data-binding/expressions) (see the "Includes" section)
  * [Data binding with include tag](https://medium.com/google-developers/android-data-binding-that-include-thing-1c8791dd6038#.ptysrnqqo)
  * [Imports and Includes with Data Binding](https://mobikul.com/imports-includes-data-binding/)
 
 ### Two Way Data Binding
 
-If you want to have a two-way binding between the view and the data source, check out this [handy 2-way data binding tutorial](https://medium.com/google-developers/android-data-binding-2-way-your-way-ccac20f6313). You can also check [this reference on 2-way data binding](https://medium.com/google-developers/android-data-binding-2-way-your-way-ccac20f6313) and [this related post on inverse functions](https://medium.com/google-developers/android-data-binding-inverse-functions-95aab4b11873).
+If you want to have a two-way binding between the view and the data source, check out this [handy 2-way data binding tutorial](https://medium.com/google-developers/android-data-binding-2-way-your-way-ccac20f6313). You can also check the [official two-way data binding guide](https://developer.android.com/topic/libraries/data-binding/two-way) and [this related post on inverse functions](https://medium.com/google-developers/android-data-binding-inverse-functions-95aab4b11873).
 
 ### Advanced Data Binding
 
@@ -366,7 +367,7 @@ While MVVM with Data Binding does remove a good deal of this boilerplate you als
 ```xml
 <TextView 
     ...
-    android:visibility="@{post.hasComments ? View.Visible : View.Gone}" />
+    android:visibility="@{post.hasComments ? View.VISIBLE : View.GONE}" />
 ```
 
 This now buries the logic in an Android XML view and its near impossible to test. Instead, we should use a utility attribute:
@@ -418,12 +419,12 @@ Check out [this blog post](https://labs.ribot.co.uk/approaching-android-with-mvv
 
 If you see an error message such as `cannot resolve symbol 'ActivityMainBinding'` then this means that the data binding auto-generated class has not been created. Check the following to resolve the issue:
 
- 1. Make sure you have the proper `dataBinding true` in gradle and trigger "Sync with Gradle"
+ 1. Make sure you have the proper `dataBinding = true` inside `buildFeatures` in gradle and trigger "Sync with Gradle"
  2. Open the layout file and ensure that the XML file is valid and is wrapped in a `<layout>` tag.
  3. Check the **layout file for the correct name** i.e `activity_main.xml` maps to `ActivityMainBinding.java`.
  4. Run `File => Invalidate Caches / Restart` to clear the caches. 
- 4. Run `Project => Clean` and `Project => Re-Build` to regenerate the class file.
- 5. Restart Android Studio again and then try the above steps again.
+ 5. Run `Build -> Clean and Assemble Project with Tests` (named `Build -> Rebuild Project` before Android Studio Meerkat) to regenerate the class file.
+ 6. Restart Android Studio again and then try the above steps again.
  
 **Data Binding does not exist messages**
 
@@ -460,7 +461,7 @@ apt 'com.google.dagger:dagger-compiler:2.5'
 
 * [Android Data Binding basics tutorial](https://inspirecoding.app/data-binding-basics/)
 * [Android Data Binding funny course from beginner to advanced developers](https://inspirecoding.app/courses/guessing-game/)
-* <https://developer.android.com/topic/libraries/data-binding/index.html>
+* <https://developer.android.com/topic/libraries/data-binding>
 * <https://medium.com/google-developers/no-more-findviewbyid-457457644885#.p1ie9j52a>
 * <https://realm.io/news/data-binding-android-boyar-mount/>
 * <https://www.captechconsulting.com/blogs/android-data-binding-tutorial>

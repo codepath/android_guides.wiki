@@ -13,13 +13,13 @@ dynamically within the Java code.
 
 There are actually three distinct animation frameworks for Android:
 
- - [Property Animations](http://developer.android.com/guide/topics/graphics/prop-animation.html) - The most powerful and flexible animation system introduced in Android 3.0.
+ - [Property Animations](https://developer.android.com/develop/ui/views/animations/prop-animation) - The most powerful and flexible animation system introduced in Android 3.0.
  - [View Animations](https://developer.android.com/guide/topics/graphics/view-animation) - The older tween system, which the official property animation guide calls the "legacy view animation framework". It can only animate a few aspects of `View` objects and only changes where the view is drawn, not the view itself (a moved button stays clickable at its original location). It is not deprecated, though: it "takes less time to setup and requires less code to write", and the guide says there is no need to switch if it already does what you need.
  - [Transition Animations](https://developer.android.com/training/transitions/overview.html) - For Android 4.4 devices and above, the Transitions API framework enables layout changes within an activity.  Using the [[design support library|Design-Support-Library]], [[view hierarchy animations]] can be supported down to Android 4.0 devices.
 
 Powered by these animation frameworks, there are five relevant types of animations:
 
- * [Property Animations](http://developer.android.com/guide/topics/graphics/prop-animation.html) - This is the animation of any property between two values. Frequently used to animate views on screen such as rotating an image or fading out a button.
+ * [Property Animations](https://developer.android.com/develop/ui/views/animations/prop-animation) - This is the animation of any property between two values. Frequently used to animate views on screen such as rotating an image or fading out a button.
  * [[Activity Transitions|Animations#activity-transitions]] - Animates the transition as an Activity enters the screen when an Intent is executed.
  * [Fragment Transitions](http://android-er.blogspot.com/2013/04/implement-animation-in.html) - Animates the transition as a fragment enters or exits the screen when a transaction occurs.
  * [[Layout Animations|Animations#layout-animations]] - This allows us to enable animations on any layout container or other ViewGroup such as LinearLayout, RelativeLayout, or ListView.  Using the Transitions API (for Android 4.4 devices and above), the animations to the view changes can be specified.  For lower versions, [layout animations](https://developer.android.com/guide/topics/graphics/prop-animation.html#layout) can still be enabled, but there is no way to dictate how the transitions occur.
@@ -78,7 +78,7 @@ This is considerably faster because this property check doesn't require as much 
 
 #### Setting Duration or Repeat on Property Animation 
 
-This code above will fade the specified view to 20% opacity. We can add additional behavior such as duration or repeating the animation with:
+The first `ObjectAnimator` example above fades the specified view to 20% opacity. We can add additional behavior such as duration or repeating the animation with:
 
 ```java
 ObjectAnimator scaleAnim = ObjectAnimator.ofFloat(tvLabel, "scaleX", 1.0f, 2.0f);
@@ -188,7 +188,7 @@ animatorSet.play(bouncer).before(fadeAnim);
 animatorSet.start();
 ``` 
 
-See the [Property Animation](http://developer.android.com/guide/topics/graphics/prop-animation.html) official docs for more detailed information.
+See the [Property Animation](https://developer.android.com/develop/ui/views/animations/prop-animation) official docs for more detailed information.
 
 ### Using ViewPropertyAnimator in Java
 
@@ -325,7 +325,7 @@ This results in the following:
 
 ![Complex Animation](https://i.imgur.com/0AB0E2Q.gif) 
 
-See more details in the [Property Animation](http://developer.android.com/guide/topics/graphics/prop-animation.html) topic guide and the [Animation Resource](http://developer.android.com/guide/topics/resources/animation-resource.html#Property) guide.
+See more details in the [Property Animation](https://developer.android.com/develop/ui/views/animations/prop-animation) topic guide and the [Animation Resource](https://developer.android.com/guide/topics/resources/animation-resource#Property) guide.
 
 ### Custom Animations with ValueAnimator
 
@@ -640,7 +640,7 @@ Refer to this [stackoverflow post](http://stackoverflow.com/a/5018385) for more 
 
 ### Fragment Transitions
 
-Similar to activities, we can also animate the transition between fragments by invoking the [setCustomAnimations](http://developer.android.com/reference/android/app/FragmentTransaction.html#setCustomAnimations\(int, int\)) method on a `FragmentTransaction`. The animations are simply view animation XML files as used for activity transitions above. For example, suppose we want the fragment to slide in from the left and push the old fragment out. First, let's define the custom view animations starting with `res/anim/slide_in_left.xml`:
+Similar to activities, we can also animate the transition between fragments by invoking the `setCustomAnimations` method on an AndroidX [`FragmentTransaction`](https://developer.android.com/reference/androidx/fragment/app/FragmentTransaction). The animations are simply view animation XML files as used for activity transitions above. For example, suppose we want the fragment to slide in from the left and push the old fragment out. First, let's define the custom view animations starting with `res/anim/slide_in_left.xml`:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
