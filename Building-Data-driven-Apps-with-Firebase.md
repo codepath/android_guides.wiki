@@ -16,7 +16,7 @@ Firebase products you are likely to reach for first:
 
 Per the [official setup guide](https://firebase.google.com/docs/android/setup), your app needs to:
 
-  * Target API level 23 (Marshmallow) or higher, running on Android 6.0 or higher
+  * Target API level 24 (Nougat) or higher, running on Android 7.0 or higher
   * Use Jetpack (AndroidX), with `compileSdkVersion` 28 or later
   * Use the Android Gradle plugin (`com.android.tools.build:gradle`) v7.3.0 or later
   * Be built with a recent version of [Android Studio](https://developer.android.com/studio)
@@ -60,7 +60,7 @@ In your **root-level** `build.gradle.kts`, add the `google-services` Gradle plug
 ```kotlin
 plugins {
   // ...
-  id("com.google.gms.google-services") version "4.5.0" apply false
+  id("com.google.gms.google-services") version "4.6.0" apply false
 }
 ```
 
@@ -75,7 +75,7 @@ plugins {
 
 dependencies {
   // Import the Firebase BoM — individual Firebase libraries below omit versions
-  implementation(platform("com.google.firebase:firebase-bom:34.17.0"))
+  implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
 
   // Analytics (recommended baseline)
   implementation("com.google.firebase:firebase-analytics")
@@ -85,9 +85,9 @@ dependencies {
 }
 ```
 
-If your project still uses the Groovy DSL (`build.gradle`), the equivalents are `id 'com.google.gms.google-services' version '4.5.0' apply false` in the root file and `implementation platform('com.google.firebase:firebase-bom:34.17.0')` in the module file.
+If your project still uses the Groovy DSL (`build.gradle`), the equivalents are `id 'com.google.gms.google-services' version '4.6.0' apply false` in the root file and `implementation platform('com.google.firebase:firebase-bom:35.2.0')` in the module file.
 
-The plugin version (`4.5.0`) and BoM version (`34.17.0`) above are current as of the [official setup guide](https://firebase.google.com/docs/android/setup); check that page and the [Android release notes](https://firebase.google.com/support/release-notes/android) for the latest versions.
+The plugin version (`4.6.0`) and BoM version (`35.2.0`) above match the [official setup guide](https://firebase.google.com/docs/android/setup) as of December 2026. BoM 35.0.0 raised the `minSdkVersion` of libraries including Analytics and Realtime Database to API level 24, per the [Android release notes](https://firebase.google.com/support/release-notes/android). Check the setup guide and the release notes for the latest versions.
 
 Sync your Gradle files and you're ready to use Firebase.
 
