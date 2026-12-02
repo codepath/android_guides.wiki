@@ -1,5 +1,5 @@
 ## Overview
-[[Fresco|http://frescolib.org]] is a powerful library for displaying images in Android, supporting applications all the way back to GingerBread (API 9). It downloads and caches remote images in a memory efficient manner, using a special region of non-garbage collected memory on Android called `ashmem`.
+[[Fresco|https://frescolib.org]] is a powerful library for displaying images in Android. Early releases supported devices back to Gingerbread (API 9), but the [v2.3.0 release notes](https://github.com/facebook/fresco/releases/tag/v2.3.0) "Bumped Fresco's minSdk to 14", so current releases require a higher `minSdk`. It downloads and caches remote images in a memory efficient manner, using a special region of non-garbage collected memory on Android called `ashmem`.
 
 ## Terms
 When working with Fresco, it's helpful to be familiar with the following terms:
@@ -22,14 +22,22 @@ Then, in your `AndroidManifest.xml` make sure you have the Internet permission i
 <uses-permission android:name="android.permission.INTERNET"/>
 ```
 
-Next, make sure to initialize Fresco. Fresco needs to be initialized before you call `setContentView()` in any `Activity` that uses `Fresco`.
+Next, make sure to initialize Fresco. Fresco needs to be initialized before you call `setContentView()` in any `Activity` that uses `Fresco`. The [Fresco getting started guide](https://frescolib.org/docs/index.html) notes that "You should only do this 1 time, so placing the initialization in your Application is a good idea":
 
 ```java
-Fresco.initialize(context);
+public class MyApplication extends Application {
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        Fresco.initialize(this);
+    }
+}
 ```
 
+Register the class with `android:name=".MyApplication"` on the `<application>` element of your `AndroidManifest.xml` (see the [[Application class guide|Understanding-the-Android-Application-Class]]).
+
 And then include it in your layout:
-```java
+```xml
 <com.facebook.drawee.view.SimpleDraweeView
     android:id="@+id/sdvImage"
     android:layout_width="130dp"
@@ -49,7 +57,7 @@ draweeView.setImageURI(imageUri);
 ## Customization
 That's all you need to get started using Fresco, but Fresco can do much more than that. Below you can find a majority of the properties that Fresco supports.
 
-```java
+```xml
 <com.facebook.drawee.view.SimpleDraweeView
     android:id="@+id/my_image_view"
     android:layout_width="20dp"
@@ -83,7 +91,7 @@ That's all you need to get started using Fresco, but Fresco can do much more tha
 
 There is only one case where DraweeView supports `wrap_content` and this is for the helpful `viewAspectRatio` property, allowing you to configure an aspect ratio.
 
-```java
+```xml
 <com.facebook.drawee.view.SimpleDraweeView
     android:id="@+id/my_image_view"
     android:layout_width="20dp"
@@ -91,7 +99,7 @@ There is only one case where DraweeView supports `wrap_content` and this is for 
     fresco:viewAspectRatio="1.33" />
 ```
 
-You can read more about Fresco's capabilities in the [[Fresco docs|http://frescolib.org/docs/index.html]].
+You can read more about Fresco's capabilities in the [[Fresco docs|https://frescolib.org/docs/index.html]].
 
 ## Getting the underlying Bitmap out of a DraweeView
 Getting the bitmap out of a SimpleDraweeView requires working with the `ImagePipeline` instead of the `DraweeView` itself. The code below shows how to get a bitmap out of the `ImagePipeline`, which comes in useful when you want to share an image with another user.
@@ -107,36 +115,36 @@ ImageRequest imageRequest = ImageRequestBuilder
 DataSource<CloseableReference<CloseableImage>> dataSource =
        imagePipeline.fetchDecodedImage(imageRequest, mContext);
 
-try {
-   dataSource.subscribe(new BaseBitmapDataSubscriber() {
-       @Override
-       public void onNewResultImpl(@Nullable Bitmap bitmap) {
-           if (bitmap == null) {
-               Log.d(TAG, "Bitmap data source returned success, but bitmap null.");
-               return;
-           }
-           // The bitmap provided to this method is only guaranteed to be around
-           // for the lifespan of this method. The image pipeline frees the
-           // bitmap's memory after this method has completed.
-           //
-           // This is fine when passing the bitmap to a system process as
-           // Android automatically creates a copy.
-           //
-           // If you need to keep the bitmap around, look into using a
-           // BaseDataSubscriber instead of a BaseBitmapDataSubscriber.
+// Do not close the data source right after subscribe(): the fetch is asynchronous,
+// and DataSource.close() cancels the ongoing request. BaseDataSubscriber
+// (and BaseBitmapDataSubscriber) closes the data source automatically after
+// onNewResultImpl() is called.
+dataSource.subscribe(new BaseBitmapDataSubscriber() {
+   @Override
+   public void onNewResultImpl(@Nullable Bitmap bitmap) {
+       if (bitmap == null) {
+           Log.d(TAG, "Bitmap data source returned success, but bitmap null.");
+           return;
        }
-
-       @Override
-       public void onFailureImpl(DataSource dataSource) {
-           // No cleanup required here
-       }
-   }, CallerThreadExecutor.getInstance());
-} finally {
-   if (dataSource != null) {
-       dataSource.close();
+       // The bitmap provided to this method is only guaranteed to be around
+       // for the lifespan of this method. The image pipeline frees the
+       // bitmap's memory after this method has completed.
+       //
+       // This is fine when passing the bitmap to a system process as
+       // Android automatically creates a copy.
+       //
+       // If you need to keep the bitmap around, look into using a
+       // BaseDataSubscriber instead of a BaseBitmapDataSubscriber.
    }
-}
+
+   @Override
+   public void onFailureImpl(DataSource dataSource) {
+       // No cleanup required here
+   }
+}, CallerThreadExecutor.getInstance());
 ```
+
+See the Fresco [DataSources and DataSubscribers guide](https://frescolib.org/docs/datasources-datasubscribers.html) for details on when you must close a data source yourself.
 
 ## Sharing an Image from Fresco
 
@@ -168,7 +176,7 @@ public void shareBitmap(Bitmap bitmap) {
 See the [[guide on sharing|Sharing-Content-with-Intents]] if you want to read more about the different sharing options.
 
 ## Gotchas
-Make sure you review the list of [[gotchas|http://frescolib.org/docs/gotchas.html]] in the Fresco documentation. The most notable one is to avoid `ImageView` methods and properties when dealing with a `DraweeView` (even though `DraweeView` extends `ImageView`).
+Make sure you review the list of [[gotchas|https://frescolib.org/docs/gotchas.html]] in the Fresco documentation. The most notable one is to avoid `ImageView` methods and properties when dealing with a `DraweeView` (even though `DraweeView` extends `ImageView`).
 *  Don't call ImageView methods `setImageBitmap`, `setImageDrawable`, etc as this will wipe out the `DraweeHierarchy`
 *  Don't set `ImageView` properties like `scaleType`, `src`, etc. Instead use the DraweeView counterparts for these properties.
 

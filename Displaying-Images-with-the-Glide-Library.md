@@ -32,7 +32,7 @@ dependencies {
 }
 ```
 
-To configure Glide, create a `MyAppGlideModule` that simply extends from `AppGlideModule` and has the `@GlideModule` annotation.  For now, the class is empty but later we will show how it can be used to set the default image resolution.  If you are upgrading from Glide v3, make sure you follow this step too:
+To configure Glide, create a `MyAppGlideModule` that simply extends from `AppGlideModule` and has the `@GlideModule` annotation.  For now, the class is empty but later we will show how it can be used to set the default Bitmap format.  If you are upgrading from Glide v3, make sure you follow this step too:
 
 ```java
 import com.bumptech.glide.annotation.GlideModule;
@@ -118,18 +118,18 @@ Glide.with(context)
 
 ### Configuration
 
-Modify your `MyAppGlideModule` to override applyOptions:
+Modify your `MyAppGlideModule` to override applyOptions. For example, per [Glide's migration guide](https://bumptech.github.io/glide/doc/migrating.html), "To avoid the quality issues with RGB_565, Glide defaults to ARGB_8888", and you can restore the lower-memory Glide v3 behavior by changing the default request options:
 
 ```java
 @GlideModule
 public final class MyAppGlideModule extends AppGlideModule {
   @Override
   public void applyOptions(Context context, GlideBuilder builder) {
-    // Glide default Bitmap Format is set to RGB_565 since it
-    // consumed just 50% memory footprint compared to ARGB_8888.
-    // Increase memory usage for quality with:
+    // Since Glide v4 the default Bitmap format is ARGB_8888 (32 bits per pixel).
+    // To trade quality for memory, prefer the 16-bit RGB_565 format, as Glide v3 did
+    // (images that may have transparency are still decoded as ARGB_8888):
 
-    builder.setDefaultRequestOptions(new RequestOptions().format(DecodeFormat.PREFER_ARGB_8888));
+    builder.setDefaultRequestOptions(new RequestOptions().format(DecodeFormat.PREFER_RGB_565));
   }
 }
 ```
@@ -137,10 +137,10 @@ public final class MyAppGlideModule extends AppGlideModule {
 @GlideModule
 class MyAppGlideModule : AppGlideModule() {
     override fun applyOptions(context: Context, builder: GlideBuilder) {
-        // Glide default Bitmap Format is set to RGB_565 since it
-        // consumed just 50% memory footprint compared to ARGB_8888.
-        // Increase memory usage for quality with:
-        builder.setDefaultRequestOptions(RequestOptions().format(DecodeFormat.PREFER_ARGB_8888))
+        // Since Glide v4 the default Bitmap format is ARGB_8888 (32 bits per pixel).
+        // To trade quality for memory, prefer the 16-bit RGB_565 format, as Glide v3 did
+        // (images that may have transparency are still decoded as ARGB_8888):
+        builder.setDefaultRequestOptions(RequestOptions().format(DecodeFormat.PREFER_RGB_565))
     }
 }
 ```
@@ -305,8 +305,8 @@ Transformations are supported by an additional third-party library, [glide-trans
 
 ```gradle
 dependencies {
-    implementation 'com.github.bumptech.glide:glide:5.0.9'
-    implementation 'jp.wasabeef:glide-transformations:4.3.0'
+    implementation("com.github.bumptech.glide:glide:5.0.9")
+    implementation("jp.wasabeef:glide-transformations:4.3.0")
 }
 ```
 ### Rounded Corners

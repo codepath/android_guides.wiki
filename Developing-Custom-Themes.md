@@ -9,7 +9,7 @@ We will be defining multiple themes in our app and use a spinner view to switch 
 ## 1. Create a New Android Application Project
 
 * Open Android Studio and go to `File` -> `New Project`. 
-* Enter App name: `ThemeSwitcher` (minSDK 16)
+* Enter App name: `ThemeSwitcher` (minimum SDK: API 23 or higher, since [AppCompat 1.8.0](https://developer.android.com/jetpack/androidx/releases/appcompat#1.8.0), which this tutorial's `Theme.AppCompat` themes and `AppCompatActivity` come from, moved its default `minSdk` from API 21 to API 23)
 * Name the first activity "ThemeActivity"
 * Keep other default selections, go Next till you reach Finish.
 
