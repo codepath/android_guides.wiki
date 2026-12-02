@@ -243,22 +243,15 @@ public class MainActivity extends AppCompatActivity {
 
     public void selectDrawerItem(MenuItem menuItem) {
         // Create a new fragment and specify the fragment to show based on nav item clicked
-        Fragment fragment = null;
-        Class fragmentClass;
+        Fragment fragment;
         int itemId = menuItem.getItemId();
         if (itemId == R.id.nav_second_fragment) {
-            fragmentClass = SecondFragment.class;
+            fragment = new SecondFragment();
         } else if (itemId == R.id.nav_third_fragment) {
-            fragmentClass = ThirdFragment.class;
+            fragment = new ThirdFragment();
         } else {
             // R.id.nav_first_fragment and any unmatched item
-            fragmentClass = FirstFragment.class;
-        }
-
-        try {
-            fragment = (Fragment) fragmentClass.newInstance();
-        } catch (Exception e) {
-            e.printStackTrace();
+            fragment = new FirstFragment();
         }
 
         // Insert the fragment by replacing any existing fragment
@@ -382,7 +375,7 @@ We need to tie the DrawerLayout and Toolbar together:
    }
 
    private ActionBarDrawerToggle setupDrawerToggle() {
-        // NOTE: Make sure you pass in a valid toolbar reference.  ActionBarDrawToggle() does not require it
+        // NOTE: Make sure you pass in a valid toolbar reference.  ActionBarDrawerToggle() does not require it
         // and will not render the hamburger icon without it.  
         return new ActionBarDrawerToggle(this, mDrawer, toolbar, R.string.drawer_open,  R.string.drawer_close);
    }
@@ -466,7 +459,7 @@ The approach is the same as adding [[ActionView items|Extended-ActionBar-Guide#a
     android:layout_height="match_parent">
 
     <androidx.appcompat.widget.SwitchCompat
-        android:layout_width="fill_parent"
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:text="Switch"/>
 </LinearLayout>

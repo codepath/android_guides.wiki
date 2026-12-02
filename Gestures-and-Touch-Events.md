@@ -103,7 +103,7 @@ If you intend to implement pull-to-refresh capabilities in your RecyclerView, yo
 
 #### ListView Swipe Detection
 
-If you are interested in having a ListView that recognizes swipe gestures for each item, consider using the popular third-party library [android-swipelistview](https://github.com/47deg/android-swipelistview) which is a ListView replacement that supports swipe-eable items. Once setup, you can configure a layout that will appear when the item is swiped. 
+If you are interested in having a ListView that recognizes swipe gestures for each item, consider using the popular third-party library [android-swipelistview](https://github.com/47deg/android-swipelistview) which is a ListView replacement that supports swipeable items. Once setup, you can configure a layout that will appear when the item is swiped. 
 
 Check out the [swipelistview](https://github.com/47deg/android-swipelistview#demo) project for more details but the general usage looks like:
 
@@ -320,11 +320,27 @@ Check out the [vogella dragging tutorial](https://www.vogella.com/articles/Andro
 
 ### Shake Detection
 
-Detecting when the device is shaked requires using the sensor data to determine movement. We can whip up a special listener which manages this shake recognition for us. First, copy the [ShakeListener](https://gist.github.com/nesquena/5d1922a5a50fcfb4436a) into your project. Now, we can implement `ShakeListener.Callback` in any activity:
+Detecting when the device is shaken requires using the sensor data to determine movement. We can whip up a special listener which manages this shake recognition for us. First, copy the [ShakeListener](https://gist.github.com/nesquena/5d1922a5a50fcfb4436a) into your project. Now, we can implement `ShakeListener.Callback` in any activity and pass the activity to a `ShakeListener`. The `ShakeListener` constructor registers the accelerometer listener right away and `close()` unregisters it, so this example creates the listener in `onResume()` and closes it in `onPause()`:
 
 ```java
 public class MainActivity extends Activity 
     implements ShakeListener.Callback {
+
+  private ShakeListener shakeListener;
+
+  @Override
+  protected void onResume() {
+    super.onResume();
+    // threshold is in multiples of gravity (g), gap is in milliseconds
+    shakeListener = new ShakeListener(this, 1.5, 500, this);
+  }
+
+  @Override
+  protected void onPause() {
+    super.onPause();
+    // Unregister the accelerometer listener
+    shakeListener.close();
+  }
 
   @Override
   public void shakingStarted() {
