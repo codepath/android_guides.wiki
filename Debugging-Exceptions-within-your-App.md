@@ -57,11 +57,13 @@ First, within Android Studio, be sure to setup your Android Monitor to filter fo
 
 This will set you up to see only serious issues as they come up.
 
+**Note:** The animation above shows the Android Monitor from older versions of Android Studio. In current versions, open the [Logcat window](https://developer.android.com/studio/debug/logcat) with **View > Tool Windows > Logcat** and filter it with a query instead. For example, `package:mine level:ERROR` shows only logs at `ERROR` level or higher from the app in your open project, and `is:crash` shows only log entries that represent an app crash.
+
 **Note:** See [this blog post](http://andressjsu.blogspot.com/2016/07/android-debugging.html) for improving the coloring of errors or logs in `LogCat` and for other related tools. 
 
 ### Find the Stack Trace
 
-Now let's go into Android Studio and select open up the "Android Monitor". Expand the monitor so you can read the log messages easily. 
+Now let's go into Android Studio and open up the "Android Monitor" (the **Logcat** tool window in current versions). Expand the monitor so you can read the log messages easily. 
 
 <img src="https://i.imgur.com/1atGM14.gif" width="900" />
 

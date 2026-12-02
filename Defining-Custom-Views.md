@@ -85,6 +85,8 @@ Notice we define the `attr` node along with the `name` and `format` for each cus
 Once you define the custom attributes, you can use them in layout XML files just like built-in attributes. The only difference is that your custom attributes belong to a different namespace. You can define the namespace within the root view of the layout and configure the properties for the view.  Normally you would need to specify a namespace such as `http://schemas.android.com/apk/res/<package_name>` (i.e. 
 com.codepath.example.customviewdemo) but the namespace `http://schemas.android.com/apk/res-auto` will auto-resolve for you.
 
+The full activity layout below also includes the caption (`tvPrompt`) and the button for selecting the shape (`btnSelect`) that the shape selector is positioned between:
+
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -92,6 +94,13 @@ com.codepath.example.customviewdemo) but the namespace `http://schemas.android.c
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent" >
+    <TextView
+           android:id="@+id/tvPrompt"
+           android:layout_width="wrap_content"
+           android:layout_height="wrap_content"
+           android:layout_alignParentLeft="true"
+           android:layout_alignParentTop="true"
+           android:text="Tap the shape to change it:" />
     <com.codepath.example.customviewdemo.ShapeSelectorView
            app:shapeColor="#7f0000"
            app:displayShapeName="true"
@@ -101,6 +110,13 @@ com.codepath.example.customviewdemo) but the namespace `http://schemas.android.c
            android:layout_above="@+id/btnSelect"
            android:layout_alignParentLeft="true"
            android:layout_below="@+id/tvPrompt" />
+    <Button
+           android:id="@+id/btnSelect"
+           android:layout_width="wrap_content"
+           android:layout_height="wrap_content"
+           android:layout_alignParentBottom="true"
+           android:layout_alignParentLeft="true"
+           android:text="Select" />
 </RelativeLayout>
 ```
 
@@ -215,7 +231,7 @@ This will paint the square based on the `shapeColor` specified in the XML and wi
 
 ![ShapeView 1](https://i.imgur.com/CUJnh0b.png)
 
-You can read more about drawing onto a canvas on the official [Custom 2D Drawing Tutorial](http://developer.android.com/guide/topics/graphics/2d-graphics.html).
+You can read more about drawing onto a canvas on the official [Custom drawing](https://developer.android.com/develop/ui/views/layout/custom-views/custom-drawing) guide.
 
 ### Calculating the Dimensions
 

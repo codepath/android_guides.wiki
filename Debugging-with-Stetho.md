@@ -1,3 +1,5 @@
+> **Archived library.** The [facebook/stetho](https://github.com/facebook/stetho) repository was archived by its owner on March 31, 2026 and is now read-only. For new work, use the inspectors built into Android Studio, which open from **View > Tool Windows > App Inspection**. The [Network Inspector](https://developer.android.com/studio/debug/network-profiler) shows traffic sent through `HttpsURLConnection` and OkHttp, including libraries such as Retrofit that use OkHttp internally. The [Database Inspector](https://developer.android.com/studio/inspect/database) lets you inspect, query, and modify your app's SQLite databases, including Room databases, on devices running API level 26 or higher. This page is kept for projects that still use Stetho.
+
 ## Overview
 
 Facebook's [Stetho](https://facebook.github.io/stetho/) project enables you to use Chrome debugging tools to troubleshoot network traffic, database files, and view layouts.  With this library, you need to have an active emulator or device running, and you will use Chrome to connect to the device by typing `chrome://inspect`.
@@ -46,7 +48,7 @@ Edit the manifest.xml file in your project. To let the Android operating system 
 
 If you are also using Stetho with the [[OkHttp|Using OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]], make sure to include the OkHttp library as well:
 
-```java
+```gradle
 dependencies {
     // add below Stetho main dependency
     implementation 'com.facebook.stetho:stetho-okhttp3:1.5.1' // for OkHttp library

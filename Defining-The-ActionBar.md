@@ -67,7 +67,7 @@ The above code results in:
 
 <img src="https://i.imgur.com/gBPAIFu.png" width="400" />
 
-You can read more about this on the [material design guidelines](https://developer.android.com/reference/android/support/v7/widget/Toolbar.html) which state: "The use of application icon plus title as a standard layout is discouraged on API 21 devices and newer." 
+You can read more about this in the [AndroidX `Toolbar` reference](https://developer.android.com/reference/androidx/appcompat/widget/Toolbar), which states: "The use of application icon plus title as a standard layout is discouraged on API 21 devices and newer." 
 
 ### Adding Action Items
 
@@ -117,7 +117,7 @@ Entries in the action bar are typically called actions. Use this method to infla
 </menu>
 ```
 
-You also should note that the `xmlns:app` namespace must be defined in order to leverage the `showAsAction` option.  The reason is that a [compatibility library](Migrating-to-the-AppCompat-Library#menu-xml-changes) is used to support the `showAsAction="ifRoom"` option.  This option is needed to show the item directly in the action bar as an icon. If there's not enough room for the item in the action bar, it will appear in the action overflow. If `withText` is specified as well (as in the second item), the text will be displayed with the icon.
+You also should note that the `xmlns:app` namespace must be defined in order to leverage the `showAsAction` option.  The reason is that a [[compatibility library|Migrating-to-the-AppCompat-Library]] is used to support the `showAsAction="ifRoom"` option.  This option is needed to show the item directly in the action bar as an icon. If there's not enough room for the item in the action bar, it will appear in the action overflow. If `withText` is specified as well (as in the second item), the text will be displayed with the icon.
 
 The above code results in two action icons being displayed:
 
@@ -204,7 +204,7 @@ and then you can handle all the action buttons in this single method.
 
 [[<img src="https://i.imgur.com/0auGknf.png" width="500" />|Using-the-App-Toolbar]]
 
-ToolBar works well with apps targeted to API 21 and above. However, Android has updated the AppCompat support libraries so the ToolBar can be used on lower Android OS devices as well. In AppCompat, ToolBar is implemented in the `android.support.v7.widget.Toolbar` class. Refer to the [[ToolBar Guide|Using-the-App-Toolbar]] for more information.
+ToolBar works well with apps targeted to API 21 and above. However, Android has updated the AppCompat support libraries so the ToolBar can be used on lower Android OS devices as well. In AppCompat, ToolBar is implemented in the `androidx.appcompat.widget.Toolbar` class (`android.support.v7.widget.Toolbar` in the pre-AndroidX support library). Refer to the [[ToolBar Guide|Using-the-App-Toolbar]] for more information.
 
 ## References
 
