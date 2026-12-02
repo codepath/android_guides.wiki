@@ -12,7 +12,7 @@ The section below describes how to setup using DBFlow v3.  If you are upgrading 
 
 At the time this guide was written, DBFlow 4 was not yet officially released, so you need to also add https://jitpack.io to your `allprojects` -> `repositories` dependency list:
 
-```java
+```gradle
 allprojects {
     repositories {
         jcenter()
@@ -52,9 +52,11 @@ This problem has been fixed in DBFlow 4.0.0-beta1 and above.
 
 #### Disabling Instant Run
 
-Because DBFlow relies on generating code for your table files, Android's Instant Run feature can often interfere with creating the correct set of tables.  It is highly recommended you disable this functionality by going to your Android Studio Preferences and disabling them there:
+Because DBFlow relies on generating code for your table files, Android's Instant Run feature could often interfere with creating the correct set of tables.  On Android Studio versions that still include Instant Run, it is highly recommended you disable this functionality by going to your Android Studio Preferences and disabling them there:
 
 <img src="http://i.stack.imgur.com/C902z.jpg">
+
+**Note:** Instant Run no longer exists in current Android Studio releases. [Android Studio 3.5](https://developer.android.com/studio/releases/past-releases/as-3-5-0-release-notes) replaced it with Apply Changes, which does not rewrite the bytecode of your APK the way Instant Run did, so there is no Instant Run setting to disable.
 
 ### Instantiating DBFlow
 
@@ -92,7 +94,7 @@ Create a `MyDatabase.java` file and annotate your class with the `@Database` dec
 ```java
 @Database(name = MyDatabase.NAME, version = MyDatabase.VERSION)
 public class MyDatabase {
-    public static final String NAME = "MyDataBase";
+    public static final String NAME = "MyDatabase";
 
     public static final int VERSION = 1;
 }
@@ -128,6 +130,14 @@ public class Organization extends BaseModel {
 
   @Column
   String name;
+
+  public void setId(int id) {
+    this.id = id;
+  }
+
+  public void setName(String name) {
+    this.name = name;
+  }
 }
 ```
 
@@ -183,7 +193,7 @@ public class User extends BaseModel {
 
 ## Basic CRUD operations
 
-Basic creation, read, update, and delete (CRUD) statements are fairly straightforward to do.  DBFlow generates a Table class for each your annotated models (i.e. User_Table, Organization_Table), and each field is defined as a `Property` object and ensures type-safety when evaluating it against in a SELECT statement or a raw value.
+Basic creation, read, update, and delete (CRUD) statements are fairly straightforward to do.  DBFlow generates a Table class for each of your annotated models (i.e. User_Table, Organization_Table), and each field is defined as a `Property` object and ensures type-safety when evaluating it against in a SELECT statement or a raw value.
 
 In order to perform queries, make sure to compile your code so that the tables and column names can be generated.   See [this section](https://agrosner.gitbooks.io/dbflow/content/SQLiteWrapperLanguage.html) for more details on the queries that can be performed (i.e. sum, count, AND/OR, and joins).
 
@@ -349,7 +359,7 @@ The final step is for the Content Provider to be exposed.  If you wish for other
 
 ```xml
 <provider
-            android:authorities="com.codepath.myapp.provider"
+            android:authorities="com.codepath.myappname.provider"
             android:exported="true|false"
             android:name=".provider.MyDatabase_Provider"/>
 ```
@@ -469,7 +479,7 @@ Delete.table(MyTable.class);
 Delete.tables(MyTable1.class, MyTable2.class);
 
 // Delete using query
-SQLite.delete(MyTable.class)
+SQLite.delete(DeviceObject.class)
   .where(DeviceObject_Table.carrier.is("T-MOBILE"))
     .and(DeviceObject_Table.device.is("Samsung-Galaxy-S5"))
   .async()
@@ -562,6 +572,7 @@ public class MyApplication extends Application {
       
         FlowLog.setMinimumLoggingLevel(FlowLog.Level.V); // set to verbose logging
     }
+}
 ```
 
 ### Seeing `*==========*` errors

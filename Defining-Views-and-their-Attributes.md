@@ -31,7 +31,7 @@ Button myButton = findViewById(R.id.my_button);
 val myButton: Button = findViewById(R.id.my_button)
 ```
 
-Another important note is that any view with an id specified will automatically retain its state on a configuration change (i.e phone orientation switch).
+Another important note is that the id is what lets the system restore a view's state after a configuration change (i.e phone orientation switch). The default `onSaveInstanceState()` implementation of an activity saves transient view state, such as the text in an `EditText` or the scroll position of a `ListView`, and the [activity lifecycle guide](https://developer.android.com/topic/libraries/architecture/views/activity-lifecycle-views) notes: "In order for the Android system to restore the state of the views in your activity, each view must have a unique ID, supplied by the `android:id` attribute."
 
 ### View Height and Width
 
