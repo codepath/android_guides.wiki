@@ -17,7 +17,7 @@ Any View (Button, TextView, etc) has many event listeners that can be attached u
 
 **Using Java**
 
-In Java Code, attaching to any event works roughly the same way. Let's take the `OnClickListener` as an example. First, you need a reference to the view and then you need to use the `set` method associated with that listener and pass in a class implementing a [particular interface](http://developer.android.com/reference/android/view/View.OnClickListener.html). For example:
+In Java Code, attaching to any event works roughly the same way. Let's take the `OnClickListener` as an example. First, you need a reference to the view and then you need to use the `set` method associated with that listener and pass in a class implementing a [particular interface](https://developer.android.com/reference/android/view/View.OnClickListener). For example:
 
 ```java
 Button btnExample = findViewById(R.id.btnExample);
@@ -43,7 +43,7 @@ Alternatively, it is sometimes useful to have your class implement the listener 
 class MyClass extends Fragment implements View.OnClickListener {
 
     // Elsewhere in a method in the class that sets up the Button ...
-        Button btnExample = findViewById(R.id.btnExample);
+        Button btnExample = view.findViewById(R.id.btnExample);
         btnExample.setOnClickListener(this);
 
     @Override
@@ -107,7 +107,7 @@ In addition to the standard View listeners, `AdapterView` descendants have a few
  * `setOnItemSelectedListener` - Callback when an item is selected
 
 
-This works similarly to a standard listener, simply implementing [the correct AdapterView.OnItemClickListener interface](https://developer.android.com/reference/android/widget/AdapterView.OnItemClickListener.html):
+This works similarly to a standard listener, simply implementing [the correct AdapterView.OnItemClickListener interface](https://developer.android.com/reference/android/widget/AdapterView.OnItemClickListener):
 
 ```java
 lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -128,7 +128,7 @@ lv.onItemClickListener = OnItemClickListener { parent, view, position, id ->
 }
 ```
 
-This works similarly for the setting up a "long click" where an item is pressed and held down using the [OnItemLongClickListener](http://developer.android.com/reference/android/widget/AdapterView.OnItemLongClickListener.html):
+This works similarly for the setting up a "long click" where an item is pressed and held down using the [OnItemLongClickListener](https://developer.android.com/reference/android/widget/AdapterView.OnItemLongClickListener):
 
 ```java
 lvItems.setOnItemLongClickListener(new OnItemLongClickListener() {
@@ -162,7 +162,7 @@ In addition to the listeners described above, there are a few other common liste
 
 #### TextChangedListener
 
-If you want to handle an event as the text in the view is being changed, you only need to look as far as the [addTextChangedListener](http://developer.android.com/reference/android/widget/TextView.html#addTextChangedListener\(android.text.TextWatcher\)) method on an EditText (or even TextView):
+If you want to handle an event as the text in the view is being changed, you only need to look as far as the [addTextChangedListener](https://developer.android.com/reference/android/widget/TextView#addTextChangedListener\(android.text.TextWatcher\)) method on an EditText (or even TextView):
 
 ```java
 EditText etValue = findViewById(R.id.etValue);
@@ -187,7 +187,7 @@ etValue.addTextChangedListener(new TextWatcher() {
 ```
 
 ```kotlin
-val etValue = findViewById(R.id.etValue) as EditText
+val etValue = findViewById<EditText>(R.id.etValue)
 etValue.addTextChangedListener(object : TextWatcher {
   override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) { 
      // Fires right as the text is being changed (even supplies the range of text)
@@ -249,11 +249,11 @@ etValue.setOnEditorActionListener(OnEditorActionListener { v, actionId, event ->
   false
 })
 ```
-This is often great whenever a user needs to type text and then explicitly have an action performed when they are finished. There are many [imeOptions](http://developer.android.com/reference/android/widget/TextView.html#attr_android:imeOptions) for different situations.
+This is often great whenever a user needs to type text and then explicitly have an action performed when they are finished. There are many [imeOptions](https://developer.android.com/reference/android/widget/TextView#attr_android:imeOptions) for different situations.
 
 ### Input View Listeners
 
-Similarly to EditText, many common input views have listeners of their own including NumberPicker has [setOnValueChangedListener](http://developer.android.com/reference/android/widget/NumberPicker.html#setOnValueChangedListener\(android.widget.NumberPicker.OnValueChangeListener\)) and SeekBar has [setOnSeekBarChangeListener](http://developer.android.com/reference/android/widget/SeekBar.html#setOnSeekBarChangeListener\(android.widget.SeekBar.OnSeekBarChangeListener\)) which allow us to listen for changes:
+Similarly to EditText, many common input views have listeners of their own including NumberPicker has [setOnValueChangedListener](https://developer.android.com/reference/android/widget/NumberPicker#setOnValueChangedListener\(android.widget.NumberPicker.OnValueChangeListener\)) and SeekBar has [setOnSeekBarChangeListener](https://developer.android.com/reference/android/widget/SeekBar#setOnSeekBarChangeListener\(android.widget.SeekBar.OnSeekBarChangeListener\)) which allow us to listen for changes:
 
 ```java
 NumberPicker npValue = findViewById(R.id.npValue);
@@ -266,7 +266,7 @@ npValue.setOnValueChangedListener(new OnValueChangeListener() {
 ```
 
 ```kotlin
-val npValue = findViewById(R.id.npValue) as NumberPicker
+val npValue = findViewById<NumberPicker>(R.id.npValue)
 npValue.setOnValueChangedListener { picker, oldVal, newVal ->
   // Changes based on number here
 }
@@ -275,9 +275,9 @@ Almost all input views have similar methods available.
 
 ## References
 
- * <http://developer.android.com/guide/topics/ui/controls/button.html>
- * <http://developer.android.com/reference/android/widget/Button.html>
- * <http://developer.android.com/guide/topics/ui/ui-events.html>
- * <http://developer.android.com/reference/android/view/View.html#setOnClickListener>
- * [setOnEditorActionListener](http://developer.android.com/reference/android/widget/TextView.html#setOnEditorActionListener\(android.widget.TextView.OnEditorActionListener\)) Docs
- * [addTextChangedListener](http://developer.android.com/reference/android/widget/TextView.html#addTextChangedListener\(android.text.TextWatcher\)) Docs
+ * <https://developer.android.com/develop/ui/views/components/button>
+ * <https://developer.android.com/reference/android/widget/Button>
+ * <https://developer.android.com/develop/ui/views/touch-and-input/input-events>
+ * [View#setOnClickListener](https://developer.android.com/reference/android/view/View#setOnClickListener\(android.view.View.OnClickListener\)) Docs
+ * [setOnEditorActionListener](https://developer.android.com/reference/android/widget/TextView#setOnEditorActionListener\(android.widget.TextView.OnEditorActionListener\)) Docs
+ * [addTextChangedListener](https://developer.android.com/reference/android/widget/TextView#addTextChangedListener\(android.text.TextWatcher\)) Docs

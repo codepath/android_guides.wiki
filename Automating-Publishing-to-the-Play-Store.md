@@ -28,7 +28,7 @@ This guide will show you how you can setup publishing builds directly through th
 
 ![](https://imgur.com/TVm6CLM.png)
 
-7. Once you are done, go back to the Google Play Developer Console and navigate to the `Settings` -> `API Access`.  Make sure the checkboxes for `Edit store listing, pricing & distribution`, `Manage Production APKs`, and `Manage Alpha & Beta APKs` are checked for the Google Service account used.  (If you intend to upload an alpha or beta SDK through a Google service account, apparently these permissions must be checked according to this [discussion](http://echelog.com/logs/browse/jenkins/1409263200).
+7. Once you are done, go back to the Google Play Developer Console and navigate to the `Settings` -> `API Access`.  Make sure the checkboxes for `Edit store listing, pricing & distribution`, `Manage Production APKs`, and `Manage Alpha & Beta APKs` are checked for the Google Service account used.  (If you intend to upload an alpha or beta APK through a Google service account, apparently these permissions must be checked according to this [discussion](https://echelog.com/logs/browse/jenkins/1409263200).)
 
 ![](https://i.imgur.com/QBF0Vmp.png)
 
@@ -78,9 +78,9 @@ This section mainly shows how to setup the [Google Play Android Publisher plugin
 
 1. Make sure you have already gone through the process of [Building Gradle Projects with Jenkins CI](Building-Gradle-Projects-with-Jenkins-CI) and already have a Jenkins job correctly running.   You will only need to install a Jenkins plugin that will allow you to create a build step that will enable the APK generated to be published to the Google Play store directly.
 
-2. Verify that you've the followed the guide about how to [configure Google API access](#setup-for-google-api-access).
+2. Verify that you've followed the guide about how to [configure Google API access](#setup-for-google-api-access).
 
-3. Inside Jenkins, go to `Manage Jenkins` -> `Manage Plugins`.  Assuming the plugin has not yet been installed, select the `Available` tab and search for the `Google Play Android Publisher Plugin`.    
+3. Inside Jenkins, go to `Manage Jenkins` -> `Plugins` (labeled `Manage Plugins` in older Jenkins releases).  Assuming the plugin has not yet been installed, select the `Available` tab and search for the `Google Play Android Publisher Plugin`.    
 
 4. Navigate to the `Credentials` section in Jenkins and load the service account key file downloaded during the initial setup process of setting up Google API access (the plugin [recommends the JSON key type](https://plugins.jenkins.io/google-play-android-publisher/), though `.p12` keys also work).  A [basic walkthrough video](https://www.youtube.com/watch?v=txdPSJF94RM&list=PLhF0STyfNdUk1R3taEmgFR30yzp41yuRK) also demonstrates how to do this step.
 
@@ -90,13 +90,13 @@ This section mainly shows how to setup the [Google Play Android Publisher plugin
 
 ![](https://i.imgur.com/nfc4xDA.png)
 
-       a. Make sure to choose the credential name from the drop-down list.  It should belong to the Google Play account that manages the app.
+   a. Make sure to choose the credential name from the drop-down list.  It should belong to the Google Play account that manages the app.
 
-       b. Enter path and/or an [Ant-style](http://stackoverflow.com/questions/69835/how-do-i-use-nant-ant-naming-patterns) wildcard pattern for the APK.  For instance, the example in the screenshot expects the APK to be generated inside `**/build/outputs/apk/yourappname*.apk`.
+   b. Enter path and/or an [Ant-style](http://stackoverflow.com/questions/69835/how-do-i-use-nant-ant-naming-patterns) wildcard pattern for the APK.  For instance, the example in the screenshot expects the APK to be generated inside `**/build/outputs/apk/yourappname*.apk`.
 
-       c. Choose what track to which the APKs should be deployed (Alpha, Beta, Production).
+   c. Choose what track to which the APKs should be deployed (Alpha, Beta, Production).
 
-       d. You can create release notes before you start the build.  If you forget to do this step or your automated process pushes the build, you can edit them later directly on the Google Play Developer Console.
+   d. You can create release notes before you start the build.  If you forget to do this step or your automated process pushes the build, you can edit them later directly on the Google Play Developer Console.
 
 ### GitHub / Jenkins integration
 
@@ -113,7 +113,7 @@ This section mainly shows how to setup the [Google Play Android Publisher plugin
 
 ![](https://i.imgur.com/QfzhhQM.png)
 
-2. Go to your GitHub repository `Settings` page and visit the `Webhooks & Services` section.  Enter the `Payload URL` for your Jenkins build job.   
+2. Go to your GitHub repository `Settings` page and visit the `Webhooks` section.  Enter the `Payload URL` for your Jenkins build job.   
 
 ![](https://i.imgur.com/iONpTHh.png)
 

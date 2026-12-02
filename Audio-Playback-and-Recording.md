@@ -117,6 +117,8 @@ Recording audio is as simple as starting and stopping the `MediaRecorder`:
 ```java
 // File path of recorded audio
 private String mFileName;
+// Keep the recorder in a field so the code that stops it later can reach it
+private MediaRecorder mediaRecorder;
 private static final String LOG_TAG = "AudioRecordTest";
 // Verify that the device has a mic first
 PackageManager pmanager = this.getPackageManager();
@@ -128,7 +130,6 @@ if (pmanager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)) {
     // Create the recorder. The no-argument constructor was deprecated in API 31
     // ("Use MediaRecorder(Context) instead"), but the Context overload doesn't
     // exist below API 31, so gate on the device's OS version:
-    MediaRecorder mediaRecorder;
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         mediaRecorder = new MediaRecorder(this);
     } else {
@@ -159,6 +160,7 @@ When you want to stop capturing audio, simply notify the recorder:
 mediaRecorder.stop();
 mediaRecorder.reset();
 mediaRecorder.release();
+mediaRecorder = null;
 ```
 
 If you wanted to now playback the recorded audio:
