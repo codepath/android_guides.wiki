@@ -135,7 +135,7 @@ class MainActivity : AppCompatActivity() {
 
 Two things to keep in mind:
 
-* Cancellation is cooperative: per the [Kotlin cancellation docs](https://kotlinlang.org/docs/cancellation-and-timeouts.html), "coroutine code has to cooperate to be cancellable." A blocking call already in flight inside `withContext` finishes its current call; the coroutine stops at the next suspension point.
+* Cancellation is cooperative: per the [Kotlin cancellation docs](https://kotlinlang.org/docs/coroutines-cancellation.html), "Coroutines react to cancellation only when they cooperate by suspending or checking for cancellation explicitly." A blocking call already in flight inside `withContext` finishes its current call; the coroutine stops at the next suspension point.
 * You rarely need to cancel by hand for lifecycle reasons — `lifecycleScope` cancels its coroutines automatically when the `Activity` or `Fragment` is destroyed, which avoids the leaked-`Activity` problem that plagued `AsyncTask`.
 
 ### Surviving Configuration Changes with a ViewModel

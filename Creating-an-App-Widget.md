@@ -112,14 +112,15 @@ class ExampleAppWidgetProvider : AppWidgetProvider() {
 
 Apps targeting Android 12 (API level 31) or higher must specify either `PendingIntent.FLAG_IMMUTABLE` or `PendingIntent.FLAG_MUTABLE` when creating a `PendingIntent`; omitting the flag throws `IllegalArgumentException` at runtime. Prefer `FLAG_IMMUTABLE` unless the receiver needs to fill in the intent (e.g., inline replies, bubbles).
 
-Apart from `onUpdate()`, there are other lifecycle callbacks defined on `AppWidgetProvider`:
+Apart from `onUpdate()`, there are other lifecycle callbacks defined on `AppWidgetProvider`. Here "instance" means a widget the user has placed on the home screen, not an instance of the `AppWidgetProvider` class (see the callback list in the [official widget broadcasts guide](https://developer.android.com/develop/ui/compose/glance/create-app-widget#widget-broadcasts)):
 
 | Sr.No | Method & Description                                                                                              |
 |:-----:|-------------------------------------------------------------------------------------------------------------------|
-| 1     | `onDeleted(Context context, int[] appWidgetIds)` This is called when an instance of AppWidgetProvider is deleted. |
-| 2     | `onDisabled(Context context)` This is called when the last instance of AppWidgetProvider is deleted               |
-| 3     | `onEnabled(Context context)` This is called when the first instance of AppWidgetProvider is created.              |
-| 4     | `onReceive(Context context, Intent intent)` It is used to dispatch calls to the various methods of the class      |
+| 1     | `onDeleted(Context context, int[] appWidgetIds)` This is called whenever a widget instance is deleted by the user. |
+| 2     | `onDisabled(Context context)` This is called when the last instance of your widget is removed.                    |
+| 3     | `onEnabled(Context context)` This is called when the first instance of your widget is created.                    |
+| 4     | `onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions)` This is called when the widget is first placed and whenever it is resized. |
+| 5     | `onReceive(Context context, Intent intent)` It is used to dispatch calls to the various methods of the class      |
 
 ## Responsive layouts (Android 12+)
 On Android 12 and higher, instead of supplying a single layout, `onUpdate()` can map exact widget sizes to different `RemoteViews` so the launcher can swap layouts without waking your app when the user resizes the widget:

@@ -488,14 +488,16 @@ public class RssfeedActivity extends AppCompatActivity implements MyListFragment
   // This is implementing the `OnItemSelectedListener` interface methods
   @Override
   public void onRssItemSelected(String link) {
-      if (fragment != null && fragment.isInLayout()) {
+      // isInLayout() is only true for fragments inflated from a <fragment> tag, so
+      // check isAdded() when the detail pane is declared with a FragmentContainerView
+      if (fragment != null && fragment.isAdded()) {
           fragment.setText(link);
       }
   }
 }
 ```
 
-in order to keep the fragment as re-usable as possible. For more details about this pattern, check out our detailed [[Creating Custom Listeners]] guide.
+The activity, not the fragment, decides how to respond to the event, which keeps the fragment as re-usable as possible. Note that [`isInLayout()`](https://developer.android.com/reference/androidx/fragment/app/Fragment#isInLayout\(\)) returns true only when the fragment was created "through the &lt;fragment&gt; tag"; a fragment declared with `FragmentContainerView` and `android:name` is added through a regular `FragmentTransaction`, so `isInLayout()` stays `false` for it and `isAdded()` is the check to use. For more details about this pattern, check out our detailed [[Creating Custom Listeners]] guide.
 
 ### Understanding the FragmentManager
 
@@ -711,17 +713,25 @@ public class ParentFragment extends Fragment {
    // Any view setup should occur here.  E.g., view lookups and attaching view listeners.
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
-        insertNestedFragment();
+        super.onViewCreated(view, savedInstanceState);
+        // The child FragmentManager recreates existing child fragments (for example
+        // after a configuration change), so only insert one if the container is empty
+        if (getChildFragmentManager().findFragmentById(R.id.child_fragment_container) == null) {
+            insertNestedFragment();
+        }
     }
   
    // Embeds the child fragment dynamically
    private void insertNestedFragment() {
        Fragment childFragment = new ChildFragment();
        FragmentTransaction transaction = getChildFragmentManager().beginTransaction();
+       transaction.setReorderingAllowed(true);
        transaction.replace(R.id.child_fragment_container, childFragment).commit();
    }
 }
 ```
+
+The `findFragmentById()` check matters because, per the [FragmentManager guide](https://developer.android.com/guide/fragments/fragmentmanager), the `FragmentManager` "recreates instances of your fragments, attaches them to the host, and recreates the back stack state" after a configuration change. Without the check, `onViewCreated()` would replace the restored child with a fresh instance and discard its state.
 
 Note that **you must always use `getChildFragmentManager`** when interacting with nested fragments instead of using `getSupportFragmentManager`. Read [this stackoverflow post](https://stackoverflow.com/a/14775322) for an explanation of the difference between the two.
 
