@@ -139,8 +139,8 @@ item.name = "Outback Steakhouse";
 item.save();
 
 // Deleting items
-Item item = Item.load(Item.class, 1);
-item.delete();
+Item loadedItem = Item.load(Item.class, 1);
+loadedItem.delete();
 // or with
 new Delete().from(Item.class).where("remote_id = ?", 1).execute();
 ```
@@ -372,7 +372,7 @@ The first step is to mark the column recording the unique id of an object as a u
 ```java
 @Table(name = "items")
 public class SampleModel extends Model {
-    // Ensure the remoteId must be unique. If a duplicate tries to save, replace the 
+    // Ensure the remoteId must be unique. If a duplicate tries to save, replace the existing row
     @Column(name = "remote_id", unique = true, onUniqueConflict = Column.ConflictAction.REPLACE)
     private int remoteId;
 
@@ -402,7 +402,7 @@ private Date timestamp;
 and the date will be serialized to SQLite. You can parse strings into a Date object using [SimpleDateFormat](http://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html):
 
 ```java
-public void setDateFromString(String date) {
+public void setDateFromString(String date) throws ParseException {
     SimpleDateFormat sf = new SimpleDateFormat("EEE MMM dd HH:mm:ss ZZZZZ yyyy");
     sf.setLenient(true);
     this.timestamp = sf.parse(date);
@@ -411,7 +411,7 @@ public void setDateFromString(String date) {
 
 ```java
 public static List<Model> findRecent(Date newerThan) {
-    return new Select().from(Model.class).where("timestamp > ?", newerThan.getTimeInMillis()).execute();
+    return new Select().from(Model.class).where("timestamp > ?", newerThan.getTime()).execute();
 }
 ```
 
@@ -524,11 +524,11 @@ User user = User.findOrCreateFromJson(objectJson);
 // Returns either the existing user or the created user
 ```
 
-This will help avoid any foreign key constraint exceptions due to duplicate rows.
+This will help avoid any unique constraint exceptions due to duplicate rows.
 
 #### Error:Parceler: Unable to find read/write generator for type `com.activeandroid.TableInfo`
 
-Make sure to annotate the class with the `@Parcel(analyze={}` decorator.  Otherwise, the Parceler library will try to serialize the fields that are associated with the `Model` class and trigger `Error:Parceler: Unable to find read/write generator for type` errors.  To avoid this issue, specify to Parceler exactly which class in the inheritance chain should be examined (see this [discussion](https://github.com/johncarl81/parceler/issues/73#issuecomment-167131080) for more details):
+Make sure to annotate the class with the `@Parcel` decorator and list the model class itself in its `analyze` attribute (for example, `@Parcel(analyze={User.class})` for `User`).  Otherwise (including with an empty `analyze` list, which makes Parceler walk the entire inheritance hierarchy), the Parceler library will try to serialize the fields that are associated with the `Model` class and trigger `Error:Parceler: Unable to find read/write generator for type` errors.  To avoid this issue, specify to Parceler exactly which class in the inheritance chain should be examined (see this [discussion](https://github.com/johncarl81/parceler/issues/73#issuecomment-167131080) for more details):
 
 ```java
 @Table(name="users")

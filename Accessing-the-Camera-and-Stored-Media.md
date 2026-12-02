@@ -6,7 +6,7 @@ This guide covers how to work with the camera and how to access media stored on 
 
 The [camera](http://developer.android.com/guide/topics/media/camera.html) implementation depends on the level of customization required:
 
- * The easy way - launch the camera with an intent, designating a file path, and handle the onActivityResult.
+ * The easy way - launch the camera with an intent, designating a file path, and handle the result with the [Activity Result API](https://developer.android.com/training/basics/intents/result).
  * The hard way - use the Camera API to embed the camera preview within your app, adding your own custom controls.
 
 ### Setup FileProvider
@@ -32,11 +32,10 @@ In your AndroidManifest.xml, add the following `queries` block:
 </manifest>
 ```
 
-Easy way works in most cases, using the intent to [launch the camera](http://developer.android.com/guide/topics/media/camera.html):
+Easy way works in most cases, using the intent to [launch the camera](http://developer.android.com/guide/topics/media/camera.html). The intent is launched with `cameraResultLauncher`, an `ActivityResultLauncher` that is registered in the result-handling snippet further below:
 
 ```java
 public final String APP_TAG = "MyCustomApp";
-public final static int CAPTURE_IMAGE_ACTIVITY_REQUEST_CODE = 1034;
 public String photoFileName = "photo.jpg";
 File photoFile;
 
@@ -52,17 +51,16 @@ public void onLaunchCamera(View view) {
     Uri fileProvider = FileProvider.getUriForFile(MyActivity.this, "com.codepath.fileprovider", photoFile);
     intent.putExtra(MediaStore.EXTRA_OUTPUT, fileProvider); 
     
-    // If you call startActivityForResult() using an intent that no app can handle, your app will crash.
+    // If you launch an intent that no app can handle, your app will crash.
     // So as long as the result is not null, it's safe to use the intent.
     if (intent.resolveActivity(getPackageManager()) != null) {
         // Start the image capture intent to take photo
-        startActivityForResult(intent, CAPTURE_IMAGE_ACTIVITY_REQUEST_CODE);
+        cameraResultLauncher.launch(intent);
     }
 }
 ```
 ```kotlin
 val APP_TAG = "MyCustomApp"
-val CAPTURE_IMAGE_ACTIVITY_REQUEST_CODE = 1034
 val photoFileName = "photo.jpg"
 var photoFile: File? = null
 
@@ -80,11 +78,11 @@ fun onLaunchCamera() {
             FileProvider.getUriForFile(this, "com.codepath.fileprovider", photoFile!!)
         intent.putExtra(MediaStore.EXTRA_OUTPUT, fileProvider)
 
-        // If you call startActivityForResult() using an intent that no app can handle, your app will crash.
+        // If you launch an intent that no app can handle, your app will crash.
         // So as long as the result is not null, it's safe to use the intent.
         if (intent.resolveActivity(packageManager) != null) {
             // Start the image capture intent to take photo
-            startActivityForResult(intent, CAPTURE_IMAGE_ACTIVITY_REQUEST_CODE)
+            cameraResultLauncher?.launch(intent)
         }
     }
 }
@@ -132,7 +130,7 @@ public File getPhotoFileUri(String fileName) {
     }
 ```
 
-When the camera app finishes, the `registerForActivityResult()` method will be called:
+When the camera app finishes, the callback passed to `registerForActivityResult()` is called. `registerForActivityResult()` only registers that callback and returns the `ActivityResultLauncher` used above to launch the camera; register it unconditionally every time the activity is created, because the camera app may cause your process and activity to be destroyed and recreated before the result arrives:
 
 ```java
 ActivityResultLauncher<Intent> cameraResultLauncher;
@@ -257,7 +255,7 @@ If you need to lookup the image type, there is the `guessContentTypeFromStream()
 ```java
 // need BufferedInputStream() to satisfy the `markSupported()` condition described in 
 // http://hg.openjdk.java.net/jdk9/dev/jdk/file/3f00e1b74464/src/java.base/share/classes/java/net/URLConnection.java#l1447
-BufferedInputStream bis = BufferedInputStream(FileInputStream(file));
+BufferedInputStream bis = new BufferedInputStream(new FileInputStream(file));
 String contentType = URLConnection.guessContentTypeFromStream(bis);
 ```
 
@@ -315,6 +313,8 @@ Similar to the camera, the media picker implementation depends on the level of c
 
  * The easy way - launch the Gallery with an intent, and get the media URI in onActivityResult.
  * The hard way - fetch thumbnail and full-size URIs from the MediaStore ContentProvider.
+
+**Note:** For picking images and videos, Android now provides the [photo picker](https://developer.android.com/training/data-storage/shared/photo-picker), which lets users grant your app access to only the items they select instead of their entire media library. Launch it with the `PickVisualMedia` (single item) or `PickMultipleVisualMedia` (multiple items) activity result contract from `androidx.activity` 1.7.0 or higher; on devices where the photo picker isn't available, the library falls back to the `ACTION_OPEN_DOCUMENT` intent action.
 
 Make sure to enable access to the external storage first before using the camera (**Note:** The permissions model has changed starting in Marshmallow. If your `targetSdkVersion` >= `23` and you are running on a Marshmallow (or later) device, you may need to [[enable runtime permissions|Managing-Runtime-Permissions-with-PermissionsDispatcher]]. You should also read more about the [[runtime permissions changes|Understanding-App-Permissions#runtime-permissions]]):
 
@@ -388,10 +388,10 @@ Check out [this Stack Overflow post](http://stackoverflow.com/questions/5309190/
 
 ### Selecting Multiple Images from Gallery
 
-First, from the above example, we can add the `Intent.EXTRA_ALLOW_MULTIPLE` flag to the intent:
+First, we can add the `Intent.EXTRA_ALLOW_MULTIPLE` flag to an `ACTION_GET_CONTENT` intent. The `EXTRA_ALLOW_MULTIPLE` documentation refers to `ACTION_GET_CONTENT` and `ACTION_OPEN_DOCUMENT`, not `ACTION_PICK`, so this example uses `ACTION_GET_CONTENT` instead of the `ACTION_PICK` intent from the example above:
 
 ```java
-Intent intent = new Intent(Intent.ACTION_PICK);
+Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
 intent.setType("image/*");
 intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
 startActivityForResult(Intent.createChooser(intent, "Select Picture"), PICK_PHOTO_CODE);
@@ -402,7 +402,7 @@ and then inside of `onActivityResult`, we can access all the photos selected wit
 ```java
 @Override
 public void onActivityResult(int requestCode, int resultCode, Intent data) {
-    if (data.getClipData() != null) {
+    if (data != null && data.getClipData() != null) {
         ClipData mClipData = data.getClipData();
          mArrayUri = new ArrayList<Uri>();
          mBitmapsSelected = new ArrayList<Bitmap>();
@@ -411,7 +411,7 @@ public void onActivityResult(int requestCode, int resultCode, Intent data) {
              Uri uri = item.getUri();
              mArrayUri.add(uri);
              // Use the loadFromUri method from above
-             Bitmap bitmap = loadFromUri(photoUri);
+             Bitmap bitmap = loadFromUri(uri);
              mBitmapsSelected.add(bitmap);
          }
     }

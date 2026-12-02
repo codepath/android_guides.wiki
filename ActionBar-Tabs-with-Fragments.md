@@ -443,7 +443,7 @@ In `res/values/styles.xml`:
 
 #### Format ActionBarSherlock Tab Text
 
-Customize "android:actionBarTabBarStyle" in `res/values-v14/styles.xml` as follows:
+Customize "android:actionBarTabTextStyle" in `res/values-v14/styles.xml` as follows:
 
 ```xml
 <style name="AppBaseTheme" parent="android:Theme.Holo.Light.DarkActionBar">
@@ -509,7 +509,7 @@ In `res/drawable/tab_bar_background.xml`:
 </selector>
 ```
 
-* We’ll also need to create a colors.xml file to define the two colors we used in the state list drawable:.
+* We’ll also need to create a colors.xml file to define the two colors we used in the state list drawable:
 
 In `res/values/colors.xml`:
 

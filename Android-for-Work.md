@@ -8,7 +8,7 @@ Note that only Android 5.0 (Lollipop) and above support Android for Work.   Lowe
 
 ## Historical reference: original Android for Work setup
 
-In order to use Android for Work, you either need to do the following:
+In order to use Android for Work, you need to do one of the following:
 
 1) **Signup for a Google Apps for Work (Gmail, Calendar, Drive)** through [apps.google.com](http://apps.google.com).
 
