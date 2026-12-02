@@ -56,7 +56,7 @@ A merge conflict occurs when two branches have changed the same part of the same
 
 When this sort of conflict occurs, Git writes a special block into the file that contains the contents of both versions where the conflict occurred:
 
-```bash
+```text
 the number of planets are
 <<<<<<< HEAD
 nine
@@ -111,9 +111,15 @@ git rebase --continue
 
 until all conflicts have been resolved.
 
+Rebasing rewrites the commits on your branch, so if you already pushed the branch, a plain `git push` will now be rejected: Git [refuses to update a remote ref that is not an ancestor of the local ref](https://git-scm.com/docs/git-push). Push the rebased branch with `--force-with-lease`, which replaces the remote branch only if nobody else has pushed to it since your last fetch:
+
+```bash
+git push --force-with-lease origin my_branch_name
+```
+
 ### Creating Pull Requests
 
-When a branch is ready to be merged, a pull request should be opened. Make sure your branch is up to date with master with the rebasing steps above. Then push branch to github with `git push -u origin my_branch_name`.
+When a branch is ready to be merged, a pull request should be opened. Make sure your branch is up to date with master with the rebasing steps above. Then push the branch to github with `git push -u origin my_branch_name` (or `git push --force-with-lease origin my_branch_name` if you pushed it before rebasing).
 
 Go to the repository on github and look for:
 

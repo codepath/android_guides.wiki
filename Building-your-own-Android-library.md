@@ -33,11 +33,20 @@ When you click Next, a directory with the module name will be generated along wi
 
 <img src="https://imgur.com/tllGHUh.png"/>
 
-In addition, a `build.gradle` file will be created.  One major difference is that Android applications use the `com.android.application` plugin.  Android libraries will use the `com.android.library` plugin.  This statement at the top signals to the [Android Gradle plug-in](https://developer.android.com/build) to generate an `.aar` file instead of an `.apk` file normally installed on Android devices.
+In addition, a `build.gradle` (or `build.gradle.kts`) file will be created.  One major difference is that Android applications use the `com.android.application` plugin.  Android libraries will use the `com.android.library` plugin.  This `plugins` block at the top signals to the [Android Gradle plug-in](https://developer.android.com/build) to generate an `.aar` file instead of an `.apk` file normally installed on Android devices, as shown in the official [library module guide](https://developer.android.com/studio/projects/android-library):
 
 ```gradle
-// Android library
-apply plugin: 'com.android.library'
+// Android library (Groovy DSL, build.gradle)
+plugins {
+    id 'com.android.library'
+}
+```
+
+```kotlin
+// Android library (Kotlin DSL, build.gradle.kts)
+plugins {
+    id("com.android.library")
+}
 ```
 
 ### Compiling a Library
@@ -74,7 +83,7 @@ If you wish to reference the library from your demo application within the same 
 
 ```gradle
 dependencies {
-    // colon needs to prefixed with the library path
+    // colon needs to be prefixed to the library path
     implementation project(path: ':mylibrary')
 }
 ```
@@ -93,8 +102,8 @@ To publish your library straight from GitHub you can use [JitPack](https://jitpa
 
 > **Warning:** The Bintray service was shut down on May 1, 2021, and JCenter was permanently retired on August 15, 2024. New Bintray accounts cannot be created, the `com.jfrog.bintray` Gradle plugin no longer works, and the `com.github.dcendents.android-maven` plugin referenced below has been abandoned (its functionality is now provided by Android Gradle Plugin's built-in [`maven-publish`](https://developer.android.com/build/publish-library/upload-library) support). The steps below are preserved for historical context only — publish to Maven Central via [Sonatype Central Portal](https://central.sonatype.org/) instead.
 
-First, [signup](https://bintray.com/) for a BinTray account.  You will want to create a GPG signing key:
-and go to [Edit Profile](https://bintray.com/profile/edit) to add this private/public key pair.
+First, [signup](https://bintray.com/) for a BinTray account.  You will want to create a GPG signing key
+and go to [Edit Profile](https://bintray.com/profile/edit) to add this private/public key pair:
 
 ```bash
 gpg --gen-key
@@ -116,7 +125,7 @@ gpg -a --export-secret-key yourmail@email.com > private_key_sender.asc
 
 Click on the `API Key` section when editing your profile.  You will need to provide your username and API Key by setting it locally in your `gradle.properties` file:
 
-```gradle
+```properties
 bintrayUser=user
 bintrayApiKey=key
 ```
@@ -222,7 +231,7 @@ export BINTRAY_API_KEY="YOUR_BINTRAY_API_KEY_HERE"
 
 #### Setting up a private Amazon S3 Maven repository
 
-Another approach is to setup a private Maven repository, which also be done through Amazon's Web Services (AWS) and the Simple Storage Service [(S3)](https://aws.amazon.com/s3/).  Gradle supports the ability to access private S3 repositories with a secret access key and ID used to authenticate with Amazon:
+Another approach is to setup a private Maven repository, which can also be done through Amazon's Web Services (AWS) and the Simple Storage Service [(S3)](https://aws.amazon.com/s3/).  Gradle supports the ability to access private S3 repositories with a secret access key and ID used to authenticate with Amazon:
 
 #### Adding the private Maven repository 
 
@@ -245,9 +254,9 @@ allprojects {
 }
 ```
 
-Instead of adding the keys directly, it is recommended that you add it to your `local.properties` to your local machine:
+Instead of adding the keys directly, it is recommended that you add them to the `gradle.properties` file in your Gradle user home directory (`GRADLE_USER_HOME`) on your local machine, so they stay out of the project's version control. A bare name such as `AWS_ACCESS_KEY` in a build script resolves to a Gradle project property, and Gradle reads those from [`gradle.properties` files in the project root or `GRADLE_USER_HOME`](https://docs.gradle.org/current/userguide/build_environment.html), not from `local.properties`:
 
-```gradle
+```properties
 AWS_ACCESS_KEY=<my_aws_access_key>
 AWS_SECRET_KEY=<my_super_secret_key>
 ```
@@ -317,7 +326,7 @@ apply from: rootProject.file('gradle/gradle-mvn-push.gradle')
 
 Edit the root project's `gradle.properties` too:
 
-```gradle
+```properties
 VERSION_NAME=0.4-SNAPSHOT
 VERSION_CODE=0.4
 GROUP=com.codepath
@@ -325,7 +334,7 @@ GROUP=com.codepath
 
 Finally, we need to setup the metadata necessary for publishing.  Edit the library's `gradle.properties` and set the values:
 
-```gradle
+```properties
 POM_NAME=My Library
 POM_ARTIFACT_ID=library
 POM_PACKAGING=aar
@@ -397,7 +406,7 @@ configurations.all {
 
 On Gradle versions older than 2.8, accessing a private Amazon S3 repository could fail with an `AWS authentication requires a valid Date or x-amz-date header` error when building with JDK 8u60.  It was a known Gradle issue that was fixed by upgrading to Gradle v2.8 via the `gradle/wrapper/gradle-wrapper.properties` file:
 
-```gradle
+```properties
 distributionUrl=https\://services.gradle.org/distributions/gradle-2.8-all.zip
 ```
 

@@ -27,30 +27,46 @@ if (callIntent.resolveActivity(packageManager) != null) {
 }
 ```
 
-> **Caution** It's possible that a user won't have any apps that handle the implicit intent you send to *startActivity()*. If that happens, the call will fail and your app will crash. To verify that an activity will receive the intent, call *resolveActivity()* on your *Intent* object. If the result is non-null, then there is at least one app that can handle the intent and it's safe to call *startActivity()*. If the result is null, you should not use the intent and, if possible, you should disable the feature that issue the intent.
+`CALL_PHONE` is a runtime permission: per the [`Intent.ACTION_CALL`](https://developer.android.com/reference/android/content/Intent#ACTION_CALL) reference, if your app targets Android 6.0 (API level 23) or higher and declares `CALL_PHONE` but the permission has not been granted, using this action results in a `SecurityException`. [Request the permission at runtime](https://developer.android.com/training/permissions/requesting) before sending the intent. The same reference notes that "most applications should use the" `ACTION_DIAL` action instead, which shows a UI with the number being dialed, "allowing the user to explicitly initiate the call":
+
+```java
+Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:0377778888"));
+if (dialIntent.resolveActivity(getPackageManager()) != null) {
+    startActivity(dialIntent);
+}
+```
+```kotlin
+val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:0377778888"))
+if (dialIntent.resolveActivity(packageManager) != null) {
+    startActivity(dialIntent)
+}
+```
+
+> **Caution** It's possible that a user won't have any apps that handle the implicit intent you send to *startActivity()*. If that happens, the call will fail and your app will crash. To verify that an activity will receive the intent, call *resolveActivity()* on your *Intent* object. If the result is non-null, then there is at least one app that can handle the intent and it's safe to call *startActivity()*. If the result is null, you should not use the intent and, if possible, you should disable the feature that issues the intent.
 
 ## Send Email (to Phone Email Client)
 
-Compose an email in the phone email client:
+Compose an email in the phone email client. An `ACTION_SEND` intent with a `text/plain` type is offered to every app that accepts shared text, so the [common intents guide](https://developer.android.com/guide/components/intents-common#Email) recommends `ACTION_SENDTO` with a `mailto:` data URI when you want the intent "handled only by an email app, and not a text messaging or social app":
 
 ```java
-Intent intent = new Intent(Intent.ACTION_SEND);
-intent.setType("text/plain");
+Intent intent = new Intent(Intent.ACTION_SENDTO);
+intent.setData(Uri.parse("mailto:")); // Only email apps handle this.
 intent.putExtra(Intent.EXTRA_EMAIL, new String[] { "some@email.address" });
 intent.putExtra(Intent.EXTRA_SUBJECT, "subject");
 intent.putExtra(Intent.EXTRA_TEXT, "mail body");
 if (intent.resolveActivity(getPackageManager()) != null) {
-    startActivity(Intent.createChooser(intent, ""));
+    startActivity(intent);
 }
 ```
 ```kotlin
-val intent = Intent(Intent.ACTION_SEND)
-intent.type = "text/plain"
-intent.putExtra(Intent.EXTRA_EMAIL, arrayOf("some@email.address"))
-intent.putExtra(Intent.EXTRA_SUBJECT, "subject")
-intent.putExtra(Intent.EXTRA_TEXT, "mail body")
+val intent = Intent(Intent.ACTION_SENDTO).apply {
+    data = Uri.parse("mailto:") // Only email apps handle this.
+    putExtra(Intent.EXTRA_EMAIL, arrayOf("some@email.address"))
+    putExtra(Intent.EXTRA_SUBJECT, "subject")
+    putExtra(Intent.EXTRA_TEXT, "mail body")
+}
 if (intent.resolveActivity(packageManager) != null) {
-    startActivity(Intent.createChooser(intent, ""))
+    startActivity(intent)
 }
 ```
 

@@ -176,7 +176,7 @@ This produces a record in the `Author` table with columns `full_name = "J.K. Row
 
 ```java
 Author author = Author.findById(Author.class, 23L);
-author.delete()
+author.delete();
 ```
 
 This removes the `Author` with `ID = 23` from the database. A common gotcha here is when there is no such `Author` with this `ID`, so a null pointer check here is often advisable.
@@ -187,21 +187,23 @@ In addition to the above operations, Sugar ORM also comes with a query building 
 
 ##### Conditions
 
-The way queries are built using this system is through chaining. That is, an adding another condition or filter returns the `Select` object back, meaning one can chain together conditions or filters easily. For instance, to create a query to get all `Author`'s whose age is 20 or below, one can make:
+The way queries are built using this system is through chaining. That is, adding another condition or filter returns the `Select` object back, meaning one can chain together conditions or filters easily. For instance, to create a query to get all `Author`s whose age is below 20 (`lt` generates a strict [`<` comparison](https://github.com/chennaione/sugar/blob/master/library/src/main/java/com/orm/query/Condition.java)), one can make:
 
 ```java
-Select youngAuthorQuery = Select.from(Author.class)
-                                .where(Condition.prop("age").lt(20));
+Select<Author> youngAuthorQuery = Select.from(Author.class)
+                                        .where(Condition.prop("age").lt(20));
 ```
 
-For a query of the `Author`'s between 20 and 50, limited to 5 results:
+For a query of the `Author`s older than 20 and younger than 50, limited to 5 results:
 
 ```java
-Select specificAuthorQuery = Select.from(Author.class)
-                                   .where(Condition.prop("age").gt(20),
-                                          Condition.prop("age").lt(50))
-                                   .limit(5);
+Select<Author> specificAuthorQuery = Select.from(Author.class)
+                                           .where(Condition.prop("age").gt(20),
+                                                  Condition.prop("age").lt(50))
+                                           .limit("5");
 ```
+
+Declare the query as `Select<Author>` rather than the raw `Select` type: [`Select<T>`](https://github.com/chennaione/sugar/blob/v1.5/library/src/main/java/com/orm/query/Select.java) returns `T` from `first()` and `List<T>` from `list()`, so with a raw `Select` the `first()` call below returns `Object` and cannot be assigned to an `Author` without a cast. Note also that `limit()` takes a `String`, not an `int`.
 
 This is by no means an exhaustive tutorial on the possible ways of chaining conditions and statements. A more thorough list of possible options can be found [here](https://github.com/chennaione/sugar/blob/master/library/src/main/java/com/orm/query/Select.java) (pending a proper Java doc, this is the best resource for the interface).
 
@@ -214,7 +216,7 @@ All queries (instances of the `Select` object) can be saved to be executed later
 long numberYoungAuthors = youngAuthorQuery.count();
 
 // Get all of the items corresponding to the query with .list()
-List<Author> specificAuthors = specificAuthorQuery.list()
+List<Author> specificAuthors = specificAuthorQuery.list();
 
 // Get just the first item that corresponds to the query with .first()
 Author firstAuthor = specificAuthorQuery.first();

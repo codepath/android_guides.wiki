@@ -214,12 +214,11 @@ circular_button.xml:
     android:layout_width="@dimen/button_size"
     android:layout_height="@dimen/button_size"
     android:background="@drawable/circular_button">
-	<Button
-		android:id="@+id/my_view"
-		android:layout_width="match_parent"
-    android:layout_height="match_parent"
-	    ...
-	</Button>
+    <Button
+        android:id="@+id/my_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        ... />
 </FrameLayout>
 ```
 
@@ -227,17 +226,27 @@ circular_button.xml:
 
 The reveal effect can be made to look more natural if it starts where the user tapped. To do this, you could get the x & y coordinates from the MotionEvent and use that to start the reveal effect.
 
+The tap usually lands on a different view than `myView` (for example a button, or the layout that contains it). [`MotionEvent.getX()`](https://developer.android.com/reference/android/view/MotionEvent#getX()) reports coordinates "in the coordinate space of the view that received this motion event", while `createCircularReveal()` expects a center in `myView`'s own coordinates. The snippet below therefore uses [`getRawX()`/`getRawY()`](https://developer.android.com/reference/android/view/MotionEvent#getRawX()), which are in the coordinate space of the device display, and subtracts `myView`'s position from [`getLocationOnScreen()`](https://developer.android.com/reference/android/view/View#getLocationOnScreen(int[])):
+
 ```java
 @Override
 public boolean onTouch(View view, MotionEvent motionEvent) {
     if (motionEvent.getAction() == MotionEvent.ACTION_UP) {
-      // get the final radius for the clipping circle: the view's diagonal is
-      // long enough to reach every corner from any point inside the view
-      float finalRadius = (float) Math.hypot(myView.getWidth(), myView.getHeight());
+      // convert the tap from screen coordinates into myView's coordinates
+      int[] location = new int[2];
+      myView.getLocationOnScreen(location);
+      int cx = (int) motionEvent.getRawX() - location[0];
+      int cy = (int) motionEvent.getRawY() - location[1];
+
+      // get the final radius for the clipping circle: the distance from the
+      // center to the farthest corner, so the circle covers the whole view
+      float finalRadius = (float) Math.hypot(
+          Math.max(cx, myView.getWidth() - cx),
+          Math.max(cy, myView.getHeight() - cy));
 
       // create the animator for this view (the start radius is zero)
       Animator anim =
-          ViewAnimationUtils.createCircularReveal(myView, (int) motionEvent.getX(), (int) motionEvent.getY(), 0f, finalRadius);
+          ViewAnimationUtils.createCircularReveal(myView, cx, cy, 0f, finalRadius);
 
       // make the view visible and start the animation
       myView.setVisibility(View.VISIBLE);
