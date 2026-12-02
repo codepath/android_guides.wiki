@@ -6,7 +6,7 @@ This is typically used for displaying the title of the application and providing
 
 <img src="https://i.imgur.com/EA42s2Q.png" width="500" />
 
-**Note** that we will be using the AndroidX library and `AppCompatActivity` for these examples since the library provides maximum compatibility with pre-3.0 Android versions. The APIs and usage are the same with the standard ActionBar just with small changes to the imported classes and class names.  If you are not currently using the AndroidX library, check out this [[migration guide|Migrating to the AppCompat Library]].
+**Note** that we will be using the AndroidX library and `AppCompatActivity` for these examples since the library provides a consistent ActionBar across the Android versions it supports (AppCompat 1.8.0 moved its default `minSdk` from API 21 to API 23, per the [AppCompat release notes](https://developer.android.com/jetpack/androidx/releases/appcompat#1.8.0-alpha01)). The APIs and usage are the same with the standard ActionBar just with small changes to the imported classes and class names.  If you are not currently using the AndroidX library, check out this [[migration guide|Migrating to the AppCompat Library]].
 
 ## Usage
 
@@ -150,7 +150,7 @@ Now verify the theme for the application or activity within the `AndroidManifest
 </manifest>
 ```
 
-Now your properties and styles will take affect within the ActionBar. This results in the following:
+Now your properties and styles will take effect within the ActionBar. This results in the following:
 
 <img src="https://i.imgur.com/B7OBUhO.png" width="500" />
 
@@ -297,7 +297,7 @@ public boolean onCreateOptionsMenu(Menu menu) {
     inflater.inflate(R.menu.main, menu);
     MenuItem searchItem = menu.findItem(R.id.action_search);
     final SearchView searchView = (SearchView) searchItem.getActionView();
-    searchView.setOnQueryTextListener(new OnQueryTextListener() {
+    searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
        @Override
        public boolean onQueryTextSubmit(String query) {
             // perform query here
@@ -329,6 +329,7 @@ public boolean onCreateOptionsMenu(Menu menu) {
     // Expand the search view and request focus 
     searchItem.expandActionView();
     searchView.requestFocus();
+    return true;
 }
 ```
 
@@ -351,6 +352,7 @@ public boolean onCreateOptionsMenu(Menu menu) {
     EditText et = (EditText) searchView.findViewById(searchEditId);
     et.setTextColor(Color.BLACK);
     et.setHintTextColor(Color.BLACK);
+    return true;
 }
 ```
 

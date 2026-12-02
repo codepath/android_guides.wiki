@@ -14,7 +14,7 @@ To provide the appearance of endless scrolling, it's important to fetch data bef
 
 ## Implementing with RecyclerView
 
-We can use a similar approach with the [[RecyclerView|Using-the-RecyclerView]] by defining an interface `EndlessRecyclerViewScrollListener` that requires an `onLoadMore()` method to be implemented.  The [LayoutManager](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView.LayoutManager), which is responsible in the RecyclerView for rendering where items should be positioned and manages scrolling, provides information about the current scroll position relative to the adapter.  For this reason, we need to pass an instance of what LayoutManager is being used to collect the necessary information to ascertain when to load more data.  
+We can use a similar approach with the [[RecyclerView|Using-the-RecyclerView]] by defining an abstract class `EndlessRecyclerViewScrollListener` (a `RecyclerView.OnScrollListener` subclass) that requires an `onLoadMore()` method to be implemented.  The [LayoutManager](https://developer.android.com/reference/androidx/recyclerview/widget/RecyclerView.LayoutManager), which is responsible in the RecyclerView for rendering where items should be positioned and manages scrolling, provides information about the current scroll position relative to the adapter.  For this reason, we need to pass an instance of what LayoutManager is being used to collect the necessary information to ascertain when to load more data.  
 
 Implementing endless pagination for `RecyclerView` requires the following steps:
 
@@ -92,9 +92,11 @@ If you are running into problems, please carefully consider the following sugges
     ```kotlin
     // Delay before notifying the adapter since the scroll listeners
     // can be called while RecyclerView data cannot be changed.
+    // curSize is the list size before the new items were appended
     view.post {
         // Notify adapter with appropriate notify methods
-        adapter.notifyItemRangeInserted(curSize, allContacts.size - 1)
+        // (the second argument is the number of inserted items, not an end index)
+        adapter.notifyItemRangeInserted(curSize, allContacts.size - curSize)
     }
     ```
 
@@ -140,7 +142,7 @@ This library requires you to implement the primary data fetcher, mediating betwe
     model.install(recyclerView, adapter);
 ```
 
-The `model.install` glues model, view and adapter into working implementation. When the user swipes forward quickly, the library skips unneeded fetches of data between the new and old position, last requested data are fetched first, and any pending requests are dropped from the queue if they data are no longer visible.
+The `model.install` glues model, view and adapter into working implementation. When the user swipes forward quickly, the library skips unneeded fetches of data between the new and old position, last requested data are fetched first, and any pending requests are dropped from the queue if the data are no longer visible.
 
 ## Implementing with ListView or GridView (deprecated)
 

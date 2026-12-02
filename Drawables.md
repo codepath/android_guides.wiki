@@ -21,7 +21,7 @@ Let's explore these drawable file types one by one and take a look at examples o
 
 ### Drawing Shapes
 
-The [Shape Drawable](http://developer.android.com/guide/topics/resources/drawable-resource.html#Shape) is an XML file that defines a geometric shape, including colors and gradients. This is used to create a complex shape that can then be attached as the background of a layout or a view on screen. For example, you can use a shape drawable to change the shape, border, and gradient of a button background.
+The [Shape Drawable](https://developer.android.com/guide/topics/resources/drawable-resource#Shape) is an XML file that defines a geometric shape, including colors and gradients. This is used to create a complex shape that can then be attached as the background of a layout or a view on screen. For example, you can use a shape drawable to change the shape, border, and gradient of a button background.
 
 A shape is simply a collection of properties that are combined to describe a background. The shape can be described with properties such as `corners` for rounding, `gradient` for backgrounds, `padding` for spacing, `solid` for background colors, and `stroke` for border. 
 
@@ -60,7 +60,7 @@ Note that **drawables can be applied to any view** and are usually set with the 
 
 #### Gradient Colored Shapes
 
-Shapes also support [gradients backgrounds](http://developer.android.com/guide/topics/resources/drawable-resource.html#gradient-element) as well as supporting properties such as `startColor`, `centerColor`, `endColor`, `angle`. Different gradients such as radial, linear or sweep can be selected using the `type` property. 
+Shapes also support [gradients backgrounds](https://developer.android.com/guide/topics/resources/drawable-resource#gradient-element) as well as supporting properties such as `startColor`, `centerColor`, `endColor`, `angle`. Different gradients such as radial, linear or sweep can be selected using the `type` property. 
 
 Here's an example of a simple linear gradient shape specified in `res/drawable/gradient_shape.xml`:
 
@@ -109,9 +109,9 @@ Using solid color shapes and gradients we can customize the appearance of button
 
 ### State List
 
-A [StateListDrawable](http://developer.android.com/guide/topics/resources/drawable-resource.html#StateList) is a drawable object defined in XML that uses several different images to represent the same graphic, depending on the state of the object. For example, a Button widget can exist in one of several different states (pressed, focused, or neither) and, using a state list drawable, you can provide a different background image for each state. The state list supports different view states such as `android:state_pressed`, `android:state_focused`, `android:state_enabled`, `android:state_selected`, among many others.  The illustration below shows all the major states that can be represented:
+A [StateListDrawable](https://developer.android.com/guide/topics/resources/drawable-resource#StateList) is a drawable object defined in XML that uses several different images to represent the same graphic, depending on the state of the object. For example, a Button widget can exist in one of several different states (pressed, focused, or neither) and, using a state list drawable, you can provide a different background image for each state. The state list supports different view states such as `android:state_pressed`, `android:state_focused`, `android:state_enabled`, `android:state_selected`, among many others.  The illustration below shows all the major states that can be represented:
 
-<img src="http://developer.android.com/design/media/touch_feedback_states.png">
+<img src="https://developer.android.com/design/media/touch_feedback_states.png">
 
 For example, a state list XML for a button background might look like the following in a file such as `res/drawable/selector_button_bg`:
 
@@ -157,7 +157,7 @@ Using state lists allows us to easily define dynamic views that respond to press
 
 ### Creating a Layer List
 
-A [LayerDrawable](http://developer.android.com/guide/topics/resources/drawable-resource.html#LayerList) is a drawable object that manages an array of other drawables. Each drawable in the list is drawn in the order of the list—the last drawable in the list is drawn on top. Each drawable is represented by an `<item>` element inside a single `<layer-list>` element.
+A [LayerDrawable](https://developer.android.com/guide/topics/resources/drawable-resource#LayerList) is a drawable object that manages an array of other drawables. Each drawable in the list is drawn in the order of the list—the last drawable in the list is drawn on top. Each drawable is represented by an `<item>` element inside a single `<layer-list>` element.
 
 The LayerList can be used to draw multiple other drawables (shapes, images, etc) and position them in relationship to one another. The layers are placed on top of one another by default with the last item  being drawn on the top. Layers can then have their coordinates shifted using the `left`, `right`, `top`, and `bottom` properties. 
 
@@ -208,11 +208,11 @@ and this results in the following:
 
 ![Layer List](https://i.imgur.com/T1BN9tf.png)
 
-Keep in mind that the items in a [LayerList](http://developer.android.com/guide/topics/resources/drawable-resource.html#LayerList) can also be images or any other type of drawable. You can use this to create more complex drawings and overlay multiple drawables on top of each other. See more examples within the [official docs](http://developer.android.com/guide/topics/resources/drawable-resource.html#LayerList).
+Keep in mind that the items in a [LayerList](https://developer.android.com/guide/topics/resources/drawable-resource#LayerList) can also be images or any other type of drawable. You can use this to create more complex drawings and overlay multiple drawables on top of each other. See more examples within the [official docs](https://developer.android.com/guide/topics/resources/drawable-resource#LayerList).
 
 ### Stretchable Nine-Patch Image
 
-A [NinePatch](http://developer.android.com/guide/topics/graphics/2d-graphics.html#nine-patch) is a PNG image in which you can **define stretchable regions that are stretched** when the content within the View exceeds the normal image bounds. You typically assign this type of image as the background of a View which has its width set to `wrap_content`. The most common use is a button that has to stretch based on the text displayed inside.
+A [NinePatch](https://developer.android.com/guide/topics/resources/drawable-resource#NinePatch) is a PNG image in which you can **define stretchable regions that are stretched** when the content within the View exceeds the normal image bounds. You typically assign this type of image as the background of a View which has its width set to `wrap_content`. The most common use is a button that has to stretch based on the text displayed inside.
 
 <img src="https://i.imgur.com/JHVsslP.png" width="450" alt="9patch" />
 
@@ -239,7 +239,7 @@ The left and top lines need to be defined for the stretchable regions.  To avoid
 
 You can also use the [draw9patch](https://developer.android.com/studio/write/draw9patch) tool to create special nine-patch images or you can use [the online 9-patch utility](https://romannurik.github.io/AndroidAssetStudio/nine-patches.html). You can check out [great ready-made examples of pretty 9-patch buttons](http://www.dibbus.com/2011/03/9patch-images-in-android/) for examples.  
 
-See this [simple guide](http://radleymarx.com/blog/simple-guide-to-9-patch/) for more information. You can also refer to the [official nine-patch docs](http://developer.android.com/guide/topics/graphics/2d-graphics.html#nine-patch). 
+See this [simple guide](http://radleymarx.com/blog/simple-guide-to-9-patch/) for more information. You can also refer to the [official nine-patch docs](https://developer.android.com/guide/topics/resources/drawable-resource#NinePatch). 
 
 ### Vector Drawables
 
@@ -666,11 +666,11 @@ Note that the tint color can also be a color state list.  For instance, if we wi
     
 ## Additional Drawable Types
 
- * [LevelList](http://developer.android.com/guide/topics/resources/drawable-resource.html#LevelList) - A Drawable that manages a number of alternate Drawables, each assigned a maximum numerical value.
- * [TransitionDrawable](http://developer.android.com/guide/topics/resources/drawable-resource.html#Transition) - A drawable object that can cross-fade between the two drawable resources. Used for animating between two drawables.
- * [InsetDrawable](http://developer.android.com/guide/topics/resources/drawable-resource.html#Inset) - A drawable defined in XML that insets another drawable by a specified distance. This is useful when a View needs a background that is smaller than the View's actual bounds.
- * [ClipDrawable](http://developer.android.com/guide/topics/resources/drawable-resource.html#Clip) - A drawable defined in XML that clips another drawable based on this Drawable's current level. Most often used to implement things like progress bars.
- * [ScaleDrawable](http://developer.android.com/guide/topics/resources/drawable-resource.html#Scale) - A drawable defined in XML that changes the size of another drawable based on its current level.
+ * [LevelList](https://developer.android.com/guide/topics/resources/drawable-resource#LevelList) - A Drawable that manages a number of alternate Drawables, each assigned a maximum numerical value.
+ * [TransitionDrawable](https://developer.android.com/guide/topics/resources/drawable-resource#Transition) - A drawable object that can cross-fade between the two drawable resources. Used for animating between two drawables.
+ * [InsetDrawable](https://developer.android.com/guide/topics/resources/drawable-resource#Inset) - A drawable defined in XML that insets another drawable by a specified distance. This is useful when a View needs a background that is smaller than the View's actual bounds.
+ * [ClipDrawable](https://developer.android.com/guide/topics/resources/drawable-resource#Clip) - A drawable defined in XML that clips another drawable based on this Drawable's current level. Most often used to implement things like progress bars.
+ * [ScaleDrawable](https://developer.android.com/guide/topics/resources/drawable-resource#Scale) - A drawable defined in XML that changes the size of another drawable based on its current level.
 
 ## Tools
 
@@ -678,9 +678,9 @@ Note that the tint color can also be a color state list.  For instance, if we wi
 
 ## References
 
- * <http://developer.android.com/guide/topics/resources/drawable-resource.html>
+ * <https://developer.android.com/guide/topics/resources/drawable-resource>
  * <http://www.vogella.com/articles/AndroidDrawables/article.html>
- * <http://developer.android.com/reference/android/graphics/drawable/Drawable.html>
+ * <https://developer.android.com/reference/android/graphics/drawable/Drawable>
  * <http://android-dev-tips-and-tricks.blogspot.com/2012/08/xml-drawables-part-i.html>
  * <http://androidcookbook.com/Recipe.seam;jsessionid=8BED36512503CA63614CA9237248CBE7?recipeId=3307>
  * <http://www.androidhive.info/2012/02/android-custom-listview-with-image-and-text/>
