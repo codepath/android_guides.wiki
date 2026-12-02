@@ -11,8 +11,9 @@ To setup your genymotion emulator [sign up](https://www.genymotion.com/account/l
 #### Installation
 
 1. Sign up for an account on the [Genymotion Website](https://www.genymotion.com/account/login/)
-2. Install [the latest VirtualBox](https://www.virtualbox.org/wiki/Downloads), a powerful free virtualization software for Genymotion to run.  
+2. (Windows only) Install [the latest VirtualBox](https://www.virtualbox.org/wiki/Downloads), a powerful free virtualization software for Genymotion to run.  
    * If you already have VirtualBox installed, be sure to open and upgrade to the latest version.
+   * According to the [Genymotion Desktop installation guide](https://docs.genymotion.com/quickstart/desktop_install/), VirtualBox is the recommended hypervisor on Windows (QEMU is still experimental there). On macOS and Linux, Genymotion Desktop runs with an embedded QEMU hypervisor and using VirtualBox is not recommended, so skip this step.
 3. [Download Genymotion Emulator](https://www.genymotion.com/download/) for your platform.  
 4. Install the Genymotion Emulator
   * Windows: Run the MSI installer
@@ -47,7 +48,7 @@ Try opening VirtualBox and opening the image directly.  If you see an `VERR_PDM_
 
 See [this link](http://stackoverflow.com/questions/38275500/genymotion-virtualbox-error) for more information.
 
-**Note:** On Ubuntu/Linux, make sure to enable [3D acceleration mode](https://imgur.com/Kl9cOmb) by launching VirtualBox and going to `Settings -> Display` to fix. VirtualBox appears to prone to memory leaks, so you may find yourself killing the process from time to time. To avoid large CPU consumption by the compiz window manager and swapping in general, try increasing the video memory allocation and Base Memory (found in `Settings -> System`).
+**Note:** If you still run Genymotion with the legacy VirtualBox hypervisor on Ubuntu/Linux, make sure to enable [3D acceleration mode](https://imgur.com/Kl9cOmb) by launching VirtualBox and going to `Settings -> Display` to fix. VirtualBox appears to prone to memory leaks, so you may find yourself killing the process from time to time. To avoid large CPU consumption by the compiz window manager and swapping in general, try increasing the video memory allocation and Base Memory (found in `Settings -> System`).
 
 **Note:** Are you getting an error when starting the emulator? `Error Failed to load VMMR0.r0`? Follow the [advice here](https://forums.virtualbox.org/viewtopic.php?f=8&t=40525#p186381). In short, go to [virtual box page](https://www.virtualbox.org/wiki/Downloads) and download and install VirtualBox 4.3.6 Oracle VM VirtualBox Extension Pack.
 

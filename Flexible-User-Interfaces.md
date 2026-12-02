@@ -8,25 +8,25 @@ This is typically used for creating robust applications that work across differe
 
 The core features that make responsive, robust and flexible layouts possible are:
 
- * [[RelativeLayout|Constructing-View-Layouts#relativelayout]] - While `LinearLayout` has uses, the most responsive layout is the Relative which allows you to specify your layout in terms of the spatial relationships. For more flexibility, the [[PercentRelativeLayout|Constructing-View-Layouts#percentrelativelayout]] can be used for elastic percentage based dimensions in conjunction with `RelativeLayout`.
- * [[Alternative Resources|Understanding-App-Resources#responsive-design]] - The ability to have multiple resource files (XML, images, etc) that will be automatically selected based on specified qualifiers (screen size, time of day, locale, etc). Using [size qualifiers](http://developer.android.com/training/multiscreen/screensizes.html#TaskUseSizeQuali) is the best way to create flexible applications.
+ * [[ConstraintLayout|Constructing-View-Layouts#constraintlayout]] - The official [responsive/adaptive design with views](https://developer.android.com/develop/ui/views/layout/responsive-adaptive-design-with-views) guide calls `ConstraintLayout` the best way to create a responsive layout, because it positions and sizes each view according to its spatial relationships with other views. The [[RelativeLayout|Constructing-View-Layouts#relativelayout]] used in this guide's samples follows the same relative-positioning idea. The [[PercentRelativeLayout|Constructing-View-Layouts#percentrelativelayout]] library is [deprecated](https://developer.android.com/jetpack/androidx/releases/percentlayout), so use `ConstraintLayout` guidelines or percent dimensions for percentage-based sizing instead.
+ * [[Alternative Resources|Understanding-App-Resources#responsive-design]] - The ability to have multiple resource files (XML, images, etc) that will be automatically selected based on specified qualifiers (screen size, time of day, locale, etc). Using size qualifiers such as smallest width (`sw600dp`) or available width (`w600dp`), described in the [responsive/adaptive design with views](https://developer.android.com/develop/ui/views/layout/responsive-adaptive-design-with-views) guide, is the best way to create flexible applications.
  * [[Fragments|Creating-and-Using-Fragments]] - Reusable modular components that Activities can be composed from. This allows us to have alternate activity layouts all using the same fragments.
  * [[Drawables and Nine-Patch|Drawables#stretchable-nine-patch-image]] - Drawable XML shapes are inherently responsive but if we need to use images for buttons, we need to make sure that the images are setup to scale properly using the 9-patch system.
  * [Handling Configuration Changes](http://guides.codepath.com/android/Handling-Configuration-Changes) - Properly persisting view state across configuration changes such as screen rotation.
 
 ### Supporting Different Screens and Densities
 
-A few quick tips to review when supporting different screen sizes:
+A few quick tips from the official [responsive/adaptive design with views](https://developer.android.com/develop/ui/views/layout/responsive-adaptive-design-with-views) guide to review when supporting different screen sizes:
 
- * [Use "wrap_content" and "match_parent"](http://developer.android.com/training/multiscreen/screensizes.html#TaskUseWrapMatchPar)
- * [Use RelativeLayout](http://developer.android.com/training/multiscreen/screensizes.html#TaskUseRelativeLayout)
- * [Use Size Qualifiers](http://developer.android.com/training/multiscreen/screensizes.html#TaskUseSizeQuali)
- * [Use Layout Aliases](http://developer.android.com/training/multiscreen/screensizes.html#TaskUseAliasFilters)
+ * Use `ConstraintLayout` as the base layout for your UI
+ * Use `wrap_content`, `match_parent`, or `0dp` (match constraint) for view widths and heights instead of hard-coded values
+ * Provide alternative layouts with the smallest width (`layout-sw600dp`) or available width (`layout-w600dp`) qualifiers
+ * Use window size classes when choosing layouts programmatically
 
-and tips for support different densities:
+and tips from the [support different pixel densities](https://developer.android.com/training/multiscreen/screendensities) guide:
 
- * [Use density independent pixels](http://developer.android.com/training/multiscreen/screendensities.html#TaskUseDP)
- * [Provide density targeted bitmaps](http://developer.android.com/training/multiscreen/screendensities.html#TaskProvideAltBmp)
+ * [Use density independent pixels](https://developer.android.com/training/multiscreen/screendensities#TaskUseDP)
+ * [Provide density targeted bitmaps](https://developer.android.com/training/multiscreen/screendensities#TaskProvideAltBmp)
 
 ### Creating a Master-Detail Flexible Interface
 
@@ -279,7 +279,7 @@ public class ItemDetailActivity extends AppCompatActivity {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_item_detail);
     // Fetch the item to display from bundle
-    Item item = (Item) getIntent().getSerializableExtra("item");
+    Item item = IntentCompat.getSerializableExtra(getIntent(), "item", Item.class);
     if (savedInstanceState == null) {
       // Insert detail fragment based on the item passed
       fragmentItemDetail = new ItemDetailFragment();
@@ -292,7 +292,7 @@ public class ItemDetailActivity extends AppCompatActivity {
 }
 ```
 
-This code grabs the item passed into this activity and then inserts an `ItemDetailFragment` within the `FrameLayout` we setup earlier. At this point, we need to make the `Item` serializable so we can add that to the bundle later:
+This code grabs the item passed into this activity and then inserts an `ItemDetailFragment` within the `FrameLayout` we setup earlier. The single-argument [`Intent.getSerializableExtra(String)`](https://developer.android.com/sdk/api_diff/33/changes/android.content.Intent) and [`Bundle.getSerializable(String)`](https://developer.android.com/sdk/api_diff/33/changes/android.os.Bundle) methods were deprecated in API 33, so this guide reads the item with the type-safe [`IntentCompat.getSerializableExtra()`](https://developer.android.com/reference/androidx/core/content/IntentCompat) and [`BundleCompat.getSerializable()`](https://developer.android.com/reference/androidx/core/os/BundleCompat) helpers (from `androidx.core.content` and `androidx.core.os`), which were added in AndroidX Core 1.13.0 and work on every API level. At this point, we need to make the `Item` serializable so we can add that to the bundle later:
 
 ```java
 public class Item implements Serializable {
@@ -327,7 +327,7 @@ public class ItemDetailFragment extends Fragment {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 	  super.onCreate(savedInstanceState);
-	  item = (Item) getArguments().getSerializable("item");
+	  item = BundleCompat.getSerializable(getArguments(), "item", Item.class);
 	}
 	
 	@Override
@@ -357,7 +357,7 @@ public class ItemDetailActivity extends AppCompatActivity {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_item_detail);
     // Fetch the item to display from bundle
-    Item item = (Item) getIntent().getSerializableExtra("item");
+    Item item = IntentCompat.getSerializableExtra(getIntent(), "item", Item.class);
     if (savedInstanceState == null) {
       // Insert detail fragment based on the item passed
       fragmentItemDetail = ItemDetailFragment.newInstance(item); // <-------
@@ -468,7 +468,7 @@ On a tablet, the current listview activity looks odd. We really want a way to ha
 
 ![Master Detail Pattern](http://developer.android.com/images/training/basics/fragments-screen-mock.png)
 
-So, let's take a look at how to setup the two-pane view only for larger tablet devices and keep phones using the current behavior. Within Android, there is a concept of [Alternative Resources](http://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources). That is, we can have resource files that are automatically selected based on certain "qualifiers". There are many, but one easy qualifier is "screen size". We can declare that if the screen size is "large", that a different XML layout will be used for the same activity. To do that, let's right-click to create a new "Android XML Layout File".
+So, let's take a look at how to setup the two-pane view only for larger tablet devices and keep phones using the current behavior. Within Android, there is a concept of [Alternative Resources](https://developer.android.com/topic/architecture/views/resources/providing-resources-views). That is, we can have resource files that are automatically selected based on certain "qualifiers". There are many, but the one to use for phone-versus-tablet layouts is the **smallest width** qualifier. A layout placed in a `layout-sw600dp` directory is used only when the shortest side of the screen area available to the app is at least 600dp (typical of a 7" tablet), regardless of the device's orientation, so a different XML layout will be used for the same activity. To do that, let's right-click to create a new "Android XML Layout File".
 
 <img src="https://i.imgur.com/0NZI0VK.png" alt="image 1" width="450" />
 &nbsp;
@@ -509,7 +509,7 @@ The net result is we want to **create an alternate layout XML for our activity**
 </LinearLayout>
 ```
 
-This layout is only used **when the screen size is large** such as a tablet. In this version of the activity layout, there is a static fragment for the `ItemsListFragment` **and** the dynamic frame layout for the `ItemDetailFragment` within the same screen. Notice that we have used a `LinearLayout` with `android:layout_weight` to ensure that the detail view is about 3x wider than the item list. We have also added a `View` which is being used as a divider between the list and detail fragments.
+This layout is only used **when the smallest width available to the app is at least 600dp**, such as on a tablet. In this version of the activity layout, there is a static fragment for the `ItemsListFragment` **and** the dynamic frame layout for the `ItemDetailFragment` within the same screen. Notice that we have used a `LinearLayout` with `android:layout_weight` to ensure that the detail view is about 3x wider than the item list. We have also added a `View` which is being used as a divider between the list and detail fragments.
 
 ![Tablet](https://i.imgur.com/l3Aj9WR.png)
 

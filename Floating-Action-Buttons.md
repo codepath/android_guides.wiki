@@ -33,13 +33,12 @@ You should now be able to add the `com.google.android.material.floatingactionbut
 
 ```xml
 <com.google.android.material.floatingactionbutton.FloatingActionButton
-  android:src="@drawable/ic_done"
-          app:fabSize="normal"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content" />
+    android:src="@drawable/ic_done"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content" />
 ```
 
-In addition, assuming `xmlns:app="http://schemas.android.com/apk/res-auto"` is declared as namespace the top of your layout, you can also define a custom attribute [`fabSize`](https://developer.android.com/reference/com/google/android/material/floatingactionbutton/FloatingActionButton#floatingactionbutton_fabsize) that can reference whether the button should be `normal` or `mini`. 
+In addition, assuming `xmlns:app="http://schemas.android.com/apk/res-auto"` is declared as namespace the top of your layout, you can also define a custom attribute [`fabSize`](https://developer.android.com/reference/com/google/android/material/floatingactionbutton/FloatingActionButton#floatingactionbutton_fabsize) that can reference whether the button should be `normal` or `mini`. Under a Material 3 theme this discrete size mode is deprecated: the [Material Components FAB documentation](https://github.com/material-components/material-components-android/blob/master/docs/components/FloatingActionButton.md) recommends removing `app:fabSize` and using a `Widget.Material3.FloatingActionButton.*` style in place of `normal`, or a `Widget.Material3.FloatingActionButton.Small.*` style in place of `mini`. 
 
 To place the floating action button, we will use [CoordinatorLayout](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.html).   A CoordinatorLayout helps facilitate interactions between views contained within it, which will be useful later to describe how to animate the button depending on scroll changes.  For now we can take advantage of a feature in CoordinatorLayout that allows us to hover one element over another.  We simply need to have the `ListView` and `FloatingActionButton` contained within the `CoordinatorLayout` and use the `layout_anchor` and `layout_anchorGravity` attributes. 
 
@@ -289,7 +288,7 @@ For details check out [this stackoverflow post](https://stackoverflow.com/questi
 
 ## Tinting the Floating Action Button
 
-By default, the floating action button takes the color accent used for your theme.  If you wish to change it, you can use the `app:backgroundTint` attribute:
+Under a Material 3 theme, the floating action button's container color defaults to `?attr/colorPrimaryContainer`, per the [Material Components FAB documentation](https://github.com/material-components/material-components-android/blob/master/docs/components/FloatingActionButton.md).  If you wish to change it, you can use the `app:backgroundTint` attribute:
 
 ```xml
     <com.google.android.material.floatingactionbutton.FloatingActionButton
