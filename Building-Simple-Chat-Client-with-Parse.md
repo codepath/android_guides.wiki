@@ -1,6 +1,6 @@
 The following tutorial explains how to build a very simple chat application in Android using Parse backend-as-a-service. 
 
->**Note:** This chat application is not a fully-featured or production-ready chat app. This tutorial is an illustration of how to quickly build an app using [Parse](http://parseplatform.org/).
+>**Note:** This chat application is not a fully-featured or production-ready chat app. This tutorial is an illustration of how to quickly build an app using [Parse](https://parseplatform.org/).
 
 ## 1. Setup Parse server
 
@@ -38,8 +38,9 @@ Let's setup Parse into a brand new Android app following the steps below.
     
     ```gradle
     dependencies {
-      implementation 'com.github.parse-community.Parse-SDK-Android:parse:1.24.1'
-      implementation 'com.squareup.okhttp3:logging-interceptor:3.8.1' // for logging API calls to LogCat
+      implementation 'com.github.parse-community.Parse-SDK-Android:parse:4.4.0'
+      // for logging API calls to LogCat; matches the OkHttp version (4.10.0) that Parse 4.4.0 uses
+      implementation 'com.squareup.okhttp3:logging-interceptor:4.10.0'
     }
     ```
 
@@ -59,13 +60,16 @@ Let's setup Parse into a brand new Android app following the steps below.
         public void onCreate() {
             super.onCreate();
 
-            // Use for monitoring Parse network traffic        
+            // Use for monitoring Parse network traffic in debug builds only:
+            // HEADERS and BODY logging can leak credentials and session data to Logcat.
             OkHttpClient.Builder builder = new OkHttpClient.Builder();
-            HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
-            // Can be Level.BASIC, Level.HEADERS, or Level.BODY
-            httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
-            // any network interceptors must be added with the Configuration Builder given this syntax
-            builder.networkInterceptors().add(httpLoggingInterceptor);
+            if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
+                // Can be Level.BASIC, Level.HEADERS, or Level.BODY
+                httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+                // any network interceptors must be added with the Configuration Builder given this syntax
+                builder.networkInterceptors().add(httpLoggingInterceptor);
+            }
 
             // Set applicationId and server based on the values in the Back4App settings.
             Parse.initialize(new Parse.Configuration.Builder(this)
@@ -79,6 +83,7 @@ Let's setup Parse into a brand new Android app following the steps below.
 
   * ⚠️ **WARNING:**  In the above code, replace `PASTE_APP_ID_HERE`, `PASTE_CLIENT_KEY_HERE`, and `PASTE_SERVER_URL_HERE` with a valid Application ID, Client Key, and Server URL now.
     * _If you are working on this as part of a CodePath Lab, an Application ID, Client Key and Server URL is provided to you in the Lab instructions._
+  * The logging interceptor is added only in debug builds because the OkHttp [logging interceptor documentation](https://github.com/lysine-dev/okhttp/blob/master/okhttp-logging-interceptor/README.md) warns that `HEADERS` and `BODY` logs can leak sensitive information. Android Gradle Plugin 8.0 and higher no longer generate `BuildConfig` by default ([AGP 8.0 release notes](https://developer.android.com/build/releases/agp-8-0-0-release-notes)), so add `buildFeatures { buildConfig = true }` inside the `android` block of `app/build.gradle`.
 
 * Add the qualified `android:name` of your `Application` subclass to the `<application>` tag in your `AndroidManifest.xml`.
 
@@ -287,8 +292,8 @@ public class ChatActivity extends AppCompatActivity {
     val USER_ID_KEY = "userId"
     val BODY_KEY = "body"
 
-    var etMessage: EditText? = null
-    var ibSend: ImageButton? = null
+    lateinit var etMessage: EditText
+    lateinit var ibSend: ImageButton
 
     // Get the userId from the cached currentUser object
     fun startWithCurrentUser() {
@@ -298,31 +303,29 @@ public class ChatActivity extends AppCompatActivity {
     // Set up button event handler which posts the entered message to Parse
     fun setupMessagePosting() {
         // Find the text field and button
-        etMessage = findViewById<View>(R.id.etMessage) as EditText
-        ibSend = findViewById<View>(R.id.ibSend) as ImageButton
+        etMessage = findViewById(R.id.etMessage)
+        ibSend = findViewById(R.id.ibSend)
 
         // When send button is clicked, create message object on Parse
-        ibSend.setOnClickListener(object : OnClickListener() {
-            fun onClick(v: View?) {
-                val data: String = etMessage.getText().toString()
-                val message = ParseObject.create("Message")
-                message.put(USER_ID_KEY, ParseUser.getCurrentUser().objectId)
-                message.put(BODY_KEY, data)
-                message.saveInBackground(object : SaveCallback {
-                    override fun done(e: ParseException?) {
-                        if (e == null) {
-                            Toast.makeText(
-                                this@ChatActivity, "Successfully created message on Parse",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        } else {
-                            Log.e(TAG, "Failed to save message", e)
-                        }
+        ibSend.setOnClickListener {
+            val data: String = etMessage.text.toString()
+            val message = ParseObject.create("Message")
+            message.put(USER_ID_KEY, ParseUser.getCurrentUser().objectId)
+            message.put(BODY_KEY, data)
+            message.saveInBackground(object : SaveCallback {
+                override fun done(e: ParseException?) {
+                    if (e == null) {
+                        Toast.makeText(
+                            this@ChatActivity, "Successfully created message on Parse",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        Log.e(TAG, "Failed to save message", e)
                     }
-                })
-                etMessage.setText(null)
-            }
-        })
+                }
+            })
+            etMessage.setText(null)
+        }
     }
 ```
 
@@ -407,7 +410,7 @@ Next, add your `RecyclerView` to the layout. After doing so, your `activity_chat
 If you would like to use `ConstraintLayout` instead of `RelativeLayout`, your `activity_chat.xml` code can look like this instead of the above:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -456,7 +459,7 @@ If you would like to use `ConstraintLayout` instead of `RelativeLayout`, your `a
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-</android.support.constraint.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
 ```
 
 ### 7.1 Add layouts for incoming and outgoing messages
@@ -466,7 +469,7 @@ In this lab we will learn how to use adapter to create different views for incom
 - **Outgoing messages** will be displayed in the RecyclerView with your gravatar on the right
 - **Incoming messages** will be displayed in the same RecyclerView, but with gravatars and sender names on the left
 
-📖  _You can read more about creating gravatars [here](https://en.gravatar.com/site/implement/images/)._
+📖  _You can read more about creating gravatars [here](https://docs.gravatar.com/sdk/images/)._
 
 Now we need to create two layout files, one to represent each chat type of message - incoming & outgoing - in the RecyclerView. Create a new layout file `res/layout/message_incoming.xml` containing the following:
 
@@ -626,10 +629,11 @@ public class ChatApplication extends Application {
 
         ParseObject.registerSubclass(Message.class);
 
-        // Use for monitoring Parse OkHttp traffic
+        // Use for monitoring Parse OkHttp traffic (debug builds only, as above)
         OkHttpClient.Builder builder = new OkHttpClient.Builder();
-        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
-        // Can be Level.BASIC, Level.HEADERS, or Level.BODY
+        if (BuildConfig.DEBUG) {
+            // ...
+        }
         // ...
 
     }
@@ -694,7 +698,7 @@ First, add dependency for this library to the `app/build.gradle` file:
 ```groovy
 ...
 dependencies {
-    implementation 'com.github.bumptech.glide:glide:4.11.0'
+    implementation 'com.github.bumptech.glide:glide:5.0.10'
 }
 ```
 
@@ -938,7 +942,7 @@ public ChatAdapter(Context context, String userId, List<Message> messages) {
 
 ```
 
-📖  _You can read more about MD5 hashes/calculations and gravatar links [here](https://en.gravatar.com/site/implement/images/)._
+📖  _You can read more about gravatar hashes and image links [here](https://docs.gravatar.com/sdk/images/)._
 
 In the code above we use `Glide` library to load gravatars from a given URL. If you need a refresher on Glide see [Displaying Images with the Glide Library](https://guides.codepath.org/android/Displaying-Images-with-the-Glide-Library). The method `getProfileUrl()` is responsible for decoding user ID and creating an image URL that can be passed into the Glide library. 
 
@@ -968,7 +972,14 @@ Back in your `ChatActivity.java` file, we will now set up the RecyclerView and b
 public class ChatActivity extends AppCompatActivity {
 
     // ...
-	
+
+    // New fields for the message list
+    RecyclerView rvChat;
+    ArrayList<Message> mMessages;
+    ChatAdapter mAdapter;
+    // Keep track of initial load to scroll to the bottom of the list
+    boolean mFirstLoad;
+
     // Setup message field and posting
     void setupMessagePosting() {
         etMessage = (EditText) findViewById(R.id.etMessage);
@@ -999,9 +1010,13 @@ public class ChatActivity extends AppCompatActivity {
                 message.saveInBackground(new SaveCallback() {
                     @Override
                     public void done(ParseException e) {
-                        Toast.makeText(ChatActivity.this, "Successfully created message on Parse",
-                                Toast.LENGTH_SHORT).show();
-                        refreshMessages();
+                        if (e == null) {
+                            Toast.makeText(ChatActivity.this, "Successfully created message on Parse",
+                                    Toast.LENGTH_SHORT).show();
+                            refreshMessages();
+                        } else {
+                            Log.e(TAG, "Failed to save message", e);
+                        }
                     }
                 });
                 etMessage.setText(null);
@@ -1083,9 +1098,9 @@ Finally, let's periodically refresh the RecyclerView with latest messages [[usin
 ```java
 ...
 
-// Create a handler which can run code periodically
+// Create a handler which can run code periodically on the main (UI) thread
 static final long POLL_INTERVAL = TimeUnit.SECONDS.toMillis(3); 
-Handler myHandler = new android.os.Handler();
+Handler myHandler = new Handler(Looper.getMainLooper());
 Runnable mRefreshMessagesRunnable = new Runnable() {
     @Override
     public void run() {
@@ -1123,7 +1138,7 @@ See the [[repeating periodic tasks|Repeating-Periodic-Tasks#handler]] guide to l
 
 **As an alternative to Chapter 12 above,** the Back4App server can be configured properly to listen to the Message object for changes (see [this example](https://github.com/codepath/parse-server-example/blob/master/index.js#L49)).
 
-💡 **Note:** If you're using a self-deployed Back4App backend (using your own private Application ID and Client Key that you created by yourself in Back4App) then you will also need to enable `liveQuery` functionality in tour Back4App server installation. See [[this documentation|https://www.back4app.com/docs/android/live-query]] to generate a Websocket URL and enable Live Queries in your Back4App server.
+💡 **Note:** If you're using a self-deployed Back4App backend (using your own private Application ID and Client Key that you created by yourself in Back4App) then you will also need to enable `liveQuery` functionality in your Back4App server installation. See [[this documentation|https://www.back4app.com/docs/android/live-query]] to generate a Websocket URL and enable Live Queries in your Back4App server.
 
 We can now use [[Parse Live Queries|Building-Data-driven-Apps-with-Parse#live-queries]] in our Android app to listen for new messages.  We can disable the use of the `postDelayed()` runnable that we created in the earlier step:
 
@@ -1135,7 +1150,8 @@ First, make sure to add the Parse LiveQuery dependency to your `app/build.gradle
 
 ```gradle
 dependencies {
-      implementation 'com.github.parse-community:ParseLiveQuery-Android:1.1.0' // for Parse Live Queries
+      // 1.2.1 or later is required with Parse SDK 1.24.2 and higher, including the 4.4.0 version above
+      implementation 'com.github.parse-community:ParseLiveQuery-Android:1.2.2' // for Parse Live Queries
 }
 ```
 
@@ -1175,12 +1191,12 @@ protected void onCreate(Bundle savedInstanceState) {
 
     // Listen for CREATE events on the Message class
     subscriptionHandling.handleEvent(SubscriptionHandling.Event.CREATE, (query, object) -> {
-        mMessages.add(0, object);
-
-        // RecyclerView updates need to be run on the UI thread
+        // RecyclerView updates need to be run on the UI thread, including changes
+        // to the list that backs the adapter
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                mMessages.add(0, object);
                 mAdapter.notifyDataSetChanged();
                 rvChat.scrollToPosition(0);
             }
@@ -1195,16 +1211,15 @@ protected void onCreate(Bundle savedInstanceState) {
   * ⚠️ **WARNING:**  In the above code, replace `PASTE_SERVER_WEBSOCKET_URL_HERE` with a valid Websocket URL now.
     * _If you are working on this as part of a CodePath Lab, a Websocket URL is provided to you in the Lab instructions._
 
-New messages should now be displayed in your app automatically while the app is running, as people post new messages into the Message class in Parse. Pulling to refresh the RecyclerView is no longer needed, thanks to Parse Live Queries.
+New messages should now be displayed in your app automatically while the app is running, as people post new messages into the Message class in Parse. Polling to refresh the RecyclerView is no longer needed, thanks to Parse Live Queries.
 
 ## 14. Final AndroidManifest.xml
 
-The final manifest for this chat application looks like:
+The final manifest for this chat application looks like the following. The launcher activity declares `android:exported="true"`, which is required for components with intent filters in apps that target Android 12 (API level 31) or higher (see "Safer component exporting" in the [Android 12 behavior changes](https://developer.android.com/about/versions/12/behavior-changes-12)). The package name is not set in the manifest: Android Gradle Plugin 8.0 and higher take it from the `namespace` property in `app/build.gradle` ([AGP 8.0 release notes](https://developer.android.com/build/releases/agp-8-0-0-release-notes)).
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.codepath.android.simplechat">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -1216,7 +1231,9 @@ The final manifest for this chat application looks like:
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <activity android:name="com.codepath.android.simplechat.ChatActivity">
+        <activity
+            android:name="com.codepath.android.simplechat.ChatActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -32,7 +32,7 @@ In short, Parse makes building mobile app ideas much easier!
 
 ### Installing the Parse SDK
 
-Setting up Parse starts with [[deploying your own Parse instance|Configuring-a-Parse-Server#setting-a-new-parse-server]] to back4app or another app hosting provider.
+Setting up Parse starts with [[deploying your own Parse instance|Configuring-a-Parse-Server#setting-up-a-new-parse-server]] to back4app or another app hosting provider.
 
 Add this in your root `build.gradle` file (**not** your module `build.gradle` file):
 
@@ -58,12 +58,13 @@ Open the `app/build.gradle` in your project and add the following dependencies:
 
 ```gradle
 dependencies {
-    implementation 'com.github.parse-community.Parse-SDK-Android:parse:1.25.0'
-    implementation 'com.squareup.okhttp3:logging-interceptor:3.8.1' // for logging API calls to LogCat
+    implementation 'com.github.parse-community.Parse-SDK-Android:parse:4.4.0'
+    // for logging API calls to LogCat; keep this on the same version as the OkHttp release Parse uses (4.10.0 for Parse 4.4.0)
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.10.0'
 }
 ```
 
-Notice that the version of Parse-SDK-Android was 1.25.0 when this documentation was released. [Check](https://jitpack.io/#parse-community/Parse-SDK-Android) the latest version.
+Notice that the version of Parse-SDK-Android was 4.4.0 when this documentation was updated. [Check](https://jitpack.io/#parse-community/Parse-SDK-Android) the latest version.
 
 Select `Tools -> Android -> Sync Project with Gradle Files` to load the libraries through Gradle. When you sync, it will import everything automatically. You can see the imported files in the External Libraries folder.
 
@@ -96,19 +97,23 @@ public class ParseApplication extends Application {
         // Use for troubleshooting -- remove this line for production
         Parse.setLogLevel(Parse.LOG_LEVEL_DEBUG);
 
-        // Use for monitoring Parse OkHttp traffic        
+        // Use for monitoring Parse OkHttp traffic in debug builds only:
+        // HEADERS and BODY logging can leak credentials and session data to Logcat.
         // Can be Level.BASIC, Level.HEADERS, or Level.BODY
         // See https://lysine.dev/okhttp/3.x/logging-interceptor/ to see the options.
         OkHttpClient.Builder builder = new OkHttpClient.Builder();
-        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
-        httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
-        builder.networkInterceptors().add(httpLoggingInterceptor);
+        if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
+            httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+            builder.networkInterceptors().add(httpLoggingInterceptor);
+        }
 
-        // set applicationId, and server server based on the values in the back4app settings.
+        // set applicationId and server based on the values in the back4app settings.
         // any network interceptors must be added with the Configuration Builder given this syntax
         Parse.initialize(new Parse.Configuration.Builder(this)
                 .applicationId("myAppId") // should correspond to Application Id env variable
                 .clientKey("yourClientKey")  // should correspond to Client key env variable
+                .clientBuilder(builder) // passes the OkHttp builder with the logging interceptor to Parse
                 .server("https://parseapi.back4app.com").build());
     }
 }
@@ -122,39 +127,52 @@ class ParseApplication : Application() {
         // Use for troubleshooting -- remove this line for production
         Parse.setLogLevel(Parse.LOG_LEVEL_DEBUG)
 
-        // Use for monitoring Parse OkHttp traffic        
+        // Use for monitoring Parse OkHttp traffic in debug builds only:
+        // HEADERS and BODY logging can leak credentials and session data to Logcat.
         // Can be Level.BASIC, Level.HEADERS, or Level.BODY
         // See https://lysine.dev/okhttp/3.x/logging-interceptor/ to see the options.
         val builder = OkHttpClient.Builder()
-        val httpLoggingInterceptor = HttpLoggingInterceptor()
-        httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
-        builder.networkInterceptors().add(httpLoggingInterceptor)
+        if (BuildConfig.DEBUG) {
+            val httpLoggingInterceptor = HttpLoggingInterceptor()
+            httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
+            builder.networkInterceptors().add(httpLoggingInterceptor)
+        }
 
-        // set applicationId, and server server based on the values in the back4app settings.
+        // set applicationId and server based on the values in the back4app settings.
         // any network interceptors must be added with the Configuration Builder given this syntax
         Parse.initialize(
             Parse.Configuration.Builder(this)
                 .applicationId("myAppId") // should correspond to Application ID env variable
                 .clientKey("yourClientKey")  // should correspond to Client key env variable
+                .clientBuilder(builder) // passes the OkHttp builder with the logging interceptor to Parse
                 .server("https://parseapi.back4app.com").build())
     }
 }
 ```
 
-We also need to make sure to set the application instance above as the `android:name` for the application within the `AndroidManifest.xml`. This change in the manifest determines which application class is instantiated when the app is launched and also adding the application ID metadata tag:
+The logging interceptor is installed only when `BuildConfig.DEBUG` is true, because the OkHttp [logging interceptor documentation](https://github.com/lysine-dev/okhttp/blob/master/okhttp-logging-interceptor/README.md) warns that `HEADERS` and `BODY` logs can leak sensitive information such as `Authorization` or `Cookie` headers and request and response bodies, and should only be produced "in a controlled way or in a non-production environment". Android Gradle Plugin 8.0 and higher no longer generate the `BuildConfig` class by default ([AGP 8.0 release notes](https://developer.android.com/build/releases/agp-8-0-0-release-notes)), so enable it in the module-level `build.gradle` file:
+
+```gradle
+android {
+    buildFeatures {
+        buildConfig = true
+    }
+}
+```
+
+We also need to make sure to set the application instance above as the `android:name` for the application within the `AndroidManifest.xml`. This change in the manifest determines which application class is instantiated when the app is launched:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.parsetododemo"
-    android:versionCode="1"
-    android:versionName="1.0" >
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- keep the other <application> attributes your project already has -->
     <application
-        <!-- other attributes here -->
         android:name=".ParseApplication">
     </application>
 </manifest>
 ```
+
+The relative `.ParseApplication` name resolves against your app's package name, which Android Gradle Plugin 8.0 and higher read from the `namespace` property in the module-level `build.gradle` file rather than from a `package` attribute in the manifest ([AGP 8.0 release notes](https://developer.android.com/build/releases/agp-8-0-0-release-notes)).
 
 ### Setup network permissions
 
@@ -162,10 +180,7 @@ We also need to add a few important network permissions to the `AndroidManifest.
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.parsetododemo"
-    android:versionCode="1"
-    android:versionName="1.0" >
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -266,7 +281,7 @@ user.signUpInBackground { e ->
 }
 ```
 
-This call will asynchronously create a new user in your Parse App. Before it does this, it checks to make sure that both the username and email are unique. See the [signup up docs](https://docs.parseplatform.org/android/guide/#signing-up) for more details.
+This call will asynchronously create a new user in your Parse App. Before it does this, it checks to make sure that both the username and email are unique. See the [sign up docs](https://docs.parseplatform.org/android/guide/#signing-up) for more details.
 
 ### User Session Login
 
@@ -278,7 +293,7 @@ ParseUser.logInInBackground("joestevens", "secret123", new LogInCallback() {
     if (user != null) {
       // Hooray! The user is logged in.
     } else {
-      // Signup failed. Look at the ParseException to see what happened.
+      // Login failed. Look at the ParseException to see what happened.
     }
   }
 });
@@ -289,7 +304,7 @@ ParseUser.logInInBackground("joestevens", "secret123", ({ user, e ->
   if (user != null) {
     // Hooray!  The user is logged in.
   } else {
-    // Signup failed.  Look at the ParseException to see what happened.
+    // Login failed.  Look at the ParseException to see what happened.
   }})
 )
 ```
@@ -394,15 +409,19 @@ public class TodoItem extends ParseObject {
 ```kotlin
 import com.parse.ParseObject
 import com.parse.ParseClassName
+import com.parse.ParseUser
+import com.parse.ktx.putOrIgnore
 
 @ParseClassName("TodoItem")
 class TodoItem : ParseObject() {
-var author: ParseUser?
-    get() = getParseUser("author")
-    // putOrIgnore does a smart cast to Kotlin Any after an if check 
-    set(author) = putOrIgnore("author", author)
+    var author: ParseUser?
+        get() = getParseUser("author")
+        // putOrIgnore only calls put() when the value is non-null
+        set(author) = putOrIgnore("author", author)
 }
 ```
+
+The `putOrIgnore` extension comes from the Parse SDK's optional Kotlin extensions module, so the Kotlin version also needs `implementation 'com.github.parse-community.Parse-SDK-Android:ktx:4.4.0'` alongside the core `parse` dependency.
 
 We need to make sure to register this class with Parse **before** we call `Parse.initialize`:
 
@@ -414,7 +433,10 @@ public class ParseApplication extends Application {
     // Register your parse models
     ParseObject.registerSubclass(TodoItem.class);
     // Add your initialization code here
-    Parse.initialize(this, "7zBztvyG4hYQ9XghgfqYxfRcL3SMBYWAj0GUL", "iZWhgJRu6yKm3iNMbTaguLcNCV3qedijWL");
+    Parse.initialize(new Parse.Configuration.Builder(this)
+            .applicationId("myAppId")
+            .clientKey("yourClientKey")
+            .server("https://parseapi.back4app.com").build());
   }		
 }
 ```
@@ -428,6 +450,7 @@ class ParseApplication : Application() {
         // Add your initialization code here
         Parse.initialize(...)
     }
+}
 ```
 
 Now we can add fields and constructors to our `TodoItem`:
@@ -581,7 +604,7 @@ If you want to query this based on a map, first you can [add a listener for the 
 
 #### Live Queries
 
-One of the newer features of Parse is that you can monitor for live changes made to objects in your database  To get started, make sure you have defined the ParseObjects that you want in your NodeJS server.  Make sure to define a list of all the objects by declaring it in the `liveQuery` and `classNames listing`:
+One of the newer features of Parse is that you can monitor for live changes made to objects in your database.  To get started, make sure you have defined the ParseObjects that you want in your NodeJS server.  Make sure to define a list of all the objects by declaring it in the `liveQuery` and `classNames listing`:
 
 ```javascript
 let api = new ParseServer({
@@ -601,10 +624,11 @@ You will need to also setup the client SDK by adding this dependency to your `ap
 ```gradle
 dependencies {
   // add Parse dependencies too
-  implementation 'com.github.parse-community:ParseLiveQuery-Android:1.1.0'}
+  implementation 'com.github.parse-community:ParseLiveQuery-Android:1.2.2'
+}
 ```
 
-where `X.X.X` is the latest version <img src="https://jitpack.io/v/parse-community/ParseLiveQuery-Android.svg"/>
+Use LiveQuery 1.2.1 or later with the Parse SDK version shown above. LiveQuery 1.2.1 is the first release that uses the Parse SDK's internalized bolts classes (`com.parse.boltsinternal`) and requires Parse SDK 1.24.2 or higher; older LiveQuery releases such as 1.1.0 import the external `bolts` package instead ([LiveQuery changelog](https://github.com/parse-community/ParseLiveQuery-Android/blob/master/CHANGELOG.md)). The latest LiveQuery version is shown here: <img src="https://jitpack.io/v/parse-community/ParseLiveQuery-Android.svg"/>
 
 Next, instantiate the client:
 
@@ -620,10 +644,10 @@ ParseQuery<Comment> query = ParseQuery.getQuery(Comment.class);
 Create a subscription to this `ParseQuery` instance:
 
 ```java
-SubscriptionHandling<ParseObject> subscriptionHandling = parseLiveQueryClient.subscribe(parseQuery)
+SubscriptionHandling<Comment> subscriptionHandling = parseLiveQueryClient.subscribe(query);
 ```
 
-Finally, listen to the events. You can listen for `Event.UPDATE`, `Event.DELETE`, `Event.ENTER`, and `Event.LEAVE`.  An enter and leave event reflects changes to an existing ParseObject that either now fulfill the criteria or no longer do so.  See [this guide](https://github.com/ParsePlatform/parse-server/wiki/Parse-LiveQuery-Protocol-Specification) for more information about the live queries protocol specification.
+Finally, listen to the events. You can listen for `Event.CREATE`, `Event.ENTER`, `Event.UPDATE`, `Event.LEAVE`, and `Event.DELETE`.  An enter and leave event reflects changes to an existing ParseObject that either now fulfill the criteria or no longer do so.  See [this guide](https://github.com/parse-community/parse-server/wiki/Parse-LiveQuery-Protocol-Specification) for more information about the live queries protocol specification.
 
 ```java
 subscriptionHandling.handleEvent(SubscriptionHandling.Event.CREATE, new SubscriptionHandling.HandleEventCallback<Comment>() {
@@ -631,7 +655,7 @@ subscriptionHandling.handleEvent(SubscriptionHandling.Event.CREATE, new Subscrip
     public void onEvent(ParseQuery<Comment> query, Comment object) {
         // HANDLING create event
     }
-})
+});
 ```
 
 ### Passing Objects Between Activities
@@ -649,9 +673,19 @@ startActivity(i);
 you can then use your Parse object within the child Activity:
 
 ```java
-TodoItem todoItem = getIntent().getParcelableExtra("todo_object");
+TodoItem todoItem;
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+    // type-safe overload; it was added in API 33 but is only used from API 34,
+    // because on API 33 it can reject subclasses like TodoItem that inherit
+    // ParseObject's CREATOR (AndroidX IntentCompat skips it on API 33 for the same reason)
+    todoItem = getIntent().getParcelableExtra("todo_object", TodoItem.class);
+} else {
+    // deprecated in API 33, still needed on API 33 and older devices
+    todoItem = getIntent().getParcelableExtra("todo_object");
+}
 
-Log.i("test", todoItem.getAuthor());
+// getAuthor() returns a ParseUser, so log its objectId rather than the object itself
+Log.i("test", todoItem.getAuthor().getObjectId());
 ```
 
 In your Java file for your model, be sure to add a `public static final String` to define the key for each property in your model. This helps the Parse library understand which column in your Parse Dashboard/database corresponds to each property in your model. An example would be the `KEY_AUTHOR` mentioned above in this article.
@@ -709,19 +743,19 @@ comment.saveInBackground();
 By default, when fetching an object, related `ParseObject`s are not fetched. We can preload (eagerly fetch these) by using the `include` method on any `ParseQuery`:
 
 ```java
-ParseQuery<ParseObject> query = ParseQuery.getQuery(Comment.class);
-// Include the post data with each comment
+ParseQuery<Comment> query = ParseQuery.getQuery(Comment.class);
+// Include the owner (user) data with each comment
 query.include("owner"); // the key which the associated object was stored
 // Execute query with eager-loaded owner
-query.findInBackground(new FindCallback<ParseObject>() {
+query.findInBackground(new FindCallback<Comment>() {
  ....
-}
+});
 ```
 
 We can eagerly load nested associations as well. If you have an objectA which has a column referencing objectB and then objectB has a column referencing objectC, you can get objectB and objectC by doing:
 
 ```java
-ParseQuery<ParseObject> query = ParseQuery.getQuery(ObjectA.class);
+ParseQuery<ObjectA> query = ParseQuery.getQuery(ObjectA.class);
 query.include("ObjectB.ObjectC");
 // ...execute query...
 ```
@@ -731,7 +765,7 @@ Otherwise, these associated objects can only be retrieved once they have been fe
 ```java
 fetchedTodoItem.getCategory()
     .fetchIfNeededInBackground(new GetCallback<Category>() {
-        public void done(Category object, ParseException e) {
+        public void done(Category category, ParseException e) {
           String title = category.getTitle();
         }
     });
@@ -765,13 +799,13 @@ public class TodoItem extends ParseObject {
 }
 ```
 
-By default, the list of objects in this relation are not downloaded. You can get the list of Posts by calling findInBackground on the ParseQuery returned by getQuery. The code would look like:
+By default, the list of objects in this relation are not downloaded. You can get the list of Tags by calling findInBackground on the ParseQuery returned by getQuery. The code would look like:
 
 ```java
 fetchedTodoItem.getTagsRelation().getQuery().findInBackground(new FindCallback<Tag>() {
-    void done(List<Tag> results, ParseException e) {
+    public void done(List<Tag> results, ParseException e) {
       if (e == null) {
-        // results have all the Posts the current user liked.
+        // results have all the Tags attached to this item.
       } else {
         // There was an error
       }
@@ -797,12 +831,16 @@ todoItem.deleteEventually();
 
 ## Local Storage Mode
 
-Parse now supports a more powerful form of [local data storage](https://docs.parseplatform.org/android/guide/#local-datastore) out of the box which can be used to store and retrieve ParseObjects, even when the network is unavailable. To enable this functionality, simply call Parse.enableLocalDatastore() before your call to initialize:
+Parse now supports a more powerful form of [local data storage](https://docs.parseplatform.org/android/guide/#local-datastore) out of the box which can be used to store and retrieve ParseObjects, even when the network is unavailable. To enable this functionality, call `enableLocalDataStore()` on the `Parse.Configuration.Builder` you pass to `Parse.initialize`. (Do not combine it with a separate `Parse.enableLocalDatastore(this)` call: `initialize(Configuration)` overwrites that setting with the builder's value, which is off unless `enableLocalDataStore()` was called.)
 
 ```java
 // Within the Android Application where Parse is initialized
-Parse.enableLocalDatastore(this);
-Parse.initialize(this, PARSE_APPLICATION_ID, PARSE_CLIENT_KEY);
+Parse.initialize(new Parse.Configuration.Builder(this)
+        .applicationId(PARSE_APPLICATION_ID)
+        .clientKey(PARSE_CLIENT_KEY)
+        .server(PARSE_SERVER_URL)
+        .enableLocalDataStore()
+        .build());
 ```
 
 ### Saving To Local Store
@@ -840,7 +878,7 @@ For the full summary of how to utilize the offline mode for Parse, be sure to re
 
 ## Using the Data Browser
 
-Suppose we had a simple todo application with user accounts and items persisted to Parse. The next step is to setup and create our models using the [Parse dashboard](https://guides.codepath.com/android/Configuring-a-Parse-Server#parse-dashboard) to manage your new app. Visit the "Data Browser" for the correct application and let's create our `User` and `TodoItem` objects for our app.
+Suppose we had a simple todo application with user accounts and items persisted to Parse. The next step is to setup and create our models using the [Parse dashboard](https://guides.codepath.com/android/Configuring-a-Parse-Server#browsing-parse-data) to manage your new app. Visit the "Data Browser" for the correct application and let's create our `User` and `TodoItem` objects for our app.
 
 First, **remove the test code that we added previously** and drop the "TestObject" listed in the browser to clear testing data.
 
@@ -901,6 +939,7 @@ class Post : ParseObject() {
         set(file) {
             put("media", file)
         }
+}
 ```
 
 A `ParseFile` instance can be initialized with a `File` object or a byte array.  Follow the [[CodePath Camera and Gallery Guide|Accessing-the-Camera-and-Stored-Media]] guide for capturing photos with a camera.  
@@ -943,7 +982,7 @@ To load the `ParseFile`, use the `setParseFile()` method and call `loadInBackgro
 
 ```java
 imageView.setParseFile(post.getMedia());
-imageView.loadInBackground()
+imageView.loadInBackground();
 ```
 
 ```kotlin
@@ -954,7 +993,7 @@ imageView.loadInBackground()
 Alternatively, if you have a third-party library such as [Glide](https://guides.codepath.com/android/Displaying-Images-with-the-Glide-Library) or Picasso, you can also reference the URL directly and don't need to use this special `ParseImageView` widget.
 
 ```java
-Glide.with(view.context).load(post.getMedia().getUrl()).into(imageView);
+Glide.with(view.getContext()).load(post.getMedia().getUrl()).into(imageView);
 ```
 
 ```kotlin
@@ -992,8 +1031,7 @@ keytool -exportcert -alias androiddebugkey -keystore ~/.android/debug.keystore |
 
 Windows:
 ```bash
-keytool -exportcert -alias androiddebugkey -keystore %HOMEPATH%\.android\debug.keystore | openssl sha1 -binary | openssl
-base64
+keytool -exportcert -alias androiddebugkey -keystore %HOMEPATH%\.android\debug.keystore | openssl sha1 -binary | openssl base64
 ```
 
 Next, you will need to include `ParseFacebookUtils`, which provides an easy-to-use wrapper to work with the Facebook SDK. It ships as the [`facebook` module](https://github.com/parse-community/Parse-SDK-Android/tree/master/facebook) of the Parse SDK (via JitPack, same as the core `parse` dependency above), alongside Facebook's own login SDK:
