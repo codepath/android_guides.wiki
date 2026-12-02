@@ -1,6 +1,6 @@
 ## Overview
 
-View Layouts are a type of View class whose primary purpose is to organize and position other view controls. This means that all the concerns of "__where to place the View on the screen__" is handled by Layouts, thus Layout Views are also the first level element in the UI tree hierarchy. These layout classes (LinearLayout, RelativeLayout, etc.) are used to display child controls, such as text controls or buttons on the screen. As Layouts are classes, you can build custom layouts by inheriting from them. 
+View Layouts are a type of View class whose primary purpose is to organize and position other view controls. This means that all the concerns of "__where to place the View on the screen__" are handled by Layouts, thus Layout Views are also the first level element in the UI tree hierarchy. These layout classes (LinearLayout, RelativeLayout, etc.) are used to display child controls, such as text controls or buttons on the screen. As Layouts are classes, you can build custom layouts by inheriting from them. 
 
 Android activities (screens) use layouts as a container for view controls, and layouts can actually contain other nested layouts as well. Nearly all Android activities have layout containers similar to the way that most HTML documents use "divs" to contain other content.
 
@@ -135,7 +135,7 @@ RelativeLayout can now be done with ConstraintLayout system as well. Constraints
 
 <img src="https://github.com/ConstraintLayout/constraintlayout.github.io/blob/master/assets/images/layouts/relativelayout.gif?raw=true">
 
-Each constraint has the format `app:layout_constraintX_toYOf` that denotes the constraint from one view (X) to another view (Y).  Below is as a table of how the previous RelativeLayout attributes map to the ConstraintLayout.  The terms `start` and `end` are used in lieu of the left and right horizontal edges:
+Each constraint has the format `app:layout_constraintX_toYOf` that denotes the constraint from one view (X) to another view (Y).  Below is a table of how the previous RelativeLayout attributes map to the ConstraintLayout.  The terms `start` and `end` are used in lieu of the left and right horizontal edges:
 
 `RelativeLayout` attribute | `ConstraintLayout` attribute
  --- | ---
@@ -275,7 +275,7 @@ The only way to fulfill this requirement is to expand the height of the second b
 
 ## PercentRelativeLayout 
 
-`PercentRelativeLayout` enables the ability to specify not only elements relative to each other but also the total percentage of available space.  In the past, in order to position two elements next to each other with equal height, you would normally have to create a `LinearLayout` within a `RelativeLayout`.  `PercentRelativeLayout` helps solves this issue.
+`PercentRelativeLayout` enables the ability to specify not only elements relative to each other but also the total percentage of available space.  In the past, in order to position two elements next to each other with equal height, you would normally have to create a `LinearLayout` within a `RelativeLayout`.  `PercentRelativeLayout` helps solve this issue.
 
 > **Deprecated:** the `androidx.percentlayout:percentlayout` artifact and all its classes (including `PercentRelativeLayout` and `PercentFrameLayout`) are deprecated. The [official release notes](https://developer.android.com/jetpack/androidx/releases/percentlayout) direct new code to use [`ConstraintLayout`](https://developer.android.com/develop/ui/views/layout/constraint-layout) instead — see the "Building via ConstraintLayout" section below. The legacy setup is preserved further down for readers maintaining existing code.
 
@@ -318,7 +318,7 @@ dependencies {
 }
 ```
 
-The `layout_width` and `layout_height` of the PercentRelativeLayout should determine the total width and height that can be used.  Any elements contained within it should specify the width and height possible using `layout_heightPercent` and/or `layout_widthPercent`.  Because this library is not part of the standard Android library, note that a custom attribute `app` namespace being used.
+The `layout_width` and `layout_height` of the PercentRelativeLayout should determine the total width and height that can be used.  Any elements contained within it should specify the width and height possible using `layout_heightPercent` and/or `layout_widthPercent`.  Because this library is not part of the standard Android library, note that a custom attribute `app` namespace is being used.
 
 An example of a layout used to describe the image above is shown below (taken from this [sample code](https://github.com/JulienGenoud/android-percent-support-lib-sample)):
 

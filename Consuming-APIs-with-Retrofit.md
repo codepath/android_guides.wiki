@@ -169,9 +169,8 @@ Notice that there is a `@Headers` and `@Header` annotation.  The `Headers` can b
 We can also add headers as a parameter to the endpoint:
 
 ```java
-@Multipart
 @POST("/some/endpoint")
-Call<SomeResponse> someEndpoint(@Header("Cache-Control") int maxAge)
+Call<SomeResponse> someEndpoint(@Header("Cache-Control") int maxAge);
 ```
 
 #### Form data
@@ -266,6 +265,7 @@ call.enqueue(new Callback<User>() {
   public void onFailure(Call<User> call, Throwable t) {
 
   }
+});
 ```
 
 The resulting network call would POST this data:
@@ -326,7 +326,7 @@ call.enqueue(new Callback<User>() {
 
 Shown above, Retrofit will download and parse the API data on a background thread, and then deliver the results back to the UI thread via the `onResponse` or `onFailure` method.
 
-Note also that OkHttp, which dispatches the callback on the worker thread, callbacks in Retrofit are dispatched on the [main thread](http://stackoverflow.com/questions/21006807/does-retrofit-make-network-calls-on-main-thread/21010181#21010181).  Because UI updates can only be done on the main thread, the approach used by Retrofit can make it easier to make changes to your views.
+Note also that unlike OkHttp, which dispatches the callback on the worker thread, callbacks in Retrofit are dispatched on the [main thread](http://stackoverflow.com/questions/21006807/does-retrofit-make-network-calls-on-main-thread/21010181#21010181).  Because UI updates can only be done on the main thread, the approach used by Retrofit can make it easier to make changes to your views.
 
 If you are using Retrofit in a [[Background Service|Starting-Background-Services]] instead of an Activity or Fragment, you can run the network call synchronously within the same thread by using the `execute()` method.
 
@@ -397,7 +397,7 @@ Disposable disposable = call
 
   @Override
   public void onError(Throwable e) {
-    // cast to retrofit.HttpException to get the response code
+    // cast to retrofit2.HttpException to get the response code
     if (e instanceof HttpException) {
        HttpException response = (HttpException)e;
        int code = response.code();
@@ -507,17 +507,17 @@ The lint errors should be suppressed and not trigger any additional errors for n
 
 ## Troubleshooting
 
-Retrofit and OkHttp can be hard to troubleshoot when trying to step through the various layers of abstraction in the libraries.  You can add the `HttpLogInterceptor` that can be added when using the `OkHttp3` library, which will print HTTP requests/responses through LogCat.  You can also leverage Facebook's [Stetho](http://facebook.github.io/stetho/) project to use Chrome to inspect all network traffic. 
+Retrofit and OkHttp can be hard to troubleshoot when trying to step through the various layers of abstraction in the libraries.  You can add OkHttp's `HttpLoggingInterceptor` (from the `okhttp3.logging` package), which will print HTTP requests/responses through LogCat.  You can also leverage Facebook's [Stetho](http://facebook.github.io/stetho/) project to use Chrome to inspect all network traffic. 
 
-### HttpLogInterceptor
+### HttpLoggingInterceptor
 
-To use `HttpLogInterceptor`, add this dependency to your Gradle configuration:
+To use `HttpLoggingInterceptor`, add this dependency to your Gradle configuration:
 
 ```gradle
 implementation 'com.squareup.okhttp3:logging-interceptor:5.5.0'
 ```
 
-You will need to add a network interceptor for HttpLogInterceptor.  See [this doc](https://lysine.dev/okhttp/5.x/logging-interceptor/) for the different options that can be used.
+You will need to add `HttpLoggingInterceptor` to your `OkHttpClient` with `addInterceptor()`, as shown in the [logging-interceptor README](https://github.com/lysine-dev/okhttp/tree/master/okhttp-logging-interceptor).  See [this doc](https://lysine.dev/okhttp/5.x/logging-interceptor/) for the different options that can be used.
 
 ```java
 OkHttpClient.Builder builder = new OkHttpClient.Builder();
@@ -527,8 +527,8 @@ HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
 // Can be Level.BASIC, Level.HEADERS, or Level.BODY
 // See https://lysine.dev/okhttp/5.x/logging-interceptor/ to see the options.
 httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
-builder.networkInterceptors().add(httpLoggingInterceptor);
-builder.build();
+builder.addInterceptor(httpLoggingInterceptor);
+OkHttpClient okHttpClient = builder.build();
 ```
 
 You then need to pass this custom `OkHttpClient` into the Retrofit builder:

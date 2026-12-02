@@ -10,11 +10,11 @@ A brief history: Crashlytics began as part of Twitter's Fabric.io platform. Afte
 
 Crashlytics requires your app to be connected to a Firebase project. If you haven't done that yet, follow the official [Add Firebase to your Android project](https://firebase.google.com/docs/android/setup) guide (create a Firebase project in the [Firebase console](https://console.firebase.google.com/), register your app's package name, and drop the generated `google-services.json` into your app module). See also this wiki's [[Building Data-driven Apps with Firebase|Building-Data-driven-Apps-with-Firebase]] guide.
 
-Per the [Crashlytics getting-started guide](https://firebase.google.com/docs/crashlytics/get-started?platform=android), the minimum toolchain is Gradle 8.0, Android Gradle Plugin 8.1.0, and Google services Gradle plugin 4.4.1.
+Per the [Crashlytics getting-started guide](https://firebase.google.com/docs/crashlytics/android/get-started), the minimum toolchain is Gradle 8.0, Android Gradle Plugin 8.1.0, and Google services Gradle plugin 4.4.1.
 
 ## Add the Crashlytics Gradle plugin
 
-In your **root-level** `build.gradle.kts`, declare the Google services plugin and the Crashlytics plugin alongside the Android plugin (versions shown are the ones current in the [getting-started guide](https://firebase.google.com/docs/crashlytics/get-started?platform=android) as of August 2026 — check that page for the latest):
+In your **root-level** `build.gradle.kts`, declare the Google services plugin and the Crashlytics plugin alongside the Android plugin (versions shown are the ones current in the [getting-started guide](https://firebase.google.com/docs/crashlytics/android/get-started) as of August 2026 — check that page for the latest):
 
 ```kotlin
 plugins {
@@ -43,20 +43,20 @@ In the app-level `build.gradle.kts`, import the Firebase Android BoM and add the
 ```kotlin
 dependencies {
     // Firebase BoM pins compatible versions for all Firebase libraries
-    implementation(platform("com.google.firebase:firebase-bom:34.17.0"))
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
 
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-analytics")
 }
 ```
 
-Because the BoM controls the versions, the individual Firebase artifacts take no version suffix. BoM 34.17.0 (which maps to `firebase-crashlytics` 20.1.0) was released July 30, 2026 per the [Firebase Android release notes](https://firebase.google.com/support/release-notes/android#2026-07-30); Firebase artifacts are published to the Google Maven repository (`google()`), not Maven Central. Note that the Kotlin extensions now live in the main `firebase-crashlytics` module — the separate `-ktx` artifact is deprecated per the [release notes](https://firebase.google.com/support/release-notes/android#ktx-modules-deprecated).
+Because the BoM controls the versions, the individual Firebase artifacts take no version suffix. BoM 35.2.0 (which maps to `firebase-crashlytics` 21.1.0) was released November 11, 2026 per the [Firebase Android release notes](https://firebase.google.com/support/release-notes/android). The 35.x BoM line began with BoM 35.0.0 (October 7, 2026), whose `firebase-crashlytics` 21.0.0 raised `minSdkVersion` to API level 24, so your app module needs `minSdk = 24` or higher to use it. Firebase artifacts are published to the Google Maven repository (`google()`), not Maven Central. Note that the Kotlin extensions now live in the main `firebase-crashlytics` module — the separate `-ktx` artifact is deprecated per the [release notes](https://firebase.google.com/support/release-notes/android#ktx-modules-deprecated).
 
 That's the whole setup: once the plugins and dependency are in place, Crashlytics automatically installs an uncaught-exception handler at app start. No initialization code is required.
 
 # Verify the setup with a forced crash
 
-Add a button that deliberately crashes the app, following the [getting-started guide](https://firebase.google.com/docs/crashlytics/get-started?platform=android):
+Add a button that deliberately crashes the app, following the [getting-started guide](https://firebase.google.com/docs/crashlytics/android/get-started):
 
 ```kotlin
 val crashButton = Button(this)
@@ -82,7 +82,7 @@ Run the app, tap the button to crash it, then **relaunch the app** — Crashlyti
 
 # Enhance crash reports
 
-Beyond automatic crash capture, Crashlytics offers four ways to add context, documented in [Customize your Crashlytics crash reports](https://firebase.google.com/docs/crashlytics/customize-crash-reports?platform=android). In Kotlin the entry point is the `Firebase.crashlytics` accessor; in Java it is `FirebaseCrashlytics.getInstance()`.
+Beyond automatic crash capture, Crashlytics offers four ways to add context, documented in [Customize your Crashlytics crash reports](https://firebase.google.com/docs/crashlytics/android/customize-crash-reports). In Kotlin the entry point is the `Firebase.crashlytics` accessor; in Java it is `FirebaseCrashlytics.getInstance()`.
 
 ## Recorded (non-fatal) exceptions
 
@@ -180,7 +180,7 @@ This guide was originally authored by [Mateusz Utkała](https://github.com/DonMa
 
 ## References
 
-* [Get started with Firebase Crashlytics (Android)](https://firebase.google.com/docs/crashlytics/get-started?platform=android)
-* [Customize your Crashlytics crash reports (Android)](https://firebase.google.com/docs/crashlytics/customize-crash-reports?platform=android)
+* [Get started with Firebase Crashlytics (Android)](https://firebase.google.com/docs/crashlytics/android/get-started)
+* [Customize your Crashlytics crash reports (Android)](https://firebase.google.com/docs/crashlytics/android/customize-crash-reports)
 * [Firebase Android SDK release notes](https://firebase.google.com/support/release-notes/android)
 * [It's Time to Upgrade to the New Firebase Crashlytics SDK!](https://firebase.blog/posts/2020/10/its-time-to-upgrade-to-new-firebase/) (Firebase blog, October 2020)

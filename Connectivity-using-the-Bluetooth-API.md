@@ -136,11 +136,18 @@ for (BluetoothDevice device : pairedDevices) {
 
 #### Scan for nearby devices
 
-To find devices that aren't paired yet, call `startDiscovery()`. The process is asynchronous — the inquiry scan lasts about 12 seconds — and the system delivers one `BluetoothDevice.ACTION_FOUND` broadcast per device found, so register a `BroadcastReceiver` for it:
+To find devices that aren't paired yet, call `startDiscovery()`. The process is asynchronous — the inquiry scan lasts about 12 seconds — and the system delivers one `BluetoothDevice.ACTION_FOUND` broadcast per device found, so register a `BroadcastReceiver` for it. As in the official guide, register the receiver once in `onCreate()` and unregister it in `onDestroy()`; `unregisterReceiver()` throws an `IllegalArgumentException` for a receiver that was never registered, so the two calls must be paired:
 
 ```java
-private void startBluetoothDiscovery() {
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    // ...
+    // Register for broadcasts when a device is discovered.
     registerReceiver(discoveryReceiver, new IntentFilter(BluetoothDevice.ACTION_FOUND));
+}
+
+private void startBluetoothDiscovery() {
     bluetoothAdapter.startDiscovery();
 }
 

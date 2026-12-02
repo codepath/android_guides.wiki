@@ -85,15 +85,15 @@ private void createShortcut() {
 }
 ```
 
-`ShortcutManager` uses system service so this has to be in an activity and remember this only works on Android 7.1 so it's good to add the annotation `@TargetApi(25)` to this code to avoid compile errors and add version check before calling these methods.
+`ShortcutManager` uses system service so this has to be in an activity and remember this only works on Android 7.1 (the [`ShortcutManager`](https://developer.android.com/reference/android/content/pm/ShortcutManager) class was added in API level 25). The [`@TargetApi(25)`](https://developer.android.com/reference/android/annotation/TargetApi) annotation only tells Lint to treat the method as targeting API 25, no matter what the project target is; it is a lint hint, not a compile-time or runtime guard, and does not make the code safe on older devices, so add a version check before calling these methods:
 
 ```java
 if (Build.VERSION.SDK_INT >= 25) {
     createShortcut();
-}else{
-    removeShortcuts();
 }
 ```
+
+Don't call `removeShortcuts()` (or any other `ShortcutManager` method) from an `else` branch of this check — that branch only runs below API 25, where `ShortcutManager` does not exist. Guard every call site with the same `Build.VERSION.SDK_INT >= 25` check.
 
 Also remember the Intent action `setAction();` has to be set.
 Remember users can pin the shortcuts as well, so it is dynamic or static they can always pin it, even if you remove dynamic shortcuts users will still have it if pinned. So if you are using Dynamic Shortcuts and you can’t do certain actions you have to disable those shortcuts. And that is where the Disabled messages get displayed.
