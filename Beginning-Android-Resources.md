@@ -203,9 +203,12 @@ One thing you MUST always keep in mind is the order with which you write to the 
 
 ### Threading
 
-Android is full of features to help you deal with threads. This is a very important aspect of Android development because your app has to give snappy responses to user interaction. All your heavy work, such as database operations and network access, needs to be done in a separate thread so that the app does not appear frozen. The best place to start is learning how to [[start background intent services|Starting-Background-Services]] and how to [[run AsyncTasks to perform quick background operations|Creating-and-Executing-Async-Tasks]]
- 
-It is important to know when to use a `Service`, a `Thread`, an `IntentService` or an `AsyncTask`. Learn about them, check examples, and make sure you use the right constructs whenever appropriate. For details, refer to our [[detailed threading and services guide|Managing-Threads-and-Custom-Services]] for a comprehensive look at threading in Android. 
+Android is full of features to help you deal with threads. This is a very important aspect of Android development because your app has to give snappy responses to user interaction. All your heavy work, such as database operations and network access, needs to be done in a separate thread so that the app does not appear frozen. Google's [background tasks guide](https://developer.android.com/develop/background-work/background-tasks) explains how to choose between the options:
+
+* For work that only needs to run while the app is in the foreground, use an [asynchronous work](https://developer.android.com/develop/background-work/background-tasks#asynchronous-work) option such as Kotlin coroutines or Java threads.
+* For work that must keep going after the user leaves the app, the guide recommends [WorkManager](https://developer.android.com/guide/background/persistent) in most cases.
+
+`AsyncTask` and `IntentService` were both deprecated in Android 11 (API level 30), according to the API difference reports for [`AsyncTask`](https://developer.android.com/sdk/api_diff/30/changes/android.os.AsyncTask) and [`IntentService`](https://developer.android.com/sdk/api_diff/30/changes/android.app.IntentService). Our guides to [[background intent services|Starting-Background-Services]] and [[AsyncTasks|Creating-and-Executing-Async-Tasks]] are useful mainly when you maintain older code that uses them. For details, refer to our [[detailed threading and services guide|Managing-Threads-and-Custom-Services]] for a comprehensive look at threading in Android. 
 
 ### Broadcast Receivers
 

@@ -105,7 +105,8 @@ public class BookClient {
   // Method for accessing the search API
   public void getBooks(final String query, JsonHttpResponseHandler handler) {
     try {
-      String url = getApiUrl("search.json?q=");
+      // Request the fields that Book.fromJson() reads
+      String url = getApiUrl("search.json?fields=key,title,title_suggest,author_name,cover_edition_key,edition_key&q=");
       client.get(url + URLEncoder.encode(query, "utf-8"), handler);
     } catch (UnsupportedEncodingException e) {
       e.printStackTrace();
@@ -113,7 +114,10 @@ public class BookClient {
   }
 }
 ```
-Looking at the JSON response format for the OpenLibrary search API, we can understand what information we will be provided:
+
+The `fields` parameter matters. Without it, the [search API](https://openlibrary.org/dev/docs/api/search) returns a default set of fields that leaves out `title_suggest`, `cover_edition_key` and `edition_key`, so every book would have an empty title and no cover. The API accepts a comma-separated list of the fields to return.
+
+Looking at the JSON response format for the OpenLibrary search API, we can understand what information we will be provided. The response is a JSON object whose `docs` array holds one entry per matching work. The excerpt below shows part of a `docs` array, with many more fields than the app uses. With the `fields` parameter above, each entry contains only the requested keys:
 
 ```json
 [  
@@ -804,8 +808,9 @@ public class BookDetailActivity extends AppCompatActivity {
     tvAuthor = (TextView) findViewById(R.id.tvAuthor);
     tvPublisher = (TextView) findViewById(R.id.tvPublisher);
     tvPageCount = (TextView) findViewById(R.id.tvPageCount);
-    // Use the book to populate the data into our views
-    Book book = (Book) getIntent().getSerializableExtra(BookListActivity.BOOK_DETAIL_KEY);
+    // Use the book to populate the data into our views.
+    // IntentCompat (androidx.core.content) wraps the type-safe overload added in API 33
+    Book book = IntentCompat.getSerializableExtra(getIntent(), BookListActivity.BOOK_DETAIL_KEY, Book.class);
     loadBook(book);
   }
 
@@ -873,6 +878,8 @@ public class BookDetailActivity extends AppCompatActivity {
     }
 }
 ```
+
+The single-argument `Intent.getSerializableExtra(String)` is [deprecated as of API 33](https://developer.android.com/sdk/api_diff/33/changes/android.content.Intent), which added a `getSerializableExtra(String, Class)` overload. [`IntentCompat.getSerializableExtra()`](https://github.com/androidx/androidx/blob/androidx-main/core/core/src/main/java/androidx/core/content/IntentCompat.java) calls that overload on API 34 and higher. On older versions, including API 33, it falls back to the old method and checks the type itself.
 
 If you run your app now, your detail screen should look similar to this:
 
