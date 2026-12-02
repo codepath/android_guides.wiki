@@ -4,7 +4,7 @@ Snackbars are shown on the bottom of the screen and contain text with an optiona
 
 <img src="https://imgur.com/jKq7grX.png" width="200" />
 
-Note the snackbar at the bottom with an embedded **UNDO** text on the right side. See [this design guide](http://www.google.com/design/spec/components/snackbars-toasts.html) for more details.
+Note the snackbar at the bottom with an embedded **UNDO** text on the right side. See the [Material Components for Android Snackbar documentation](https://github.com/material-components/material-components-android/blob/master/docs/components/Snackbar.md) for more details.
 
 ### Setup
 
@@ -74,7 +74,6 @@ That's all!
 
 ## References
 
-* <http://android-developers.blogspot.com/2015/05/android-design-support-library.html>
+* <https://android-developers.googleblog.com/2015/05/android-design-support-library.html>
 * <https://developer.android.com/reference/com/google/android/material/snackbar/Snackbar>
-* <http://www.google.com/design/spec/components/snackbars-toasts.html>
-* <https://material.io/develop/android/components/snackbar/>
+* <https://github.com/material-components/material-components-android/blob/master/docs/components/Snackbar.md>

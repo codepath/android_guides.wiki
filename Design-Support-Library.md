@@ -33,7 +33,7 @@ repositories {
 }
 ```
 
-The Material Components library depends on the AndroidX [AppCompat](https://developer.android.com/jetpack/androidx/releases/appcompat) library. If your project still uses the pre-AndroidX support libraries, check out this [[migration guide|Migrating-to-the-AppCompat-Library]]. Per the library's [getting started guide](https://github.com/material-components/material-components-android/blob/master/docs/getting-started.md), current releases require `compileSdkVersion` 35 or later. Starting with [version 1.14.0](https://github.com/material-components/material-components-android/releases/tag/1.14.0), the required `minSdkVersion` is 23 or later (the getting started guide still lists 21, which applies to releases before 1.14.0):
+The Material Components library depends on the AndroidX [AppCompat](https://developer.android.com/jetpack/androidx/releases/appcompat) library. If your project still uses the pre-AndroidX support libraries, check out this [[migration guide|Migrating-to-the-AppCompat-Library]]. Starting with [version 1.14.0](https://github.com/material-components/material-components-android/releases/tag/1.14.0), the required `minSdkVersion` is 23 or later (21 for releases before 1.14.0), and 1.14.0 is built against `compileSdkVersion` 35. The library's [getting started guide](https://github.com/material-components/material-components-android/blob/master/docs/getting-started.md) on the `master` branch already lists `compileSdk` 36.1 or later, so check it again when upgrading past 1.14.0:
 
 ```gradle
 android {

@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
    public void onCreate(Bundle savedInstance) {
        // assign singleton instances to fields
        InjectorClass.inject(this);
+       super.onCreate(savedInstance);
    } 
 ```
 
@@ -183,7 +184,7 @@ public class NetModule {
 }
 ```
 
-Note that the method names (i.e. `provideGson()`, `provideRetrofit()`, etc) do not matter and can be named anything.  The return type annotated with a `@Provides` annotation is used to associate this instantiation with any other modules of the same type.  The `@Singleton` annotation is used to declare to Dagger that the provided object is to be only initialized only once during the entire lifecycle of the Component which uses that Module.  
+Note that the method names (i.e. `provideGson()`, `provideRetrofit()`, etc) do not matter and can be named anything, as long as no two binding methods in the same module share a name (Dagger reports "Cannot have more than one binding method with the same name in a single module", even for overloads with different parameters).  The return type annotated with a `@Provides` annotation is used to associate this instantiation with any other modules of the same type.  The `@Singleton` annotation is used to declare to Dagger that the provided object is to be only initialized only once during the entire lifecycle of the Component which uses that Module.  
 
 A `Retrofit` instance depends both on a `Gson` and `OkHttpClient` instance, so we can define another method within the same class that takes these two types.  The `@Provides` annotation and these two parameters in the method will cause Dagger to recognize that there is a dependency on `Gson` and `OkHttpClient` to build a `Retrofit` instance.
 
@@ -199,6 +200,7 @@ public class MainActivity extends Activity {
   public void onCreate(Bundle savedInstance) {
        // assign singleton instances to fields
        InjectorClass.inject(this);
+       super.onCreate(savedInstance);
    } 
 ```
 
@@ -261,10 +263,10 @@ Because we are extending the default `Application` class with the class `MyApp`,
       android:name=".MyApp">
 ```
 
-Within our activity, we simply need to get access to these components and call `inject()`.  
+Within our activity, we simply need to get access to these components and call `inject()`. The activity must be one that `AppComponent` declares an `inject()` method for (here, `MainActivity`). Call `inject()` before `super.onCreate()`: the [dagger.android documentation](https://dagger.dev/dev-guide/android) explains that injecting first ensures the members are available before fragments from the previous activity instance are restored during a configuration change, and the [`Activity.onCreate()` documentation](https://developer.android.com/reference/android/app/Activity#onCreate(android.os.Bundle)) requires calling through to the super class implementation, otherwise an exception is thrown.
 
 ```java
-public class MyActivity extends Activity {
+public class MainActivity extends Activity {
   @Inject OkHttpClient mOkHttpClient;
   @Inject SharedPreferences sharedPreferences;
 
@@ -272,6 +274,7 @@ public class MyActivity extends Activity {
         // assign singleton instances to fields
         // We need to cast to `MyApp` in order to get the right method
         ((MyApp) getApplication()).getAppComponent().inject(this);
+        super.onCreate(savedInstance);
     } 
 ```
  
@@ -290,7 +293,7 @@ OkHttpClient provideOkHttpClient(Cache cache) {
 }
 
 @Provides @Named("non_cached") @Singleton
-OkHttpClient provideOkHttpClient() {
+OkHttpClient provideNonCachedOkHttpClient() {
     return new OkHttpClient.Builder().build();
 }
 ```
@@ -499,7 +502,8 @@ In the above example, a new instance of the subcomponent will be created every t
 
 ```java
 public class MyActivity extends Activity {
-  @Inject ArrayAdapter arrayAdapter;
+  // the qualifier must match the one on the @Provides method
+  @Inject @Named("my_list") ArrayAdapter arrayAdapter;
 
   public void onCreate(Bundle savedInstance) {
         // assign singleton instances to fields
@@ -509,6 +513,7 @@ public class MyActivity extends Activity {
         ((MyApp) getApplication()).getApplicationComponent()
             .newMyActivitySubcomponent(new MyActivityModule(this))
             .inject(this);
+        super.onCreate(savedInstance);
     } 
 }
 ```
@@ -563,7 +568,8 @@ Once the builders are made available in the component graph, the activity can us
 
 ```java
 public class MyActivity extends Activity {
-  @Inject ArrayAdapter arrayAdapter;
+  // the qualifier must match the one on the @Provides method
+  @Inject @Named("my_list") ArrayAdapter arrayAdapter;
 
   public void onCreate(Bundle savedInstance) {
         // assign singleton instances to fields
@@ -576,6 +582,7 @@ public class MyActivity extends Activity {
             .get(MyActivitySubComponent.Builder.class)
             .get();
         builder.activityModule(new MyActivityModule(this)).build().inject(this);
+        super.onCreate(savedInstance);
     } 
 }
 ```
