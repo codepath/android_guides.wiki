@@ -82,7 +82,7 @@ Remember that `READ_CONTACTS` is a runtime permission (see the Permissions secti
 
 > **Deprecated:** this section demonstrates the pre-API-28 `LoaderManager` / `CursorLoader` machinery and the `ListView`-based `SimpleCursorAdapter`. It is kept as a reference for maintaining older codebases; new code should use the `ViewModel` + coroutines approach above.
 
-In this example, we load the data directly from the ContentProvider using a [CursorLoader](https://developer.android.com/training/load-data-background/setup-loader.html) and then plugging the resulting dataset directly into a [SimpleCursorAdapter](http://developer.android.com/reference/android/widget/SimpleCursorAdapter.html).
+In this example, we load the data directly from the ContentProvider using a [CursorLoader](https://developer.android.com/training/load-data-background/setup-loader.html) and then plug the resulting dataset directly into a [SimpleCursorAdapter](http://developer.android.com/reference/android/widget/SimpleCursorAdapter.html).
 
 Let's define a few terms used below so we understand how this example fits together:
 
@@ -92,7 +92,7 @@ Let's define a few terms used below so we understand how this example fits toget
  * `LoaderManager` - Manages background loading operations such as async querying with `CursorLoader`.  
  * `CursorAdapter` - Adapter that exposes data from a Cursor source to a ListView widget.
 
-These four concepts are the underlying pieces to loading data through a content provider.
+These five concepts are the underlying pieces to loading data through a content provider.
 
 ### Permissions
 
@@ -159,7 +159,7 @@ Now, once we've loaded the `Cursor` from the Contacts ContentProvider, we can pl
 
 ### Using CursorLoader to Query the ContentProvider
 
-Whenever we want to load data from a registered ContactProvider, we want to do the query asynchronously in order to avoid blocking the UI. Easiest way to execute this query is using a [CursorLoader](https://developer.android.com/training/load-data-background/setup-loader.html) which runs an asynchronous query in the background against a `ContentProvider`, and returns the results to our Activity.
+Whenever we want to load data from a registered ContentProvider, we want to do the query asynchronously in order to avoid blocking the UI. Easiest way to execute this query is using a [CursorLoader](https://developer.android.com/training/load-data-background/setup-loader.html) which runs an asynchronous query in the background against a `ContentProvider`, and returns the results to our Activity.
 
 To execute the request to our contacts provider, we need to define the callbacks that the loader will use to create the request and handle the results. These callbacks are of type [LoaderCallbacks](http://developer.android.com/reference/android/app/LoaderManager.LoaderCallbacks.html) and can be defined as follows:
 
@@ -229,13 +229,12 @@ public class SampleActivity extends AppCompatActivity {
 }
 ```
 
-Now we have completed the process of loading the contacts into our list using a `CursorLoader` querying the `ContactProvider` and loading the resulting `Cursor` into the `CursorAdapter`. We should now see the list of the names of our contacts.
+Now we have completed the process of loading the contacts into our list using a `CursorLoader` querying the Contacts Provider and loading the resulting `Cursor` into the `CursorAdapter`. We should now see the list of the names of our contacts.
 
 ## Contracts
 
 There is yet to be a standard place to find what data is exposed by various Content Providers.  Here is a list of known contracts defined for a few common ones.
 
-* `Browser.BookmarkColumns` ([Docs](http://developer.android.com/reference/android/provider/Browser.BookmarkColumns.html))
 * `CalendarContract` ([Docs](http://developer.android.com/reference/android/provider/CalendarContract.html))
 * `ContactsContract` ([Docs](http://developer.android.com/reference/android/provider/ContactsContract.html))
 * `UserDictionary` ([Docs](http://developer.android.com/reference/android/provider/UserDictionary.html))

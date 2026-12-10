@@ -336,10 +336,15 @@ AsyncHttpClient client = new AsyncHttpClient();
              @Override
              public void onSuccess(int statusCode, Header[] headers, String response) {
                  Gson gson = new GsonBuilder().create();
-                 Movie movie = gson.fromJson(response, Movie.class);
+                 BoxOfficeMovieResponse boxOfficeMovieResponse =
+                         gson.fromJson(response, BoxOfficeMovieResponse.class);
+             }
+
+             @Override
+             public void onFailure(int statusCode, Header[] headers, String response, Throwable throwable) {
+                 // Handle the error here
              }
          });
-}
 ```
 
 Be sure to use the `TextHttpResponseHandler` rather than `JsonHttpResponseHandler`. Then you can access the response model to access the parsed data model. 
