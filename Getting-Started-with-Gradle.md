@@ -84,32 +84,26 @@ set ANDROID_HOME=C:\android-sdks
 
 ### Analyzing Dependencies with Gradle Wrapper
 
-Once your Gradle wrapper is set up, you can use its `androidDependencies` command to generate a diagram of your app's dependencies on the SDK and support SDK, broken out by each library that you use.
+Once your Gradle wrapper is set up, you can run the Android Gradle plugin's `androidDependencies` task to list the dependencies Gradle resolves for each module, including the transitive dependencies your libraries pull in. As described in the official [View module dependencies](https://developer.android.com/build/dependency-resolution-errors#view-dependency-tree) guide, the report groups the dependencies by build variant, test source set, and classpath. The guide's sample report starts like this:
 
 ```
 $ ./gradlew androidDependencies
 
-:app:androidDependencies
-alpha
-+--- LOCAL: KISSmetricsSDK.jar
-+--- com.android.support:support-v4:23.0.1
-+--- com.android.support:recyclerview-v7:23.0.1
-|    \--- com.android.support:support-v4:23.0.1
-+--- net.danlew:android.joda:2.3.3
-+--- com.google.android.gms:play-services-ads:7.5.0
-|    +--- com.google.android.gms:play-services-base:7.5.0
-|    |    \--- com.android.support:support-v4:23.0.1
-|    \--- com.google.android.gms:play-services-analytics:7.5.0
-|         \--- com.google.android.gms:play-services-base:7.5.0
-|              \--- com.android.support:support-v4:23.0.1
-+--- com.facebook.android:facebook:3.20.0
-|    \--- com.android.support:support-v4:23.0.1
-+--- com.couchbase.lite:couchbase-lite-android:1.0.3.1
-+--- com.android.support:appcompat-v7:22.1.1
-|    \--- com.android.support:support-v4:23.0.1
-+--- com.getbase:floatingactionbutton:1.8.0
-\--- com.android.support:multidex:1.0.0
-``` 
+debugRuntimeClasspath - Dependencies for runtime/packaging
++--- :mylibrary (variant: debug)
++--- com.google.android.material:material:1.0.0@aar
++--- androidx.appcompat:appcompat:1.0.2@aar
++--- androidx.constraintlayout:constraintlayout:1.1.3@aar
+...
+
+debugAndroidTest
+debugAndroidTestCompileClasspath - Dependencies for compilation
++--- androidx.test.ext:junit:1.1.0@aar
++--- androidx.test.espresso:espresso-core:3.1.1@aar
+...
+```
+
+In Android Studio you can also run the task from the **Gradle** tool window, under **Tasks > android > androidDependencies**.
 
 ## Testing Gradle
 
@@ -246,24 +240,23 @@ For more information, see the documentation about [multi-project builds](https:/
 
 ## Speeding up Gradle Builds
 
-There are several configuration tweaks that can be experimented with to significantly speed up gradle build times. In Android Studio, open the `gradle.properties` file in the project and add:
+The official [Optimize your build speed](https://developer.android.com/build/optimize-your-build) guide lists configuration changes that help most projects. Start by keeping Android Studio and the Android Gradle plugin up to date, then [profile your build](https://developer.android.com/build/profile-your-build) to find bottlenecks specific to your project. Several of the guide's recommendations go in the project's `gradle.properties` file:
 
-```
-#Enable daemon
-org.gradle.daemon=true
+```properties
+# Heap and metaspace limits for the Gradle daemon. If you set org.gradle.jvmargs,
+# set both limits: your values replace the defaults (-Xmx512m -XX:MaxMetaspaceSize=384m)
+org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError
 
-# Try and find out the best heap size for your project build.
-# Note: -XX:MaxPermSize was removed in Java 8; modern JDKs ignore it. Use -XX:MaxMetaspaceSize instead if you need to cap metaspace.
-org.gradle.jvmargs=-Xmx2048m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
-
-# Modularise your project and enable parallel build
+# Build independent modules in parallel
 org.gradle.parallel=true
 
-# Enable configure on demand.
-org.gradle.configureondemand=true
+# Reuse the task graph between builds (check that your plugins are compatible first)
+org.gradle.configuration-cache=true
 ```
 
-On average, this will cause a 65% decrease in your build times. A few additional resources are included below:
+After each heap-size change, measure your build again: the guide warns that "Increasing by too much can have the paradoxical effect of worsening build performance." The same guide also recommends [migrating from kapt to KSP](https://developer.android.com/build/migrate-to-ksp) for annotation processors that support it. You no longer need `org.gradle.daemon=true`, because Gradle has enabled the daemon by default since Gradle 3.0. Gradle's own [performance guide](https://docs.gradle.org/current/userguide/performance.html) covers further options such as the build cache (`org.gradle.caching=true`).
+
+A few additional resources are included below:
 
 * [How to decrease your gradle build time](https://medium.com/@kevalpatel2106/how-to-decrease-your-gradle-build-time-by-65-310b572b0c43)
 * [How I save 5h/week on Gradle builds](https://medium.com/@cesarmcferreira/speeding-up-gradle-builds-619c442113cb)

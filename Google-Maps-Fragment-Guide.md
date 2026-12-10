@@ -122,7 +122,7 @@ This emulator is now configured to run Google Play Services. When you start this
 
 #### Updating Google Play
 
-Upon launching the emulator, you may be prompted to update your Google Play Services.  If you are running an AVD emulator that supports Google Play, you will be asked to sign-in with a Google account.  If you do not see any window launching or see an error such as `android.content.ActivityNotFoundException: No Activity found to handle Intent { act=android.intent.action.VIEW dat=market://details?id=com.google.android.gms`, then chances are you not using an emulator with Google Play support.
+Upon launching the emulator, you may be prompted to update your Google Play Services.  If you are running an AVD emulator that supports Google Play, you will be asked to sign-in with a Google account.  If you do not see any window launching or see an error such as `android.content.ActivityNotFoundException: No Activity found to handle Intent { act=android.intent.action.VIEW dat=market://details?id=com.google.android.gms`, then chances are you are not using an emulator with Google Play support.
 
 <img src="https://imgur.com/zoY1t32.png"/>
 
