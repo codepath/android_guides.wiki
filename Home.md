@@ -235,7 +235,7 @@ Exploring sensors and components available via the Android SDK:
 * [[Listening to Sensors using SensorManager]] (Light, Accelerometer)
 * [[Audio Playback and Recording]] (MediaPlayer)
 * [[Video Playback and Recording]] (VideoView)
-* [[Google Maps Setup Guide|Google Maps Fragment Guide]] (and [[Setup Genymotion|Google-Maps-Fragment-Guide#installing-genymotion]])
+* [[Google Maps Setup Guide|Google Maps Fragment Guide]] (and [[Emulator Setup|Google-Maps-Fragment-Guide#setup-x86-based-emulator]])
 * [[Google Maps API v2 Usage]] (Markers, InfoWindow)
 * [[Connectivity using the Bluetooth API]] (**Needs Attention**)
 * [[Streaming Youtube Videos with YouTubePlayerView]]

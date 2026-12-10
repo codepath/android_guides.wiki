@@ -133,10 +133,11 @@ public class TimelineActivity extends Activity {
 
     public void fetchTimelineAsync(int page) {
         // Send the network request to fetch the updated data
-        // `client` here is an instance of Android Async HTTP
-        // getHomeTimeline is an example endpoint.
+        // `client` here wraps the CodePath Async Http Client
+        // (com.codepath.asynchttpclient); getHomeTimeline is an example endpoint.
         client.getHomeTimeline(new JsonHttpResponseHandler() {
-            public void onSuccess(JSONArray json) {
+            @Override
+            public void onSuccess(int statusCode, okhttp3.Headers headers, JSON json) {
                 // Remember to CLEAR OUT old items before appending in the new ones
                 adapter.clear();
                 // ...the data has come back, add new items to your adapter...
@@ -145,8 +146,9 @@ public class TimelineActivity extends Activity {
                 swipeContainer.setRefreshing(false);
             }
 
-            public void onFailure(Throwable e) {
-                Log.d("DEBUG", "Fetch timeline error: " + e.toString());
+            @Override
+            public void onFailure(int statusCode, okhttp3.Headers headers, String response, Throwable throwable) {
+                Log.d("DEBUG", "Fetch timeline error", throwable);
             }
         });
     }
@@ -181,8 +183,8 @@ class TimelineActivity: Activity() {
 
     fun fetchTimelineAsync(page: Int) {
         // Send the network request to fetch the updated data
-        // `client` here is an instance of Android Async HTTP
-        // getHomeTimeline is an example endpoint.
+        // `client` here wraps the CodePath Async Http Client
+        // (com.codepath.asynchttpclient); getHomeTimeline is an example endpoint.
         client.getHomeTimeline(object: JsonHttpResponseHandler() {
             override fun onSuccess(statusCode: Int, headers: okhttp3.Headers, json: JSON) {
                 // Remember to CLEAR OUT old items before appending in the new ones

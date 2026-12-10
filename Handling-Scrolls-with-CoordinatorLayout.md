@@ -169,7 +169,7 @@ The `scroll` flag used within the attribute `app:layout_scrollFlags` must be ena
 
     <img src="https://imgur.com/dTDPztp.png"/>
      
-  * `snap`: Using this option will determine what to do when a view only has been partially reduced.  If scrolling ends and the view size has been reduced to less than 50% of its original, then this view to return to its original size.  If the size is greater than 50% of its sized, it will disappear completely.  
+  * `snap`: Using this option will determine what to do when a view is only partially visible when scrolling ends: the view is snapped and scrolled to its closest edge. For example, if only the bottom 25% of the view is displayed, it will be scrolled off screen completely; if its bottom 75% is visible, it will be scrolled fully into view.  
        <img src="https://i.imgur.com/9hnupWJ.png"/>
 
 **Note**: Keep in mind to order all your views with the `scroll` flag first.  This way, the views that collapse will exit first while leaving the pinned elements at the top.
@@ -235,7 +235,7 @@ Note that when using `CollapsingToolbarLayout`, the status bar should be made tr
 </style>
 ```
 
-By enabling translucent system bars as shown above, your layout will fill the area behind the system bars, so you must also enable `android:fitsSystemWindow` for the portions of your layout that should not be covered by the system bars. An additional workaround for API 19 which adds padding to avoid the status bar clipping views [can be found here](http://blog.raffaeu.com/archive/2015/04/11/android-and-the-transparent-status-bar.aspx).
+By enabling translucent system bars as shown above, your layout will fill the area behind the system bars, so you must also enable `android:fitsSystemWindows` for the portions of your layout that should not be covered by the system bars. An additional workaround for API 19 which adds padding to avoid the status bar clipping views [can be found here](http://blog.raffaeu.com/archive/2015/04/11/android-and-the-transparent-status-bar.aspx).
 
 ### Creating Parallax Animations
 
@@ -327,6 +327,7 @@ Next, we create our adapter:
 public class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.ViewHolder> {
 
     private List<Item> mItems;
+    private ItemListener mListener;
 
     public ItemAdapter(List<Item> items, ItemListener listener) {
         mItems = items;
@@ -446,7 +447,7 @@ In addition to the official bottom sheet within the design support library, ther
 
 The following represent the most common alternatives and related samples:
 
-* [AndroidSlidingUpPanel](https://github.com/soarcn/BottomSheet) - A third-party approach to a bottom sheet that can be considered as an alternative to the official approach. Supports AndroidX.
+* [AndroidSlidingUpPanel](https://github.com/umano/AndroidSlidingUpPanel) - A third-party draggable sliding-up panel that can be considered as an alternative to the official approach.
 * [Flipboard/bottomsheet](https://github.com/Flipboard/bottomsheet) - Another very popular alternative to the official bottom sheet that was widely in use before the official solution was released. **Note** this library doesn't support AndroidX and relies on old Support Library. 
 * [ThreePhasesBottomSheet](https://github.com/AndroidDeveloperLB/ThreePhasesBottomSheet) - Sample code leveraging third-party libraries to create a multi-phase bottom sheet. 
 * [Foursquare BottomSheet Tutorial](http://android.amberfog.com/?p=915) - Outlines how to use third-party bottom sheets to achieve the effect used within an older version of Foursquare. 
@@ -457,7 +458,7 @@ Between the official persistent modal sheets and these third-party alternatives,
 
 `CoordinatorLayout` is very powerful but error-prone at first. If you are running into issues with coordinating behavior, check the following tips below:
 
- * The best example of how to use coordinator layout effectively is to refer carefully to the [source code for cheesesquare](https://github.com/chrisbanes/cheesesquare). This repository is a sample repo kept updated by Google to reflect best practices with coordinating behaviors. In particular, see the [layout for a tabbed ViewPager list](https://github.com/chrisbanes/cheesesquare/blob/master/app/src/main/res/layout/include_list_viewpager.xml) and [this for a layout for a detail view](https://github.com/chrisbanes/cheesesquare/blob/master/app/src/main/res/layout/activity_detail.xml). Compare your code carefully to the cheesesquare source code.
+ * The best example of how to use coordinator layout effectively is to refer carefully to the [source code for cheesesquare](https://github.com/chrisbanes/cheesesquare). This sample repo by Chris Banes demonstrates coordinating behaviors, although its [most recent commit](https://github.com/chrisbanes/cheesesquare/commit/d4afbc84216e421e2f9319e1cb506f105eca49eb) dates from December 2020. In particular, see the [layout for a tabbed ViewPager list](https://github.com/chrisbanes/cheesesquare/blob/master/app/src/main/res/layout/include_list_viewpager.xml) and [this for a layout for a detail view](https://github.com/chrisbanes/cheesesquare/blob/master/app/src/main/res/layout/activity_detail.xml). Compare your code carefully to the cheesesquare source code.
  * Make sure that the `app:layout_behavior="@string/appbar_scrolling_view_behavior"` property is applied to the **direct child of the `CoordinatorLayout`**. For example, if there's pull-to-refresh that the property is applied to the `SwipeRefreshLayout` that contains the `RecyclerView` rather than the 2nd-level descendant. 
  * When coordinating between a fragment with a list of items inside of a `ViewPager` and a parent activity, you want to put the `app:layout_behavior` property on the `ViewPager` [as outlined here](https://github.com/chrisbanes/cheesesquare/blob/master/app/src/main/res/layout/include_list_viewpager.xml#L49) so the scrolls within the pager are bubbled up and can be managed by the `CoordinatorLayout`. Note that you **should not** put that `app:layout_behavior` property anywhere within the fragment or the list within. 
  * Keep in mind that `ScrollView` **does not work** with `CoordinatorLayout`. You will need to use the `NestedScrollView` instead as shown in [this example](https://github.com/chrisbanes/cheesesquare/blob/master/app/src/main/res/layout/activity_detail.xml#L61). Wrapping your content in the `NestedScrollView` and applying the `app:layout_behavior` property will cause the scrolling behavior to work as expected.
@@ -469,9 +470,9 @@ There's a lot of ways coordinating layouts can go wrong. Add tips here as you di
 
 One example of a custom behavior is discussed in using [[CoordinatorLayout with Floating Action Buttons|Floating-Action-Buttons#using-coordinatorlayout]].  
 
-CoordinatorLayout works by searching through any child view that has a [CoordinatorLayout Behavior](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior) defined either statically as XML with a `app:layout_behavior` tag or programmatically with the View class annotated with the `@DefaultBehavior` decorator.  When a scroll event happens, CoordinatorLayout attempts to trigger other child views that are declared as dependencies.
+CoordinatorLayout works by searching through any child view that has a [CoordinatorLayout Behavior](https://developer.android.com/reference/androidx/coordinatorlayout/widget/CoordinatorLayout.Behavior) defined either statically as XML with a `app:layout_behavior` tag or programmatically by a View class that implements the `CoordinatorLayout.AttachedBehavior` interface to return its default behavior (the older `@DefaultBehavior` annotation is deprecated in favor of `AttachedBehavior`).  When a scroll event happens, CoordinatorLayout attempts to trigger other child views that are declared as dependencies.
 
-To define your own a CoordinatorLayout Behavior, the layoutDependsOn() and onDependentViewChanged() should be implemented.  For instance, AppBarLayout.Behavior has these two key methods defined.  This behavior is used to trigger a change on the AppBarLayout when a scroll event happens. 
+To define your own a CoordinatorLayout Behavior, the layoutDependsOn() and onDependentViewChanged() should be implemented.  For instance, `AppBarLayout.ScrollingViewBehavior` (the behavior behind `@string/appbar_scrolling_view_behavior`) has these two key methods defined: it declares a dependency on any `AppBarLayout`, and when that `AppBarLayout` changes it offsets the scrolling view to match. The snippet below follows the same pattern. 
  
 ```java
 
@@ -485,6 +486,8 @@ To define your own a CoordinatorLayout Behavior, the layoutDependsOn() and onDep
             if(behavior instanceof AppBarLayout.Behavior) {
             // do stuff here
             }
+            // Return true only if this method changed the child view's size or position
+            return false;
    }       
 ```
 

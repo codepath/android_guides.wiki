@@ -89,7 +89,7 @@ Greeting("World")
 
 Rerun the app and the screen now displays "Hello World!".
 
-For an interactive preview without restarting the emulator, add a preview composable at the bottom of `MainActivity.kt`:
+For an interactive preview without restarting the emulator, use the `GreetingPreview()` composable near the bottom of `MainActivity.kt` (not shown in the excerpt above). As in the codelab, update that existing function rather than adding a second function with the same name:
 
 ```kotlin
 @Preview(showBackground = true)
