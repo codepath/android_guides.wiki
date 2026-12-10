@@ -4,6 +4,8 @@ For maximum control over local data, developers can use SQLite directly by lever
 
 In this guide, we'll use the example of building a database to persist user created "Posts" to demonstrate SQLite and SQLiteOpenHelper.
 
+> **Note:** The official [Save data using SQLite](https://developer.android.com/training/data-storage/sqlite) guide cautions that these APIs are "fairly low-level": raw SQL queries get no compile-time verification, and converting between queries and data objects takes a lot of boilerplate. For these reasons Google recommends the [Room persistence library](https://developer.android.com/training/data-storage/room), an abstraction layer over SQLite, instead of using the SQLite APIs directly. This guide covers the lower-level `SQLiteOpenHelper` approach.
+
 If you want to use SQLite directly but reduce the verbosity of working with the database, check out our [[Easier SQL with Cupboard]] guide for a middle ground between SQLite and a [[full-fledged ORM|ActiveAndroid-Guide]].
 
 ## Defining the Database Handler
@@ -12,6 +14,9 @@ We need to write our own class to handle database operations such as creation, u
 
 ```java
 public class PostsDatabaseHelper extends SQLiteOpenHelper {
+    // Tag for Log.d calls
+    private static final String TAG = "PostsDatabaseHelper";
+
     // Database Info
     private static final String DATABASE_NAME = "postsDatabase";
     private static final int DATABASE_VERSION = 1;
@@ -177,7 +182,8 @@ public class PostsDatabaseHelper extends SQLiteOpenHelper {
     }
 
     // Insert or update a user in the database
-    // Since SQLite doesn't support "upsert" we need to fall back on an attempt to UPDATE (in case the
+    // SQLite only added "upsert" syntax in version 3.24.0, and Android doesn't bundle SQLite 3.24 or
+    // later before API 30, so on older devices we fall back on an attempt to UPDATE (in case the
     // user already exists) optionally followed by an INSERT (in case the user does not already exist).
     // Unfortunately, there is a bug with the insertOnConflict method
     // (https://code.google.com/p/android/issues/detail?id=13045) so we need to fall back to the more
@@ -363,6 +369,9 @@ The full source code for the database handler above can be found here for refere
 
 ```java
 public class PostsDatabaseHelper extends SQLiteOpenHelper {
+    // Tag for Log.d calls
+    private static final String TAG = "PostsDatabaseHelper";
+
     // Database Info
     private static final String DATABASE_NAME = "postsDatabase";
     private static final int DATABASE_VERSION = 1;
@@ -471,7 +480,8 @@ public class PostsDatabaseHelper extends SQLiteOpenHelper {
     }
 
     // Insert or update a user in the database
-    // Since SQLite doesn't support "upsert" we need to fall back on an attempt to UPDATE (in case the
+    // SQLite only added "upsert" syntax in version 3.24.0, and Android doesn't bundle SQLite 3.24 or
+    // later before API 30, so on older devices we fall back on an attempt to UPDATE (in case the
     // user already exists) optionally followed by an INSERT (in case the user does not already exist).
     // Unfortunately, there is a bug with the insertOnConflict method
     // (https://code.google.com/p/android/issues/detail?id=13045) so we need to fall back to the more
@@ -632,9 +642,9 @@ There isn't a `SQLite3` executable on the device so our only option is to downlo
 ./adb pull /sdcard/<database file name>
 ```
 
-### Using Device File Explorer
+### Using Device Explorer
 
-You can go to `View`->`Tool Windows`->`Device File Explorer` and look inside the `/data/data/<app package name>/databases` directory and download the file locally.  You can then use one of the previously mentioned SQLite desktop viewers.
+You can go to `View`->`Tool Windows`->`Device Explorer` (called Device File Explorer in older Android Studio versions) and look inside the `/data/data/<app package name>/databases` directory and download the file locally.  You can then use one of the previously mentioned SQLite desktop viewers.
 
 ## References
 

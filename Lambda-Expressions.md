@@ -124,7 +124,7 @@ Observable.just("1", "2", "3")
           () -> Log.d("debug", "complete"));
 ```
 
-Lambda expressions rely on type inference to fill in the blanks. Notice that the right-hand side of the arrow does not require a return statement if you do not surround the block with `{` and `}`.  Also notice that a function with zero or multiple arguments need parenthesis enclosing them.
+Lambda expressions rely on type inference to fill in the blanks. Notice that the right-hand side of the arrow does not require a return statement if you do not surround the block with `{` and `}`.  Also notice that a function with zero or multiple arguments needs parentheses enclosing them.
 
 The same call in Kotlin passes each argument as its own lambda inside the parentheses (trailing-lambda placement only applies when the lambda is the final argument):
 
@@ -145,17 +145,22 @@ You can look to the left of Android Studio to see how it is inferring which type
 
 Lambda expressions, method references, and the rest of the Java 8 language features are supported out of the box by the [Android Gradle Plugin (AGP) 3.0 or higher](https://developer.android.com/studio/write/java8-support) — no external plugin (such as the old Retrolambda) and no opt-in toolchain (such as the deprecated Jack) is required. AGP relies on a bytecode-level `desugar` step to make the features run on every supported `minSdk`.
 
-To enable Java 8 source on a module, set `sourceCompatibility` and `targetCompatibility` in the module-level `build.gradle` (Groovy DSL):
+To enable Java 8 source on a module, set `sourceCompatibility` and `targetCompatibility` in the module-level `build.gradle` (Groovy DSL). For Kotlin projects, also set the JVM target in a top-level `kotlin { compilerOptions { } }` block. The older `android { kotlinOptions { } }` block was [deprecated in Kotlin 2.0.0 and became an error in Kotlin 2.2.0](https://kotlinlang.org/docs/compatibility-guide-22.html), so use [`compilerOptions`](https://kotlinlang.org/docs/gradle-compiler-options.html) instead:
 
 ```groovy
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
-    // For Kotlin projects, also set the JVM target.
-    kotlinOptions {
-        jvmTarget = "1.8"
+}
+
+// For Kotlin projects, also set the JVM target.
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.fromTarget("1.8")
     }
 }
 ```
@@ -163,13 +168,18 @@ android {
 Or, in `build.gradle.kts` (Kotlin DSL) — note the `=` assignment operator:
 
 ```kotlin
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
     }
-    kotlinOptions {
-        jvmTarget = "1.8"
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.fromTarget("1.8")
     }
 }
 ```
