@@ -98,7 +98,7 @@ public class ColorArrayAdapter extends ArrayAdapter<SimpleColor> {
 			// Get the data item type for this position
 			int type = getItemViewType(position);
 			// Inflate XML layout based on the type     
-			convertView = getInflatedLayoutForType(type);
+			convertView = getInflatedLayoutForType(type, parent);
 		}
 		// Lookup view for data population
 		TextView tvLabel = (TextView) convertView.findViewById(R.id.tvLabel);
@@ -110,14 +110,16 @@ public class ColorArrayAdapter extends ArrayAdapter<SimpleColor> {
 		return convertView;
 	}
         
-        // Given the item type, responsible for returning the correct inflated XML layout file
-	private View getInflatedLayoutForType(int type) {
+        // Given the item type, responsible for returning the correct inflated XML layout file.
+        // Passing the parent with attachToRoot=false keeps the layout params declared in the XML.
+	private View getInflatedLayoutForType(int type, ViewGroup parent) {
+		LayoutInflater inflater = LayoutInflater.from(getContext());
 		if (type == SimpleColor.ColorValues.BLUE.ordinal()) {
-			return LayoutInflater.from(getContext()).inflate(R.layout.item_blue_color, null);
+			return inflater.inflate(R.layout.item_blue_color, parent, false);
 		} else if (type == SimpleColor.ColorValues.RED.ordinal()) {
-			return LayoutInflater.from(getContext()).inflate(R.layout.item_red_color, null);
+			return inflater.inflate(R.layout.item_red_color, parent, false);
 		} else if (type == SimpleColor.ColorValues.GREEN.ordinal()) {
-			return LayoutInflater.from(getContext()).inflate(R.layout.item_green_color, null);
+			return inflater.inflate(R.layout.item_green_color, parent, false);
 		} else {
 			return null;
 		}

@@ -15,7 +15,7 @@ To implement heterogeneous layouts inside the `RecyclerView`, most of the work i
 
 ## Implementation 
 
-Building on top of the basic `RecyclerView` [[usage project|Using-the-RecyclerView]], we will now replace the simple single-view-type adapter with a `ComplexRecyclerViewAdapter` which does all the heavy-lifting for inflating different types of layouts based on the item view type. The following example will be inflating two different layouts based on the object that the `List<Any>` holds: `layout_viewholder1.xml` will be used for `User` objects and `layout_viewholder2.xml` will be used for `String` objects. 
+Building on top of the basic `RecyclerView` [[usage project|Using-the-RecyclerView]], we will now replace the simple single-view-type `ContactsAdapter` with a `ComplexRecyclerViewAdapter` which does all the heavy-lifting for inflating different types of layouts based on the item view type. The following example will be inflating two different layouts based on the object that the `List<Any>` holds: `layout_viewholder1.xml` will be used for `User` objects and `layout_viewholder2.xml` will be used for `String` objects. 
 
 For the purpose of this exercise, we will use a simple `User` model:
 
@@ -23,7 +23,7 @@ For the purpose of this exercise, we will use a simple `User` model:
 data class User(val name: String, val hometown: String)
 ```
 
-and modify our sample data set in `RecyclerViewActivity` to contain a list of objects as shown:
+and add a helper to the `UserListActivity` from the basic guide that builds a sample data set containing a mix of objects as shown:
 
 ```kotlin
 private fun getSampleArrayList(): ArrayList<Any> {
@@ -225,14 +225,23 @@ The following methods are used for configuring the individual `RecyclerView.View
     }
 ```
 
-One ***final and important*** change before you can run the program would be to change the `bindDataToAdapter` method in our `RecyclerViewActivity` to set the `ComplexRecyclerViewAdapter` instead of the basic single-view-type adapter as follows:
+One ***final and important*** change before you can run the program would be to change `onCreate()` in `UserListActivity` to set the `ComplexRecyclerViewAdapter` instead of the basic single-view-type `ContactsAdapter` as follows:
 
 ```kotlin
-    private fun bindDataToAdapter() {
-        // Bind adapter to recycler view object
-        recyclerView.adapter = ComplexRecyclerViewAdapter(getSampleArrayList())
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_users)
+
+        // Lookup the recyclerview in activity layout
+        val rvContacts = findViewById<RecyclerView>(R.id.rvContacts)
+        // Bind the heterogeneous adapter to the recycler view
+        rvContacts.adapter = ComplexRecyclerViewAdapter(getSampleArrayList())
+        // Set layout manager to position the items
+        rvContacts.layoutManager = LinearLayoutManager(this)
     }
 ```
+
+The `contacts` field and the `Contact.createContactsList(20)` call from the basic guide are no longer needed.
 
 Rest of the implementation remains the same. After compiling and running your app, here's the output you should be looking at:
 

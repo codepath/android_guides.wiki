@@ -16,6 +16,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+      // Always call the superclass first; Activity throws an exception if you don't
+      super.onPause();
       SharedPreferences settings = getSharedPreferences("Settings", Context.MODE_PRIVATE);
       SharedPreferences.Editor editor = settings.edit();
       editor.putInt(SOME_VALUE, someIntValue);
@@ -31,6 +33,8 @@ class MainActivity : Activity() {
     var someIntValue = 0
     var someStringValue: String? = null
     protected override fun onPause() {
+        // Always call the superclass first; Activity throws an exception if you don't
+        super.onPause()
         val settings: SharedPreferences = getSharedPreferences("Settings", Context.MODE_PRIVATE)
         val editor: SharedPreferences.Editor = settings.edit()
         editor.putInt(SOME_VALUE, someIntValue)
@@ -50,12 +54,14 @@ Upon resume, the `onResume()` gets called:
 ```java
     @Override
     public void onResume() {
+      super.onResume();
       SharedPreferences settings = getSharedPreferences("Settings", Context.MODE_PRIVATE);
       someIntValue = settings.getInt(SOME_VALUE, 0);
     }
 ```
 ```kotlin
 override fun onResume() {
+    super.onResume()
     val settings: SharedPreferences = getSharedPreferences("Settings", Context.MODE_PRIVATE)
     someIntValue = settings.getInt(SOME_VALUE, 0)
 }
@@ -112,8 +118,8 @@ override fun onRestoreInstanceState(savedInstanceState: Bundle) {
     // Always call the superclass so it can restore the view hierarchy
     super.onRestoreInstanceState(savedInstanceState)
     // Restore state members from saved instance
-    val someIntValue = savedInstanceState.getInt(SOME_VALUE)
-    val someStringValue = savedInstanceState.getString(SOME_OTHER_VALUE)
+    someIntValue = savedInstanceState.getInt(SOME_VALUE)
+    someStringValue = savedInstanceState.getString(SOME_OTHER_VALUE)
 }
 ```
 
@@ -134,7 +140,7 @@ public class MySimpleFragment extends Fragment {
    
     // Fires when a configuration change occurs and fragment needs to save state
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
+    public void onSaveInstanceState(Bundle outState) {
         outState.putInt(SOME_VALUE_KEY, someStateValue);
         super.onSaveInstanceState(outState);
     }
@@ -142,11 +148,11 @@ public class MySimpleFragment extends Fragment {
 ```
 ```kotlin
 class MySimpleFragment : Fragment() {
-    private val someStateValue = 0
+    private var someStateValue = 0
     private val SOME_VALUE_KEY = "someValueToSave"
 
     // Fires when a configuration change occurs and fragment needs to save state
-    protected fun onSaveInstanceState(outState: Bundle) {
+    override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(SOME_VALUE_KEY, someStateValue)
         super.onSaveInstanceState(outState)
     }
@@ -175,7 +181,7 @@ public class MySimpleFragment extends Fragment {
 class MySimpleFragment : Fragment() {
     // ...
     // Inflate the view for the fragment based on layout XML
-    fun onCreateView(
+    override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -199,6 +205,8 @@ public class ParentActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // ... setContentView(...) with a layout that contains R.id.container ...
         if (savedInstanceState != null) { // saved instance state, fragment may exist
            // look up the instance that already exists by tag
            fragmentSimple = (MySimpleFragment)  
@@ -214,7 +222,9 @@ public class ParentActivity extends AppCompatActivity {
 class ParentActivity : AppCompatActivity() {
     private var fragmentSimple: MySimpleFragment? = null
     private val SIMPLE_FRAGMENT_TAG = "myfragmenttag"
-    protected fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // ... setContentView(...) with a layout that contains R.id.container ...
         if (savedInstanceState != null) { // saved instance state, fragment may exist
             // look up the instance that already exists by tag
             fragmentSimple =
@@ -249,15 +259,16 @@ public class ParentActivity extends AppCompatActivity {
 ```
 ```kotlin
 class ParentActivity : AppCompatActivity() {
-    private val fragmentSimple: MySimpleFragment? = null
+    private var fragmentSimple: MySimpleFragment? = null
     private val SIMPLE_FRAGMENT_TAG = "myfragmenttag"
-    protected fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         // ... fragment lookup or instantiation from above...
         // Always add a tag to a fragment being inserted into container
-        if (!fragmentSimple.isInLayout()) {
+        val fragment = fragmentSimple ?: return
+        if (!fragment.isInLayout()) {
             getSupportFragmentManager()
                 .beginTransaction()
-                .replace(R.id.container, fragmentSimple, SIMPLE_FRAGMENT_TAG)
+                .replace(R.id.container, fragment, SIMPLE_FRAGMENT_TAG)
                 .commit()
         }
     }
@@ -300,7 +311,7 @@ class RetainedFragment : Fragment() {
     var data: MyDataObject? = null
 
     // this method is only called once for this fragment
-    fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // retain this fragment when activity is re-initialized
         setRetainInstance(true)
@@ -316,7 +327,7 @@ Now you can **check to see if the fragment already exists by tag** before creati
 
 ### ListView
 
-Often when you rotate the screen, the app will lose the scroll position and other state of any lists on screen. To properly retain this state for `ListView`, you can store the instance state `onPause` and restore `onViewCreated` as shown below:
+Often when you rotate the screen, the app will lose the scroll position and other state of any lists on screen. To properly retain this state for `ListView`, you can save the list's state in `onSaveInstanceState`, read it back in `onRestoreInstanceState`, and apply it in `onResume` once the data is loaded, as shown below:
 
 ```java
 // YourActivity.java
@@ -387,7 +398,7 @@ Note that **you must load the items back into the adapter first** before calling
 
 ### RecyclerView
 
-Often when you rotate the screen, the app will lose the scroll position and other state of any lists on screen. To properly retain this state for `RecyclerView`, you can store the instance state `onPause` and restore `onViewCreated` as shown below:
+Often when you rotate the screen, the app will lose the scroll position and other state of any lists on screen. To properly retain this state for `RecyclerView`, you can save the layout manager's state in `onSaveInstanceState`, read it back in `onRestoreInstanceState`, and apply it in `onResume`, as shown below:
 
 ```java
 // YourActivity.java
@@ -454,6 +465,8 @@ If you want to lock the screen orientation change of any screen (activity) of yo
 
 Now that activity is forced to always be displayed in "portrait" mode. 
 
+> **Android 16 and large screens:** For apps whose `targetSdkVersion` is 36 (Android 16) or higher, when running on Android 16 or higher, the system ignores `android:screenOrientation` (as well as `android:resizeableActivity`, `android:minAspectRatio` and `android:maxAspectRatio`) on large-screen displays whose smallest width is at least 600dp. Games (identified by `android:appCategory`) are exempt, and the `PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` opt-out property is temporary: it no longer applies once an app targets API level 37. On those devices the activity can still be rotated and re-created, so save and restore state as described above instead of relying on a locked orientation. See "Adaptive layouts" in the [Android 16 behavior changes](https://developer.android.com/about/versions/16/behavior-changes-16) for details.
+
 ## Manually Managing Configuration Changes
 
 If your application doesn't need to update resources during a specific configuration change and you have a performance limitation that requires you to avoid the activity restart, then you can declare that your activity handles the configuration change itself, which prevents the system from restarting your activity. 
@@ -501,7 +514,7 @@ See the [Handling the Change](http://developer.android.com/guide/topics/resource
 
 ## Leveraging ViewModels
 
-Android's new Architecture Components helps manage configuration states.  All state data related to the UI can be moved to a ViewModel, which will survive rotation changes because they are data tied to the application instead of Activity instance.  In this way, you do not need to worry about persisting this configuration data between Activity lifecycles. 
+A [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel) caches UI state and persists it through configuration changes such as screen rotation. When you obtain a ViewModel you pass it a `ViewModelStoreOwner` (for example, the activity), and the ViewModel stays in memory until that owner goes away permanently, such as when the activity finishes. In this way, you do not need to reload or manually save this data every time the activity is re-created. A ViewModel alone does not survive process death; for that, use `SavedStateHandle` or the saved instance state described above.
 
 ### Setup
 
@@ -517,24 +530,28 @@ dependencies {
 }
 ```
 
-Your ViewModel should extend from the ViewModel class.  Move for instance the adapter to be encapsulated within the ViewModel:
+Your ViewModel should extend from the ViewModel class. Move the data the screen displays, for instance the list of movies, into the ViewModel. Keep the adapter itself in the activity: the official guide warns that because ViewModels "can potentially live longer than the `ViewModelStoreOwner`", they "shouldn't hold any references of lifecycle-related APIs such as the `Context` or `Resources` to prevent memory leaks", and that "ViewModels shouldn't know about the UI implementation details". An adapter creates and binds views, so it belongs with the UI.
 
 ```java
 public class MyViewModel extends ViewModel {
+    // Data that should survive configuration changes
+    private final List<Movie> movies = new ArrayList<>();
 
-    MovieAdapter movieAdapter;
-
-    public MyViewModel() {
-        movieAdapter = new MovieAdapter();
+    public List<Movie> getMovies() {
+        return movies;
     }
-
 }
 ```
 ```kotlin
-class MyViewModel constructor(val movieAdapter: MovieAdapter = MovieAdapter()) : ViewModel()
+class MyViewModel : ViewModel() {
+    // Data that should survive configuration changes
+    val movies = mutableListOf<Movie>()
+}
 ```
 
-Next, create a ViewModel class:
+For state that changes over time, the [ViewModel overview](https://developer.android.com/topic/libraries/architecture/viewmodel) exposes it from the ViewModel as a `StateFlow` that the UI collects.
+
+Next, obtain the ViewModel instance in the activity's `onCreate()`. After a configuration change, `ViewModelProvider` returns the same instance:
 
 ```java
 MyViewModel viewModel = new ViewModelProvider(this).get(MyViewModel.class);
@@ -543,13 +560,15 @@ MyViewModel viewModel = new ViewModelProvider(this).get(MyViewModel.class);
 val viewModel = ViewModelProvider(this).get(MyViewModel::class.java)
 ```
 
-Next, change your references to the adapter to refer to the ViewModel:
+Next, create the adapter in the activity and pass it the data held by the ViewModel (this assumes `MovieAdapter` takes the list it displays in its constructor):
 
 ```java
-recyclerView.setAdapter(viewModel.movieAdapter);
+MovieAdapter movieAdapter = new MovieAdapter(viewModel.getMovies());
+recyclerView.setAdapter(movieAdapter);
 ```
 ```kotlin
-recyclerView.adapter = viewModel.movieAdapter
+val movieAdapter = MovieAdapter(viewModel.movies)
+recyclerView.adapter = movieAdapter
 ```
 
 ## References

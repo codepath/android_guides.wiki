@@ -107,12 +107,19 @@ Next, we can add the `ActionView` to our `ActionBar` in the `res/menu/activity_m
 </menu>
 ```
 
-Note the use of `android:orderInCategory` to append the item at the end (other items should be less than 100), `android:visible` which hides the menu item and also `app:actionLayout` which specifies the layout for the action-view. Next, we can use the `onPrepareOptionsMenu` method to get a reference to the menu item and the associated view within the activity:
+Note the use of `android:orderInCategory` to append the item at the end (other items should be less than 100), `android:visible` which hides the menu item and also `app:actionLayout` which specifies the layout for the action-view. Next, we inflate this menu resource in `onCreateOptionsMenu` (without this, `menu.findItem` returns `null`), and then use the `onPrepareOptionsMenu` method to get a reference to the menu item and the associated view within the activity:
 
 ```java
 public class MainActivity extends AppCompatActivity {
     // Instance of the progress action-view
     MenuItem miActionProgressItem;
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        // Inflate res/menu/activity_main.xml into the options menu
+        getMenuInflater().inflate(R.menu.activity_main, menu);
+        return true;
+    }
   
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
@@ -164,7 +171,7 @@ Often the user is waiting for a list of items to be populated into a `ListView`.
 </LinearLayout>
 ```
 
-Note the use of a `LinearLayout` with the `layout_height` set to `wrap_content` as this is important for the footer to be properly hidden. Next, let's setup the footer within our `ListView` by inflating and inserting the header within the activity:
+Note the use of a `LinearLayout` with the `layout_height` set to `wrap_content` as this is important for the footer to be properly hidden. Next, let's setup the footer within our `ListView` by inflating and inserting the footer within the activity:
 
 ```java
 public class MainActivity extends AppCompatActivity {
@@ -237,5 +244,5 @@ The [NumberProgressBar](https://github.com/daimajia/NumberProgressBar) is featur
 
  * <https://developer.android.com/reference/android/widget/ProgressBar>
  * <http://pivotallabs.com/android-tidbits-6-22-2011-hiding-header-views/>
- * <http://www.mkyong.com/android/android-progress-bar-example/>
+ * <https://www.mkyong.com/android/android-progress-bar-example/>
  * [Activity ProgressBar](https://developer.android.com/reference/android/app/Activity#setProgressBarIndeterminateVisibility\(boolean\))
