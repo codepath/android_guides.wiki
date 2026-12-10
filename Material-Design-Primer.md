@@ -96,7 +96,7 @@ public class HomeActivity extends AppCompatActivity {
 
 ### Use Support ActionBar
 
-See [[our ActionBar Guide|Extended-ActionBar-Guide#setting-up-actionbaractivity]] for more details on how to setup the compatibility ActionBar using `AppCompatActivity` including updating all of your `menu` files to use `app:showAsAction` instead of `android:showAsAction`.
+See [[our ActionBar Guide|Extended-ActionBar-Guide#setting-up-appcompatactivity]] for more details on how to setup the compatibility ActionBar using `AppCompatActivity` including updating all of your `menu` files to use `app:showAsAction` instead of `android:showAsAction`.
 
 Once you've switched to the `AppCompatActivity`, your code needs to access the ActionBar using `getSupportActionBar` instead of `getActionBar`:
 
@@ -129,8 +129,6 @@ Check out our [[Material Navigation Drawer|Fragment-Navigation-Drawer#usage]] gu
 
 With our material theme, there comes a much more flexible way to display lists of items called the [[RecyclerView|Using-the-RecyclerView]], the spiritual successor to the `ListView`.
 
-![RecyclerView](https://i.imgur.com/bjKHkQFm.png)
-
 In theory, we can still use either of these but Google recommends using the `RecyclerView` going forward. Check out the differences in our [[RecyclerView vs. ListView section|Using-the-RecyclerView#compared-to-listview]].
 
 ### CardView
@@ -160,11 +158,11 @@ The floating action button should represent **the primary action** within a scre
 
 ## Material Animations
 
-Note that material animations are not compatible with Android versions prior to Lollipop API 21. See [this compatibility guide](https://developer.android.com/develop/ui/views/theming/look-and-feel) for more details.
+Note that material animations are not available on Android versions prior to Lollipop (API 21). The current Material Components for Android library requires a [`minSdk` of 24 or later](https://github.com/material-components/material-components-android/blob/master/docs/getting-started.md), so every device it supports has them. See [Introduction to animations](https://developer.android.com/training/animation/overview) for an overview of the platform animation APIs.
 
 ### Ripple Animations
 
-Ripple provides an instantaneous visual confirmation at the point of contact when users interact with UI elements. Note that the ripples will only show up on devices running Lollipop, and will fall back to a static highlight on previous versions.
+Ripple provides an instantaneous visual confirmation at the point of contact when users interact with UI elements. Ripples require Lollipop or higher; on earlier versions they fell back to a static highlight.
 
 ![Ripple](https://i.imgur.com/L9ZnabL.gif)
 

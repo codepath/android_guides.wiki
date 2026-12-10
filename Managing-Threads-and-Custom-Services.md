@@ -259,7 +259,7 @@ handler.post(new Runnable() {
 });
 ```
 
-See [this post by Kaushik Gopal](http://blog.kaush.co/2014/06/20/primer-on-threading-and-handlers-in-android/) for better code samples. Since this pattern of accessing the UI thread's handler is so common within an Activity, the [`Activity.runOnUiThread(Runnable action)` method](http://developer.android.com/reference/android/app/Activity.html#runOnUiThread\(java.lang.Runnable\)) simplifies the above code even further:
+See [this post by Kaushik Gopal](https://kau.sh/blog/primer-on-threading-and-handlers-in-android/) for better code samples. Since this pattern of accessing the UI thread's handler is so common within an Activity, the [`Activity.runOnUiThread(Runnable action)` method](https://developer.android.com/reference/android/app/Activity#runOnUiThread\(java.lang.Runnable\)) simplifies the above code even further:
 
 ```java
 // From within an Activity, 
@@ -321,7 +321,7 @@ public class MyCustomService extends Service {
 }
 ```
 
-Note that [onStartCommand](http://developer.android.com/reference/android/app/Service.html#onStartCommand\(android.content.Intent, int, int\)) is the method that is triggered when an intent triggers the service. The method `onStartCommand` requires a int representing  the "mode of operation". There are two additional major modes of operation: `START_STICKY` is used for services that are [explicitly started and stopped as needed](http://developer.android.com/reference/android/app/Service.html#START_STICKY), while `START_NOT_STICKY` or `START_REDELIVER_INTENT` are used for services that should only remain running while processing any commands sent to them. 
+Note that [onStartCommand](https://developer.android.com/reference/android/app/Service#onStartCommand\(android.content.Intent, int, int\)) is the method that is triggered when an intent triggers the service. The method `onStartCommand` returns an int that tells the system what semantics to use for the service's started state, its "mode of operation". There are two major modes of operation: `START_STICKY` is used for services that are [explicitly started and stopped as needed](https://developer.android.com/reference/android/app/Service#START_STICKY), while `START_NOT_STICKY` or `START_REDELIVER_INTENT` are used for services that should only remain running while processing any commands sent to them. 
 
 At the core, this is all that is required to define the skeleton of a service. However, remember that the custom service **runs in your app's main thread and process by default**. We need to manage the background thread(s) that will execute tasks within our service. But first, let's register our service in the manifest.
 
@@ -549,9 +549,11 @@ Note that when a service is started, it has a lifecycle that's **independent of 
 
 In the section above, we outlined how to communicate between an activity and a service using the now-deprecated [LocalBroadcastManager](https://developer.android.com/jetpack/androidx/releases/localbroadcastmanager) to send and receive messages powered by the `Intent` messaging system. 
 
-Note that there is an additional concept of a [bound service](http://developer.android.com/guide/components/bound-services.html) which allows components (such as activities) to bind to the service, send requests, receive responses, and even perform interprocess communication (IPC). The bound service uses [AIDL](http://developer.android.com/guide/components/aidl.html) to communicate via an RPC protocol. 
+Note that there is an additional concept of a [bound service](https://developer.android.com/develop/background-work/services/bound-services) which allows components (such as activities) to bind to the service, send requests, receive responses, and even perform interprocess communication (IPC). The bound service returns an `IBinder` from `onBind()`, and the official guide describes three ways to define that interface:
 
-Since passing data using AIDL is quite tedious and verbose, the more efficient approach if bound communication is desired is to use the convenient [Messenger system](http://codetheory.in/android-interprocess-communication-ipc-messenger-remote-bound-services/) which wraps the binder into a much easier to use `Handler` object. 
+* **Extend the `Binder` class:** the preferred technique when the service is private to your own app and runs in the same process as the client. The client receives the `Binder` and calls public methods on it (or on the `Service`) directly.
+* **Use a `Messenger`:** for communicating across processes. The service defines a `Handler` that receives `Message` objects, and the `Messenger` wraps it in an `IBinder`. This is the simplest way to perform IPC, because the `Messenger` queues all requests into a single thread so the service doesn't have to be thread-safe.
+* **Use [AIDL](https://developer.android.com/guide/components/aidl) directly:** only when the service must handle multiple requests from other processes simultaneously, in which case it must be thread-safe. The guide notes that AIDL isn't the best choice for most applications. 
 
 For communication within a single process, the AndroidX release notes recommend replacing `LocalBroadcastManager` with an observable such as `LiveData` or reactive streams, noting that it "is an application-wide event bus and embraces layer violations in your app". `Messenger` and AIDL are mainly used when your app needs to **communicate to other processes** via IPC. 
 
