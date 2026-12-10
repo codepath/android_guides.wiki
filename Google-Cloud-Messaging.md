@@ -66,12 +66,12 @@ plugins {
 
 ### Import the Firebase Messaging library
 
-Add the Firebase BoM and the messaging artifact to your module `build.gradle` (versions per the [official setup guide](https://firebase.google.com/docs/android/setup)):
+Add the Firebase BoM and the messaging artifact to your module `build.gradle` (versions per the [official setup guide](https://firebase.google.com/docs/android/setup)). Current Firebase SDKs, including Cloud Messaging 26.0.0 and later, require a `minSdk` of 24 (Android 7.0) or higher:
 
 ```gradle
 dependencies {
   // Import the Firebase BoM, which pins compatible versions for all Firebase artifacts
-  implementation platform('com.google.firebase:firebase-bom:34.17.0')
+  implementation platform('com.google.firebase:firebase-bom:35.2.0')
 
   // When using the BoM, don't specify a version for Firebase artifacts
   implementation 'com.google.firebase:firebase-messaging'

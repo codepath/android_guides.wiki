@@ -1,6 +1,6 @@
 ## Overview
 
-This guide will instruct you on how use the Google Maps API v2 library to create a map within your application's activities and/or fragments.
+This guide will instruct you on how to use the Google Maps API v2 library to create a map within your application's activities and/or fragments.
 
 ### Setup Map If Necessary
 
@@ -58,11 +58,11 @@ The Maps API allows you to configure the initial state of the map including type
   map:uiZoomGestures="true"/>
 ```
 
-See the [official docs for more configuration options](https://developers.google.com/maps/documentation/android/map#configure_initial_state).
+See the [official docs for more configuration options](https://developers.google.com/maps/documentation/android-sdk/configure-map).
 
 ### Controlling the Camera
 
-The map location center and zoom can be manipulated using the [moveCamera](http://developer.android.com/reference/com/google/android/gms/maps/GoogleMap.html#moveCamera\(com.google.android.gms.maps.CameraUpdate\)) or [animateCamera](http://developer.android.com/reference/com/google/android/gms/maps/GoogleMap.html#animateCamera\(com.google.android.gms.maps.CameraUpdate\)) which both take a [CameraUpdate](http://developer.android.com/reference/com/google/android/gms/maps/CameraUpdate.html) object. For example, to retarget the camera to a new latitude and longitude we can do:
+The map location center and zoom can be manipulated using the [moveCamera](https://developers.google.com/android/reference/com/google/android/gms/maps/GoogleMap#moveCamera\(com.google.android.gms.maps.CameraUpdate\)) or [animateCamera](https://developers.google.com/android/reference/com/google/android/gms/maps/GoogleMap#animateCamera\(com.google.android.gms.maps.CameraUpdate\)) which both take a [CameraUpdate](https://developers.google.com/android/reference/com/google/android/gms/maps/CameraUpdate) object. For example, to retarget the camera to a new latitude and longitude we can do:
 
 ```java
 LatLng latLng = new LatLng(latitude, longitude);
@@ -70,7 +70,7 @@ CameraUpdate cameraUpdate = CameraUpdateFactory.newLatLng(latLng);
 map.animateCamera(cameraUpdate);
 ```
 
-Check the [CameraUpdateFactory](http://developer.android.com/reference/com/google/android/gms/maps/CameraUpdateFactory.html) for the available camera update types including `newLatLng`, `newLatLngZoom`, `zoomTo`, and more.
+Check the [CameraUpdateFactory](https://developers.google.com/android/reference/com/google/android/gms/maps/CameraUpdateFactory) for the available camera update types including `newLatLng`, `newLatLngZoom`, `zoomTo`, and more.
 
 ### Adding Markers to Map Fragment
 
@@ -114,7 +114,15 @@ protected void loadMap(GoogleMap googleMap) {
 
 #### Associating Markers to Models
 
-Markers have limited information and associating a marker to the underlying data model can be difficult without creating an associated hash map to track the mappings between a marker's id and the associated data model. Refer to [this stackoverflow post](http://stackoverflow.com/a/13750858) for specifics.
+To associate a marker with the underlying data model, attach the model (or its ID) to the marker with [`Marker.setTag(Object)`](https://developers.google.com/android/reference/com/google/android/gms/maps/model/Marker) and read it back with `getTag()`, for example in a marker click listener. The official reference notes this "is easier than storing a separate `Map<Marker, Object>`". The Maps SDK neither reads nor writes the tag, so call `setTag(null)` when you no longer need it to avoid memory leaks.
+
+```java
+Marker mapMarker = map.addMarker(new MarkerOptions().position(listingPosition));
+mapMarker.setTag(listing); // listing is your data model object
+
+// Later, for example in onMarkerClick(Marker marker):
+Listing clickedListing = (Listing) marker.getTag();
+```
 
 #### Custom Marker Drawables
 
@@ -207,7 +215,7 @@ Finally, when [[creating markers|Google-Maps-API-v2-Usage#adding-markers-to-map-
 marker.setDraggable(true);
 ```
 
-To verify, create a marker and hold down the mouse button for a few seconds before moving it. If you also have a  long click listener may also interfere, make sure your cursor is pointing directly at a marker icon.
+To verify, create a marker and hold down the mouse button for a few seconds before moving it. If you also have a long click listener, it may interfere, so make sure your cursor is pointing directly at a marker icon.
 
 ### Show AlertDialog on LongClick
 
@@ -475,7 +483,7 @@ class CustomWindowAdapter implements InfoWindowAdapter{
 }
 ```
 
-You would use this by setting your `InfoWindowAdapter` to this new class after you have initialized your map. In the case of our example running this line after calling `loadMap()` in `onCreate()`.
+You would use this by setting your `InfoWindowAdapter` to this new class once the map is ready. In our example, the map is only available after `getMapAsync()` calls back into `loadMap()`, so run this line inside `loadMap()`:
 
 ```java
 map.setInfoWindowAdapter(new CustomWindowAdapter(getLayoutInflater()));
@@ -489,7 +497,7 @@ If you are loading remote images into an InfoWindow, there is a common problem w
 
 ####  Customizing the InfoWindow Frame
 
-When creating a custom information window on the map, the developer can choose to override either `getInfoContents` (as shown above) which allows you to customize **just the contents of the window** but still keep the default info window frame and background. If instead the desired behavior is to provide a view that will be used for the entire info window, we need to override `getInfoWindow` instead of `getInfoContents`. Note that **only one of these can be overridden** for a particular adapter. See further discussion [in this stackoverflow post](http://stackoverflow.com/a/18227721), [this infowindow tutorial](http://bon-app-etit.blogspot.com/2012/12/using-infowindowadapter-part-2.html) or [on the official google docs](https://developers.google.com/maps/documentation/android/infowindows#custom_info_windows). 
+When creating a custom information window on the map, the developer can choose to override either `getInfoContents` (as shown above) which allows you to customize **just the contents of the window** but still keep the default info window frame and background. If instead the desired behavior is to provide a view that will be used for the entire info window, we need to return that view from `getInfoWindow` instead. An adapter implements both methods, but **only one of them takes effect** for a given marker: per the [official info window guide](https://developers.google.com/maps/documentation/android-sdk/infowindows), "The API will first call getInfoWindow(Marker) and if null is returned, it will then call getInfoContents(Marker). If this also returns null, then the default info window will be used." See further discussion [in this stackoverflow post](https://stackoverflow.com/a/18227721) or [this infowindow tutorial](https://bon-app-etit.blogspot.com/2012/12/using-infowindowadapter-part-2.html). 
 
 
 ### Drawing Shapes on the Map
@@ -723,11 +731,18 @@ public class MyItemRenderer extends DefaultClusterRenderer<MyItem> {
 }
 ```
 
-In order to support click events on the marker have your parent activity implement `OnClusterItemClickListener`:
+In order to support click events on the marker have your parent activity implement `OnClusterItemClickListener` and register it with `setOnClusterItemClickListener()`. Per the [`ClusterManager` source](https://github.com/googlemaps/android-maps-utils/blob/v5.1.1/clustering/src/main/java/com/google/maps/android/clustering/ClusterManager.kt), this listener only fires when the `ClusterManager` is also the map's marker click listener, which `setUpClusterer()` above already sets:
 
 ```java
 public class MapActivity extends AppCompatActivity implements ClusterManager.OnClusterItemClickListener<MyItem>{
   ...
+  private void setUpClusterer() {
+    ...
+    // Deliver cluster item clicks to onClusterItemClick() below
+    mClusterManager.setOnClusterItemClickListener(this);
+    ...
+  }
+
   @Override
   public boolean onClusterItemClick(MyItem item) {
     // Do a click thing here
