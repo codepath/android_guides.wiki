@@ -4,7 +4,7 @@ As of API 23 (Marshmallow), the permission model for Android [[has changed signi
 
 For a full breakdown of how runtime permissions work, check out the [[understanding app permissions|Understanding-App-Permissions#permission-updates-in-marshmallow]] guide. This guide is focused on the practical approach for managing runtime permissions, requesting access to a feature, and managing error cases where the permission is denied.
 
-The easiest way to manage runtime permissions is by using third-party libraries. In this guide, we will be taking a look at the [PermissionsDispatcher](https://github.com/permissions-dispatcher/PermissionsDispatcher) library. The library is 100% reflection-free and as such does not cause significant performance penalties. 
+For new code, the official [request runtime permissions guide](https://developer.android.com/training/permissions/requesting) recommends the AndroidX `RequestPermission` contract (or `RequestMultiplePermissions` for several permissions at once), registered with `registerForActivityResult()` so that the system manages the permission request code for you. Third-party libraries offer an alternative API on top of the request-code approach. In this guide, we will be taking a look at the [PermissionsDispatcher](https://github.com/permissions-dispatcher/PermissionsDispatcher) library, which generates the permission-handling code from annotations. The library is 100% reflection-free and as such does not cause significant performance penalties. 
 
 ### Dangerous Permissions
 
@@ -138,14 +138,14 @@ With that we can easily handle all of our runtime permission needs.
 
 ## Alternatives
 
-In addition to the [PermissionsDispatcher](https://github.com/permissions-dispatcher/PermissionsDispatcher) outlined above, there are many other popular permissions libraries with various APIs and alternate designs including the following: 
+In addition to the [PermissionsDispatcher](https://github.com/permissions-dispatcher/PermissionsDispatcher) outlined above, there are many other permissions libraries with various APIs and alternate designs including the following. Several of them are now archived (read-only) on GitHub and no longer receive updates: 
 
-* [Dexter](https://github.com/Karumi/Dexter)
-* [easypermissions](https://github.com/googlesamples/easypermissions)
+* [Dexter](https://github.com/Karumi/Dexter) (archived)
+* [easypermissions](https://github.com/googlesamples/easypermissions) (archived)
 * [let](https://github.com/canelmas/let)
-* [AndroidPermissions](https://github.com/ZeroBrain/AndroidPermissions)
+* [AndroidPermissions](https://github.com/SeongUgJung/AndroidPermissions)
 * [Grant](https://github.com/anthonycr/Grant)
-* [Assent](https://github.com/afollestad/assent)
+* [Assent](https://github.com/afollestad/assent) (archived)
 * [Ask](https://github.com/00ec454/Ask)
 
 A full list of permissions libraries [can be found here](https://gist.github.com/dlew/2a21b06ee8715e0f7338).

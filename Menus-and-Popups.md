@@ -313,6 +313,8 @@ public class DemoWindowActivity extends Activity {
   // Display popup attached to the button as a position anchor
   private void displayPopupWindow(View anchorView) {
     PopupWindow popup = new PopupWindow(DemoWindowActivity.this);
+    // The popup has no parent view, so inflate without a root;
+    // its size is set explicitly with setWidth/setHeight below
     View layout = getLayoutInflater().inflate(R.layout.popup_content, null);
     popup.setContentView(layout);
     // Set content width and height
@@ -321,8 +323,10 @@ public class DemoWindowActivity extends Activity {
     // Closes the popup window when touch outside of it - when it loses focus
     popup.setOutsideTouchable(true);
     popup.setFocusable(true);
+    // Replace the theme's default popup background with a transparent one,
+    // since popup_content.xml already draws the nine-patch background
+    popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
     // Show anchored to button
-    popup.setBackgroundDrawable(new BitmapDrawable());
     popup.showAsDropDown(anchorView);
   }
 }  
