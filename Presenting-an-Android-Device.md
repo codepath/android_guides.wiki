@@ -10,7 +10,7 @@ First to present your phone, we need to enable USB debugging so your phone can i
 
 The following steps are needed:
 
-0. (Windows Only) Install [this ADB Driver](http://download.clockworkmod.com/test/UniversalAdbDriverSetup.msi)
+0. (Windows Only) Install [this ADB Driver](https://download.clockworkmod.com/test/UniversalAdbDriverSetup.msi)
 1. Plug-in your Android Device to Computer via USB
 2. Open the "Settings" App on the Device
 3. Scroll down to bottom to find "About phone" item
@@ -100,6 +100,6 @@ There are several alternatives to Mobizen for presenting an Android app includin
 
  * [scrcpy](https://github.com/Genymobile/scrcpy) - Free and open source, actively maintained; mirrors over USB or WiFi with no account required
  * [Using ChromeCast](https://support.google.com/chromecast/answer/6059461?hl=en) - Requires chromecast
- * [Vysor](http://www.vysor.io/) - Chrome Extension
- * [Mirroring360](http://www.mirroring360.com/how-it-works#steps) - Desktop App
- * [Droid@Screen](http://droid-at-screen.org/installation.html) - JAR Java App
+ * [Vysor](https://www.vysor.io/) - Desktop app for Windows, macOS and Linux, or a browser app
+ * [Mirroring360](https://www.mirroring360.com/how-it-works#steps) - Desktop App
+ * [Droid@Screen](https://droid-at-screen.org/installation.html) - JAR Java App

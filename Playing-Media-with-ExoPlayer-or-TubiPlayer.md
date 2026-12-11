@@ -98,8 +98,11 @@ In Media3, the simplest way to play a URI is to build a `MediaItem` and hand it 
 ```java
 import androidx.media3.common.MediaItem;
 
+// Keep the player in a field so the playback-control and releasePlayer() methods below can reach it
+private ExoPlayer player;
+
 private void initializePlayer(Uri uri) {
-    ExoPlayer player = new ExoPlayer.Builder(context).build();
+    player = new ExoPlayer.Builder(context).build();
     setPlayerView(playerView, player);
 
     MediaItem mediaItem = MediaItem.fromUri(uri);

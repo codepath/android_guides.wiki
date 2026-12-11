@@ -103,6 +103,8 @@ SQLiteDatabase db = handler.getWritableDatabase();
 Cursor todoCursor = db.rawQuery("SELECT  * FROM todo_items", null);
 ```
 
+**Note:** `rawQuery` runs on the calling thread, and the [`SQLiteOpenHelper.getWritableDatabase()` documentation](https://developer.android.com/reference/android/database/sqlite/SQLiteOpenHelper#getWritableDatabase()) cautions that "Database upgrade may take a long time, you should not call this method from the application main thread". The snippet above keeps the code short; in a real app, open the database and run the query on a background thread, then hand the resulting cursor to the adapter on the UI thread.
+
 ## Attaching the Adapter to a ListView
 
 Now, we can use the `CursorAdapter` in the `Activity` to display an array of items into the `ListView`:
@@ -116,12 +118,29 @@ TodoCursorAdapter todoAdapter = new TodoCursorAdapter(this, todoCursor);
 lvItems.setAdapter(todoAdapter);
 ```
 
-This will then trigger the `CursorAdapter` iterating through the result set and populating the list. We can change the cursor to update the adapter at any time with:
+This will then trigger the `CursorAdapter` iterating through the result set and populating the list. When the data changes, run the query again and pass the new cursor to the adapter. Passing the same cursor instance again does not refresh the list, and [`changeCursor()`](https://developer.android.com/reference/android/widget/CursorAdapter#changeCursor(android.database.Cursor)) closes the cursor it replaces:
 
 ```java
-// Switch to new cursor and update contents of ListView
-todoAdapter.changeCursor(todoCursor);
+// Query again to get a cursor over the updated data
+Cursor newCursor = db.rawQuery("SELECT  * FROM todo_items", null);
+// Switch to new cursor and update contents of ListView (the old cursor is closed)
+todoAdapter.changeCursor(newCursor);
 ```
+
+When the activity is destroyed, close the adapter's current cursor and the database helper:
+
+```java
+@Override
+protected void onDestroy() {
+    super.onDestroy();
+    // Closes the cursor currently held by the adapter
+    todoAdapter.changeCursor(null);
+    // Closes the open database
+    handler.close();
+}
+```
+
+This assumes `todoAdapter` and `handler` are stored in fields of the activity rather than in local variables.
 
 ## References
 

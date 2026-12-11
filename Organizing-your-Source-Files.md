@@ -50,7 +50,7 @@ There are several best practices for organizing your app's package structure.
 * `com.example.myapp.utils` - Contains all helpers supporting code.
 * `com.example.myapp.interfaces` - Contains all interfaces
 
-Keeping these folders in each app means that code is logically organized and scanning the code is a pleasant experience. You can see a slight variation on this structure as suggested by [Futurice on their best-practices repo](https://github.com/futurice/android-best-practices#java-packages-architecture).
+Keeping these folders in each app means that code is logically organized and scanning the code is a pleasant experience. Note that [Futurice's best-practices repo](https://github.com/futurice/android-best-practices#java-packages-structure) recommends the feature-based structure described next instead, warning that placing related Activities, Fragments and Adapters in separate packages "can lead to a fragmented code base with less implementation flexibility".
 
 #### Organize packages by application features
 

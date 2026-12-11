@@ -69,10 +69,11 @@ StringBuilder buffer = new StringBuilder();
 while ((line = input.readLine()) != null) {
   buffer.append(line + "\n");
 }
+input.close();
 String text = buffer.toString();
 ```
 
-You can also inspect and transfer files to emulators or devices using the `View` -> `Tool Windows` -> `Device File Explorer` which allows you to access to filesystem on the device.
+You can also inspect and transfer files to emulators or devices using the [Device Explorer](https://developer.android.com/studio/debug/device-file-explorer) (`View` -> `Tool Windows` -> `Device Explorer`), which allows you to access the file system on the device.
 
 ### SQLite
 
@@ -112,10 +113,10 @@ Instead of accessing the SQLite database directly, there is no shortage of highe
 
 There are many popular open-source third-party ORMs for Android, including:
 
- * [DBFlow](https://github.com/Raizlabs/DBFlow) - Newer, light syntax, fast ([[cliffnotes|DBFlow-Guide]])
- * [ActiveAndroid](https://github.com/pardom/ActiveAndroid/wiki/Getting-started) ([[cliffnotes|ActiveAndroid-Guide]]) - **Unmaintained** (no updates since 2021). Use [[Room|Room-Guide]] for new projects.
- * [SugarORM](https://satyan.github.io/sugar/index.html) - Very easy syntax, uses reflection to infer data ([[cliffnotes|Clean-Persistence-with-Sugar-ORM]])
- * [Siminov](http://siminov.github.io/android-orm/) - Another viable alternative syntax
+ * [DBFlow](https://github.com/agrosner/DBFlow) - Newer, light syntax, fast ([[cliffnotes|DBFlow-Guide]])
+ * [ActiveAndroid](https://github.com/pardom-zz/ActiveAndroid/wiki/Getting-started) ([[cliffnotes|ActiveAndroid-Guide]]) - **Unmaintained** (its [last commit](https://github.com/pardom-zz/ActiveAndroid/commit/08c6335cd7324c6e72da536b0c6fffa5a798f6a2) landed in October 2014). Use [[Room|Room-Guide]] for new projects.
+ * [SugarORM](https://chennaione.github.io/sugar/index.html) - Very easy syntax, uses reflection to infer data ([[cliffnotes|Clean-Persistence-with-Sugar-ORM]])
+ * [Siminov](https://github.com/Siminov/core) - Another viable alternative syntax
  * [greenDAO](https://greendao-orm.com/) - Slightly different take (DAO vs ORM)
  * [ORMLite](https://ormlite.com/sqlite_java_android_orm.shtml) - Lightweight and speed is prioritized
  * [JDXA](https://softwaretree.com/v1/products/jdxa/jdxa.html) - Simple, non-intrusive, flexible
