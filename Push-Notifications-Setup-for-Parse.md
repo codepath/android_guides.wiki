@@ -275,7 +275,7 @@ Instead, you need to write your own server-side Parse code and have the client i
 
 * Make sure to enable logging by using `Parse.setLogLevel(Parse.LOG_LEVEL_DEBUG);` to track down permission issues.  
 
-* Double-check your `<uses-permissions>` is outside the `<application>` tag.
+* Double-check your `<uses-permission>` elements are outside the `<application>` tag (they belong directly inside `<manifest>`).
 * Verify that you added `ParseFirebaseMessagingService` to your AndroidManifest.xml file.
 * If you are using Facebook's [[Stetho library|Debugging-with-Stetho]] with your Android client, you can see the LogCat statements and verify that FCM tokens (labeled as GCM push tokens) are being registered by API calls to the `/parse/classes/_Installation` endpoint:
 

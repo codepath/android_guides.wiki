@@ -21,9 +21,12 @@ android:background="?android:attr/selectableItemBackground"
 In code:
 
 ```java
-int[] attrs = new int[]{R.attr.selectableItemBackground};
+// android.R.attr matches ?android:attr/selectableItemBackground in the XML above
+int[] attrs = new int[]{android.R.attr.selectableItemBackground};
 TypedArray typedArray = getActivity().obtainStyledAttributes(attrs);
 int backgroundResource = typedArray.getResourceId(0, 0);
+// TypedArray must be recycled when you're done with it
+typedArray.recycle();
 myView.setBackgroundResource(backgroundResource);
 ```
 

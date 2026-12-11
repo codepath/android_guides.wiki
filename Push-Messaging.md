@@ -17,7 +17,7 @@ Start by checking out our [push notifications setup guide for Parse](https://gui
 
 ### Sending Push Notifications
 
-Because of the implicit [security issues](https://github.com/ParsePlatform/parse-server/issues/396#issuecomment-183792657) with allowing push notifications to be sent through Android or iOS directly to other devices, this feature is disabled.  Normally in hosted Parse you can toggle an option to override this security restriction.  For open source Parse, you must implement pre-defined code written in JavaScript that can be called by the clients to execute, otherwise known as [Parse Cloud Code](https://docs.parseplatform.org/cloudcode/guide/).
+Because of the implicit [security issues](https://github.com/ParsePlatform/parse-server/issues/396#issuecomment-183792657) with allowing push notifications to be sent through Android or iOS directly to other devices, this feature is disabled.  The old hosted Parse.com service had an option to override this security restriction, but that service was [fully retired on January 28, 2017](https://github.com/parse-community/parse-server/blob/2.3.0/README.md).  With open source Parse Server, you must implement pre-defined code written in JavaScript that can be called by the clients to execute, otherwise known as [Parse Cloud Code](https://docs.parseplatform.org/cloudcode/guide/).
 
 Your Java client should call this function:
 
@@ -100,7 +100,7 @@ This way is pretty straightforward to bringing up an activity when a push is rec
 
 Receiving push notifications sent with Parse can also be done using the [BroadcastReceiver](http://developer.android.com/reference/android/content/BroadcastReceiver.html) and implementing the `onReceive()` method to manage incoming push events. Any activity can register to handle these broadcast events.
 
-If you want to implement the push notification receiver, then check out [this tutorial](http://ahirazitai.blogspot.in/2013/05/push-notification.html). Full source code for this tutorial can be [found on github](https://github.com/codepath/ParsePushNotificationExample/blob/master/app/src/main/java/com/test/MyCustomReceiver.java).
+If you want to implement the push notification receiver, then check out [this tutorial](https://ahirazitai.blogspot.com/2013/05/push-notification.html). Full source code for this tutorial can be [found on github](https://github.com/codepath/ParsePushNotificationExample/blob/master/app/src/main/java/com/test/MyCustomReceiver.java).
 
 Once a `BroadcastReceiver` is listening for messages, there are a few actions that are commonly taken once a push is received:
 

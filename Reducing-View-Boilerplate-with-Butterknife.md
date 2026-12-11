@@ -168,51 +168,49 @@ There are two advanced features:
 
 You can group multiple views into a List and perform actions on them as group:	
 
-```	
+```java	
 // Group the views together	
 @BindViews({ R.id.first_name, R.id.middle_name, R.id.last_name })	
 List<EditText> nameViews;	
 ```	
 
-The `apply` method allows you to act on all the views in a list at once:	
+The `ViewCollections.run` and `ViewCollections.set` methods allow you to act on all the views in a list at once (Butterknife 9.0.0 deprecated the older `ButterKnife.apply` helpers in favor of this class, per the [changelog](https://github.com/JakeWharton/butterknife/blob/master/CHANGELOG.md)):	
 
 ```java	
-ButterKnife.apply(nameViews, DISABLE);	
-ButterKnife.apply(nameViews, ENABLED, false);	
+ViewCollections.run(nameViews, DISABLE);	
+ViewCollections.set(nameViews, ENABLED, false);	
 ```	
 
-This requires writing `Action` or `Setter` implementations that specify the action to perform:	
+This requires writing `butterknife.Action` or `butterknife.Setter` implementations that specify the action to perform:	
 
 ```java	
-static final ButterKnife.Action<View> DISABLE = new ButterKnife.Action<View>() {	
+static final Action<View> DISABLE = new Action<View>() {	
   @Override public void apply(View view, int index) {	
     view.setEnabled(false);	
   }	
 };	
-static final ButterKnife.Setter<View, Boolean> ENABLED = new ButterKnife.Setter<View, Boolean>() {	
+static final Setter<View, Boolean> ENABLED = new Setter<View, Boolean>() {	
   @Override public void set(View view, Boolean value, int index) {	
     view.setEnabled(value);	
   }	
 };	
 ```	
 
-An Android property can also be used with the `apply` method.	
+An Android property can also be used with the `set` method.	
 
 ```java	
-ButterKnife.apply(nameViews, View.ALPHA, 0.0f);	
+ViewCollections.set(nameViews, View.ALPHA, 0.0f);	
 ```	
 
 ### 2. Type Inference for View Lookups	
 
-Included are `findById` methods which simplify code for view lookups. It uses generics to infer the return type:	
+Older versions included `ButterKnife.findById` methods that used generics to infer the return type. Butterknife 8.8.0 deprecated them, and the [changelog](https://github.com/JakeWharton/butterknife/blob/master/CHANGELOG.md) says to "Compile against API 26 and use the normal `findViewById` for the same functionality." They are no longer part of the `ButterKnife` class, so use the platform method, which infers the return type the same way:	
 
 ```java	
-TextView firstName = ButterKnife.findById(view, R.id.first_name);	
-TextView lastName = ButterKnife.findById(view, R.id.last_name);	
-ImageView photo = ButterKnife.findById(view, R.id.photo);	
+TextView firstName = view.findViewById(R.id.first_name);	
+TextView lastName = view.findViewById(R.id.last_name);	
+ImageView photo = view.findViewById(R.id.photo);	
 ```	
-
-Add a static import for `ButterKnife.findById` and enjoy even more fun.	
 
 ## Plugins	
 
@@ -233,11 +231,11 @@ Most common issue is seeing `java.lang.NullPointerException: Attempt to invoke v
 
 ## Workarounds	
 
-If you are using the [[Navigation Drawer|Fragment-Navigation-Drawer]] from the latest version of the [[support library|Design-Support-Library]], you cannot use `@BindView` on elements defined in the header layout because a RecyclerView is used instead of ListView in the newer versions, causing the header not be available immediately when the view is first created.  To get a reference, you need to first get a reference to the header view and use the `ButterKnife.findById` call once a reference to the header is obtained:	
+If you are using the [[Navigation Drawer|Fragment-Navigation-Drawer]] from the latest version of the [[support library|Design-Support-Library]], you cannot use `@BindView` on elements defined in the header layout because a RecyclerView is used instead of ListView in the newer versions, causing the header not be available immediately when the view is first created.  To get a reference, you need to first get a reference to the header view and call `findViewById` on it once a reference to the header is obtained:	
 
 ```java	
 View headerView = navigationView.getHeaderView(0);	
-TextView textView = ButterKnife.findById(headerView, R.id.tvName);	
+TextView textView = headerView.findViewById(R.id.tvName);	
 ```	
 
 ## Using in your own Android libraries	
@@ -249,14 +247,14 @@ Next, add this Gradle plugin to the top of your library `build.gradle` file:
 ```gradle	
 buildscript {	
   dependencies {	
-    classpath 'com.jakewharton:butterknife-gradle-plugin:8.2.1'	
+    classpath 'com.jakewharton:butterknife-gradle-plugin:10.2.3'	
   }	
 }	
 ```	
 
 Below your `com.android.library` plugin, you should apply this Gradle plugin:	
 
-```	
+```gradle	
 apply plugin: 'com.android.library'	
 apply plugin: 'com.jakewharton.butterknife'	
 ```	
