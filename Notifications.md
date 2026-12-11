@@ -18,7 +18,7 @@ For a more detailed look at the design of notifications check out the [Notificat
 
 ## Usage
 
-Creating notifications is fairly straightforward. First you construct the notification using the [NotificationCompat.Builder](http://developer.android.com/reference/android/support/v4/app/NotificationCompat.Builder.html) and then you add the notification to the [NotificationManager](http://developer.android.com/reference/android/app/NotificationManager.html).
+Creating notifications is fairly straightforward. First you construct the notification using the [NotificationCompat.Builder](https://developer.android.com/reference/androidx/core/app/NotificationCompat.Builder) and then you add the notification to the [NotificationManager](https://developer.android.com/reference/android/app/NotificationManager).
 
 Beginning with API Level 26, **a notification must belong to a channel** as shown below. 
 
@@ -27,14 +27,17 @@ Beginning with API Level 26, **a notification must belong to a channel** as show
 For **API level 26 and above**, we need to create a [notification channel](https://developer.android.com/reference/android/app/NotificationChannel.html), provide a unique string id, name, and [importance](https://developer.android.com/reference/android/app/NotificationChannel.html#setImportance(int)) level. Setting the description helps the user to identify the channel. Create the notification channel in the app's [application](http://guides.codepath.com/android/Understanding-the-Android-Application-Class) class. Creating a notification channel again with same id updates the name and description with the new values.
 
 ```java
-// Configure the channel
-int importance = NotificationManager.IMPORTANCE_DEFAULT;
-NotificationChannel channel = new NotificationChannel("myChannelId", "My Channel", importance);
-channel.setDescription("Reminders");
-// Register the channel with the notifications manager
-NotificationManager mNotificationManager =
-                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-mNotificationManager.createNotificationChannel(channel);
+// NotificationChannel only exists on API 26+, so guard the call
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+    // Configure the channel
+    int importance = NotificationManager.IMPORTANCE_DEFAULT;
+    NotificationChannel channel = new NotificationChannel("myChannelId", "My Channel", importance);
+    channel.setDescription("Reminders");
+    // Register the channel with the notifications manager
+    NotificationManager mNotificationManager =
+                    (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+    mNotificationManager.createNotificationChannel(channel);
+}
 ```
 
 An app can create multiple channels with different ids. Also, one can delete existing channels, however, be aware that they are visible in the settings app. 
@@ -51,31 +54,22 @@ For apps that target API level 33 or higher, you must additionally request the p
 
 ### Creating a Notification
 
-Let's build a basic notification using the [NotificationCompat.Builder](http://developer.android.com/reference/android/support/v4/app/NotificationCompat.Builder.html). Typically this will contain at least an icon, a title, body. 
+Let's build a basic notification using the [NotificationCompat.Builder](https://developer.android.com/reference/androidx/core/app/NotificationCompat.Builder). Typically this will contain at least an icon, a title, body. 
 
-For **API level 26 and above**, we need to set a notification channel using the updated [NotificationCompat.Builder](https://developer.android.com/reference/android/support/v4/app/NotificationCompat.Builder.html#NotificationCompat.Builder).
+The `NotificationCompat.Builder` constructor takes a channel ID. The ID is required on API level 26 and above and ignored by earlier versions, so the same code works on every API level:
 
 ```java
 NotificationCompat.Builder mBuilder =
-        // Builder class for devices targeting API 26+ requires a channel ID
+        // The channel ID is used on API 26+ and ignored on older versions
         new NotificationCompat.Builder(this, "myChannelId")
         .setSmallIcon(R.drawable.notification_icon)
         .setContentTitle("My notification")
         .setContentText("Hello World!");
 ```
 
-For **API level 25 and below**, we create the notification without any channel:
+The older single-argument `NotificationCompat.Builder(Context)` constructor is deprecated because all posted notifications must specify a channel ID. Don't use it in new code.
 
-```java
-NotificationCompat.Builder mBuilder =
-        // this Builder class is deprecated
-        new NotificationCompat.Builder(this)
-        .setSmallIcon(R.drawable.notification_icon)
-        .setContentTitle("My notification")
-        .setContentText("Hello World!");
-```
-
-Then we just have to append the notification using the [NotificationManager](http://developer.android.com/reference/android/app/NotificationManager.html):
+Then we just have to append the notification using the [NotificationManager](https://developer.android.com/reference/android/app/NotificationManager):
 
 ```java
 NotificationManager mNotificationManager =
@@ -116,10 +110,12 @@ Intent intent = new Intent(this, SomeActivity.class);
 //   public static PendingIntent getActivity(Context context, int requestCode, 
 //       Intent intent, int flags)
 int requestID = (int) System.currentTimeMillis(); //unique requestID to differentiate between various notification with same NotifId
-int flags = PendingIntent.FLAG_CANCEL_CURRENT; // cancel old intent and create new one
+// Cancel any old intent and create a new one. Apps targeting Android 12 (API 31)
+// or higher must also specify FLAG_IMMUTABLE or FLAG_MUTABLE.
+int flags = PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 PendingIntent pIntent = PendingIntent.getActivity(this, requestID, intent, flags);
 // Now we can attach the pendingIntent to a new notification using setContentIntent
-Notification noti = new NotificationCompat.Builder(this)
+Notification noti = new NotificationCompat.Builder(this, "myChannelId")
         .setSmallIcon(R.drawable.notification_icon)
         .setContentTitle("My notification")
         .setContentText("Hello World!")
@@ -138,7 +134,7 @@ You can also add up to three additional action buttons as well:
 ```java
 // Setup your pending intents first and 
 // then call addAction(int icon, CharSequence title, PendingIntent intent)
-Notification noti = new NotificationCompat.Builder(this).
+Notification noti = new NotificationCompat.Builder(this, "myChannelId")
     .....
     .setContentIntent(pIntent)
     .addAction(R.drawable.icon, "Share", sIntent)
@@ -154,7 +150,7 @@ Android N (API 24) now supports the ability to respond directly to a notificatio
 First, let's assume we are setting up the notification without this functionality:
 ```java
 // Use standard notification manager builder class
-NotificationCompat.Builder builder = new NotificationCompat.Builder(this)
+NotificationCompat.Builder builder = new NotificationCompat.Builder(this, "myChannelId")
                 .setSmallIcon(R.drawable.ic_launcher)
                 .setContentTitle("Image Download Complete!");
 ```
@@ -190,8 +186,8 @@ if (android.os.Build.VERSION.SDK_INT >= 24) {
   // Setup a DirectReply BroadcastReceiver
   Intent directReplyIntent = new Intent(this, DirectReplyReceiver.class);
 
-  // pass the notification ID -- it should be a UUID
-  directReplyIntent.putExtra(DirectReplyReceiver.KEY_NOTIFY_ID, 82);
+  // pass the same notification ID that is later given to notify()
+  directReplyIntent.putExtra(DirectReplyReceiver.KEY_NOTIFY_ID, NOTIF_ID);
 
   // FLAG_MUTABLE is required on API 31+ so the system can attach the typed reply
   int flags = PendingIntent.FLAG_MUTABLE;
@@ -277,12 +273,12 @@ The approach can also be used for receiving text in an activity.  The only diffe
 
 ### Adding an Expanded View
 
-Android 4.1 supports expandable notifications. You can also setup the notification to have an expanded view when pressed which gives additional details. See more about that on the [official guide](http://developer.android.com/guide/topics/ui/notifiers/notifications.html#ApplyStyle);
+Android 4.1 supports expandable notifications. You can also setup the notification to have an expanded view when pressed which gives additional details. See more about that on the [official guide](https://developer.android.com/develop/ui/views/notifications/expanded).
 
-There are three styles to be used with the big view: big picture style, big text style, Inbox style. The following code demonstrates the usage of the BigTextStyle() which allows to use up to 256 dp.
+`NotificationCompat` provides several style templates for the expanded view, including `BigPictureStyle` (a large image), `BigTextStyle` (a large block of text), `InboxStyle` (several short summary lines), and `MessagingStyle` (a conversation). Media playback controls use `MediaStyleNotificationHelper.MediaStyle` from AndroidX Media3. The following code demonstrates the usage of `BigTextStyle`:
 
 ```java
-Notification noti = new NotificationCompat.Builder(this).
+Notification noti = new NotificationCompat.Builder(this, "myChannelId")
 .....
 .setStyle(new NotificationCompat.BigTextStyle().bigText(longText)) 
 ```
@@ -314,7 +310,7 @@ This can be done with the following code:
 Bitmap largeIcon = BitmapFactory.decodeResource(getResources(), 
     R.drawable.my_large_icon);
 // Pass in the bitmap as the large icon
-NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this)
+NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this, "myChannelId")
     ...
     .setLargeIcon(largeIcon);
 ```
@@ -328,6 +324,6 @@ Note that if the large icon is set, then the small icon supplied will be display
  * <http://www.vogella.com/articles/AndroidNotifications/article.html>
  * <http://www.javacodegeeks.com/2013/08/android-notification-with-sound-and-icon-tutorial.html>
  * <http://developer.android.com/reference/android/app/Notification.html>
- * <http://developer.android.com/reference/android/support/v4/app/NotificationCompat.Builder.html>
+ * <https://developer.android.com/reference/androidx/core/app/NotificationCompat.Builder>
  * <http://android-developers.blogspot.com/2016/06/notifications-in-android-n.html>
  * <https://code.tutsplus.com/tutorials/android-o-how-to-use-notification-channels--cms-28616>

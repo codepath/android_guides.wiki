@@ -235,7 +235,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [[ActiveAndroid|ActiveAndroid-Guide]] - Not very fast, but quite convenient and proven over time solution.
  * [[DBFlow|DBFlow Guide]] - A robust, powerful, and very simple ORM android database library with annotation processing. One of the fastest write / read operations is the average update / delete speed. 
  * [greenDAO](https://github.com/greenrobot/greenDAO) - It is flexible and convenient to use one-to-many communication, but very unpleasant code generation, as a result of which your classes will be filled with a bunch of methods and comments. In addition, you need to connect the Gradle plug-in, which greatly increases the build time.
- * [SugarORM](http://satyan.github.io/sugar/) - Of the advantages can be noted ease of use, which is not enough in ORMLite, and that's it. Has a separate drawback associated with the approach to implementation - it is not "friendly" with Instant Run, so when working with it you have to disable it.
+ * [SugarORM](https://chennaione.github.io/sugar/) - Of the advantages can be noted ease of use, which is not enough in ORMLite, and that's it. Has a separate drawback associated with the approach to implementation - it is not "friendly" with Instant Run, so when working with it you have to disable it.
  * [RxCache](https://github.com/VictorAlbertos/RxCache) - Reactive caching library for Android
  * [Android-Orma](https://github.com/maskarade/Android-Orma) - A type-safe ORM for Android as a wrapper of SQLiteDatabase
  * [ORMLite](http://ormlite.com/sqlite_java_android_orm.shtml) - It does not save much from the boilerplate code, however one of the fastest libraries out there is built-in caching and delayed initialization, good documentation. 
@@ -276,7 +276,7 @@ This is a list of popular scrolling and parallax libraries:
  
 ### Debugging
 
-* [Stetho](http://facebook.github.io/stetho/) - A debug bridge for Android applications which could be used for multiple purposes not limited to Network Inspection, Database Inspection and Javascript Console.
+* [Stetho](https://meta.github.io/stetho/) - A debug bridge for Android applications which could be used for multiple purposes not limited to Network Inspection, Database Inspection and Javascript Console. **Archived** — the [facebook/stetho](https://github.com/facebook/stetho) repository was archived by its owner on March 31, 2026 and is read-only.
 * [Android Debug Database](https://github.com/amitshekhariitbhu/Android-Debug-Database) - Android Debug Database allows you to view databases and shared preferences directly in your browser in a very simple way.
 * [Bugfender](https://github.com/bugfender/BugfenderSDK-android-sample) - Cloud storage for your app logs, track user behaviour to find problems in your mobile apps.
 * [Chuck](https://github.com/jgilfelt/chuck) - Chuck is a simple in-app HTTP inspector for Android OkHttp clients. Chuck intercepts and persists all HTTP requests and responses inside your application, and provides a UI for inspecting their content.
