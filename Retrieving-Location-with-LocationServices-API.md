@@ -73,8 +73,8 @@ protected void startLocationUpdates() {
     SettingsClient settingsClient = LocationServices.getSettingsClient(this);
     settingsClient.checkLocationSettings(locationSettingsRequest);
 
-    // new Google API SDK v11 uses getFusedLocationProviderClient(this)
-    getFusedLocationProviderClient(this).requestLocationUpdates(mLocationRequest, new LocationCallback() {
+    // new Google API SDK v11 uses LocationServices.getFusedLocationProviderClient(this)
+    LocationServices.getFusedLocationProviderClient(this).requestLocationUpdates(mLocationRequest, new LocationCallback() {
       @Override
       public void onLocationResult(LocationResult locationResult) {
          // do work here
@@ -104,7 +104,7 @@ If you want the last known location, you can implement this function:
 ```java
 public void getLastLocation() {
     // Get last known recent location using new Google Play Services SDK (v11+)
-    FusedLocationProviderClient locationClient = getFusedLocationProviderClient(this);
+    FusedLocationProviderClient locationClient = LocationServices.getFusedLocationProviderClient(this);
 
     locationClient.getLastLocation()
                 .addOnSuccessListener(new OnSuccessListener<Location>() {

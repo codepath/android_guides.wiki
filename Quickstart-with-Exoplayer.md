@@ -40,6 +40,12 @@ The basic steps for playing a remote video with ExoPlayer are:
 4. Attach the `PlayerView` to the player.
 5. Call `prepare()` and `play()` on the player.
 
+Because the video is streamed over the network, your `AndroidManifest.xml` must declare the `INTERNET` permission (a normal permission granted at install time, per the [network operations guide](https://developer.android.com/develop/connectivity/network-ops/connecting)):
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+```
+
 In your activity or fragment layout XML, add the player view:
 
 ```xml
@@ -60,8 +66,9 @@ import androidx.media3.ui.PlayerView;
 
 public class MainActivity extends AppCompatActivity {
 
+    // Sample video used by the official ExoPlayer codelab (android/codelab-exoplayer-intro)
     private static final String CONTENT_URL =
-            "https://www.radiantmediaplayer.com/media/bbb-360p.mp4";
+            "https://storage.googleapis.com/androiddevelopers/samples_assets/exoplayer-test-media-0/BigBuckBunny_320x180.mp4";
 
     private ExoPlayer player;
     private PlayerView pvMain;

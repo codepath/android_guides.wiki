@@ -39,7 +39,7 @@ If any of the entities or DAOs are written in Kotlin, use [KSP](https://develope
 
 ### Define schema locations
 
-When compiling the code, the schemas for the table will be stored in a `schemas/` directory assuming this statement has been included your `app/build.gradle` file.  These schemas should be checked into your code base.
+When compiling the code, the schemas for the table will be stored in a `schemas/` directory assuming this statement has been included in your `app/build.gradle` file.  These schemas should be checked into your code base.
 
 
 ```gradle
@@ -136,6 +136,9 @@ public interface UserDao {
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   public Long insertUser(User user);
 
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  public Long insertOrganization(Organization organization);
+
   @Delete
   public void deleteUser(User user);
 }
@@ -154,13 +157,14 @@ public abstract class MyDatabase extends RoomDatabase {
 
   // Database name to be used
   public static final String NAME = "MyDataBase";
+}
 ```
 
 **Note**: if you decide to change the schema for any tables you create later, you will need to bump the version number.  The version number should always be incremented (and never downgraded) to avoid conflicts with older database versions.  Making schema changes will update the definitions in the `app/schemas` directory as setup in the [[previous step| Room-Guide#define-schema-locations]].  You will find the actual SQL definitions to create these tables there. 
 
 ### Instantiating Room
 
-Next, we need to instantiate `Room` in a [[custom application class|Understanding-the-Android-Application-Class]].  If you do not have an `Application` object, create one in `MyApplication.java` as shown below:
+Next, we need to instantiate `Room` in a [[custom application class|Understanding-the-Android-Application-Class]].  If you do not have an `Application` object, create one in `MyDatabaseApplication.java` as shown below:
 
 ```java
 public class MyDatabaseApplication extends Application {
@@ -171,8 +175,9 @@ public class MyDatabaseApplication extends Application {
     public void onCreate() {
         super.onCreate();
       
-        // when upgrading versions, kill the original tables by using fallbackToDestructiveMigration()
-        myDatabase = Room.databaseBuilder(this, MyDatabase.class, MyDatabase.NAME).fallbackToDestructiveMigration().build();
+        // when upgrading versions, kill the original tables by using fallbackToDestructiveMigration(true)
+        // (the no-argument overload is deprecated since Room 2.7.0; true also drops tables Room doesn't manage)
+        myDatabase = Room.databaseBuilder(this, MyDatabase.class, MyDatabase.NAME).fallbackToDestructiveMigration(true).build();
     }
 
     public MyDatabase getMyDatabase() {
@@ -205,20 +210,20 @@ Basic creation, read, update, and delete (CRUD) statements need to be defined in
 
 ```java
 final Organization organization = new Organization();
-organization.setName("CodePath");
+organization.name = "CodePath";
 
 final User user = new User();
-user.setName("John Doe");
+user.name = "John Doe";
 
 // Get the DAO
-final UserDao userDao = ((RestApplication) getApplicationContext()).getMyDatabase().userDao();
+final UserDao userDao = ((MyDatabaseApplication) getApplicationContext()).getMyDatabase().userDao();
 
 // Define the task
-((RestApplication) getApplicationContext()).getMyDatabase().runInTransaction(new Runnable() {
+((MyDatabaseApplication) getApplicationContext()).getMyDatabase().runInTransaction(new Runnable() {
   @Override
   public void run() {
     userDao.insertOrganization(organization);
-    userDao.insertModel(user);
+    userDao.insertUser(user);
   }
 });
 ```
@@ -234,7 +239,7 @@ If we want to perform a User query that also retrieves the organization info int
   public UserWithOrganization getWithOrgById(int id);
 ```
 
-Notice how the organization name has been renamed using the SQL `AS` query.  This helps to sidestep naming conflicts since both the `User` and `Organization` both share the same field name.  We can then need to declare a regular Java object that includes both a `User` and the organization name:
+Notice how the organization name has been renamed using the SQL `AS` query.  This helps to sidestep naming conflicts since both the `User` and `Organization` both share the same field name.  We then need to declare a regular Java object that includes both a `User` and the organization name:
 
 ```java
 class UserWithOrganization {
@@ -280,7 +285,7 @@ Our data access object would then be the following:
 We can then perform this query on a background thread. Note: `AsyncTask` is deprecated since API 30 — in new code use an `Executor` (Java) or `viewModelScope.launch(Dispatchers.IO) { ... }` (Kotlin).
 
 ```java
-final UserDao userDao = ((RestApplication) getApplicationContext()).getMyDatabase().userDao();
+final UserDao userDao = ((MyDatabaseApplication) getApplicationContext()).getMyDatabase().userDao();
 
 Executors.newSingleThreadExecutor().execute(new Runnable() {
    @Override
@@ -292,29 +297,38 @@ Executors.newSingleThreadExecutor().execute(new Runnable() {
 
 ### Updating Rows
 
-Updating rows require defining an `@Insert` annotation.  The primary key will be returned if the return type is declared as a `Long` type:
+Room provides an [`@Update`](https://developer.android.com/reference/androidx/room/Update) annotation that updates rows matching the primary keys of its parameters and leaves the database unchanged if no row matches.  It can optionally return an `int` with the number of rows updated:
+
+```java
+@Dao
+public interface UserDao {
+  @Update
+  public int updateUser(User user);
+```
+
+Alternatively, an `@Insert` method with `OnConflictStrategy.REPLACE` (as used throughout this guide) replaces an existing row that has the same primary key, or inserts a new one.  The row ID will be returned if the return type is declared as a `Long` type:
 
 ```java
 @Dao
 public interface UserDao {
   @Insert(onConflict = OnConflictStrategy.REPLACE)
-  // return primary key as Long
+  // return the new rowId as Long
   public Long insertUser(User user);
 ```
 
-Multiple primary keys can also be returned if the DAO includes multiple parameters:
+Multiple row IDs can also be returned if the parameter is an array or collection:
 
 ```java
 @Dao
 public interface UserDao {
   @Insert(onConflict = OnConflictStrategy.REPLACE)
-  public Long[] insertUser(User... users);
+  public Long[] insertUsers(User... users);
 ```
 
 Remember again that you need to dispatch the task in a separate thread. Note: `AsyncTask` is deprecated since API 30 — in new code use an `Executor` (Java) or `viewModelScope.launch(Dispatchers.IO) { ... }` (Kotlin).
 
 ```java
-final UserDao userDao = ((RestApplication) getApplicationContext()).getMyDatabase().userDao();
+final UserDao userDao = ((MyDatabaseApplication) getApplicationContext()).getMyDatabase().userDao();
 
 Executors.newSingleThreadExecutor().execute(new Runnable() {
   @Override
@@ -341,10 +355,10 @@ public void deleteAll(User user1, User user2);
 You can leverage the `runInTransaction()` method that comes with Room:
 
 ```java
-((RestApplication) getApplicationContext()).getMyDatabase().runInTransaction(new Runnable() {
+((MyDatabaseApplication) getApplicationContext()).getMyDatabase().runInTransaction(new Runnable() {
   @Override
   public void run() {
-    UserDao userDao = ((RestApplication) getApplicationContext()).getMyDatabase().userDao();
+    UserDao userDao = ((MyDatabaseApplication) getApplicationContext()).getMyDatabase().userDao();
     userDao.insertOrganization(organization);
     userDao.insertUser(user);
   }
@@ -514,7 +528,7 @@ Room supports type converters:
 Date timestamp;
 ```
 
-Then you would define a `DataConverter` class similar to the following:
+Then you would define a `DateConverter` class similar to the following:
 
 
 ```java
@@ -530,6 +544,17 @@ public class DateConverter {
     }
 }
 ```
+
+Finally, register the converter with the [`@TypeConverters`](https://developer.android.com/reference/androidx/room/TypeConverters) annotation.  Placed on the `@Database` class, it lets all DAOs and entities in that database use the converter:
+
+```java
+@Database(entities={User.class, Organization.class}, version=1)
+@TypeConverters({DateConverter.class})
+public abstract class MyDatabase extends RoomDatabase {
+  // ...
+}
+```
+
 > Question: Is it possible to do joins with Room?
 
 You must define the queries directly as Data Access Objects (DAO).  The return type defined in these interfaces must match the data returned.  See the example above in the [[querying rows|Room-Guide#querying-rows]] section.  For more background on how Room differs from traditional ORM frameworks, see the [[Basic CRUD operations|Room-Guide#basic-crud-operations]] section earlier in this guide.
