@@ -33,7 +33,7 @@ The `lifecycle-viewmodel-ktx` artifact has [been empty since Lifecycle 2.8.0](ht
 
 ### The socket call
 
-`TcpClient` opens a connection, writes a single command, and returns the first line of the response. `Socket.use { ... }` closes the socket on every exit path, including cancellation.
+`TcpClient` opens a connection, writes a single command, and returns the first line of the response. `Socket.use { ... }` closes the socket when the block exits, whether it returns normally or throws.
 
 ```kotlin
 import kotlinx.coroutines.Dispatchers
@@ -41,15 +41,24 @@ import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.PrintWriter
+import java.net.InetSocketAddress
 import java.net.Socket
 
-class TcpClient(private val host: String, private val port: Int) {
+class TcpClient(
+    val host: String,
+    val port: Int,
+    private val timeoutMillis: Int = 10_000,
+) {
     /**
      * Sends [command] to the server and returns the first line of the response.
      * Main-safe: suspends on Dispatchers.IO and never blocks the caller's thread.
      */
     suspend fun send(command: String): String = withContext(Dispatchers.IO) {
-        Socket(host, port).use { socket ->
+        Socket().use { socket ->
+            // Cancelling the coroutine does not unblock a thread that is already
+            // waiting in connect() or readLine(), so bound both waits with timeouts.
+            socket.connect(InetSocketAddress(host, port), timeoutMillis)
+            socket.soTimeout = timeoutMillis
             val writer = PrintWriter(socket.getOutputStream(), /* autoFlush = */ true)
             val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
             writer.println(command)
@@ -59,15 +68,18 @@ class TcpClient(private val host: String, private val port: Int) {
 }
 ```
 
-`withContext(Dispatchers.IO)` moves the blocking work to the IO dispatcher's thread pool, which is sized for blocking I/O (64 threads or core count, whichever is larger). The function is *main-safe*: a caller on the main dispatcher can `await` it without freezing the UI.
+`withContext(Dispatchers.IO)` moves the blocking work to the IO dispatcher's thread pool, which is sized for blocking I/O (64 threads or core count, whichever is larger). The function is *main-safe*: a caller on the main dispatcher can call it without freezing the UI.
+
+Coroutine cancellation is cooperative: as the [coroutines best-practices guide](https://developer.android.com/kotlin/coroutines/coroutines-best-practices) puts it, "a coroutine isn't canceled until it suspends or checks for cancellation". A thread blocked inside `connect()` or `readLine()` does neither, so cancelling `send()` does not close the socket until that call returns. The timeouts bound the wait: [`connect(SocketAddress, int)`](https://developer.android.com/reference/java/net/Socket#connect(java.net.SocketAddress,%20int)) gives up after `timeoutMillis`, and with [`setSoTimeout`](https://developer.android.com/reference/java/net/Socket#setSoTimeout(int)) a blocked read throws `SocketTimeoutException`, after which `use` closes the socket.
 
 ### Driving it from a ViewModel
 
-`viewModelScope` cancels the coroutine — and unwinds the `use { ... }` block, which closes the socket — when the `ViewModel` is cleared.
+`viewModelScope` cancels the coroutine when the `ViewModel` is cleared; because of the timeouts above, the socket is closed no later than when the current connect or read times out. Catch `IOException` (which covers connection failures and `SocketTimeoutException`) rather than `Throwable`: the best-practices guide warns not to consume `CancellationException` and to "prefer catching specific exception types like `IOException` over generic types like `Exception` or `Throwable`".
 
 ```kotlin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -85,8 +97,8 @@ class ShutdownViewModel : ViewModel() {
             _state.value = try {
                 val response = client.send("shutdown")
                 if (response == "ok") UiState.Sent else UiState.Error(response)
-            } catch (t: Throwable) {
-                UiState.Error(t.message ?: "unknown error")
+            } catch (e: IOException) {
+                UiState.Error(e.message ?: "unknown error")
             }
         }
     }
@@ -104,27 +116,40 @@ Collect the `state` flow from your `Activity`/`Fragment` (with `collectAsStateWi
 
 ### Long-lived bidirectional connections
 
-For a connection that stays open and pushes messages from the server, expose the input stream as a `Flow` and let the collector's lifecycle drive cancellation:
+For a connection that stays open and pushes messages from the server, expose the input stream as a `Flow` and let the collector's lifecycle drive cancellation. A read timeout doesn't fit here, because the server may legitimately stay silent for a long time, so instead close the socket from a cancellation hook. [`callbackFlow`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/callback-flow.html) provides one: its `awaitClose` block "is called either when a flow consumer cancels the flow collection" or when the channel is closed.
 
 ```kotlin
-import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.io.BufferedReader
+import java.io.IOException
+import java.io.InputStreamReader
+import java.net.Socket
 
-fun TcpClient.receive(): Flow<String> = flow {
-    Socket(host, port).use { socket ->
-        val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
-        while (currentCoroutineContext().isActive) {
-            val line = reader.readLine() ?: break
-            emit(line)
+fun TcpClient.receive(): Flow<String> = callbackFlow {
+    val socket = Socket(host, port)
+    launch {
+        try {
+            val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
+            while (true) {
+                val line = reader.readLine() ?: break // null: the server closed the connection
+                send(line)
+            }
+            close()
+        } catch (e: IOException) {
+            close(e) // fail the flow with the I/O error
         }
     }
+    // Runs when the collector is cancelled or the reader above closes the channel.
+    awaitClose { socket.close() }
 }.flowOn(Dispatchers.IO)
 ```
 
-Cancelling the collector cancels the coroutine, which unwinds `Socket.use` and closes the connection.
+When the collector is cancelled (for example because its `viewModelScope` is cleared or its `repeatOnLifecycle` block stops), `awaitClose` closes the socket. Per [`Socket.close()`](https://developer.android.com/reference/java/net/Socket#close()), "any thread currently blocked in an I/O operation upon this socket will throw a `SocketException`", so the reader's blocked `readLine()` ends immediately instead of waiting for the server's next line. `TcpClient` declares `host` and `port` as public properties because an extension function declared outside the class [can't access its `private` members](https://kotlinlang.org/docs/extensions.html).
 
 ## TCP client with `ExecutorService` (Java)
 

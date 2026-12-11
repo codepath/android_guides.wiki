@@ -1,6 +1,6 @@
 ## Overview
 
-> **Note:** The setup and sample code on this page target **RxJava 1.x**, which [reached end-of-life on March 31, 2018](https://github.com/ReactiveX/RxJava#version-1x-jcenter). For new code, use **RxJava 3.x** (`io.reactivex.rxjava3:rxjava`) — the API shape differs (e.g. `onCompleted()` → `onComplete()`, separate `Observable`/`Flowable`/`Single`/`Maybe`/`Completable` types, package `io.reactivex.rxjava3.*`). Consider also `kotlinx.coroutines` + `Flow`, which is the Android team's recommended approach for new asynchronous code.
+> **Note:** The setup and sample code on this page target **RxJava 1.x**, which [reached end-of-life on March 31, 2018](https://github.com/ReactiveX/RxJava#version-1x). For new code, use **RxJava 3.x** (`io.reactivex.rxjava3:rxjava`) — the API shape differs (e.g. `onCompleted()` → `onComplete()`, separate `Observable`/`Flowable`/`Single`/`Maybe`/`Completable` types, package `io.reactivex.rxjava3.*`). Consider also `kotlinx.coroutines` + `Flow`, which is the Android team's recommended approach for new asynchronous code.
 
 [RxJava](https://github.com/ReactiveX/RxJava) is described officially as "a library for composing asynchronous and event-based programs by using observable sequences". But what does this actually mean? Let's put this library into context.
 
@@ -283,7 +283,7 @@ Using this combination of `Observable`, `Subscriber` and thread scheduling, we c
 
 RxJava can be used with Retrofit to provide the ability to chain multiple network calls.   It also provides a basic abstraction for surfacing errors if one of these network calls should fail.  The section below shows you how to setup Retrofit with RxJava.
 
-The [[Retrofit|https://github.com/codepath/android_guides/wiki/Consuming-APIs-with-Retrofit#rxjava]] library simply [wraps a synchronous network call](https://github.com/square/retrofit/blob/master/retrofit-adapters/rxjava/src/main/java/retrofit/RxJavaCallAdapterFactory.java##L152-L163) as an `Observable` type for use with RxJava.   Declaring the endpoints as `Observable` automatically does this work.
+The [[Retrofit|https://github.com/codepath/android_guides/wiki/Consuming-APIs-with-Retrofit#rxjava]] library simply [wraps a synchronous network call](https://github.com/lysine-dev/retrofit/blob/trunk/retrofit-adapters/rxjava/src/main/java/retrofit2/adapter/rxjava/RxJavaCallAdapterFactory.java) as an `Observable` type for use with RxJava.   Declaring the endpoints as `Observable` automatically does this work.
 
 ```java
 public interface MyApiEndpointInterface {
@@ -400,7 +400,7 @@ Observable<User> call = apiService.getUser(username).cache();
 Future observers will get the previous emitted items from the Observables as soon as it subscribes:
 
 ```java
-Subscription subscription = observable.subscribe(observer1);
+Subscription subscription = call.subscribe(observer1);
 ```
 
 If you wish to have more granular control over the buffer size or time span in which cached events will be emitted, you should use the `replay()` operator:
@@ -461,7 +461,7 @@ See [[this guide|RxJava-and-RxBinding]] on how to implement RxJava with Android 
 
 ## RxLifecycle
 
-There is also a library called [RxLifecycle](https://github.com/trello/RxLifecycle) which provides support for managing the lifecycle of activities and fragments.  In the past [RxAndroid](https://github.com/ReactiveX/RxAndroid/wiki) provided this support with `AndroidObservables`, but a decision was made to simplify the library.  See this [release note](https://github.com/ReactiveX/RxAndroid/releases/tag/v1.0.0) for more context.
+There is also a library called [RxLifecycle](https://github.com/trello-archive/RxLifecycle) which provides support for managing the lifecycle of activities and fragments.  In the past [RxAndroid](https://github.com/ReactiveX/RxAndroid/wiki) provided this support with `AndroidObservables`, but a decision was made to simplify the library.  See this [release note](https://github.com/ReactiveX/RxAndroid/releases/tag/v1.0.0) for more context.
 
 To setup, these Gradle lines must be added:
 
@@ -470,7 +470,7 @@ implementation 'com.trello:rxlifecycle:0.4.0'
 implementation 'com.trello:rxlifecycle-components:0.4.0'
 ```
 
-RxLifecycle requires subclassing all activities with [RxActivity](https://github.com/trello/RxLifecycle/blob/master/rxlifecycle-components/src/main/java/com/trello/rxlifecycle/components/RxActivity.java) or [RxAppCompatActivity](https://github.com/trello/RxLifecycle/blob/master/rxlifecycle-components/src/main/java/com/trello/rxlifecycle/components/support/RxAppCompatActivity.java). 
+RxLifecycle requires subclassing all activities with [RxActivity](https://github.com/trello-archive/RxLifecycle/blob/v0.4.0/rxlifecycle-components/src/main/java/com/trello/rxlifecycle/components/RxActivity.java) or [RxAppCompatActivity](https://github.com/trello-archive/RxLifecycle/blob/v0.4.0/rxlifecycle-components/src/main/java/com/trello/rxlifecycle/components/support/RxAppCompatActivity.java). 
 
 ## Chaining Observables
 
