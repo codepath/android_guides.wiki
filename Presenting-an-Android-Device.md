@@ -102,4 +102,3 @@ There are several alternatives to Mobizen for presenting an Android app includin
  * [Using ChromeCast](https://support.google.com/chromecast/answer/6059461?hl=en) - Requires chromecast
  * [Vysor](https://www.vysor.io/) - Desktop app for Windows, macOS and Linux, or a browser app
  * [Mirroring360](https://www.mirroring360.com/how-it-works#steps) - Desktop App
- * [Droid@Screen](https://droid-at-screen.org/installation.html) - JAR Java App
