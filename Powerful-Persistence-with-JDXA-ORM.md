@@ -3,11 +3,11 @@
 # An Introduction
 
 
-This is a brief introduction to the [JDXA](http://www.softwaretree.com/v1/products/jdxa/jdxa.html) Object Relational Mapping (ORM) product. JDXA (a.k.a. JDX for Android) can be used to easily develop mobile apps that require intuitive object-oriented access to device-local SQLite relational data on the Android platform. This document provides an overview of JDXA followed by brief instructions on how to install and use the product. It also provides a simple code example and descriptions of some Android-specific utility classes to simplify app development with JDXA.
+This is a brief introduction to the [JDXA](https://www.softwaretree.com/v1/products/jdxa/jdxa.html) Object Relational Mapping (ORM) product. JDXA (a.k.a. JDX for Android) can be used to easily develop mobile apps that require intuitive object-oriented access to device-local SQLite relational data on the Android platform. This document provides an overview of JDXA followed by brief instructions on how to install and use the product. It also provides a simple code example and descriptions of some Android-specific utility classes to simplify app development with JDXA.
 
 This document also contains links to some illustrative code snippets for different mapping scenarios like one-to-one, one-to-many, and many-to-many relationships, and JSON object persistence.  Finally, there is a list of many sample projects shipped with the product SDK that demonstrate how different features of JDXA may easily be used to simplify object modeling and data integration tasks for Android apps.
 
-##### [**Download JDXA ORM SDK**](http://softwaretree.com/v1/products/jdxa/download-jdxa.php)
+##### [**Download JDXA ORM SDK**](https://softwaretree.com/v1/products/jdxa/download-jdxa.php)
 
 The SDK comes with a comprehensive user manual, javadocs, and many working sample apps.
 
@@ -15,7 +15,7 @@ The SDK comes with a comprehensive user manual, javadocs, and many working sampl
 
 ## **Overview**
 
-In Object Oriented Programming (OOP) languages (e.g. Java, C++, C#), a class encapsulates the structure and behavior of objects of a certain type.  Business objects are easier to represent as instances of classes.  A domain object model consists of various classes and their relationships comprising an application domain. Integration of domain object model data with relational data is a common need for most object-oriented applications. ORM has become the preferred and most popular paradigm for such integration. Our JDXA ORM product (a.k.a. JDX for Android) increases programmer productivity tremendously by presenting a more intuitive, object-oriented view of relational data and eliminating the need to write endless lines of complex low-level SQL code. Based on some well thought-out [KISS (Keep It Simple and Straightforward) principles](http://www.softwaretree.com/products/njdx/whitepaper/KISSPrinciples.pdf), JDXA provides fast, flexible, lightweight, and easy-to-use ORM functionality.
+In Object Oriented Programming (OOP) languages (e.g. Java, C++, C#), a class encapsulates the structure and behavior of objects of a certain type.  Business objects are easier to represent as instances of classes.  A domain object model consists of various classes and their relationships comprising an application domain. Integration of domain object model data with relational data is a common need for most object-oriented applications. ORM has become the preferred and most popular paradigm for such integration. Our JDXA ORM product (a.k.a. JDX for Android) increases programmer productivity tremendously by presenting a more intuitive, object-oriented view of relational data and eliminating the need to write endless lines of complex low-level SQL code. Based on some well thought-out [KISS (Keep It Simple and Straightforward) principles](https://www.softwaretree.com/v1/KISSPrinciples.html), JDXA provides fast, flexible, lightweight, and easy-to-use ORM functionality.
 
 JDXA bridges the gap between the worlds of objects and relations with a simple and flexible solution. Some of the prominent features of JDXA include:
 
@@ -39,7 +39,7 @@ There are just 3 simple steps to use JDXA:
 
 On top of the core ORM functionality of JDX, we have created many Android platform-specific utility classes to facilitate the easy and speedy development of mobile apps that need on-device access to SQLite relational database.
 
-### [**Download JDXA ORM SDK**](http://softwaretree.com/v1/products/jdxa/download-jdxa.php)
+### [**Download JDXA ORM SDK**](https://softwaretree.com/v1/products/jdxa/download-jdxa.php)
 
 The JDXA SDK ships with plenty of documentation including the JDXA User Manual and Javadocs. The SDK also ships with many readymade sample application projects exemplifying the typical ORM-related structure of Android applications, ORM specification files, usage of Android-specific utility classes, and JDXA API calls.
 
@@ -120,7 +120,7 @@ Here is an example of the mapping specification contained in a text file (say ex
 - The default column name and type for each class attribute (field) is automatically deduced by JDXA.  The SQLMAP specification below is to change the column name of the table from the default 'compensation' to 'salary'.  If the default column name were to be acceptable (as in case of other attributes), the SQLMAP specification below would not be needed.
 - By default, JDXA treats all those attributes, which are neither static, nor transient, nor volatile to be persistent. However, by using an IGNORE statement (not shown here) in the mapping specification, one can specify a list of 'regular' attributes that JDXA should ignore for persistence.
 
-```java
+```text
 JDX_DATABASE JDX:jdbc:sqldroid:/data/data/com.mycompany/databases/example.db;…
 ;
 CLASS com.mycompany.model.Employee TABLE Employee
@@ -140,10 +140,10 @@ public class JDXAndroidExampleActivity extends Activity {
     JDXSetup jdxSetup = null;
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout._main_);
+        setContentView(R.layout.main);
         try {
           AppSpecificJDXSetup.initialize();
-          jdxSetup = AppSpecificJDXSetup._getInstance_(this);
+          jdxSetup = AppSpecificJDXSetup.getInstance(this);
           useJDXORM(jdxSetup);
        } catch (Exception ex) { // Handle exception
            cleanup();
@@ -152,7 +152,7 @@ public class JDXAndroidExampleActivity extends Activity {
     }
 
     private void cleanup() {
-       AppSpecificJDXSetup._cleanup_();
+       AppSpecificJDXSetup.cleanup();
        jdxSetup = null;
     }
 
@@ -245,41 +245,41 @@ Here are links to some programming snippets to illustrate JDXA ORM mapping speci
 
 In the interest of keeping our description short and to the point, we may not show different constructors and accessor (setter/getter) methods in a class definition. Similarly, although a mapping specification (provided in a text file) may contain mapping information for multiple classes used in a particular application, we might just show and concentrate on the mapping information for only one or a few classes. Also, we may not show any business logic or user interface (UI) related code.
 
-[**Simple Mapping 1**](http://www.softwaretree.com/2015/products/jdxa/simple_mapping1.html)
+[**Simple Mapping 1**](https://www.softwaretree.com/v1/products/jdxa/simple_mapping1.html)
 
 This snippet shows how to define default mapping for a POJO (Plain Old Java Object) class. It also shows JDXA ORM programming code of how instances of such a class can easily be inserted, deleted, updated, and retrieved in an intuitive object oriented way.
 
 We use a simple Employee class for illustration.
 
-[**Simple Mapping 2**](http://www.softwaretree.com/2015/products/jdxa/simple_mapping2.html)
+[**Simple Mapping 2**](https://www.softwaretree.com/v1/products/jdxa/simple_mapping2.html)
 
 Similar to Simple Mapping 1, this snippet additionally shows how to specify a non-default table name, how to specify the table column names to be different than the class attribute names, and how to ignore some attributes for persistence.
 
-[**Mapping One-To-One Relationships**](http://www.softwaretree.com/2015/products/jdxa/mapping_one_2_one.html)
+[**Mapping One-To-One Relationships**](https://www.softwaretree.com/v1/products/jdxa/mapping_one_2_one.html)
 
 This snippet shows how to define one-to-one relationships. It also shows example of deep and shallow operations involving related objects.
 
-In the example object mode, an employee has an address and works in a department.
+In the example object model, an employee has an address and works in a department.
 
-[**Mapping One-To-Many Relationships**](http://www.softwaretree.com/2015/products/jdxa/mapping_one_2_many.html)
+[**Mapping One-To-Many Relationships**](https://www.softwaretree.com/v1/products/jdxa/mapping_one_2_many.html)
 
 This snippet shows how to define collection classes and one-to-many relationships. It also shows example of deep and shallow operations involving related objects.
 
 In the example class model, a company has many departments.
 
-[**Mapping Many-To-Many Relationships**](http://www.softwaretree.com/2015/products/jdxa/mapping_many_2_many.html)
+[**Mapping Many-To-Many Relationships**](https://www.softwaretree.com/v1/products/jdxa/mapping_many_2_many.html)
 
 This snippet shows how to define collection classes, join classes, and many-to-many relationships. An intermediate join class is used to hold the references for a many-to-many relationship. The snippet also shows examples of deep and shallow operations involving related objects. For a many-to-many relationship, the entities involved in the relationship are considered independent in the sense that insert, update, and delete operations don't go beyond the intermediate join class (table).
 
 In the example object model, one user has many groups and one group has many users.
 
-[**Mapping Auto-Increment Columns for Primary Key**](http://www.softwaretree.com/2015/products/jdxa/Mapping-Auto-Increment-Columns-for-Primary-Key.html)
+[**Mapping Auto-Increment Columns for Primary Key**](https://www.softwaretree.com/v1/products/jdxa/Mapping-Auto-Increment-Columns-for-Primary-Key.html)
 
 This snippet shows how to define and use auto-increment columns for generating primary keys for objects of a class. JDXA does not set values of the corresponding columns through the INSERT and UPDATE statements used for storing or updating the instances of this class. However, the query operations do fetch the corresponding column values.
 
 JDX also provides a named sequence generator facility that can alternatively be used to efficiently generate unique ids that you can assign to your objects before saving them in the database.
 
-[**Mapping JSON Objects**](http://www.softwaretree.com/2015/products/jdxa/Mapping-JSON-Objects.html)
+[**Mapping JSON Objects**](https://www.softwaretree.com/v1/products/jdxa/Mapping-JSON-Objects.html)
 
 This snippet shows how to define classes and mapping specifications for persisting JSON objects in a database using JDXA ORM. It also shows JDXA ORM programming code of how JSON objects can easily be inserted, deleted, updated, and retrieved in an intuitive object oriented way.
 
@@ -307,7 +307,7 @@ All the sample projects are provided as Eclipse IDE projects. However, an X in t
 | _JDXAndroidRelationships2Example_ | Demonstrates using JDXA for persisting an object model such that the attribute values of the related objects are stored in the same table (INLINE or EMBEDDED) where the attribute values of the parent object are stored.  | X |
 | [_JDXAndroidAutoIncrementExample_](https://github.com/SoftwareTree/JDXAndroidAutoIncrementExample) | Demonstrates JDXA facilitating the use of an autoincrement column for a primary key attribute of an object. | X |
 | _JDXAndroidSimpleLoginExample_ | Demonstrates how to easily develop a user login/signup subsystem for an Android app. | X  |
-| _JDXAndroidClassHierarchyExample_ | Demonstrates using JDXA for an object model with class hierarchies. Person is the superclass with BaseEmployee and Intern has its subclasses. BaseEmployee has further two subclasses - PermEmployee and TempEmployee. | X |
+| _JDXAndroidClassHierarchyExample_ | Demonstrates using JDXA for an object model with class hierarchies. Person is the superclass with BaseEmployee and Intern as its subclasses. BaseEmployee has further two subclasses - PermEmployee and TempEmployee. | X |
 | [_JDXAndroidImagesExample_](https://github.com/SoftwareTree/JDXAndroidImagesExample) | Demonstrates using JDX with image data. | X |
 | _JDXAndroidListExample1_ | Demonstrates using a JDXA provided ListAdapter class to query a list of objects from the database and displaying them. | X |
 | _JDXAndroidListExample2_ | Demonstrates using a JDX provided ListAdapter class to query a filtered list of objects from the database and displaying them. | X  |

@@ -42,13 +42,13 @@ Once the ListAdapter is made, we will modify the `ListAdapter` to be a `PagedLis
 Change from:
 
 ```java
-public class TweetAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
+public class TweetAdapter extends ListAdapter<Tweet, TweetAdapter.ViewHolder> {
 ```
 
 To:
 
 ```java
-public class TweetAdapter extends PagedListAdapter<Post, PostAdapter.ViewHolder> {
+public class TweetAdapter extends PagedListAdapter<Tweet, TweetAdapter.ViewHolder> {
 ```
 
 In addition, the adapter should no longer retain a copy of its current list.  The `getItem()` method should be used instead.
@@ -109,8 +109,9 @@ public TweetDataSource(TwitterClient client) {
 }
 ```
 
-Next, we need to define inside the data source the `loadInitial()` and `loadAfter()`.
+Next, we need to define inside the data source the `loadInitial()`, `loadAfter()` and `loadBefore()` methods. All three are abstract in `ItemKeyedDataSource`, so the class does not compile until each one is overridden, even when one of them has nothing to load.
 ```java
+@Override
 public void loadInitial(@NonNull LoadInitialParams<Long> params, @NonNull final LoadInitialCallback<Tweet> callback) {
     // Fetch data synchronously (second parameter is set to true)
     // load an initial data set so the paged list is not empty.  
@@ -132,12 +133,19 @@ public void loadAfter(@NonNull LoadParams<Long> params, @NonNull LoadCallback<Tw
     // max_id = params.key - 1 
     mClient.getHomeTimeline(params.key - 1, params.requestedLoadSize, jsonHttpResponseHandler);
 }
+
+// Required override: the timeline loads newest posts first, so there is nothing to
+// prepend. Loads in this direction stay blocked until the callback is called, so leaving it
+// uncalled stops further prepend requests.
+@Override
+public void loadBefore(@NonNull LoadParams<Long> params, @NonNull LoadCallback<Tweet> callback) {
+}
 ```
 
 The `createTweetHandler()` method parses the JSON data and posts the data to the RecyclerView adapter and PagedList handler.  Keep in mind that all of these network calls are already done in a background thread, so the network call should be forced to run synchronously:
 
 ```java
-public JsonHttpResponseHandler createTweetHandler(final LoadCallback<Tweet> callback, boolean isAsync) {
+public JsonHttpResponseHandler createTweetHandler(final LoadCallback<Tweet> callback, boolean useSynchronousMode) {
 
     JsonHttpResponseHandler handler = new JsonHttpResponseHandler() {
         @Override
@@ -150,13 +158,16 @@ public JsonHttpResponseHandler createTweetHandler(final LoadCallback<Tweet> call
         }
     };
 
-    if (isAsync) { 
+    if (useSynchronousMode) { 
       // Fetch data synchronously
       // For AsyncHttpClient, this workaround forces the callback to be run synchronously
 
       handler.setUseSynchronousMode(true);
       handler.setUsePoolThread(true);
     }
+
+    return handler;
+}
 ```
 
 #### Add a Data Source Factory
