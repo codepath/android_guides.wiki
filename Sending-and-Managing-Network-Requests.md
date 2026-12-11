@@ -25,12 +25,25 @@ In order to access the internet, be sure to specify the following permissions in
 
 ### Cleartext HTTP requests
 
-NOTE: Insecure HTTP requests (i.e. `http://`) are no longer permitted as of Android P.  If you see `CLEARTEXT_NOT_PERMITTED` errors, it means this policy is being enforced.  Only secure HTTPS (`https://`) are now allowed.  Disabling clear text permissions can be done as shown in this [Google code lab exercise](https://codelabs.developers.google.com/codelabs/android-network-security-config) or directly by using the `useCleartextTraffic` attribute in your AndroidManifest.xml file:
+NOTE: Starting with Android 9 (API level 28), cleartext support is disabled by default: for apps that target API level 28 or higher, insecure HTTP requests (i.e. `http://`) are refused and only secure HTTPS (`https://`) requests are allowed.  If you see `CLEARTEXT_NOT_PERMITTED` errors, it means this policy is being enforced.  If you must reach a server that only speaks HTTP (for example, a local development server), opt in to cleartext traffic for that domain only with a [Network Security Configuration](https://developer.android.com/privacy-and-security/security-config#CleartextTrafficOptIn) file, `res/xml/network_security_config.xml`:
 
 ```xml
+<?xml version="1.0" encoding="utf-8"?>
 <!-- WARNING: USE ONLY FOR TESTING -->
-<application android:usesCleartextTraffic="true">
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">insecure.example.com</domain>
+    </domain-config>
+</network-security-config>
 ```
+
+and point to it from the `<application>` element in `AndroidManifest.xml`:
+
+```xml
+<application android:networkSecurityConfig="@xml/network_security_config" ... >
+```
+
+The older `android:usesCleartextTraffic` attribute of the [`<application>` element](https://developer.android.com/guide/topics/manifest/application-element) is ignored on Android 7.0 (API level 24) and higher when a Network Security Configuration is present. It is also being deprecated and will be ignored for apps targeting API level 38 and above, so prefer the configuration file.
 
 ### Sending an HTTP Request (Third Party)
 
@@ -112,7 +125,7 @@ private void downloadResponseFromNetwork() {
 }
 ```
 
-In Kotlin, the same step is a [coroutine](https://developer.android.com/kotlin/coroutines) scoped to the screen's lifecycle (via `lifecycleScope` from the `androidx.lifecycle:lifecycle-runtime-ktx` artifact), with the blocking I/O shifted onto `Dispatchers.IO`:
+In Kotlin, the same step is a [coroutine](https://developer.android.com/kotlin/coroutines) scoped to the screen's lifecycle (via `lifecycleScope` from the `androidx.lifecycle:lifecycle-runtime` artifact; [since Lifecycle 2.8.0](https://developer.android.com/jetpack/androidx/releases/lifecycle) the older `lifecycle-runtime-ktx` artifact is empty, with its APIs moved into `lifecycle-runtime`), with the blocking I/O shifted onto `Dispatchers.IO`:
 
 ```kotlin
 lifecycleScope.launch {
@@ -193,7 +206,7 @@ class MainActivity : AppCompatActivity() {
 
 The Java equivalent follows the same shape as the request example above: run steps 1–3 on an `ExecutorService`, then post `imageView.setImageBitmap(bitmap)` back to the main thread through a `Handler(Looper.getMainLooper())`.
 
-Of course, doing this the "hard" way is not recommended. In most cases, to avoid having to manually manage caching and download management, we are better off utilizing existing [third-party libraries](https://square.github.io/picasso/). 
+Of course, doing this the "hard" way is not recommended. In most cases, to avoid having to manually manage caching and download management, we are better off utilizing an existing third-party library such as [[Glide|Displaying-Images-with-the-Glide-Library]]. Avoid Picasso for new projects: it is [deprecated](https://github.com/square/picasso#readme), and its maintainers recommend alternatives such as Coil.
 
 **Note:** If you use the approach above to download and display many images within a ListView or RecyclerView, you can end up spinning up an unbounded number of concurrent downloads, and recycled views whose downloads finish late will display the wrong image. Managing a bounded pool of downloads and canceling stale requests when a view is recycled is exactly the complexity that libraries such as [[Glide|Displaying-Images-with-the-Glide-Library]] handle for you.
 
@@ -204,21 +217,34 @@ Of course, doing this the "hard" way is not recommended. In most cases, to avoid
 First, make sure to setup the `android.permission.ACCESS_NETWORK_STATE` permission as shown above. To verify network availability you can then define and call this method:
 
 ```java
-private Boolean isNetworkAvailable() {
+private boolean isNetworkAvailable() {
     ConnectivityManager connectivityManager 
           = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-    NetworkInfo activeNetworkInfo = connectivityManager.getActiveNetworkInfo();
-    return activeNetworkInfo != null && activeNetworkInfo.isConnectedOrConnecting();
+    Network activeNetwork = connectivityManager.getActiveNetwork();
+    if (activeNetwork == null) {
+        return false;
+    }
+    NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(activeNetwork);
+    return capabilities != null
+            && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
 }
 ```
 
-Note that having an active network interface doesn't guarantee that a particular networked service is available or that **the internet is actually connected**. Network issues, server downtime, low signal, captive portals, content filters and the like can all prevent your app from reaching a server. For instance you can't tell for sure if your app can reach Twitter until you receive a valid response from the Twitter service.
+Older code often uses `getActiveNetworkInfo()` and `NetworkInfo` instead; both were [deprecated in API level 29](https://developer.android.com/reference/android/net/ConnectivityManager#getActiveNetworkInfo()); the snippet above uses the replacement `Network` and [`NetworkCapabilities`](https://developer.android.com/reference/android/net/NetworkCapabilities) APIs.
 
-See [this official connectivity guide](http://developer.android.com/training/monitoring-device-state/connectivity-monitoring.html) for more details.
+Note that having an active network interface doesn't guarantee that a particular networked service is available or that **the internet is actually connected**. `NET_CAPABILITY_INTERNET` describes how the network is *set up*, not whether it can actually reach public servers; for example, the network may be behind a captive portal. Network issues, server downtime, low signal, captive portals, content filters and the like can all prevent your app from reaching a server. For instance you can't tell for sure if your app can reach Twitter until you receive a valid response from the Twitter service.
+
+See [this official guide to reading network state](https://developer.android.com/develop/connectivity/network-ops/reading-network-state) for more details, including how to register a `NetworkCallback` to be notified when connectivity changes.
 
 #### Checking the Internet is Connected
 
-To verify if the device is actually connected to the internet, we can use the following method of pinging the Google DNS servers to check for the expected exit value:
+The closest the system can tell you about actual internet access is the `NET_CAPABILITY_VALIDATED` capability, which the [network-state guide](https://developer.android.com/develop/connectivity/network-ops/reading-network-state) describes as indicating "that the network provides actual access to the public internet when it is probed". Check for it the same way as `NET_CAPABILITY_INTERNET` above:
+
+```java
+capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+```
+
+Alternatively, you can ping the Google DNS servers and check for the expected exit value:
 
 ```java
 public boolean isOnline() {
@@ -233,7 +259,7 @@ public boolean isOnline() {
 }
 ```
 
-Note that this does not need to be run in background and does not require special privileges. See [this stackoverflow post](http://stackoverflow.com/a/27312494) for the source of this solution.
+This does not require special privileges, but [`Process.waitFor()`](https://developer.android.com/reference/java/lang/Process#waitFor()) blocks the calling thread until `ping` exits, so run it off the main thread (for example on the `ExecutorService` or `Dispatchers.IO` shown earlier). See [this stackoverflow post](https://stackoverflow.com/a/27312494) for the source of this solution.
 
 ## Troubleshooting
 

@@ -350,7 +350,7 @@ public class BoxOfficeMovie {
 
 ### Construct an ArrayAdapter
 
-Now, we have the API Client (`RottenTomatoesClient`) and the data Model object (`BoxOfficeModel`). Final step is to construct an adapter that allows us to translate a `BoxOfficeMovie` into a particular view. Let's generate a Java class called `BoxOfficeMoviesAdapter` which extends from `ArrayAdapter<BoxOfficeMovie>`:
+Now, we have the API Client (`RottenTomatoesClient`) and the data Model object (`BoxOfficeMovie`). Final step is to construct an adapter that allows us to translate a `BoxOfficeMovie` into a particular view. Let's generate a Java class called `BoxOfficeMoviesAdapter` which extends from `ArrayAdapter<BoxOfficeMovie>`:
 
 ```java
 public class BoxOfficeMoviesAdapter extends ArrayAdapter<BoxOfficeMovie> {
