@@ -119,12 +119,13 @@ To tweak the behavior of the Activity in the manifest, we want to set the `launc
 </manifest>
 ```
 
-Notice there we have specified the `launchMode` as "singleTop". There are four different "launch modes" to choose from that alter the task stack behaviors for that activity:
+Notice there we have specified the `launchMode` as "singleTop". There are five different "launch modes" to choose from that alter the task stack behaviors for that activity:
 
  * `standard` - The default behavior. Creates a new instance of the activity in the task.
  * `singleTop` - Reuse an activity instance if already at the top of the stack; otherwise create new instance.
- * `singleTask` - Reuse an activity instance if it exists in an existing stack; otherwise create in a new task stack.
+ * `singleTask` - Create the activity at the root of a new task, or locate it in an existing task with the same affinity. If an instance already exists, it receives the intent in `onNewIntent()` instead of a new instance being created.
  * `singleInstance` - Same as `singleTask` but no other activities are ever inserted into the created task stack.
+ * `singleInstancePerTask` - Added in Android 12 (API level 31). The activity can only run as the root of its task, so there is at most one instance per task, but it can be instantiated multiple times in different tasks.
 
 See the [official guide for stacks](https://developer.android.com/guide/components/activities/tasks-and-back-stack#ManifestForTasks) for a more detailed explanation. This table may help clarify the different launch modes:
 
@@ -132,8 +133,9 @@ See the [official guide for stacks](https://developer.android.com/guide/componen
 | --------       | ------------  |------------------| -------------     | --------------------------        |
 | standard       | Yes           | Every time an intent is created, a new instance is created. Also instances can be member of multiple tasks and more than one instance in a Task. | No. Open in the same Task that originated the intent | Yes    |
 | singleTop      | No            | Exactly like standard but if the activity is at the top of the Task stack then it uses the existing instance.       | No. Open in the same Task that originated the intent      |    Yes      |
-| singleTask     | No   | Single instance   |   Yes. Always a Root Task.      |       Yes          |
+| singleTask     | No   | Single instance   |   Conditionally. Created at the root of a new task, or located in an existing task with the same affinity.      |       Yes          |
 | singleInstance | No    | Single instance     |    Yes. Always a Root Task.   |    Never. Always the only activity in the task  |
+| singleInstancePerTask | No | One instance per task; can be instantiated in multiple tasks | Yes. Always a Root Task. | Yes |
 
 It might be useful to understand when various modes might be appropriate in an application. The following provides examples:
 
@@ -165,7 +167,7 @@ There are additional properties as well that can be set on an activity. For exam
 </manifest>
 ```
 
-Once this is set, that activity will never be a part of the stack even when launched. You might also want to check out the [taskAffinity](https://developer.android.com/guide/topics/manifest/activity-element#aff) property as well as the [allowTaskReparenting](https://developer.android.com/guide/topics/manifest/activity-element#reparent) properties for more fine tuned control over the activity's behavior in the task stack.
+Once this is set, the activity is removed from the stack and finished as soon as the user navigates away from it and it is no longer visible, so the user can't return to it with Back. Because it's finished, `onActivityResult()` is never called if it starts another activity for a result. You might also want to check out the [taskAffinity](https://developer.android.com/guide/topics/manifest/activity-element#aff) property as well as the [allowTaskReparenting](https://developer.android.com/guide/topics/manifest/activity-element#reparent) properties for more fine tuned control over the activity's behavior in the task stack.
 
 ### Configuring Intent Flags
 

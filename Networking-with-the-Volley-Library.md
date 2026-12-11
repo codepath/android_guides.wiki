@@ -47,12 +47,14 @@ Volley has two classes that you will have to deal with:
 1. `RequestQueue` - Requests are queued up here to be executed
 2. `Request` (and any extension of it) - Constructing a network request
 
-A Request object comes in three major types:
+A Request object comes in four major types:
 
-* [JsonObjectRequest](http://afzaln.com/volley/com/android/volley/toolbox/JsonObjectRequest.html) — To send and receive JSON Object from the server
-* [JsonArrayRequest](http://afzaln.com/volley/com/android/volley/toolbox/JsonArrayRequest.html) — To receive JSON Array from the server
-* [ImageRequest](http://afzaln.com/volley/com/android/volley/toolbox/ImageRequest.html) - To receive an image from the server
-* [StringRequest](http://afzaln.com/volley/com/android/volley/toolbox/StringRequest.html) — To retrieve response body as String (ideally if you intend to parse the response by yourself)
+* [JsonObjectRequest](https://github.com/google/volley/blob/master/core/src/main/java/com/android/volley/toolbox/JsonObjectRequest.java) — To send and receive JSON Object from the server
+* [JsonArrayRequest](https://github.com/google/volley/blob/master/core/src/main/java/com/android/volley/toolbox/JsonArrayRequest.java) — To receive JSON Array from the server
+* [ImageRequest](https://github.com/google/volley/blob/master/core/src/main/java/com/android/volley/toolbox/ImageRequest.java) - To receive an image from the server
+* [StringRequest](https://github.com/google/volley/blob/master/core/src/main/java/com/android/volley/toolbox/StringRequest.java) — To retrieve response body as String (ideally if you intend to parse the response by yourself)
+
+The official [Make a standard request](https://google.github.io/volley/request) guide covers `StringRequest`, `JsonObjectRequest`, and `JsonArrayRequest`.
 
 ### Constructing a RequestQueue
 
