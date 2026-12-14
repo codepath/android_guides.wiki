@@ -25,7 +25,8 @@ import android.app.Application;
 import android.content.res.Configuration;
 
 public class MyCustomApplication extends Application {
-        // Called when the application is starting, before any other application objects have been created.
+        // Called when the application is starting, before any activity, service, or receiver objects
+        // (excluding content providers) have been created.
         // Overriding this method is totally optional!
 	@Override
 	public void onCreate() {
@@ -55,7 +56,8 @@ import android.app.Application
 import android.content.res.Configuration
 
 class MyCustomApplication : Application() {
-        // Called when the application is starting, before any other application objects have been created.
+        // Called when the application is starting, before any activity, service, or receiver objects
+        // (excluding content providers) have been created.
         // Overriding this method is totally optional!
 	override fun onCreate() {
 	    super.onCreate()

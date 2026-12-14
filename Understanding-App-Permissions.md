@@ -125,7 +125,7 @@ To request several permissions in one prompt, use the `ActivityResultContracts.R
 
 Related permissions are grouped into [one of the permission groups](https://developer.android.com/reference/android/Manifest.permission_group). When an app requests a permission that belongs to a particular permission group (e.g. [READ_CONTACTS](https://developer.android.com/reference/android/Manifest.permission#READ_CONTACTS)), the permissions in that group are presented to the user in the same prompt. For apps targeting Android 8.0 (API 26) or higher, the system grants only the permissions the app explicitly requested (see "Permissions" in the [Android 8.0 behavior changes](https://developer.android.com/about/versions/oreo/android-8.0-changes)): your app must still request [WRITE_CONTACTS](https://developer.android.com/reference/android/Manifest.permission#WRITE_CONTACTS) before using it, although once the user has granted a permission in a group, later requests for other permissions in that group are granted without prompting. (Apps targeting API 25 or lower were also granted the group's other manifest-declared permissions at the same time.) Permissions can change groups without notice, so don't assume that a particular permission is grouped with any other permission.
 
-In most of your interaction with the permission API's you'll be working with the individual permissions and not the permission groups, but pay close attention to what the API expects as both permissions and permission groups are Strings.
+In most of your interaction with the permission APIs you'll be working with the individual permissions and not the permission groups, but pay close attention to what the API expects as both permissions and permission groups are Strings.
 
 ### Backwards Compatibility
 
@@ -135,7 +135,7 @@ There are 2 main scenarios to think about when it comes to backwards compatibili
   * Your app will continue to use the old permissions model.
   * All permissions listed in the `AndroidManifest` will be asked for at install time.
   * Users will be able to revoke permissions after the app is installed. It's important to test this scenario since the results of certain actions without the appropriate permission can be unexpected. 
-2. The emulator / device is running something older than Marshmallow, but you app targets Marshmallow (`TargetSdkVersion` >= `23`):
+2. The emulator / device is running something older than Marshmallow, but your app targets Marshmallow (`TargetSdkVersion` >= `23`):
   * Your app will continue to use the old permissions model.
   * All permissions listed in the `AndroidManifest` will be asked for at install time.
 
@@ -172,20 +172,20 @@ $ adb shell pm list permissions -d -g
 Dumping app permission state:
 
 ```bash
-$adb shell dumpsys package com.PackageName.enterprise
+$ adb shell dumpsys package com.PackageName.enterprise
 ```
 
 Granting and revoking runtime permissions:
 
 ```bash
-$adb shell pm grant com.PackageName.enterprise some.permission.NAME
-$adb shell pm revoke com.PackageName.enterprise android.permission.READ_CONTACTS
+$ adb shell pm grant com.PackageName.enterprise some.permission.NAME
+$ adb shell pm revoke com.PackageName.enterprise android.permission.READ_CONTACTS
 ```
 
 Installing an app with all permissions granted:
 
 ```bash
-$adb install -g myAPP.apk
+$ adb install -g myAPP.apk
 ```
 
 ## References

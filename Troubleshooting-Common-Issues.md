@@ -18,9 +18,9 @@ If you wish to inspect network traffic, see [[this guide|Troubleshooting-API-Cal
 
 Android Studio includes a built-in [Database Inspector](https://developer.android.com/studio/inspect/database) (`View` -> `Tool Windows` -> `App Inspection`, then select the `Database Inspector` tab) that lets you inspect, query, and modify your app's SQLite databases — including Room — while the app is running.
 
-The [Stetho](https://facebook.github.io/stetho/) project can also be used to view your local SQLite database, but note that Facebook archived the project on March 31, 2026, so it is no longer maintained.  See [[this guide|Debugging-with-Stetho]] for more details.
+The [Stetho](https://meta.github.io/stetho/) project can also be used to view your local SQLite database, but note that Facebook archived the project on March 31, 2026, so it is no longer maintained.  See [[this guide|Debugging-with-Stetho]] for more details.
 
-<img src="https://facebook.github.io/stetho/static/images/inspector-sqlite.png"/>
+<img src="https://meta.github.io/stetho/static/images/inspector-sqlite.png"/>
 
 ## LogCat
 
@@ -36,22 +36,23 @@ If you are having issues trying to connect to the emulator or see any type of "C
 
 ### Unable to delete emulator getting "AVD is currently running in the Emulator"
 
-Open the `Tools => Android => AVD Manager` and select virtual device that you want to delete. Click on the down arrow at the end and select the `[Show on Disk]` option which will open the emulator directory. Inside the `[Your Device].avd` folder, locate any `*.lock` files and delete them. You can now delete the emulator. See [this stackoverflow post](http://stackoverflow.com/questions/27005819/cant-delete-avd-from-avd-manager-in-android-studio) for more details. 
+Open the Device Manager (`View => Tool Windows => Device Manager`, called the AVD Manager in older versions of Android Studio) and find the virtual device that you want to delete. Click its `Menu` (three-dot) icon and select `Show on Disk`, which opens the emulator directory. Inside the `[Your Device].avd` folder, locate any `*.lock` files and delete them. You can now delete the emulator. See [this stackoverflow post](http://stackoverflow.com/questions/27005819/cant-delete-avd-from-avd-manager-in-android-studio) for more details. 
 
 ## Android Studio Issues
 
 ### Android Studio is Crashing or Freezing Up
 
-If Android Studio starts freezing up or crashing even after rebooting the IDE or your computer, your Studio has likely become corrupted. The best way to resolve this is to clear all the caches by removing all the following folders:
+If Android Studio starts freezing up or crashing even after rebooting the IDE or your computer, your Studio has likely become corrupted. The best way to resolve this is to clear Android Studio's settings and caches by removing its configuration, system (cache), and log directories. On macOS these are:
 
 ```
-~/Library/Application Support/AndroidStudio
-~/Library/Caches/AndroidStudio
-~/Library/Logs/AndroidStudio
-~/Library/Preferences/AndroidStudio
+~/Library/Application Support/Google/AndroidStudioVERSION
+~/Library/Caches/Google/AndroidStudioVERSION
+~/Library/Logs/Google/AndroidStudioVERSION
 ```
 
-and then uninstall Android Studio and re-install the latest stable version. This should allow you to boot Android Studio again without errors.
+Replace `VERSION` with the release you have installed (for example `2023.3`), and use `AndroidStudioPreview` instead of `AndroidStudio` for RC and Canary releases. The [Directories](https://developer.android.com/studio/troubleshoot#directories) section of the official troubleshooting guide lists the Windows and Linux locations. Removing the configuration directory also removes your IDE settings and the plugins you installed, since the plugins directory sits inside it.
+
+After removing these folders, uninstall Android Studio and re-install the latest stable version. This should allow you to boot Android Studio again without errors.
 
 ### Android Studio Design Pane isn't loading properly 
 
