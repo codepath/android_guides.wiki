@@ -8,21 +8,21 @@ If your data model has association pointer of other object, parse requires us to
 
 ```java
 new ParseQuery("Post")
-    .whereEqualTo("author",  ParseObject.createWithoutData(Author.class, "yiadffao89 "))
+    .whereEqualTo("author",  ParseObject.createWithoutData(Author.class, "yiadffao89"))
     .find();
 ```
 
 > Compound equality constraints are seemingly ignored!
 
-Rather than checking for multiple equality values, we need to instead use the `whereNotContainedIn` condition to include all equality conditions within a single compound condition.
+Each call to `whereNotEqualTo` on the same key replaces the previous `$ne` constraint for that key, so only the last value is kept. Rather than checking for multiple values one call at a time, use the `whereNotContainedIn` condition to include all of the values within a single compound condition.
 
 ```java
-// FAILS
-ParseQuery = ParseQuery.getQuery(Sample.class);
+// FAILS: only the last whereNotEqualTo("key", ...) constraint is kept
+ParseQuery<Sample> query = ParseQuery.getQuery(Sample.class);
 query.whereNotEqualTo("key", "valueA");
 query.whereNotEqualTo("key", "valueB");
 // WORKS
-query.whereNotContainedIn("key", ImmutableList.of("valueA", "valueB"));
+query.whereNotContainedIn("key", Arrays.asList("valueA", "valueB"));
 ```
 
 ## Exploring Parse
@@ -37,12 +37,12 @@ A common use case that comes up is trying to **extend the ParseUser class** to c
 public class CustomUser {
   private ParseUser user;
 
-  void CustomUser(ParseUser obj) {
+  CustomUser(ParseUser obj) {
     user = obj;
   }
 
   void setSomeField(int someField) {
-    user.put("some_field", 56);
+    user.put("some_field", someField);
     user.saveInBackground();
   }
 
@@ -81,7 +81,7 @@ This doesn't appear to be possible at this point as Parse Android SDK does not s
 
 ### Passing ParseObject through Intent
 
-Often with Android development, you need to pass an object from one `Activity` to another. This is done using the Intent system and passing objects as extras within a bundle. Unfortunately, `ParseObject` does not currently implement `Parcelable` or `Serializable`. See [[the available workarounds here|Building-Data-driven-Apps-with-Parse#passing-objects-between-activities]].
+Often with Android development, you need to pass an object from one `Activity` to another. This is done using the Intent system and passing objects as extras within a bundle. `ParseObject` implements `Parcelable`, so your `ParseObject` subclasses can be passed as `Parcelable` extras. See [[passing objects between activities|Building-Data-driven-Apps-with-Parse#passing-objects-between-activities]] for an example.
 
 ### Leveraging Multi-level Relational Queries
 
@@ -113,7 +113,7 @@ query.findInBackground(new FindCallback<Post>() {
 });
 ```
 
-With this mechanism of inner queries we can recreate a lot of the relational logic used with SQL databases. Note that there is also a mechanism called [whereMatchesKeyInQuery](http://parseplatform.org/Parse-SDK-Android/api/com/parse/ParseQuery.html#whereMatchesKeyInQuery\(java.lang.String,%20java.lang.String,%20com.parse.ParseQuery\)) which adds a constraint to the query that requires a particular key's value to match a specified value.
+With this mechanism of inner queries we can recreate a lot of the relational logic used with SQL databases. Note that there is also a mechanism called [whereMatchesKeyInQuery](http://parseplatform.org/Parse-SDK-Android/api/com/parse/ParseQuery.html#whereMatchesKeyInQuery\(java.lang.String,%20java.lang.String,%20com.parse.ParseQuery\)) which adds a constraint to the query that requires a particular key's value to match the value of a key in the results of another `ParseQuery`.
 
 ### Minimizing Number of Queries
 
@@ -305,60 +305,41 @@ final ParseACL roleACL = new ParseACL();
 roleACL.setPublicReadAccess(true);
 roleACL.setRoleReadAccess("Engineer", true);
 roleACL.setRoleWriteAccess("Engineer", true);
-myObj.setACL(reportACL);
+myObj.setACL(roleACL);
 ```
 
 ## Troubleshooting network issues
 
-There are several different ways for inspecting the network traffic between Parse and your emulator or device.  You can send all network calls through LogCat, or you can leverage Facebook's [Stetho](https://code.facebook.com/posts/393927910787513/stetho-a-new-debugging-platform-for-android/) project to monitor the traffic using Chrome's network inspector.  See also the [blog posting](http://blog.parse.com/announcements/parse-debugging-tools-identify-client-side-issues-faster/) for more details.
+The Parse Android SDK sends its requests through OkHttp, and the way to inspect that traffic is to hand the SDK an `OkHttpClient.Builder` that carries your interceptors, using `Parse.Configuration.Builder.clientBuilder(...)`. Older versions of this guide called `Parse.addParseNetworkInterceptor(...)` from the `com.parse:parseinterceptors` package and initialized Parse with `Parse.initialize(context, appId, clientKey)`. Current SDK releases have neither method: `Parse.initialize(Configuration)` is the only public way to initialize the SDK. Those older steps also relied on Facebook's [Stetho](https://engineering.fb.com/android/stetho-a-new-debugging-platform-for-android/) to show the traffic in Chrome's network inspector, but the Stetho repository was archived on March 31, 2026, and is no longer maintained.
 
-Add this dependency to your `app/build.gradle` file:
+### Logging all network calls to LogCat
 
-```gradle
-dependencies {
-  implementation 'com.parse:parseinterceptors:0.0.2'
-  implementation 'com.facebook.stetho:stetho:1.3.0' // Parse interceptor needs this library
-}
-```
-
-### Sending all network calls to LogCat
-
-Before you initialize Parse, add the network interceptor:
-
-```java
-Parse.addParseNetworkInterceptor(new ParseLogInterceptor());
-Parse.initialize(context, parseAppId, parseClientKey);
-```
-
-### Monitoring all network calls through Chrome
-
-Add the OkHttp3 logging interceptor to your OkHttp config:
+Add OkHttp's logging interceptor to your `app/build.gradle` file. Use the same OkHttp version as the Parse SDK. Parse SDK 4.4.0 depends on OkHttp 4.10.0:
 
 ```gradle
 dependencies {
-    implementation 'com.squareup.okhttp3:logging-interceptor:3.8.1' // for logging API calls to LogCat
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.10.0' // for logging API calls to LogCat
 }
 ```
 
-Use the OkHttpLoggingInterceptor when initializing the Parse client:
+Use the `HttpLoggingInterceptor` when initializing the Parse client:
 
 ```java
-        // Use for monitoring Parse OkHttp traffic        
+        // Use for monitoring Parse OkHttp traffic
         // Can be Level.BASIC, Level.HEADERS, or Level.BODY
-        // See https://lysine.dev/okhttp/3.x/logging-interceptor/ to see the options.
         OkHttpClient.Builder builder = new OkHttpClient.Builder();
         HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
         httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
         builder.networkInterceptors().add(httpLoggingInterceptor);
 
-        // set applicationId, and server server based on the values in the Heroku settings.
+        // set applicationId and server based on the values in your Parse Server settings.
         // clientKey is not needed unless explicitly configured
         // any network interceptors must be added with the Configuration Builder given this syntax
         Parse.initialize(new Parse.Configuration.Builder(this)
-
+                .applicationId("myAppId")
                 .clientBuilder(builder)
                 .server("https://my-parse-app-url.herokuapp.com/parse/").build());
 
 ```
 
-Open Chrome and type `chrome://inspect`.  You should find a list of devices that you can track.  Click on the `inspect` and then click on the `Network` tab.
+The `HEADERS` and `BODY` levels can log sensitive information such as `Authorization` or `Cookie` headers and the contents of request and response bodies, so only add this interceptor in debug builds.

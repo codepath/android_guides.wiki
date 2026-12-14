@@ -69,7 +69,7 @@ Now that we have defined our string resource, we can access that resource in eit
     android:text="@string/submit_label" />
 ```
 
-To access the resource directly in your Java code, simply use the `getResources.getString` or `getString` methods to access the value given the resource id:
+To access the resource directly in your Java code, simply use the `getResources().getString` or `getString` methods to access the value given the resource id:
 
 ```java
 String submitText = getResources().getString(R.string.submit_label);
@@ -183,11 +183,11 @@ fun getStringValue(key: String): String? {
 }
 ```
   
-Now you can reference your string resources dynamically using:
+Now you can reference your string resources dynamically from inside a method such as `onCreate()`. Don't call it from a field initializer: the activity's context isn't attached yet while its fields are initialized, so `getApplicationContext()` fails there.
 
 ```java
-public String myKey = "submit_label"; // Maps to R.string.submit_label
-public String myStringValue = getStringValue(myKey); // Returns string text
+String myKey = "submit_label"; // Maps to R.string.submit_label
+String myStringValue = getStringValue(myKey); // Returns string text
 ```
 
 ```kotlin
@@ -221,7 +221,7 @@ fun getViewById(id: String): View? {
 }
 ```
 
-Check out the [getResources](http://developer.android.com/reference/android/content/res/Resources.html) object and <a href="http://developer.android.com/reference/android/content/res/Resources.html#getIdentifier\(java.lang.String, java.lang.String, java.lang.String\)">getIdentifier</a> for more details.
+Check out the [getResources](https://developer.android.com/reference/android/content/res/Resources) object and [getIdentifier](https://developer.android.com/reference/android/content/res/Resources#getIdentifier(java.lang.String,%20java.lang.String,%20java.lang.String)) for more details. Note that the platform documentation discourages `getIdentifier`, because it is much more efficient to retrieve resources by identifier than by name, so use it only when you can't reference the `R` field directly.
 
 ## Providing Alternate Resources
 
@@ -273,7 +273,7 @@ Android supports several configuration qualifiers and you can add multiple quali
 | Screen density      | `hdpi`, `xhdpi`       | Screen density often used for alternate images.       |
 | Platform version    | `v7`, `v11`, `v21`    | Platform version often used for styles.               |
 
-You can specify multiple qualifiers for a single set of resources, separated by dashes. For example, `drawable-en-sw600dp-land` applies to English tablets in landscape orientation. Note that if you use multiple qualifiers for a resource directory, you must add them to the directory name **in the order they are listed** in the table above. See the official docs for the [complete set of qualifiers available](http://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources).
+You can specify multiple qualifiers for a single set of resources, separated by dashes. For example, `drawable-en-sw600dp-land` applies to English tablets in landscape orientation. Note that if you use multiple qualifiers for a resource directory, you must add them to the directory name **in the order they are listed** in the table above. See Table 2 of the official [App resources overview (Views)](https://developer.android.com/topic/architecture/views/resources/providing-resources-views) for the complete set of qualifiers available. (The general app resources overview now leaves out the layout- and screen-related qualifiers, such as smallest width and screen orientation, because Compose apps don't need them.)
 
 ### Creating Alternate Resources
 

@@ -399,6 +399,11 @@ private void populateHomeTimeline() {
             }
         }
 
+        // JsonHttpResponseHandler declares onFailure as abstract, so it must be overridden too
+        @Override
+        public void onFailure(int statusCode, Headers headers, String response, Throwable throwable) {
+            Log.e(TAG, "onFailure: " + response, throwable);
+        }
     });
 }
 ```
@@ -466,4 +471,4 @@ In Twitter Persistence task we encountered a challenge to store nested object an
 * <https://developer.android.com/training/data-storage/room>
 * <https://medium.com/@magdamiu/android-room-persistence-library-relations-75bbe02e8522>
 * <https://www.youtube.com/watch?v=MfHsPGQ6bgE>
-* <https://guides.codepath.com/android/Room-Guide>
+* <https://guides.codepath.org/android/Room-Guide>
