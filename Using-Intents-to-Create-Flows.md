@@ -200,6 +200,16 @@ public class User implements Serializable {
 	private String firstName;
 	private String lastName;
 	private int age;
+
+	public User(String firstName, String lastName, int age) {
+		this.firstName = firstName;
+		this.lastName = lastName;
+		this.age = age;
+	}
+
+	public String getFirstName() { return firstName; }
+	public String getLastName() { return lastName; }
+	public int getAge() { return age; }
 }
 ```
 ```kotlin
@@ -262,6 +272,8 @@ callIntent.data = Uri.parse("tel:3777789888")
 startActivity(callIntent)
 ```
 
+**Note:** `ACTION_CALL` places the call without further user input, and the [`Intent` reference](https://developer.android.com/reference/android/content/Intent#ACTION_CALL) notes that "most applications should use the `ACTION_DIAL`" instead, which opens the dialer with the number filled in. It also warns that if your app targets Android 6.0 (API level 23) or higher and declares the `CALL_PHONE` permission without it being granted, using `ACTION_CALL` "will result in a `SecurityException`". Request `CALL_PHONE` at runtime before using `ACTION_CALL`, or use `Intent.ACTION_DIAL` with the same `tel:` URI.
+
 If I want to launch a website in the phone's browser, I might do this:
 
 ```java
@@ -312,7 +324,8 @@ public void onCreate(Bundle savedInstanceState) {
       // Make sure to check whether returned data will be null.
       String titleOfPage = intent.getStringExtra(Intent.EXTRA_SUBJECT);
       String urlOfPage = intent.getStringExtra(Intent.EXTRA_TEXT);
-      Uri imageUriOfPage = (Uri) intent.getParcelableExtra(Intent.EXTRA_STREAM);
+      // IntentCompat (androidx.core) replaces getParcelableExtra(String), deprecated in API 33
+      Uri imageUriOfPage = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class);
     }   
   }
 ```
@@ -330,18 +343,19 @@ override fun onCreate(savedInstanceState: Bundle?) {
      // Make sure to check whether returned data will be null.
      val titleOfPage = intent.getStringExtra(Intent.EXTRA_SUBJECT)
      val urlOfPage = intent.getStringExtra(Intent.EXTRA_TEXT)
-     val imageUriOfPage: Uri? = intent.getParcelableExtra<Parcelable>(Intent.EXTRA_STREAM) as Uri?
+     // IntentCompat (androidx.core) replaces getParcelableExtra(String), deprecated in API 33
+     val imageUriOfPage: Uri? = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
      }
   }
 ```
 
 See [this article](https://paul.kinlan.me/parsing-screenshot-from-Chrome-for-Android-send-intent/) for more details about parsing data from Chrome. **_This link was invalid_**
 
-If you wish for a web page link to be able to launch an activity, make sure to also specify the BROWSABLE category as well.  You should also specify the `<data>` tag to specify what URL pattern to scan for:
+If you wish for a web page link to be able to launch an activity, the intent filter must use the `VIEW` action (`ACTION_VIEW`) and also specify the BROWSABLE category, which the [deep linking guide](https://developer.android.com/training/app-links/deep-linking) says "is required in order for the intent filter to be accessible from a web browser."  You should also specify the `<data>` tag to specify what URL pattern to scan for:
 
 ```xml
     <intent-filter>
-        <action android:name="android.intent.action.SEND"/>
+        <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.BROWSABLE" />
         <category android:name="android.intent.category.DEFAULT"/>
         <data android:scheme="http"
@@ -389,7 +403,7 @@ If you wish for your app to be considered the default handler for a link (only w
 
 You would then need to host an `assetlinks.json` file at `https://domain[:optional_port]/.well-known/assetlinks.json` that uses the following format:
 
-```javascript
+```json
 [{
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {

@@ -90,7 +90,7 @@ Assuming the callback uses `JsonHttpResponseHandler`, the request will be sent o
 
 #### Decoding with GSON library
 
-If you wish to convert the JSON model directly to a Java object that corresponds directly to the field names, you can use a `TextHttpResponseHandler` instead of a `JsonhttpResponseHandler` and follow the [[Leveraging the Gson Library]] guide.  This approach works also for nested JSON objects too.
+If you wish to convert the JSON model directly to a Java object that corresponds directly to the field names, you can use a `TextHttpResponseHandler` instead of a `JsonHttpResponseHandler` and follow the [[Leveraging the Gson Library]] guide.  This approach works also for nested JSON objects too.
 
 ```java
 client.get(url, params, new TextHttpResponseHandler() {
@@ -101,6 +101,12 @@ client.get(url, params, new TextHttpResponseHandler() {
         // Define Response class to correspond to the JSON response returned
         gson.fromJson(responseString, Response.class);
     }
+
+    // TextHttpResponseHandler declares onFailure as abstract, so it must be overridden too
+    @Override
+    public void onFailure(int statusCode, Header[] headers, String responseString, Throwable throwable) {
+        // Handle the failed request here
+    }
 });
 ```
 
@@ -108,7 +114,7 @@ client.get(url, params, new TextHttpResponseHandler() {
 
 API requests tend to be JSON or XML responses that are sent to a server and then the result needs to be parsed and processed as data models on the client. In addition, many API requests require authentication in order to identify the user making the request. This is typically done with a standard [OAuth](http://oauth.net/2/) process for authentication.
 
-Fortunately, there are several OAuth libraries out there to simplify the process of authentication such as [scribe](https://github.com/fernandezpablo85/scribe-java) and [signpost](https://code.google.com/p/oauth-signpost/). You can explore several examples of [using scribe](https://github.com/fernandezpablo85/scribe-java/tree/master/src/test/java/org/scribe/examples) or [signpost](https://github.com/mttkay/signpost-examples) to authenticate.
+Fortunately, there are several OAuth libraries out there to simplify the process of authentication such as [ScribeJava](https://github.com/scribejava/scribejava) and [signpost](https://github.com/mttkay/signpost). You can explore several examples of [using ScribeJava](https://github.com/scribejava/scribejava/tree/master/scribejava-apis/src/test/java/com/github/scribejava/apis/examples) or [signpost](https://github.com/mttkay/signpost-examples) to authenticate.
 
 We have also created a meta-library to make this process as simple as possible called [android-oauth-handler](https://github.com/codepath/android-oauth-handler) and a skeleton app to act as a template for a simple rest client called [android-rest-client-template](https://github.com/codepath/android-rest-client-template). You can see the details of these libraries by checking out their respective READMEs.
 
@@ -121,7 +127,7 @@ RequestParams params = new RequestParams();
 params.put("key", "value");
 params.put("more", "data");
 client.getHomeTimeline(1, new JsonHttpResponseHandler() {
-    public void onSuccess(int statusCode, Header[] headers, JSONObject json) {
+    public void onSuccess(int statusCode, Header[] headers, JSONArray json) {
         // Response is automatically parsed into a JSONArray
         // json.getJSONObject(0).getLong("id");
         // Here we want to process the json data into Java models.
@@ -129,10 +135,11 @@ client.getHomeTimeline(1, new JsonHttpResponseHandler() {
 
   public void onFailure(int statusCode, Header[] headers, Throwable t, JSONObject e)  {
     // Handle the failure and alert the user to retry
-    Log.e("ERROR", e.toString());
+    // (e is null when the error response has no body, so log the Throwable instead)
+    Log.e("ERROR", "Request failed with status " + statusCode, t);
   }
 });
 ```
 
 Note that as shown above you should also **handle failure cases** with 
-[JsonHttpResultHandler](http://loopj.com/android-async-http/doc/com/loopj/android/http/JsonHttpResponseHandler.html#onFailure(java.lang.Throwable,%20org.json.JSONObject)) using the `onFailure` method so your application is robust to "losing internet" and user doesn't become confused with unexpected results.
+[JsonHttpResponseHandler](https://github.com/android-async-http/android-async-http/blob/master/library/src/main/java/com/loopj/android/http/JsonHttpResponseHandler.java) using the `onFailure` method so your application is robust to "losing internet" and user doesn't become confused with unexpected results.

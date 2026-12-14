@@ -108,7 +108,8 @@ Second, let's take a look at how to build a dialog simply by customizing the ava
 Dialog objects that we can construct. For more details about the different types of dialogs, check out the "Things to Note" section below.
 
 ```java
-class MyAlertDialogFragment extends DialogFragment {
+// Must be public: FragmentFactory re-creates fragments via their public no-argument constructor
+public class MyAlertDialogFragment extends DialogFragment {
     public MyAlertDialogFragment() {
           // Empty constructor required for DialogFragment
     }
@@ -504,7 +505,7 @@ See the full details in the [[working with the soft keyboard|Working-with-the-So
 public class EditNameDialog extends DialogFragment {
     // ...
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle bundle) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle bundle) {
         // Set to adjust screen height automatically, when soft keyboard appears on screen 
         getDialog().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         return inflater.inflate(R.layout.fragment_edit_name, container);
@@ -649,7 +650,7 @@ If you wish for the containing activity to receive the date or time selected by 
 
 ```java
 
-import java.util.Calendar;  // do not import java.icu.utils.Calendar
+import java.util.Calendar;  // do not import android.icu.util.Calendar
 
 public class DatePickerFragment extends DialogFragment {
 
@@ -664,9 +665,10 @@ public class DatePickerFragment extends DialogFragment {
         // Activity needs to implement this interface
         DatePickerDialog.OnDateSetListener listener = (DatePickerDialog.OnDateSetListener) getActivity();
 
-        // Create a new instance of TimePickerDialog and return it
+        // Create a new instance of DatePickerDialog and return it
         return new DatePickerDialog(getActivity(), listener, year, month, day);
     }
+}
 ```
 
 The Activity, which also is responsible for instantiating this dialog fragment, simply needs to implement the `onDateSet` method of this interface.
@@ -689,6 +691,7 @@ public class MyActivity extends AppCompatActivity implements DatePickerDialog.On
     c.set(Calendar.MONTH, monthOfYear);
     c.set(Calendar.DAY_OF_MONTH, dayOfMonth);
   }
+}
 ```
 
 A similar approach can be done with the time picker too:

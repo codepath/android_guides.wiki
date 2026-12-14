@@ -245,7 +245,7 @@ public void recreatesActivity() {
 }
 ```
 
-If you need finer-grained control over individual lifecycle callbacks, Robolectric's lower-level `ActivityController` (obtained via `Robolectric.buildActivity(MainActivity.class, intent)`) is still available — you can read more about driving the activity lifecycle through Robolectric [here](https://robolectric.org/activity-lifecycle/). 
+If you need finer-grained control over individual lifecycle callbacks, Robolectric's lower-level `ActivityController` (obtained via `Robolectric.buildActivity(MainActivity.class, intent)`) is still available — you can read more about driving the activity lifecycle through Robolectric [here](https://robolectric.org/androidx_test/). 
 
 ## Testing Qualified Resources
 
