@@ -129,8 +129,8 @@ In Android L, shared elements transition defaults to a combination of [ChangeBou
 
     <!-- specify enter and exit transitions -->
     <!-- options are: explode, slide, fade -->
-    <item name="android:windowEnterTransition">@transition/change_image_transform</item>
-    <item name="android:windowExitTransition">@transition/change_image_transform</item>
+    <item name="android:windowEnterTransition">@android:transition/explode</item>
+    <item name="android:windowExitTransition">@android:transition/explode</item>
 
     <!-- specify shared element transitions -->
     <item name="android:windowSharedElementEnterTransition">
@@ -140,7 +140,7 @@ In Android L, shared elements transition defaults to a combination of [ChangeBou
 </style>
 ```
 
-The `change_image_transform` transition in this example is defined as follows:
+Enter and exit transitions must be `explode`, `slide`, `fade`, or another transition that extends [`Visibility`](https://developer.android.com/reference/android/transition/Visibility); `changeImageTransform` is a shared element transition, so it belongs only in the shared element items (see [Start an activity using an animation](https://developer.android.com/training/transitions/start-activity)). The window enter and exit items above use the platform's built-in `explode` transition, the same resource as `android.R.transition.explode` used in the fragment example below. The `change_image_transform` transition in this example is defined as follows:
 
 ```xml
 <!-- res/transition/change_image_transform.xml -->
@@ -180,7 +180,7 @@ Often times you want to exclude from the animation sequence the use of the statu
 ```
 
 
-See this official guide on [Defining Custom Animations](https://developer.android.com/training/material/animations.html#Transitions) for more details.
+See the official guide [Start an activity using an animation](https://developer.android.com/training/transitions/start-activity) for more details.
 
 ### 6. Shared Elements dependent on asynchronously loaded data
 
@@ -188,7 +188,7 @@ If the shared elements require data loaded by an AsyncTask, a Loader, or somethi
 
 To overcome this, the Activity Transitions API gives us a way to temporarily delay the transition until we know for sure that the shared elements have been properly measured and laid out. 
 
-To temporarily prevent the shared element transition from starting, call `postponeEnterTransition()` (API >= 21) or `supportPostponeEnterTransition()` (API < 21) in your called activity’s `onCreate()` method. Later, when you know for certain that all of your shared elements have been properly positioned and sized, call `startPostponedEnterTransition()` (API >= 21) or `supportStartPostponedEnterTransition()` (API < 21) to resume the transition.
+To temporarily prevent the shared element transition from starting, call `postponeEnterTransition()` in your called activity’s `onCreate()` method. Later, when you know for certain that all of your shared elements have been properly positioned and sized, call `startPostponedEnterTransition()` to resume the transition. In an `AppCompatActivity` you can call the `FragmentActivity` wrappers `supportPostponeEnterTransition()` and `supportStartPostponedEnterTransition()` instead; per their [AndroidX source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/fragment/fragment/src/main/java/androidx/fragment/app/FragmentActivity.java), they are "support library" versions of the framework methods that only work on API 21 and later, so neither pair adds a pre-Lollipop transition.
 
 A common pattern you’ll find useful is to start the postponed transition in an `OnPreDrawListener`, which will be called after the shared element has been measured and laid out.
 
@@ -372,7 +372,7 @@ With that you can apply these handy transitions to fragments as well as to activ
 
 ## References
 
-* <https://developer.android.com/training/material/animations.html>
+* <https://developer.android.com/training/transitions/start-activity>
 * <http://java.dzone.com/articles/material-design-activity>
 * <https://www.youtube.com/watch?v=97SWYiRtF0Y&t=1403>
 * <https://medium.com/@bherbst/fragment-transitions-with-shared-elements-7c7d71d31cbb#.x8pops1ap>

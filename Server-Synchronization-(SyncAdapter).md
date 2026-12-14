@@ -348,7 +348,7 @@ In order to use our ContentProvider, we need to declare it in the `manifest.xml`
 ```
 
 ## Steps 2 & 3: The Account and Authenticator
-The next steps requires that we have an Account on the device. This seems like a lot of work or unnecessary, but it is worth it for a prodigious amount of reasons:
+The next steps require that we have an Account on the device. This seems like a lot of work or unnecessary, but it is worth it for a prodigious amount of reasons:
 * Supports the SyncAdapter framework
 * Supports various access tokens (access rights)
 * Supports various account settings features
@@ -526,10 +526,10 @@ To create this, we need to create a resource package in 'res' called, 'xml', if 
 
 ### Declare the Authenticator
 We need to create a resource package in 'res' called, 'xml', if not already created, and create 'authenticator.xml'.
-* `android:accountType=(string)` - identify our account type when an app wants to authenticate us (match EXACTLY in our AccountsGeneral)
+* `android:accountType=(string)` - identify our account type when an app wants to authenticate us (match EXACTLY in our AccountGeneral)
 * `android:label=(string)` - Name of the account on the device Settings
 * `android:icon=(drawable)` - is the normal icon that will appear in the 'Accounts' Android settings
-* `android:smallIcon=(drawable)` - (optional) is the small icon the will show for the account
+* `android:smallIcon=(drawable)` - (optional) is the small icon that will show for the account
 * `android:accountPreferences=(xml)` - (optional) specifies extra settings for our account
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -543,9 +543,11 @@ We need to create a resource package in 'res' called, 'xml', if not already crea
 ```
 
 ### Declare the Authenticator Service
-We need to declare our `AuthenticatorService` in the `manifest.xml` file.
+We need to declare our `AuthenticatorService` in the `manifest.xml` file. Because the service has an intent filter, apps that target Android 12 or higher [must declare `android:exported` explicitly](https://developer.android.com/about/versions/12/behavior-changes-12) (see "Safer component exporting"), or the app can't be installed on Android 12+ devices. Setting it to `false` still lets the system bind to the service: as the [sync adapter guide](https://developer.android.com/training/sync-adapters/creating-sync-adapter) puts it, `android:exported="false"` "allows only your app and the system to access the Service".
 ```xml
-<service android:name=".example.AuthenticatorService">
+<service
+    android:name=".example.AuthenticatorService"
+    android:exported="false">
     <intent-filter>
         <action android:name="android.accounts.AccountAuthenticator"/>
     </intent-filter>
@@ -556,7 +558,7 @@ We need to declare our `AuthenticatorService` in the `manifest.xml` file.
 ```
 
 ## Steps 4 & 5: The SyncAdapter and SyncService
-The next steps requires us to have our `SyncAdapter` and another bound Service to allow Android to run it. These are some of the benefits it will offer us:
+The next steps require us to have our `SyncAdapter` and another bound Service to allow Android to run it. These are some of the benefits it will offer us:
 * Status check and start synchronization when network is available
 * Scheduler that synchronizes using criteria
 * Auto synchronization if it had previously failed
@@ -807,8 +809,11 @@ public class SyncService extends Service {
     public void onCreate() {
         // SyncAdapter is not Thread-safe
         synchronized (LOCK) {
-            // Instantiate our SyncAdapter
-            syncAdapter = new SyncAdapter(this, false);
+            // Instantiate our SyncAdapter once, as a singleton. Use the application
+            // Context so the static field doesn't hold on to this Service instance.
+            if (syncAdapter == null) {
+                syncAdapter = new SyncAdapter(getApplicationContext(), false);
+            }
         }
     }
 
