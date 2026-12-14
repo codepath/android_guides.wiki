@@ -144,7 +144,7 @@ Having trouble figuring out which style attributes you can use when defining a t
 
 #### Applying a Theme
 
-To set a theme for all the activities of your application, open the AndroidManifest.xml file and edit the <application> tag to include the android:theme attribute with the style name. For example:
+To set a theme for all the activities of your application, open the AndroidManifest.xml file and edit the `<application>` tag to include the `android:theme` attribute with the style name. For example:
 
 ```xml
 <application android:theme="@style/CustomTheme">

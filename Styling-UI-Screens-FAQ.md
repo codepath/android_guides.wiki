@@ -38,7 +38,7 @@ The opacity (transparency) of any view can be set in the XML Layout in two ways.
 </RelativeLayout>
 ```
 
-Alternatively, you can use the [android:alpha](http://developer.android.com/reference/android/view/View.html#attr_android:alpha) property which must be a floating point from 0 to 1. Note though that `alpha` sets **both the view and all of it's children** to this opacity which is often not desired.
+Alternatively, you can use the [android:alpha](http://developer.android.com/reference/android/view/View.html#attr_android:alpha) property which must be a floating point from 0 to 1. Note though that `alpha` sets **both the view and all of its children** to this opacity which is often not desired.
 
 #### How do I align the position of my view or its inner contents?
 
@@ -85,7 +85,7 @@ Refer to the questions below for more detail.
 
 #### How do I load images into an Android app for display?
 
-If you simply want the image to be loaded in the easiest way possible then **just copy and paste** the image from your finder into the Android Studio `res/drawable` folder and select `xxhdpi` as the resolution. Keep in mind that images at `xxhdpi` density (1dp = 3px) should be about **3x the size desired on screen** to appear clear. For example, if you want an image to display as `32x32px` on screen, the image should be `96x96px` in the `drawable-xxhdpi` folder. See [[this page about densities|Working-with-the-ImageView#supporting-multiple-densities]] for more details. 
+If you simply want the image to be loaded in the easiest way possible then **just copy and paste** the image from your finder into the Android Studio `res/drawable` folder and select `xxhdpi` as the resolution. Keep in mind that images at `xxhdpi` density (1dp = 3px) should be about **3x the size desired on screen** to appear clear. For example, if you want an image to display as `32x32dp` on screen, the image should be `96x96px` in the `drawable-xxhdpi` folder. See [[this page about densities|Working-with-the-ImageView#supporting-multiple-densities]] for more details. 
 
 To generate images that work well at all densities, check out [[this image guide|Working-with-the-ImageView#supporting-multiple-densities]] which allows us to select our resources directory, choose an extra high density image and the tool will automatically generate the corresponding lower density image sizes.
 
@@ -223,13 +223,11 @@ Refer to the [official TextView docs](http://developer.android.com/reference/and
 
 #### How do I support different fonts in my app?
 
-Fonts can be customized fairly easily using this [[custom fonts|Working-with-the-TextView#using-custom-fonts]] guide. Be aware that custom fonts can cause performance issues if used too much.
+Fonts can be customized fairly easily using this [[custom fonts|Working-with-the-TextView#using-fonts]] guide. Be aware that custom fonts can cause performance issues if used too much.
 
 #### How do I change the color of the bottom line indicator for an `EditText` text field?
 
-The easiest way to change the bottom line indicator is to [[follow this EditText guide|Working-with-the-EditText#changing-the-bottom-line-color]] to modify the `colorControl` properties. 
-
-Alternatively, we can use this [holo theme generator](http://android-holo-colors.com/) to change the color. Choose the desired color and select "YES" for EditText and then drag the generated resources into your 'res' folder. See [this stackoverflow post](http://stackoverflow.com/questions/12470487/how-to-change-the-color-of-the-line-in-ics-styled-edittext) for more details.
+The easiest way to change the bottom line indicator is to [[follow this EditText guide|Working-with-the-EditText#changing-the-bottom-line-color]] to modify the `colorControl` properties. See [this stackoverflow post](http://stackoverflow.com/questions/12470487/how-to-change-the-color-of-the-line-in-ics-styled-edittext) for more details.
 
 #### How can I configure the properties of an `EditText` text field?
 

@@ -122,7 +122,7 @@ Services can be thought of at a high-level as background tasks that run independ
 | ---------    | ---------     | ------- |
 | [Intent](Starting-Background-Services#executing-the-intentservice)       | Trigger directly from an activity or fragment after user action | Starts an image upload |
 | [AlarmManager](Starting-Background-Services#using-with-alarmmanager-for-periodic-tasks) | Trigger at a specified time in the future or at a recurring interval | Poll for new updates |
-| [GCM](Push-Messaging#google-cloud-messaging)          | Trigger when a push message is received through cloud messaging | Chat message received |
+| [GCM](Push-Messaging#firebase-cloud-messaging)          | Trigger when a push message is received through cloud messaging | Chat message received |
 | [BroadcastReceiver](Starting-Background-Services#starting-a-service-at-device-boot) | Trigger when a particular broadcast message is received | Launch on device boot up |
 | [Sensors](https://developer.android.com/training/location/geofencing.html) | Trigger when a particular sensor value is received | Geofencing location update |
 
@@ -505,7 +505,7 @@ public void cancelAlarm() {
 }
 ```
 
-You can see a more detailed information [here](https://developer.android.com/training/scheduling/alarms.html) or [here](http://nerdwin15.com/2013/04/android-creating-an-alarm-with-alarmmanager/). For a more detailed example that includes starting the alarm when the phone boots up, check out [this blog post](http://dhimitraq.wordpress.com/2012/11/27/using-intentservice-with-alarmmanager-to-schedule-alarms/).
+You can see a more detailed information [here](https://developer.android.com/training/scheduling/alarms.html) or [here](http://nerdwin15.com/2013/04/android-creating-an-alarm-with-alarmmanager/). For a more detailed example that includes starting the alarm when the phone boots up, check out [this blog post](https://dhimitraq.wordpress.com/2012/11/27/using-intentservice-with-alarmmanager-to-schedule-alarms/).
 
 ## Starting a Service at Device Boot
 
@@ -574,7 +574,7 @@ This guide has shown you the basics of using an IntentService and communicating 
 
 * <http://developer.android.com/guide/components/services.html>
 * <http://corner.squareup.com/2013/12/android-main-thread-2.html>
-* <http://codetheory.in/android-pending-intents/>
+* <https://codetheory.in/android-pending-intents/>
 * <http://www.peachpit.com/articles/article.aspx?p=1823692&seqNum=4>
 * <https://medium.com/google-developers/scheduling-jobs-like-a-pro-with-jobscheduler-286ef8510129>
 * <https://medium.com/google-developer-experts/services-the-life-with-without-and-worker-6933111d62a6>
