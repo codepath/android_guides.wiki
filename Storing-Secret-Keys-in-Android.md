@@ -116,15 +116,15 @@ String consumerKey = BuildConfig.CONSUMER_KEY;
 String consumerSecret = BuildConfig.CONSUMER_SECRET;
 ```
 
-Now you have access to as many secret values as you need within your app, but will avoid checking in the actual values into your git repository. To read more about this approach, check out [this article](https://medium.com/@geocohn/keeping-your-android-projects-secrets-secret-393b8855765d) or [this other article](http://www.rainbowbreeze.it/environmental-variables-api-key-and-secret-buildconfig-and-android-studio/).
+Now you have access to as many secret values as you need within your app, but will avoid checking in the actual values into your git repository. To read more about this approach, check out [this article](https://medium.com/@geocohn/keeping-your-android-projects-secrets-secret-393b8855765d) or [this other article](https://www.rainbowbreeze.it/environmental-variables-api-key-and-secret-buildconfig-and-android-studio/).
 
 ### Secrets in Resource Files
 
 Start by creating a resource file for your secrets called `res/values/secrets.xml` with a string pair per secret value:
 
 ```xml
-<!-- Inside of `res/values/secrets.xml` -->
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Inside of `res/values/secrets.xml` -->
 <resources>
     <string name="parse_application_id">xxxxxx</string>
     <string name="google_maps_api_key">zzzzzz</string>
@@ -161,7 +161,7 @@ As with the plugin and `BuildConfig` approaches, **none of these strategies will
 
 ### Secrets in native libraries with NDK
 
-Another way to make your keys *harder* (not impossible) to reverse engineer is to compile them into a native library with the NDK — an obfuscation tactic, not a security boundary. One implementation of this idea was the [hidden-secrets-gradle-plugin](https://github.com/klaxit/hidden-secrets-gradle-plugin) (note: its repository was archived in March 2024 and is no longer maintained, so treat it as a reference for the technique rather than a dependency to adopt):
+Another way to make your keys *harder* (not impossible) to reverse engineer is to compile them into a native library with the NDK — an obfuscation tactic, not a security boundary. One implementation of this idea was the [hidden-secrets-gradle-plugin](https://github.com/klaxit/hidden-secrets-gradle-plugin) (note: its repository was archived by the owner on December 24, 2025 and is now read-only, so treat it as a reference for the technique rather than a dependency to adopt):
 - secret is obfuscated using the reversible XOR operator so it never appears in plain sight,
 - obfuscated secret is stored in a NDK binary as an hexadecimal array, so it is really hard to spot / put together from a disassembly,
 - the obfuscating string is not persisted in the binary to force runtime evaluation (ie : prevent the compiler from disclosing the secret by optimizing the de-obfuscation logic),

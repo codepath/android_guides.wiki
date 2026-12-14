@@ -15,9 +15,9 @@ In other cases, it is often useful to monitor the network traffic to help diagno
 
 ### Using Stetho
 
-If you are using OkHttp or Retrofit, you can take advantage of Facebook's [Stetho](https://facebook.github.io/stetho/) project that will allow you to leverage the Chrome network traffic inspector.  Note that the [Stetho repository](https://github.com/facebook/stetho) was archived on March 31, 2026 and is now read-only, so prefer Android Studio's Network Inspector for new work.  You can walk through [[this guide|Debugging with Stetho]] for more details.
+If you are using OkHttp or Retrofit, you can take advantage of Facebook's [Stetho](https://meta.github.io/stetho/) project that will allow you to leverage the Chrome network traffic inspector.  Note that the [Stetho repository](https://github.com/facebook/stetho) was archived on March 31, 2026 and is now read-only, so prefer Android Studio's Network Inspector for new work.  You can walk through [[this guide|Debugging with Stetho]] for more details.
 
-<img src="https://facebook.github.io/stetho/static/images/inspector-network.png"/>
+<img src="https://meta.github.io/stetho/static/images/inspector-network.png"/>
 
 ### Setting up a proxy
 
