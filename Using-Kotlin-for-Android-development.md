@@ -120,48 +120,46 @@ Recent versions of Android Studio now provide Kotlin as the default language whe
 
 <img src="https://imgur.com/Wc9sxmY.png">
 
-Your `build.gradle` file will look like this example:
+Your module-level `app/build.gradle.kts` file will look similar to this example (adapted from the sample app-module build script in the official [Configure your build](https://developer.android.com/build) guide):
 
-```gradle
+```kotlin
 plugins {
-    id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
+    id("com.android.application")
 }
 
 android {
-    compileSdkVersion 35
+    namespace = "com.example.hellokotlin"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId "com.example.hellokotlin"
-        minSdkVersion 24
-        targetSdkVersion 35
-        versionCode 1
-        versionName "1.0"
+        applicationId = "com.example.hellokotlin"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
     }
     buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        getByName("release") {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
-    }
-    sourceSets {
-        main.java.srcDirs += 'src/main/kotlin'
     }
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
-    testImplementation 'junit:junit:4.13.2'
-    implementation 'androidx.appcompat:appcompat:1.7.1'
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
-}
-repositories {
-    google()
-    mavenCentral()
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    testImplementation("junit:junit:4.13.2")
 }
 ```
 
-Note: since Kotlin 1.8.0, the `kotlin-stdlib-jdk7` and `kotlin-stdlib-jdk8` artifacts have been merged into `kotlin-stdlib`, so only `kotlin-stdlib` is needed.
+Notes:
+
+* Android Gradle plugin (AGP) 9.0 and higher compile Kotlin with **built-in Kotlin** support, so you no longer apply the `org.jetbrains.kotlin.android` (`kotlin-android`) plugin. After upgrading to AGP 9.0, a build that still applies it can fail with an error saying the plugin "is no longer required for Kotlin support since AGP 9.0". Built-in Kotlin also adds the Kotlin standard library dependency automatically. See [Migrate to built-in Kotlin](https://developer.android.com/build/migrate-to-built-in-kotlin) if you are upgrading an older project.
+* Repositories (`google()`, `mavenCentral()`) are declared once in `settings.gradle.kts` rather than in each module's build file.
+* Starting August 31, 2026, Google Play requires new apps and app updates to target Android 16 (API level 36) or higher (Wear OS, Android Automotive OS, Android TV and Android XR apps have lower minimums). See the [target API level requirements](https://developer.android.com/google/play/requirements/target-sdk).
 
 ## Writing your first Kotlin Code
 
