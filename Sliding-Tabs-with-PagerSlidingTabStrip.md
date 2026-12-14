@@ -4,6 +4,8 @@ As a result, tabs are now best implemented by leveraging the [[ViewPager|ViewPag
 
 ![Tabs](https://i.imgur.com/a2wpJ80.png)
 
+> **Legacy library:** PagerSlidingTabStrip's only release on [Maven Central](https://repo1.maven.org/maven2/com/astuetz/pagerslidingtabstrip/maven-metadata.xml), 1.0.1, dates from December 2013, and its [POM](https://repo1.maven.org/maven2/com/astuetz/pagerslidingtabstrip/1.0.1/pagerslidingtabstrip-1.0.1.pom) depends on the pre-AndroidX `com.android.support:support-v4:19.0.0` library, which is why the layout below uses `android.support.v4.view.ViewPager`. For new code, the official [swipe views guide](https://developer.android.com/guide/navigation/navigation-swipe-view-2) builds tabs with the Material Components `TabLayout` and AndroidX `ViewPager2`, linked by `TabLayoutMediator`.
+
 **Note:** Want to avoid using a third-party library for tabs? Check out how to build sliding tabs using [[Google's TabLayout approach|Google Play Style Tabs using TabLayout]].
 
 ### Install PagerSlidingTabStrip
@@ -289,7 +291,7 @@ With this we can update the text for the tab to display update indicators or oth
 
 ### Further Customization
 
-If you need further customization of your ViewPager tabs such as completely custom tab design, check out [[Google's TabLayout approach|Google-Play-Style-Tabs-using-TabLayout#add-custom-view-to-tablayout]] or this alternative third-party library [SmartTabLayout](https://github.com/ogaclejapan/SmartTabLayout).
+If you need further customization of your ViewPager tabs such as completely custom tab design, check out [[Google's TabLayout approach|Google-Play-Style-Tabs-using-TabLayout#add-custom-view-to-tablayout]] or the third-party library [SmartTabLayout](https://github.com/ogaclejapan/SmartTabLayout), which its owner archived (made read-only) in January 2026.
 
 ## References
 

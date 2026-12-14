@@ -2,7 +2,9 @@
 
 In Android apps, there are often settings pages that contain different options the user can tweak. The AndroidX [Preference library](https://developer.android.com/develop/ui/views/components/settings) provides [`PreferenceFragmentCompat`](https://developer.android.com/reference/androidx/preference/PreferenceFragmentCompat), a fragment that displays a hierarchy of preference objects on screen as a list. These preferences automatically save to `SharedPreferences` as the user interacts with them.
 
-The framework's `android.preference.PreferenceFragment` and the old `android.support.v7.preference` support-library classes are historical: the framework classes were deprecated in API 28, and the support library was superseded by AndroidX. New code should use `androidx.preference` classes end-to-end.
+The framework's `android.preference.PreferenceFragment` and the old `android.support.v7.preference` support-library classes are historical: per the [settings guide](https://developer.android.com/develop/ui/views/components/settings), the platform `android.preference` library is deprecated starting with Android 10 (API level 29), and the support library was superseded by AndroidX. New code should use `androidx.preference` classes end-to-end.
+
+> **Note:** The [AndroidX Preference release notes](https://developer.android.com/jetpack/androidx/releases/preference) state that the library "is in maintenance mode and will only receive critical fixes; new features are not planned," and recommend Jetpack Compose for building Android UIs. This guide covers the View-based Preference library for apps that use it.
 
 ### Edit your Gradle dependencies
 

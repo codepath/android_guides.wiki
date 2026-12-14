@@ -225,7 +225,8 @@ Next, create a resource directory called `xml` and create a `fileprovider.xml`. 
         name="images"
         path="Pictures" />
 
-    <!--Uncomment below to share the entire application specific directory -->
+    <!-- Uncomment below to share the root of external storage (the directory returned by
+         Environment.getExternalStorageDirectory()), not just this app's directory -->
     <!--<external-path name="all_dirs" path="."/>-->
 </paths>
 ```
@@ -249,7 +250,7 @@ Note that there are other XML tags you can use in the `fileprovider.xml`, which 
 | &lt;files-path>           | Context.getFilesDir()                     | data can only be viewed by app, deleted when uninstalled (`/data/data/[packagename]/files`) |
 | &lt;external-files-path>   | Context.getExternalFilesDir()             | app-specific external storage: your app needs no storage permission to read/write it on API 19+; on Android 9 (API 28) and lower, other apps holding storage permissions can read it, but scoped storage (on by default for apps targeting Android 10, API 29, and higher) keeps other apps out; deleted when uninstalled (`/Android/data/[packagename]/files`) |
 | &lt;cache-path>           | Context.getCacheDir()                     | temporary file storage |
-| &lt;external-path>        | Environment.getExternalStoragePublicDirectory() | data can be read/write by the app, any apps can view, files not deleted when uninstalled  |
+| &lt;external-path>        | Environment.getExternalStorageDirectory() (the root of external storage) | data can be read/write by the app, any apps can view, files not deleted when uninstalled  |
 | &lt;external-cache-path>  | Context.getExternalCacheDir()             | temporary file storage with usually larger space |
 
 You do **not** need `READ_EXTERNAL_STORAGE` or `WRITE_EXTERNAL_STORAGE` to share images as shown above. The snippets write to the app-specific directory returned by `getExternalFilesDir()`, and the official [app-specific storage guide](https://developer.android.com/training/data-storage/app-specific) states that on Android 4.4 (API level 19) or higher, "your app doesn't need to request any storage-related permissions to access app-specific directories within external storage." The receiving app reads the image through the `content://` URI and the `FLAG_GRANT_READ_URI_PERMISSION` grant on the intent, not through a storage permission.
@@ -396,7 +397,7 @@ Check out the [official guide for easy sharing](http://developer.android.com/tra
 
 ## References
 
-* <http://developer.android.com/training/sharing/send.html>
+* <https://developer.android.com/develop/ui/compose/sharing/send>
 * <http://developer.android.com/training/sharing/shareaction.html>
-* <http://developer.android.com/reference/android/widget/ShareActionProvider.html>
+* <https://developer.android.com/reference/android/widget/ShareActionProvider>
 * <https://medium.com/@benexus/dealing-with-permissions-when-sharing-files-android-m-cee9ecc287bf>

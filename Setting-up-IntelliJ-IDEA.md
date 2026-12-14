@@ -1,4 +1,4 @@
-Android Studio is a version of JetBrain's [IntelliJ Community Edition](https://www.jetbrains.com/opensource/idea/) specifically tailored for Android development.  Installation instructions for Android Studio can be found [here](https://developer.android.com/studio/install).
+Android Studio is a version of JetBrains' [IntelliJ Community Edition](https://www.jetbrains.com/opensource/idea/) specifically tailored for Android development.  Installation instructions for Android Studio can be found [here](https://developer.android.com/studio/install).
 
 IntelliJ IDEA contains all the features found in Android Studio.  Setup for Android development is, however, a bit more involved since it does not include the Android SDK by default.
 
