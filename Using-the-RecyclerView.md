@@ -1021,16 +1021,13 @@ public class ContactsAdapter extends RecyclerView.Adapter<ContactsAdapter.ViewHo
 
     // Used to cache the views within the item layout for fast access
     public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-        public TextView tvName;
-        public TextView tvHometown;
-        private Context context;
+        public TextView nameTextView;
+        public Button messageButton;
 
-        public ViewHolder(Context context, View itemView) {
+        public ViewHolder(View itemView) {
             super(itemView);
-            this.tvName = (TextView) itemView.findViewById(R.id.tvName);
-            this.tvHometown = (TextView) itemView.findViewById(R.id.tvHometown);
-            // Store the context
-            this.context = context;
+            nameTextView = (TextView) itemView.findViewById(R.id.contact_name);
+            messageButton = (Button) itemView.findViewById(R.id.message_button);
             // Attach a click listener to the entire row view
             itemView.setOnClickListener(this);
         }
@@ -1040,9 +1037,9 @@ public class ContactsAdapter extends RecyclerView.Adapter<ContactsAdapter.ViewHo
         public void onClick(View view) {
             int position = getAbsoluteAdapterPosition(); // gets item position
             if (position != RecyclerView.NO_POSITION) { // Check if an item was deleted, but the user clicked it before the UI removed it
-                User user = users.get(position);
-                // We can access the data within the views
-                Toast.makeText(context, tvName.getText(), Toast.LENGTH_SHORT).show();
+                Contact contact = mContacts.get(position);
+                // We can access the data model or the views; the clicked view supplies the context
+                Toast.makeText(view.getContext(), contact.getName(), Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -1051,15 +1048,14 @@ public class ContactsAdapter extends RecyclerView.Adapter<ContactsAdapter.ViewHo
 }
 ```
 ```kotlin
-class ContactsAdapter : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
+class ContactsAdapter(private val mContacts: List<Contact>) : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
     // ...
 
     // Used to cache the views within the item layout for fast access
-    // Store the context
     // Must be an inner class so it can reference the adapter's member variables
-    inner class ViewHolder(private val context: Context, view: View) : RecyclerView.ViewHolder(view), View.OnClickListener {
-        val tvName: TextView = itemView.findViewById(R.id.tvName)
-        val tvHometown: TextView = itemView.findViewById(R.id.tvHometown)
+    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
+        val nameTextView: TextView = itemView.findViewById(R.id.contact_name)
+        val messageButton: Button = itemView.findViewById(R.id.message_button)
 
         init {
             // Attach a click listener to the entire row view
@@ -1070,9 +1066,9 @@ class ContactsAdapter : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
         override fun onClick(v: View?) {
             val position = absoluteAdapterPosition // gets item position
             if (position != RecyclerView.NO_POSITION) { // Check if an item was deleted, but the user clicked it before the UI removed it
-                val user = users[position]
-                // We can access the data within the views
-                Toast.makeText(context, tvName.text, Toast.LENGTH_SHORT).show()
+                val contact = mContacts[position]
+                // We can access the data model or the views; the row view supplies the context
+                Toast.makeText(itemView.context, contact.name, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -1120,14 +1116,14 @@ public class ContactsAdapter extends RecyclerView.Adapter<ContactsAdapter.ViewHo
         this.listener = listener;
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-        public TextView tvName;
-        public TextView tvHometown;
+    public class ViewHolder extends RecyclerView.ViewHolder {
+        public TextView nameTextView;
+        public Button messageButton;
 
         public ViewHolder(final View itemView) {
             super(itemView);
-            this.tvName = (TextView) itemView.findViewById(R.id.tvName);
-            this.tvHometown = (TextView) itemView.findViewById(R.id.tvHometown);
+            nameTextView = (TextView) itemView.findViewById(R.id.contact_name);
+            messageButton = (Button) itemView.findViewById(R.id.message_button);
             // Setup the click listener
             itemView.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -1168,9 +1164,9 @@ class ContactsAdapter : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
         this.listener = listener
     }
 
-    inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val tvName: TextView = itemView.findViewById(R.id.tvName)
-        val tvHometown: TextView = itemView.findViewById(R.id.tvHometown)
+    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val nameTextView: TextView = itemView.findViewById(R.id.contact_name)
+        val messageButton: Button = itemView.findViewById(R.id.message_button)
 
         init {
             // Setup the click listener
@@ -1196,7 +1192,7 @@ ContactsAdapter adapter = ...;
 adapter.setOnItemClickListener(new ContactsAdapter.OnItemClickListener() {
     @Override
     public void onItemClick(View view, int position) {
-        String name = users.get(position).name;
+        String name = contacts.get(position).getName();
         Toast.makeText(UserListActivity.this, name + " was clicked!", Toast.LENGTH_SHORT).show();
     }
 });
@@ -1206,7 +1202,7 @@ adapter.setOnItemClickListener(new ContactsAdapter.OnItemClickListener() {
 val adapter: ContactsAdapter = ...
 adapter.setOnItemClickListener(object : ContactsAdapter.OnItemClickListener {
     override fun onItemClick(itemView: View?, position: Int) {
-        val name = users[position].name
+        val name = contacts[position].name
         Toast.makeText(this@UserListActivity, "$name was clicked!", Toast.LENGTH_SHORT).show()
     }
 })
