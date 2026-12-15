@@ -57,7 +57,7 @@ Most common input types include:
 | textEmailAddress   | Text that will be used as an e-mail address       |
 | textPersonName     | Text that is the name of a person                 |
 | textPassword       | Text that is a password that should be obscured   |
-| textVisiblePassword| Text, next button, and no microphone input        |
+| textVisiblePassword| Text that is a password that should be visible to the user |
 | number             | A numeric only field                              |
 | phone              | For entering a phone number                       |
 | date               | For entering a date                               |
@@ -149,11 +149,12 @@ Assuming you are using the AppCompat library, you can override the styles `color
 
 If you do not see these styles applied within a DialogFragment, there is a [known bug](https://code.google.com/p/android/issues/detail?id=169760#c1) when using the LayoutInflater passed into the [onCreateView()](http://developer.android.com/reference/android/app/Fragment.html#onCreateView(android.view.LayoutInflater, android.view.ViewGroup, android.os.Bundle)) method. 
 
-The issue has already been fixed in the AppCompat v23 library.  See this [[guide|Migrating-to-the-AppCompat-Library#overview]] about how to upgrade. Another temporary workaround is to use the Activity's layout inflater instead of the one passed into the `onCreateView()` method:
+The issue has already been fixed in the AppCompat v23 library.  See this [[guide|Migrating-to-the-AppCompat-Library#overview]] about how to upgrade. Another temporary workaround is to use the Activity's layout inflater instead of the one passed into the `onCreateView()` method. Pass `false` for `attachToRoot`: with a non-null `container`, the two-argument [`inflate()`](https://developer.android.com/reference/android/view/LayoutInflater) returns the container itself rather than the inflated layout.
 
 ```java
   public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View view = getActivity().getLayoutInflater().inflate(R.layout.dialog_fragment, container);
+        View view = getActivity().getLayoutInflater().inflate(R.layout.dialog_fragment, container, false);
+        return view;
   }
 ```
 
@@ -295,9 +296,9 @@ If you use an `EditText` with an input password type, you can also enable an ico
 
 ### Styling TextInputLayout
 
-Make sure you have the `app` namespace (`xmlns:app="http://schemas.android.com/apk/res-auto"` defined in your outer layout.  You can type `appNS` as a shortcut in Android Studio to be declared.
+Make sure you have the `app` namespace (`xmlns:app="http://schemas.android.com/apk/res-auto"`) defined in your outer layout.  You can type `appNS` as a shortcut in Android Studio to be declared.
 
-The hint text can be styled by defining `app:hintTextAppearance`, and the error text can be changed with `app:errorTextAppearance.`  The counter text and overflow text can also have their own text styles by defining `app:counterTextAppearance` and `app:counterOverflowTextAppearance`.  We can use `textColor`, `textSize`, and `fontFamily` to help change the color, size, or font (place inside styles.xml):
+The hint text can be styled by defining `app:hintTextAppearance`, and the error text can be changed with `app:errorTextAppearance`.  The counter text and overflow text can also have their own text styles by defining `app:counterTextAppearance` and `app:counterOverflowTextAppearance`.  We can use `textColor`, `textSize`, and `fontFamily` to help change the color, size, or font (place inside styles.xml):
 
 ```xml
 <style name="counterText">
@@ -321,4 +322,4 @@ Check out the [official text fields](http://developer.android.com/guide/topics/u
 * <http://www.codeofaninja.com/2012/01/android-edittext-example.html>
 * <http://www.tutorialspoint.com/android/android_edittext_control.htm>
 * <http://developer.android.com/reference/android/widget/EditText.html>
-* <http://android-developers.blogspot.com/2015/10/android-support-library-231.html?linkId=17977963>
+* <https://android-developers.googleblog.com/2015/10/android-support-library-231.html>

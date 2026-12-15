@@ -77,8 +77,8 @@ Essentially this method is used to enable your code to short-circuit before exec
 
 ### Convenience
 
- * [Dagger](http://square.github.io/dagger/) - A fast dependency injector for Android and Java.  See this [video intro](http://www.infoq.com/presentations/Dagger) from Square.
- * [Spork](http://spork.bytewelder.com/) - Spork is an annotation processing library to speed up development on your projects. It allows you to write less boilerplate code to make your code more readable and maintainable.
+ * [Dagger](https://square.github.io/dagger/) - A fast dependency injector for Android and Java.  See this [video intro](https://www.infoq.com/presentations/Dagger) from Square. **Deprecated** — Square's Dagger 1.x is deprecated in favor of Google's [Dagger 2](Dependency-Injection-with-Dagger-2).
+ * [Spork](https://github.com/ByteWelder/Spork) - Spork is an annotation processing library to speed up development on your projects. It allows you to write less boilerplate code to make your code more readable and maintainable. **Archived** — the repository was archived by its owner on September 25, 2020 and is read-only.
  * [AutoParcel](https://github.com/frankiesardo/auto-parcel) - Port of Google AutoValue for Android with Parcelable generation goodies.
  * [Hugo](https://github.com/JakeWharton/hugo) - Easier logging within your app
  * [Logger](https://github.com/orhanobut/logger) - Much cleaner and easier logcat trace messages
@@ -101,22 +101,22 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [RxJava](https://github.com/ReactiveX/RxJava) - Reactive Extensions for the JVM
  * [EventBus](https://github.com/greenrobot/EventBus) - Android optimized event bus that simplifies communication between components.
  * [EventBus](https://github.com/SysdataSpA/UniversalEventBus) - An Android Event Bus Architecture 
- * [Tape](http://square.github.io/tape/) - Tape is a collection of queue-related classes for Android and Java
+ * [Tape](https://square.github.io/tape/) - Tape is a collection of queue-related classes for Android and Java
  * [Priority Job Queue](https://github.com/yigit/android-priority-jobqueue) - Easier background tasks
  * [ACRA](http://acra.ch/) - Crash reporting made easy and free. Check the [setup instructions](https://github.com/ACRA/acra/wiki/BasicSetup) and [open-source backend](https://github.com/ACRA/acralyzer).
 
 ### Networking
 
  * [Retrofit](https://lysine.dev/retrofit/) - A type-safe REST client for Android and Java which intelligently maps an API into a client interface using annotations. 
- * [Picasso](http://square.github.io/picasso/) - A powerful image downloading and caching library for Android.
+ * [Picasso](https://square.github.io/picasso/) - A powerful image downloading and caching library for Android.
  * [Ion](https://github.com/koush/ion) - Powerful asynchronous networking library. [Download](https://github.com/koush/ion#get-ion) as a jar here.
  * [Android Async HTTP](http://loopj.com/android-async-http/) - Asynchronous networking client for loading remote content such as JSON.
- * [Volley](http://developer.android.com/training/volley/index.html) - Google's HTTP library that makes networking for Android apps easier and most importantly, faster.
+ * [Volley](https://google.github.io/volley/) - Google's HTTP library that makes networking for Android apps easier and most importantly, faster.
  * [[OkHttp|Using OkHttp]] - Square's underlying networking library with support for asynchronous requests.
  * [[Glide|Displaying-Images-with-the-Glide-Library]] - Picasso image loading alternative endorsed by Google 
  * [Android Universal Image Loader](https://github.com/nostra13/Android-Universal-Image-Loader) - Popular alternative for image loading that can replace Picasso or Glide.
- * [Fresco](http://frescolib.org/) - An image management library from Facebook.
- * [Fast Android Networking](https://github.com/amitshekhariitbhu/Fast-Android-Networking) -Fast Android Networking is a powerful library for doing any type of networking in Android applications which is made on top of OkHttp Networking Layer.
+ * [Fresco](https://frescolib.org/) - An image management library from Facebook.
+ * [Fast Android Networking](https://github.com/amitshekhariitbhu/Fast-Android-Networking) - Fast Android Networking is a powerful library for doing any type of networking in Android applications which is made on top of OkHttp Networking Layer.
 
 
 ### ListView
@@ -180,7 +180,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [ProgressWheel](https://github.com/Todd-Davies/ProgressWheel) - Better progress bar
  * [SmoothProgressBar](https://github.com/castorflex/SmoothProgressBar) - Horizontal indeterminate progress
  * [CircularFillableLoaders](https://github.com/lopspower/CircularFillableLoaders) - Beautiful animated fillable loaders
- * [Rebound](http://facebook.github.io/rebound/) - Easy spring dynamics
+ * [Rebound](https://github.com/facebookarchive/rebound) - Easy spring dynamics. **Archived** — the repository was archived by its owner on May 1, 2020 and is read-only.
  * [AndroidImageSlider](https://github.com/daimajia/AndroidImageSlider) - Animated image transitions
  * [FloatingActionButton](https://github.com/makovkastar/FloatingActionButton) - Material design floating buttons made easy
  * [Foursquare-CollectionPicker](https://github.com/anton46/Foursquare-CollectionPicker) - Item Picker which looks like Foursquare Tastes picker
@@ -202,8 +202,8 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [HoloGraphLibrary](https://github.com/Androguide/HoloGraphLibrary) - Newer graphing library
  * [EazeGraph](https://github.com/paulroehr/EazeGraph) - Another newer library with potential
  * [AndroidCharts](https://github.com/HackPlan/AndroidCharts) - Easy to use charts
- * [AndroidGraphView](http://android-graphview.org/) - library to create flexible and nice-looking diagrams.
- * [AndroidPlot](http://androidplot.com/docs/quickstart/) - plotting library for Android
+ * [AndroidGraphView](https://github.com/jjoe64/GraphView) - library to create flexible and nice-looking diagrams.
+ * [AndroidPlot](https://androidplot.com/docs/quickstart/) - plotting library for Android
  * [WilliamChart](https://github.com/diogobernardino/WilliamChart) - Flexible charting library with useful motion capabilities.
  * [HelloCharts](https://github.com/lecho/hellocharts-android) - Charts/graphs library for Android with support for scaling, scrolling and animations.
  * [Leonids](https://github.com/plattysoft/Leonids) - Simple and easy particle effects ([See Tutorial](http://www.plattysoft.com/2014/05/30/leonids-particle-system-lib/))
@@ -238,7 +238,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [SugarORM](https://chennaione.github.io/sugar/) - Of the advantages can be noted ease of use, which is not enough in ORMLite, and that's it. Has a separate drawback associated with the approach to implementation - it is not "friendly" with Instant Run, so when working with it you have to disable it.
  * [RxCache](https://github.com/VictorAlbertos/RxCache) - Reactive caching library for Android
  * [Android-Orma](https://github.com/maskarade/Android-Orma) - A type-safe ORM for Android as a wrapper of SQLiteDatabase
- * [ORMLite](http://ormlite.com/sqlite_java_android_orm.shtml) - It does not save much from the boilerplate code, however one of the fastest libraries out there is built-in caching and delayed initialization, good documentation. 
+ * [ORMLite](https://ormlite.com/sqlite_java_android_orm.shtml) - It does not save much from the boilerplate code, however one of the fastest libraries out there is built-in caching and delayed initialization, good documentation. 
  * [SQLBrite](https://github.com/square/sqlbrite) - Lightweight wrapper around SQLiteOpenHelper
  * [[Cupboard|Easier-SQL-with-Cupboard]] - Popular take on SQL wrapper
  * [StorIO](https://github.com/pushtorefresh/storio) - Fresh take on a light SQL wrapper
@@ -246,7 +246,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [NexusData](https://github.com/dkharrat/NexusData)
  * [Hawk](https://github.com/orhanobut/hawk) - Persistent secure key/value store
  * [Poetry](https://github.com/elastique/poetry) - Persist JSON directly into SQLite
- * [JDXA](http://softwaretree.com/v1/products/jdxa/jdxa.html) - The KISS ORM for Android - Simple, Non-intrusive, and Flexible
+ * [JDXA](https://softwaretree.com/v1/products/jdxa/jdxa.html) - The KISS ORM for Android - Simple, Non-intrusive, and Flexible
  * [Schematic](https://github.com/SimonVT/schematic) - Generate the SQLite and ContentProvider code
  * [AORM](https://github.com/Jamling/Android-ORM) - Simple ORM mapping, generate SQLite table
  * [Requery](https://github.com/requery/requery) - Supports different databases, rich functionality. 
@@ -258,7 +258,7 @@ Essentially this method is used to enable your code to short-circuit before exec
 
 ### Compatibility
 
- * [NineOldAndroids](http://nineoldandroids.com/) - Fully compatible animation library that works with all versions of Android. Widely used. [Download](https://github.com/JakeWharton/NineOldAndroids/zipball/master) and install as a [library project](https://imgur.com/a/N8baF).
+ * [NineOldAndroids](https://github.com/JakeWharton/NineOldAndroids) - Fully compatible animation library that works with all versions of Android. Widely used. [Download](https://github.com/JakeWharton/NineOldAndroids/zipball/master) and install as a [library project](https://imgur.com/a/N8baF).
  * [HoloEverywhere](https://github.com/Prototik/HoloEverywhere) - Backport Holo theme from Android 4.2 to 2.1+
  * [CropImage](https://github.com/biokys/cropimage) - Simple compatible cropping intent for images
 
@@ -293,21 +293,20 @@ Check out the following resources for finding libraries:
  * [Ultimate Android Library Reference](https://github.com/aritraroy/UltimateAndroidReference/blob/master/README.md)
  * [Snowdream Android Library Repository](https://snowdream.github.io/awesome-android/)
  * <http://appdevwiki.com/wiki/show/HomePage>
- * <http://www.libtastic.com>
  * [Android Libhunt](https://android.libhunt.com/)
  * [MindOrks Android Store](https://mindorks.com/android/store)
 
 ## References
 
- * <http://www.vogella.com/tutorials/AndroidUsefulLibraries/article.html>
+ * <https://www.vogella.com/tutorials/AndroidUsefulLibraries/article.html>
  * <http://actionbarsherlock.com/>
- * <http://nineoldandroids.com/>
+ * <https://github.com/JakeWharton/NineOldAndroids>
  * <https://github.com/roboguice/roboguice/wiki>
  * <https://androidexample365.com>
  * <https://github.com/androidannotations/androidannotations/wiki>
  * <https://github.com/erikwt/PullToRefresh-ListView>
  * https://github.com/jfeinstein10/SlidingMenu
- * <http://square.github.io/picasso/>
+ * <https://square.github.io/picasso/>
  * <https://cloudrail.com/best-android-libraries-for-developers/>
  * <https://github.com/geniushkg/github-oauth>
  * <http://www.androidcoding.in/>

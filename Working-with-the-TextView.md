@@ -128,7 +128,7 @@ textView.setTextColor(Color.RED)
 
 ### Text Shadow
 
-You can use three different attributes to customize the appearance of your text shadow:
+You can use four different attributes to customize the appearance of your text shadow:
 
  * `android:shadowColor` - Shadow color in the same format as textColor.
  * `android:shadowRadius` - Radius of the shadow specified as a floating point number.
@@ -218,12 +218,14 @@ If you want to store your HTML text within `res/values/strings.xml`, you have to
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<string name="htmlFormattedText">
-    <![CDATA[
-        Please <a href="http://highlight.com">let us know</a> if you have <b>feedback on this</b> or if 
-        you would like to log in with <i>another identity service</i>. Thanks!   
-    ]]>
-</string>
+<resources>
+    <string name="htmlFormattedText">
+        <![CDATA[
+            Please <a href="http://highlight.com">let us know</a> if you have <b>feedback on this</b> or if 
+            you would like to log in with <i>another identity service</i>. Thanks!   
+        ]]>
+    </string>
+</resources>
 ```
 
 and access the content with `getString(R.string.htmlFormattedText)` to load this within the TextView. 
@@ -292,7 +294,7 @@ Which results in:
 
 ![EditText with drawable](https://i.imgur.com/GZiIf1C.png)
 
-The relevant attributes here are `drawableLeft`, `drawableRight`, `drawableTop` and `drawableBottom` along with `drawablePadding`. Check out [this TextView article](http://antonioleiva.com/textview_power_drawables/) for a more detailed look at how to use this functionality. 
+The relevant attributes here are `drawableLeft`, `drawableRight`, `drawableTop` and `drawableBottom` along with `drawablePadding`. Check out [this TextView article](https://antonioleiva.com/textview_power_drawables/) for a more detailed look at how to use this functionality. 
 
 Note that if you want to be able to better control the size or scale of the drawables, check out [this handy TextView extension](http://stackoverflow.com/a/31916731/313399) or [this bitmap drawable approach](http://stackoverflow.com/a/29804171/313399). You can also make calls to [setCompoundDrawablesWithIntrinsicBounds](https://groups.google.com/forum/#!topic/android-developers/_Gzbe0KCP_0) on the `TextView`.
 
@@ -392,7 +394,7 @@ txt.typeface = font
 
 Alternatively, you can use the third-party [calligraphy library](https://github.com/InflationX/Calligraphy):
 
-```
+```xml
 <TextView fontPath="fonts/Chantelli_Antiqua.ttf"/>
 ```
 
@@ -538,8 +540,6 @@ and this results in the following:
 For more details, [view the README](https://gist.github.com/nesquena/f2504c642c5de47b371278ee61c75124#file-readme-md) for more usage examples. 
 
 ## References
-* <https://tutorialwing.com/android-textview-using-kotlin-example/>
-* <https://tutorialwing.com/create-an-android-textview-programmatically-in-kotlin/>
 * <https://code.tutsplus.com/tutorials/customize-android-fonts--mobile-1601>
 * <https://www.androidhive.info/2012/02/android-using-external-fonts/>
 * <https://stackoverflow.com/questions/3651086/android-using-custom-font>

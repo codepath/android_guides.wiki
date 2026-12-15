@@ -61,7 +61,7 @@ client.search("food", "san francisco", new JsonHttpResponseHandler() {
 	}
 
 	@Override
-	public void onFailure(Throwable arg0) {
+	public void onFailure(int statusCode, Header[] headers, String res, Throwable t) {
 		Toast.makeText(SearchActivity.this, "FAIL", Toast.LENGTH_LONG).show();
 	}
 });
@@ -162,7 +162,7 @@ public class Business {
 }
 ```
 
-With that in place, we can now pass an JSONArray of business json data and process that easily into a nice ArrayList<Business> object for easy use in our application with `Business.fromJson(myJsonArray)`.
+With that in place, we can now pass a JSONArray of business json data and process that easily into a nice ArrayList<Business> object for easy use in our application with `Business.fromJson(myJsonArray)`.
 
 ### Putting It All Together
 
@@ -192,7 +192,7 @@ client.search("food", "san francisco", new JsonHttpResponseHandler() {
 });
 ```
 
-This approach works very similarly for any simple API data which often is returned in collections whether it be images on Instagram, tweets on Twitter, or auctions on Ebay.
+This approach works very similarly for any simple API data which often is returned in collections whether it be images on Instagram, tweets on Twitter, or auctions on eBay.
 
 ### Bonus: Setting Up Your Adapter
 

@@ -1,6 +1,6 @@
 ## Overview
 
-If you want to deliver a web application (or just a web page) as a part of a client application, you can do it using [WebView](https://developer.android.com/reference/android/webkit/WebView.html). The `WebView` class is an extension of Android's `View` class that allows you to display web pages as a part of your activity layout. Since Android 4.4, it is based on the Chrome on Android v33.0.0 according to this [reference](https://developer.chrome.com/multidevice/webview/overview).
+If you want to deliver a web application (or just a web page) as a part of a client application, you can do it using [WebView](https://developer.android.com/reference/android/webkit/WebView.html). The `WebView` class is an extension of Android's `View` class that allows you to display web pages as a part of your activity layout. Since Android 5.0 (Lollipop), WebView has been an updatable system component whose implementation is distributed as a separate APK (the "WebView provider"), so it is updated independently of the Android OS version, according to the Chromium project's [WebView providers documentation](https://chromium.googlesource.com/chromium/src/+/main/android_webview/docs/webview-providers.md).
 
 This document shows you how to get started with WebView and how to do some additional things, such as handle page navigation and bind JavaScript from your web page to client-side code in your Android application. See [the official WebView](https://developer.android.com/guide/webapps/webview.html) docs for a more detailed look.
 
@@ -59,7 +59,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        val myWebView = findViewById<View>(R.id.webview) as WebView
+        myWebView = findViewById<WebView>(R.id.webview)
 
         myWebView.apply {
             // Configure related browser settings
@@ -99,13 +99,13 @@ You can also enable the ability to zoom-in controls on the page:
 
 ```java
 myWebView.getSettings().setSupportZoom(true);
-myWebView.getSettings().setBuiltInZoomControls(true); // allow pinch to zooom
+myWebView.getSettings().setBuiltInZoomControls(true); // allow pinch to zoom
 myWebView.getSettings().setDisplayZoomControls(false); // disable the default zoom controls on the page
 ```
 
 ```kotlin
 myWebView.getSettings().setSupportZoom(true)
-myWebView.getSettings().setBuiltInZoomControls(true) // allow pinch to zooom
+myWebView.getSettings().setBuiltInZoomControls(true) // allow pinch to zoom
 myWebView.getSettings().setDisplayZoomControls(false) // disable the default zoom controls on the page
 ```
 
@@ -168,7 +168,7 @@ Then drive it from [`WebChromeClient.onProgressChanged`](https://developer.andro
 
 ```java
 ProgressBar progressBar = findViewById(R.id.progressBar);
-webView.setWebChromeClient(new WebChromeClient() {
+myWebView.setWebChromeClient(new WebChromeClient() {
     @Override
     public void onProgressChanged(WebView view, int newProgress) {
         super.onProgressChanged(view, newProgress);
@@ -181,7 +181,7 @@ webView.setWebChromeClient(new WebChromeClient() {
 
 ```kotlin
 val progressBar = findViewById<ProgressBar>(R.id.progressBar)
-webView.webChromeClient = object : WebChromeClient() {
+myWebView.webChromeClient = object : WebChromeClient() {
     override fun onProgressChanged(view: WebView, newProgress: Int) {
         super.onProgressChanged(view, newProgress)
         progressBar.progress = newProgress
