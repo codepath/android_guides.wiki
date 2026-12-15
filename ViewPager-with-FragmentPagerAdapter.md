@@ -4,7 +4,7 @@ A pager is a layout that allows the user to swipe left and right through "pages"
 
 The modern pager widget is [ViewPager2](https://developer.android.com/reference/androidx/viewpager2/widget/ViewPager2) (`androidx.viewpager2.widget.ViewPager2`), which is built on top of [[RecyclerView|Using-the-RecyclerView]] and pairs with the [FragmentStateAdapter](https://developer.android.com/reference/androidx/viewpager2/adapter/FragmentStateAdapter) to display fragments as pages.
 
-> **Note:** The original `androidx.viewpager.widget.ViewPager` and its `FragmentPagerAdapter` / `FragmentStatePagerAdapter` companions — which earlier versions of this guide covered — are deprecated. Google's [ViewPager2 migration guide](https://developer.android.com/develop/ui/views/animations/vp2-migration) walks through converting existing code; this page now covers `ViewPager2` throughout.
+> **Note:** Earlier versions of this guide covered the original `androidx.viewpager.widget.ViewPager` with its `FragmentPagerAdapter` / `FragmentStatePagerAdapter` companions. Both fragment adapters were [deprecated in Fragment 1.3.0](https://developer.android.com/reference/androidx/fragment/app/FragmentPagerAdapter) and their reference pages tell you to switch to `ViewPager2` and use `FragmentStateAdapter` instead. Google's [ViewPager2 migration guide](https://developer.android.com/develop/ui/views/animations/vp2-migration) walks through converting existing code; this page now covers `ViewPager2` throughout.
 
 ![ViewPager](https://i.imgur.com/75zqnxN.png)
 

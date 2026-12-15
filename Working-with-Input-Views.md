@@ -42,25 +42,27 @@ If you are using an EditText, you should always specify the [[hint|Working-with-
 
 ### Date and Time Pickers
 
-Often within an app you will need the user to select a time or date for an event or other object. There are [native date and time pickers](http://developer.android.com/guide/topics/ui/controls/pickers.html) but they do not make for a polished user experience for pre Lollipop (API v21) devices.  Consider the difference:
+Often within an app you will need the user to select a time or date for an event or other object. Android provides [native date and time pickers](https://developer.android.com/guide/topics/ui/controls/pickers.html) as ready-to-use dialogs, which the official guide recommends hosting in a `DialogFragment`. For Material Design styling, the Material Components library provides [`MaterialDatePicker`](https://developer.android.com/reference/com/google/android/material/datepicker/MaterialDatePicker) and [`MaterialTimePicker`](https://developer.android.com/reference/com/google/android/material/timepicker/MaterialTimePicker), both built with a `Builder` (see the library's [date picker](https://github.com/material-components/material-components-android/blob/master/docs/components/DatePicker.md) and [time picker](https://github.com/material-components/material-components-android/blob/master/docs/components/TimePicker.md) docs).
+
+Historically, the native pickers did not make for a polished user experience on pre-Lollipop (API 20 and lower) devices.  Consider the difference:
 
 | Description | Pre-Android 5.0 (API 20 and lower)        | Android 5.0 (API 21+)  |                                           
 | ------------| -----------------------------|---------------------------------------------------------|
 | Date Picker | <img src="https://imgur.com/PBSFVeb.png" width="300"/>  | <img src="https://imgur.com/8YqcxA7.png" width="300"/>   |  
 | Time Picker | <img src="https://imgur.com/13yNQPA.png" width="300"/> | <img src="https://imgur.com/s358M0K.png" width="300"/>
                 
-If you intend to support older Android devices, the better options for date and time picking are below:
+The following third-party libraries were written to give those older devices better date and time picking. They are kept here for reference; several are archived or no longer maintained:
 
- * [BetterPickers](https://github.com/derekbrameyer/android-betterpickers) - DialogFragments modeled after the AOSP Clock and Calendar apps to improve UX for picking time, date, numbers, and other things (supports Android 2.3+ devices)
+ * [BetterPickers](https://github.com/code-troopers/android-betterpickers) (archived and no longer maintained) - DialogFragments modeled after the AOSP Clock and Calendar apps to improve UX for picking time, date, numbers, and other things (supports Android 2.3+ devices)
  * [DateTimePicker](https://github.com/flavienlaurent/datetimepicker) - Contains the beautiful DatePicker and TimePicker that can be seen in the new Google Agenda app (supports Android 2.1+ devices)
- * [MaterialDateTimePicker](https://github.com/wdullaer/MaterialDateTimePicker) - Material Design styled DatePicker and TimePicker (supports Android 4.0+ devices)
+ * [MaterialDateTimePicker](https://github.com/wdullaer/MaterialDateTimePicker) - Material Design styled DatePicker and TimePicker (supports Android 4.1+ devices)
 
 For large dedicated date pickers used for scheduling, check out these:
 
- * [TimesSquare](https://github.com/square/android-times-square) - If you want a full-screen date picker, check out this widely popular library. 
+ * [TimesSquare](https://github.com/square/android-times-square) (archived) - If you want a full-screen date picker, check out this widely popular library. 
  * [Material-CalendarView](https://github.com/prolificinteractive/material-calendarview) - A Material design back port of Android's CalendarView. 
 
-DateTimerPicker and MaterialDateTimePicker are both forks from the original Android open source datetime picker located [here](https://android.googlesource.com/platform/frameworks/opt/datetimepicker/).  MaterialDateTimePicker however does not use the Support Fragment Manager for reasons stated [here](https://github.com/wdullaer/MaterialDateTimePicker#why-not-use-supportdialogfragment), so if you need it in your project, you will need to download the original source, create a separate project, and modify the [import statements](https://android.googlesource.com/platform/frameworks/opt/datetimepicker/+/master/src/com/android/datetimepicker/date/DatePickerDialog.java#21).
+DateTimePicker and MaterialDateTimePicker are both forks from the original Android open source datetime picker located [here](https://android.googlesource.com/platform/frameworks/opt/datetimepicker/). Current MaterialDateTimePicker releases depend on AndroidX libraries, and its [README](https://github.com/wdullaer/MaterialDateTimePicker) shows the dialog being displayed with `getSupportFragmentManager()`.
 
 
 ### Checkboxes
@@ -191,7 +193,7 @@ Spinners provide a quick way to select one value from a set of options. Create a
 <Spinner
     android:id="@+id/mySpinner"
     android:layout_width="wrap_content"
-    android:entries="@array/planets_arrays"
+    android:entries="@array/planets_array"
     android:prompt="@string/planets_prompt"
     android:layout_height="wrap_content" />
 ```
@@ -212,7 +214,7 @@ and then specify the string array of options in `res/values/planets_array.xml`:
 
 #### Customizing Spinner Items
 
-Changing text size on the `<Spinner>` tag has no effect on the actual dropdown items.   To change their styles, you need to create a custom array adapter and layout file.  First, you should create a `spinner_item1.xml`
+Changing text size on the `<Spinner>` tag has no effect on the actual dropdown items.   To change their styles, you need to create a custom array adapter and layout file.  First, you should create a `res/layout/spinner_item.xml`
 
 ```xml
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -239,7 +241,6 @@ ArrayAdapter adapter = ArrayAdapter.createFromResource(this, R.array.planets_arr
 spinner.setAdapter(adapter);
 ```
 
-See [this link](http://www.broculos.net/2013/09/how-to-change-spinner-text-size-color.html) for more details.
 Check out the [Spinners](http://developer.android.com/guide/topics/ui/controls/spinner.html) guide for more details. 
 
 #### Getting and Setting Values
@@ -274,7 +275,7 @@ You can also load a spinner using an adapter for a dynamic source of options usi
 Spinner spinner = (Spinner) findViewById(R.id.spinner);
 // Create an ArrayAdapter using the string array and a default spinner layout
 ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
-        R.array.planets_array, android.R.layout.simple_spinner_dropdown_item);
+        R.array.planets_array, android.R.layout.simple_spinner_item);
 // Specify the layout to use when the list of choices appears
 adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 // Apply the adapter to the spinner
@@ -324,7 +325,7 @@ public class DemoPickerActivity extends Activity {
 
 Note we set the range with `setMinValue` and `setMaxValue` and made the selector wrap with [setWrapSelectorWheel](http://developer.android.com/reference/android/widget/NumberPicker.html#setWrapSelectorWheel\(boolean\)).
 
-If you don't want the soft keyboard to popup and take focus on number picker click, you can set DescendantFocusability to be [NumberPicker.FOCUS_BLOCK_DESCENDANTS] (http://developer.android.com/reference/android/view/ViewGroup.html#setDescendantFocusability\(int\)).
+If you don't want the soft keyboard to popup and take focus on number picker click, you can set DescendantFocusability to be [NumberPicker.FOCUS_BLOCK_DESCENDANTS](https://developer.android.com/reference/android/view/ViewGroup.html#setDescendantFocusability\(int\)).
 
 If you want to listen as the value changes, we can use the `OnValueChangeListener` listener:
 

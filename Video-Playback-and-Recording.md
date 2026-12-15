@@ -27,7 +27,7 @@ mVideoView.requestFocus();
 mVideoView.start();
 ```
 
-See [this tutorial](https://mobiarch.wordpress.com/2014/02/18/showing-fullscreen-video-in-android/) for playing a video full-screen with a `VideoView`. See [this other edumobile tutorial](https://www.edumobile.org/android/android-beginner-tutorials/how-to-play-a-video-file/) for a more detailed look at using [VideoView](https://developer.android.com/reference/android/widget/VideoView).
+See [this tutorial](https://mobiarch.wordpress.com/2014/02/18/showing-fullscreen-video-in-android/) for playing a video full-screen with a `VideoView`.
 
 ### Playing Streaming Video
 
@@ -61,19 +61,19 @@ You can see a more complete example of remote streaming with [this androidbegin 
 We can remove the `VideoView` media controls with:
 
 ```java
-mVideoView.setMediaController(null)
+mVideoView.setMediaController(null);
 ```
 
-We can hide or show the media UI controls at runtime with:
+We can hide or show the media UI controls at runtime with the [`MediaController`](https://developer.android.com/reference/android/widget/MediaController) methods `hide()` ("Remove the controller from the screen") and `show()` ("Show the controller on screen"):
 
 ```java
 // Get instance to media controller
 MediaController controller = new MediaController(this);
-videoHolder.setMediaController(controller);
+mVideoView.setMediaController(controller);
 // Hide the controller
-controller.setVisibility(View.GONE);
-// Show the controller 
-controller.setVisibility(View.VISIBLE);
+controller.hide();
+// Show the controller
+controller.show();
 ```
 
 ### VideoView Limitations and Improved Libraries
@@ -158,7 +158,7 @@ If we want to record video from within an app directly, we'll want to use the [M
 
  * [Grabbing a video using MediaRecorder](https://androidcookbook.com/Recipe.seam;jsessionid=9ACF6480A5FD9DDFEDE7ED6CD35C97EF?recipeId=1375)
  * [Recording and Playing Video on Android](http://www.codeproject.com/Articles/107270/Recording-and-Playing-Video-on-Android)
- * [Google Video Recorder Sample](https://github.com/googlesamples/android-MediaRecorder)
+ * [Google Video Recorder Sample](https://github.com/googlearchive/android-MediaRecorder) (archived)
 
 For more advanced usage, see [this video recording and processing guide](http://andrey.chernih.me/2014/06/28/video-recording-and-processing-in-android/).
 
@@ -186,11 +186,9 @@ See the [available options here](https://developer.android.com/reference/android
 
 ## References
 
-* <http://mrbool.com/how-to-play-video-formats-in-android-using-videoview/28299>
 * <https://developer.android.com/media/platform/mediaplayer>
 * <https://developer.android.com/media/platform/supported-formats>
 * <https://developers.google.com/youtube/iframe_api_reference>
 * <https://www.vogella.com/tutorials/AndroidMedia/article.html>
-* <http://www.edumobile.org/android/android-beginner-tutorials/how-to-play-a-video-file/>
 * <http://www.androidbegin.com/tutorial/android-video-streaming-videoview-tutorial/>
 * <https://developer.android.com/reference/android/media/MediaPlayer>

@@ -18,13 +18,13 @@ The most straightforward example is to use the  TransitionManager to perform the
 
 <img src="https://imgur.com/QQVcWou.png"/>
 
-You simply make a call to the `TransitionManager`:
+When the event that should trigger the animation occurs (a tap, for example), you simply make a call to the `TransitionManager`, passing the parent of the views you are about to change. The framework stores the current state of its child views (see [Apply a transition without scenes](https://developer.android.com/develop/ui/views/animations/transitions#NoScenes)):
 
 ```java
 TransitionManager.beginDelayedTransition(viewRoot);
 ```
 
-Next, you make changes to any elements within the container layout:
+Next, you make changes to any elements within the container layout. In this example, each tap on the circle toggles its width:
 
 ```java
    ImageView circle;
@@ -32,11 +32,21 @@ Next, you make changes to any elements within the container layout:
 
    boolean sizeChanged;
    int savedWidth;
- 
-   protected void onCreate(Bundle savedInstanceState) {   
-      circle = (ImageView) findViewById(R.id.circle_green);
 
+   @Override
+   protected void onCreate(Bundle savedInstanceState) {
+      super.onCreate(savedInstanceState);
+      setContentView(R.layout.activity_main);
+
+      circle = (ImageView) findViewById(R.id.circle_green);
       viewRoot = (ViewGroup) findViewById(R.id.my_container_layout);
+      circle.setOnClickListener(v -> toggleCircleSize());
+   }
+
+   private void toggleCircleSize() {
+      // Record the current state of the container before changing it
+      TransitionManager.beginDelayedTransition(viewRoot);
+
       ViewGroup.LayoutParams params = circle.getLayoutParams();
       if (sizeChanged) {
         params.width = savedWidth;
@@ -45,20 +55,22 @@ Next, you make changes to any elements within the container layout:
         params.width = 200;
       }
       sizeChanged = !sizeChanged;
+      // Apply the change (explained below)
+      circle.setLayoutParams(params);
    }
 ```
 
-You then make a call to `setLayoutParams()` to trigger a layout pass on the next rendering frame.  This layout pass will record the final state of the circle and animate the changes:
+The final call to `setLayoutParams()` triggers a layout pass on the next rendering frame.  This layout pass will record the final state of the circle and animate the changes:
 
-```java		
+```java
 circle.setLayoutParams(params);
-```		
+```
 
 ## Custom Transition Sets
 
 <img src="https://imgur.com/yEm6Xn3.png"/>
 
-The default choreographed transition that is used by TransitionManager is `AutoTransition`, which performs a current fade, move/resizing if any elements have changed position or size, and a fade transition.    If you wish to create your own sequence, you can compose the transitions out of the built-in ones that are provided:
+The default choreographed transition that is used by TransitionManager is `AutoTransition`, which [fades out, moves and resizes, and fades in views, in that order](https://developer.android.com/develop/ui/views/animations/transitions) (see the built-in transition types table).    If you wish to create your own sequence, you can compose the transitions out of the built-in ones that are provided:
 
 * `slide` (entering/exiting from an edge)
 * `changeBounds` (resizing or moving)
