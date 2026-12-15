@@ -132,7 +132,7 @@ From this point on, all menu items are displayed in your Toolbar, populated via 
 
 ## Reusing the Toolbar
 
-In many apps, the same toolbar can be used across multiple activities or in [[alternative layout resources|Understanding-App-Resources#providing-alternate-resources]] for the same activity. In order to easily reuse the toolbar, we can leverage the [layout include tag](http://developer.android.com/training/improving-layouts/reusing-layouts.html) as follows. First, define your toolbar in a layout file in `res/layout/toolbar_main.xml`:
+In many apps, the same toolbar can be used across multiple activities or in [[alternative layout resources|Understanding-App-Resources#providing-alternate-resources]] for the same activity. In order to easily reuse the toolbar, we can leverage the [layout include tag](https://developer.android.com/training/improving-layouts/reusing-layouts) as follows. First, define your toolbar in a layout file in `res/layout/toolbar_main.xml`:
 
 ```xml
 <androidx.appcompat.widget.Toolbar
@@ -153,8 +153,9 @@ Next, we can use the `<include />` tag to load the toolbar into our activity lay
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Load the toolbar here -->
+    <!-- Load the toolbar here; android:id overrides the ID of the included root view -->
     <include
+        android:id="@+id/toolbar_main"
         layout="@layout/toolbar_main"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/> 
@@ -179,6 +180,7 @@ public class MyActivity extends AppCompatActivity {
         // Make sure the toolbar exists in the activity and is not null
         setSupportActionBar(toolbar);
     }
+}
 ```
 
 This allows us to create a consistent navigation experience across activities or configuration changes.
@@ -316,6 +318,8 @@ Note that you **must hide the default title using `setDisplayShowTitleEnabled`**
 <img src="https://i.imgur.com/2Lu7Eru.png" width="450" />
 
 ### Translucent Status Bar
+
+> **Android 15 and higher:** For apps whose `targetSdkVersion` is 35 or higher, when running on Android 15 (API level 35) or higher, the system [enforces edge-to-edge display](https://developer.android.com/about/versions/15/behavior-changes-15#edge-to-edge): the status bar is transparent by default, and `setStatusBarColor` and `R.attr#statusBarColor` "are deprecated and have no effect on Android 15". The theme attributes and window flags in this section and the next are older workarounds. The [edge-to-edge guide](https://developer.android.com/develop/ui/views/layout/edge-to-edge) instead calls `WindowCompat.enableEdgeToEdge(getWindow())` in `onCreate()` to get a transparent status bar on earlier versions too, and handles overlapping views with window insets. With an `AppBarLayout`, add `android:fitsSystemWindows="true"` to it so it handles the top inset.
 
 In certain cases, the status bar should be translucent such as:
 

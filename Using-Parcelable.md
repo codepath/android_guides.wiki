@@ -7,25 +7,48 @@ Android uses Binder to facilitate such communication in a highly optimized way. 
 ### Creating a Parcelable with `kotlin-parcelize` (Recommended)
 
 The current recommended approach is the first-party [kotlin-parcelize](https://developer.android.com/kotlin/parcelize) Gradle plugin, which generates the entire `Parcelable` implementation for you at compile time.
-Add it to your app module's `build.gradle` using the `plugins { }` block:
+Declare the plugin, whose ID is `org.jetbrains.kotlin.plugin.parcelize`, in your version catalog (`gradle/libs.versions.toml`), using the same version as your Kotlin compiler:
 
-```groovy
+```toml
+[versions]
+kotlin = "2.4.10"
+
+[plugins]
+kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+```
+
+Then apply it with the `plugins { }` block in your top-level and module-level build files. In Kotlin DSL (`build.gradle.kts`):
+
+```kotlin
+// Top-level build.gradle.kts
 plugins {
-    id 'kotlin-parcelize'
+    alias(libs.plugins.kotlin.parcelize) apply false
+}
+
+// Module-level build.gradle.kts
+plugins {
+    alias(libs.plugins.kotlin.parcelize)
 }
 ```
 
-Or in Kotlin DSL (`build.gradle.kts`):
+Or in Groovy DSL (`build.gradle`):
 
-```kotlin
+```groovy
+// Top-level build.gradle
 plugins {
-    id("kotlin-parcelize")
+    alias(libs.plugins.kotlin.parcelize) apply false
+}
+
+// Module-level build.gradle
+plugins {
+    alias(libs.plugins.kotlin.parcelize)
 }
 ```
 
 Then annotate your class with `@Parcelize` and declare every property you want serialized in the primary constructor:
 
 ```kotlin
+import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -140,23 +163,31 @@ Now we can access the parcelable data from within the launched activity!
 
 ### Passing Data Result Back to Parent Activity
 
-If a launched activity is [[returning a data result back to the parent activity|Using-Intents-to-Create-Flows#returning-data-result-to-parent-activity]], the `onActivityResult()` method in the parent activity is invoked:
+If a launched activity is [[returning a data result back to the parent activity|Using-Intents-to-Create-Flows#returning-data-result-to-parent-activity]], the parent activity receives it in the callback it registered with `registerForActivityResult()`. The [official guide](https://developer.android.com/training/basics/intents/result) recommends these Activity Result APIs over `startActivityForResult()` and `onActivityResult()`:
 
 ```java
-// ActivityOne.java, time to handle the result of the sub-activity
-@Override
-protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-  // REQUEST_CODE is defined above
-  if (resultCode == RESULT_OK && requestCode == REQUEST_CODE) {
-     // Extract object from result extras
-     // Make sure the key here matches the one specified in the result passed from ActivityTwo.java
-     MyParcelable object = data.getParcelableExtra("myDataKey");  
-  }
-} 
+// ActivityOne.java: register the result callback as a field
+ActivityResultLauncher<Intent> activityTwoLauncher = registerForActivityResult(
+        new ActivityResultContracts.StartActivityForResult(),
+        new ActivityResultCallback<ActivityResult>() {
+            @Override
+            public void onActivityResult(ActivityResult result) {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    // Extract object from result extras
+                    // Make sure the key here matches the one specified in the result passed from ActivityTwo.java
+                    MyParcelable object = IntentCompat.getParcelableExtra(
+                            result.getData(), "myDataKey", MyParcelable.class);
+                }
+            }
+        });
+
+// Launch ActivityTwo, for example from a click handler
+public void startActivityTwo() {
+    activityTwoLauncher.launch(new Intent(this, ActivityTwo.class));
+}
 ```
 
-Instead of using `getIntent()` to retrieve the passed object in this case, we access the `Intent` object via the parameter 
-representing the result (in this example, "data").  
+Instead of using `getIntent()` to retrieve the passed object in this case, we access the `Intent` object through the result passed to the callback (`result.getData()`).
 
 ### What It Is Not
 
