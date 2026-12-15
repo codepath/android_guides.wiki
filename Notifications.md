@@ -24,7 +24,7 @@ Beginning with API Level 26, **a notification must belong to a channel** as show
 
 ### Creating a Notification Channel
 
-For **API level 26 and above**, we need to create a [notification channel](https://developer.android.com/reference/android/app/NotificationChannel.html), provide a unique string id, name, and [importance](https://developer.android.com/reference/android/app/NotificationChannel.html#setImportance(int)) level. Setting the description helps the user to identify the channel. Create the notification channel in the app's [application](http://guides.codepath.com/android/Understanding-the-Android-Application-Class) class. Creating a notification channel again with same id updates the name and description with the new values.
+For **API level 26 and above**, we need to create a [notification channel](https://developer.android.com/reference/android/app/NotificationChannel.html), provide a unique string id, name, and [importance](https://developer.android.com/reference/android/app/NotificationChannel.html#setImportance(int)) level. Setting the description helps the user to identify the channel. Create the notification channel in the app's [application](https://guides.codepath.org/android/Understanding-the-Android-Application-Class) class. Creating a notification channel again with same id updates the name and description with the new values.
 
 ```java
 // NotificationChannel only exists on API 26+, so guard the call
@@ -50,7 +50,7 @@ Starting with API level 33, the system also requires the `POST_NOTIFICATIONS` ru
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 ```
 
-For apps that target API level 33 or higher, you must additionally request the permission at runtime — for example using `ActivityResultContracts.RequestPermission` — and call `NotificationManagerCompat.areNotificationsEnabled()` to confirm posting is allowed before calling `notify()`. Apps targeting API level 32 or lower see a system permission dialog the first time a notification channel is created on Android 13+. See the official [Notification runtime permission](https://developer.android.com/develop/ui/views/notifications/notification-permission) guide for details.
+For apps that target API level 33 or higher, you must additionally request the permission at runtime — for example using `ActivityResultContracts.RequestPermission` — and call `NotificationManagerCompat.areNotificationsEnabled()` to confirm posting is allowed before calling `notify()`. If your app targets API level 32 or lower, on Android 13+ the system shows the permission dialog the first time your app starts an activity after creating a notification channel, or when it starts an activity and then creates its first channel. This is usually at app startup. See the official [Notification runtime permission](https://developer.android.com/develop/ui/views/notifications/notification-permission) guide for details.
 
 ### Creating a Notification
 
@@ -100,7 +100,7 @@ private void createNotification(int nId, int iconRes, String title, String body,
 
 Notifications can also have actions attached that the user can perform by clicking. Although having an action attached to the notification is optional, you should almost always have at least one action attached.
 
-In order for the notification service to launch an intent in the original application without necessarily starting it up, the notification service will need to use the same permissions required by this application.  A [pending intent](http://stackoverflow.com/questions/2808796/what-is-an-android-pendingintent) is created, which wraps an intent with a token that grants these permissions to the notifications service.  For more information about pending intents, see the [official Android documentation](http://developer.android.com/reference/android/app/PendingIntent.html).
+In order for the notification service to launch an intent in the original application without necessarily starting it up, the notification service will need to use the same permissions required by this application.  A [pending intent](http://stackoverflow.com/questions/2808796/what-is-an-android-pendingintent) is created, which wraps an intent with a token that grants these permissions to the notifications service.  For more information about pending intents, see the [official Android documentation](https://developer.android.com/reference/android/app/PendingIntent).
 
 ```java
 // First let's define the intent to trigger when notification is selected
@@ -295,11 +295,11 @@ NotificationManager mNotificationManager =
 mNotificationManager.cancel(nId);
 ```
 
-See  the [official notifications guide](http://developer.android.com/guide/topics/ui/notifiers/notifications.html) for more details.
+See  the [official notifications guide](https://developer.android.com/guide/topics/ui/notifiers/notifications.html) for more details.
 
 ### Adding a Large Icon
 
-If the notification should display a larger higher-quality icon on the left, we can use the `setLargeIcon` method to set a large (64x64) image as the icon. A common usage of this is to show a picture of the person's face that is associated with the notification:
+If the notification should display a larger, higher-quality image, we can use the `setLargeIcon` method to set a large (64x64) image as the icon. A common usage of this is to show a picture of the person's face that is associated with the notification:
 
 <img src="https://i.imgur.com/iuPmvzA.png" />
 
@@ -315,15 +315,15 @@ NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this, "myCh
     .setLargeIcon(largeIcon);
 ```
 
-Note that if the large icon is set, then the small icon supplied will be displayed minified on the right-hand side instead.
+In the current notification template, shown in the "Notification anatomy" figure of the official [About notifications](https://developer.android.com/develop/ui/compose/notifications) guide, the large icon appears on the right side of the notification, and the small icon stays in the header next to the app name. That guide recommends using the large icon only for things like contact photos, not for your app icon.
 
 ## References
 
- * <http://developer.android.com/guide/topics/ui/notifiers/notifications.html>
+ * <https://developer.android.com/guide/topics/ui/notifiers/notifications.html>
  * <http://developer.android.com/design/patterns/notifications.html>
- * <http://www.vogella.com/articles/AndroidNotifications/article.html>
+ * <https://www.vogella.com/articles/AndroidNotifications/article.html>
  * <http://www.javacodegeeks.com/2013/08/android-notification-with-sound-and-icon-tutorial.html>
  * <http://developer.android.com/reference/android/app/Notification.html>
  * <https://developer.android.com/reference/androidx/core/app/NotificationCompat.Builder>
- * <http://android-developers.blogspot.com/2016/06/notifications-in-android-n.html>
+ * <https://android-developers.googleblog.com/2016/06/notifications-in-android-n.html>
  * <https://code.tutsplus.com/tutorials/android-o-how-to-use-notification-channels--cms-28616>
