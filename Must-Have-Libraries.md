@@ -203,7 +203,7 @@ Essentially this method is used to enable your code to short-circuit before exec
  * [EazeGraph](https://github.com/paulroehr/EazeGraph) - Another newer library with potential
  * [AndroidCharts](https://github.com/HackPlan/AndroidCharts) - Easy to use charts
  * [AndroidGraphView](https://github.com/jjoe64/GraphView) - library to create flexible and nice-looking diagrams.
- * [AndroidPlot](https://androidplot.com/docs/quickstart/) - plotting library for Android
+ * [AndroidPlot](https://github.com/halfhp/androidplot) - plotting library for Android
  * [WilliamChart](https://github.com/diogobernardino/WilliamChart) - Flexible charting library with useful motion capabilities.
  * [HelloCharts](https://github.com/lecho/hellocharts-android) - Charts/graphs library for Android with support for scaling, scrolling and animations.
  * [Leonids](https://github.com/plattysoft/Leonids) - Simple and easy particle effects ([See Tutorial](http://www.plattysoft.com/2014/05/30/leonids-particle-system-lib/))
