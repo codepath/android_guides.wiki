@@ -1,12 +1,12 @@
 ## Overview
 
-OkHttp is a third-party library developed by Square for sending and receive HTTP-based network requests.  It is built on top of the [Okio](https://corner.squareup.com/2014/04/okio.html) library, which tries to be more efficient about reading and writing data than
+OkHttp is a third-party library developed by Square for sending and receiving HTTP-based network requests.  It is built on top of the [Okio](https://lysine.dev/okio/) library, which tries to be more efficient about reading and writing data than
 the standard Java I/O libraries by creating a [shared memory pool](https://www.youtube.com/watch?v=WvyScM_S88c&feature=youtu.be).  It is also the underlying library for [[Retrofit|Consuming-APIs-with-Retrofit]] library that provides type safety for consuming REST-based APIs.
 
-The OkHttp library actually provides an [implementation](https://github.com/square/okhttp/blob/master/okhttp-urlconnection/src/main/java/com/squareup/okhttp/internal/huc/HttpURLConnectionImpl.java) of the [HttpUrlConnection](http://developer.android.com/reference/java/net/HttpURLConnection.html)
-interface, which Android 4.4 and later versions now use.  Therefore, when using the manual approach described in this [[section|Sending-and-Managing-Network-Requests#sending-an-http-request-the-hard-way]] of the guide, the underlying `HttpUrlConnection` class may be leveraging code from the OkHttp library. However, there is a separate API provided by OkHttp that makes it easier to send and receive network requests, which is described in this guide.  
+The OkHttp library actually provides an [implementation](https://github.com/lysine-dev/okhttp/blob/parent-2.7.5/okhttp-urlconnection/src/main/java/com/squareup/okhttp/internal/huc/HttpURLConnectionImpl.java) of the abstract [HttpURLConnection](https://developer.android.com/reference/java/net/HttpURLConnection)
+class, which Android 4.4 and later versions now use.  Therefore, when using the manual approach described in this [[section|Sending-and-Managing-Network-Requests#sending-an-http-request-the-hard-way]] of the guide, the underlying `HttpUrlConnection` class may be leveraging code from the OkHttp library. However, there is a separate API provided by OkHttp that makes it easier to send and receive network requests, which is described in this guide.  
 
-In addition, [OkHttp v2.4](https://corner.squareup.com/2015/05/okhttp-2-4.html) also provides a more updated way of managing URLs internally.  Instead of the `java.net.URL`, `java.net.URI`, or `android.net.Uri` classes, it provides a new `HttpUrl` class that makes it easier to get an HTTP port, parse URLs, and canonicalizing URL strings.
+In addition, [OkHttp v2.4](https://lysine.dev/okhttp/changelogs/changelog_2x/#version-240-rc1) also provides a more updated way of managing URLs internally.  Instead of the `java.net.URL`, `java.net.URI`, or `android.net.Uri` classes, it provides a new `HttpUrl` class that makes it easier to get an HTTP port, parse URLs, and canonicalize URL strings.
 
 ## Setup
 
@@ -105,11 +105,13 @@ client.newCall(request).enqueue(new Callback() {
 
     @Override
     public void onResponse(Call call, final Response response) throws IOException {
-        if (!response.isSuccessful()) {
-            throw new IOException("Unexpected code " + response);
-        } else {
+        // try-with-resources closes the response body on every path
+        try (ResponseBody responseBody = response.body()) {
+            if (!response.isSuccessful()) {
+                throw new IOException("Unexpected code " + response);
+            }
             // Request was successful - process the response body
-            final String responseData = response.body().string();
+            final String responseData = responseBody.string();
         }
     }
 });
@@ -170,7 +172,7 @@ for (int i = 0; i < responseHeaders.size(); i++) {
 }
 ```
 
-The headers can also be access directly using `response.header()`:
+The headers can also be accessed directly using `response.header()`:
 
 ```java
 String header = response.header("Date");
@@ -246,9 +248,11 @@ client.newCall(request).enqueue(new Callback() {
     // Parse response using gson deserializer
     @Override
     public void onResponse(Call call, final Response response) throws IOException {
-        // Process the data on the worker thread
-        GitUser user = gson.fromJson(response.body().charStream(), GitUser.class);
-        // Access deserialized user object here
+        // Process the data on the worker thread; close the body when done
+        try (ResponseBody responseBody = response.body()) {
+            GitUser user = gson.fromJson(responseBody.charStream(), GitUser.class);
+            // Access deserialized user object here
+        }
     }
 });
 ```
@@ -346,7 +350,7 @@ call.enqueue(new Callback() {
 
 ## Troubleshooting
 
-OkHttp can be hard to troubleshoot when trying to step through the various layers of abstraction in the libraries.  You can add the `HttpLoggingInterceptor` that can be added when using the `OkHttp3` library, which will print HTTP requests/responses through LogCat.  You can also leverage Facebook's [Stetho](http://facebook.github.io/stetho/) project to use Chrome to inspect all network traffic.
+OkHttp can be hard to troubleshoot when trying to step through the various layers of abstraction in the libraries.  You can add the `HttpLoggingInterceptor` that can be added when using the `OkHttp3` library, which will print HTTP requests/responses through LogCat.  You can also use Android Studio's [Network Inspector](https://developer.android.com/studio/debug/network-profiler) (**View > Tool Windows > App Inspection**), which supports OkHttp, to inspect network traffic. Older projects may use Facebook's [Stetho](https://meta.github.io/stetho/) project to inspect traffic with Chrome.
 
 ### HttpLoggingInterceptor
 
@@ -358,7 +362,7 @@ dependencies {
 }
 ```
 
-You will need to add a network interceptor for HttpLoggingInterceptor.  See [this doc](https://github.com/square/okhttp/blob/master/okhttp-logging-interceptor/README.md) for the different options that can be used.
+You will need to add a network interceptor for HttpLoggingInterceptor.  See [this doc](https://github.com/lysine-dev/okhttp/blob/main/okhttp-logging-interceptor/README.md) for the different options that can be used. The `HEADERS` and `BODY` levels can log sensitive data such as `Authorization` or `Cookie` headers, so the README advises logging them only in a controlled way or in a non-production environment.
 
 ```java
 OkHttpClient.Builder builder = new OkHttpClient.Builder();
@@ -366,7 +370,7 @@ OkHttpClient.Builder builder = new OkHttpClient.Builder();
 HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
 
 // Can be Level.BASIC, Level.HEADERS, or Level.BODY
-// See https://github.com/square/okhttp/blob/master/okhttp-logging-interceptor/README.md to see the options.
+// See https://github.com/lysine-dev/okhttp/blob/main/okhttp-logging-interceptor/README.md to see the options.
 httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
 builder.networkInterceptors().add(httpLoggingInterceptor);
 builder.build();
@@ -374,9 +378,11 @@ builder.build();
 
 ### Stetho
 
-Use Facebook's [Stetho](http://facebook.github.io/stetho/) plugin to monitor network calls with Chrome:
+> **Archived library:** The [facebook/stetho](https://github.com/facebook/stetho) repository was archived by its owner on March 31, 2026 and is now read-only. For new work, use Android Studio's [Network Inspector](https://developer.android.com/studio/debug/network-profiler), which shows requests sent through `HttpsURLConnection` and OkHttp. The steps below are kept for projects that still use Stetho.
 
-<img src="http://facebook.github.io/stetho/static/images/inspector-network.png"/>
+Use Facebook's [Stetho](https://meta.github.io/stetho/) plugin to monitor network calls with Chrome:
+
+<img src="https://meta.github.io/stetho/static/images/inspector-network.png"/>
 
 Add this line to your Gradle configuration:
 
@@ -444,12 +450,12 @@ WebSocket webSocket = client.newWebSocket(request, new WebSocketListener() {
 To send a message, simply use the `send()` function:
 
 ```java
-websocket.send("hello");
+webSocket.send("hello");
 ```
 
 Note that OkHttp handles all the work on a separate thread, so you don't have to worry about making Websocket calls on the main thread.
 
-If you need to close the connection properly, make sure to use a status code of 1000.  See [this link](https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent) for the different status codes.
+If you need to close the connection properly, make sure to use a status code of 1000.  See [this link](https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent/code) for the different status codes.
 
 ```java
 webSocket.close(1000, "closing");
@@ -457,16 +463,16 @@ webSocket.close(1000, "closing");
 
 ### Recipe guide
 
-Check out Square's official [recipe guide](https://github.com/square/okhttp/wiki/Recipes) for other examples of using OkHttp.
+Check out the official OkHttp [recipe guide](https://lysine.dev/okhttp/recipes/) for other examples of using OkHttp.
 
 ## References
 
-* [Android’s HTTP Clients - Android Developers blog, September 29, 2011](http://android-developers.blogspot.com/2011/09/androids-http-clients.html)
+* [Android’s HTTP Clients - Android Developers blog, September 29, 2011](https://android-developers.googleblog.com/2011/09/androids-http-clients.html)
 * <https://www.reddit.com/r/androiddev/comments/29p3zz/til_okhttp_engine_is_backing_httpurlconnection_as/>
-* <https://github.com/square/okhttp/blob/master/okhttp-urlconnection/src/main/java/com/squareup/okhttp/internal/huc/HttpURLConnectionImpl.java>
+* <https://github.com/lysine-dev/okhttp/blob/parent-2.7.5/okhttp-urlconnection/src/main/java/com/squareup/okhttp/internal/huc/HttpURLConnectionImpl.java>
 * <https://speakerdeck.com/jakewharton/a-few-ok-libraries-droidcon-mtl-2015>
-* <https://github.com/square/okio#sources-and-sink>
+* <https://github.com/lysine-dev/okio>
 * <http://stackoverflow.com/questions/24246783/okhttp-response-callbacks-on-the-main-thread>
-* <https://github.com/square/okhttp/wiki/Recipes>
+* <https://lysine.dev/okhttp/recipes/>
 * <https://twitter.com/jakewharton/status/482563299511250944>
 * [History of OkHttp podcast](https://simplecast.com/s/2e201f87)
