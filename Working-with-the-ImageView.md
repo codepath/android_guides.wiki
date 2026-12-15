@@ -235,7 +235,7 @@ BitmapScaler.scaleToFitWidth(bitmap, screenWidth)
 
 ### Displaying SVG Images
 
-Android now has [vector drawables](https://guides.codepath.com/android/Drawables#vector-drawables) support, which allows SVG files to be imported to a specific format.  SVG files can be automatically converted using Android Studio by going to `File` -> `New` -> `Vector Asset`.  Make sure to click `Local file (SVG, PSD)` to import the file.
+Android now has [vector drawables](https://guides.codepath.org/android/Drawables#vector-drawables) support, which allows SVG files to be imported to a specific format.  SVG files can be automatically converted using Android Studio by going to `File` -> `New` -> `Vector Asset`.  Make sure to click `Local file (SVG, PSD)` to import the file.
 
 ## Printing Bitmap Images
 

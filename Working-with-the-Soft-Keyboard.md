@@ -122,6 +122,26 @@ The options for the mode include two aspects: visibility and adjustment. Adjustm
 
 See the guide on [keyboard visibility](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/visibility) for more details.
 
+#### Edge-to-edge apps and keyboard insets
+
+For apps whose `targetSdkVersion` is 35 or higher, when running on Android 15 (API level 35) or higher, the app is [displayed edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge): the window draws behind the system bars, and you must handle window insets so that system UI doesn't obscure your views. The on-screen keyboard is reported to your app as an inset of type `WindowInsetsCompat.Type.ime()`. The [software keyboard guide](https://developer.android.com/develop/ui/views/layout/sw-keyboard) shows how to observe the keyboard's visibility and height with `ViewCompat.setOnApplyWindowInsetsListener`, and recommends setting `android:windowSoftInputMode="adjustResize"` on the activity for the best backward compatibility. You can then use the reported height, for example, to pad the bottom of your content so that it stays above the keyboard:
+
+```java
+ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+  boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+  int imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+  return insets;
+});
+```
+
+```kotlin
+ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
+  val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+  val imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+  insets
+}
+```
+
 ## Troubleshooting
 
 ### Toolbar Height Expands on UI Resize
