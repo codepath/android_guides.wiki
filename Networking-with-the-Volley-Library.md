@@ -3,7 +3,7 @@
 Volley is a library that makes networking for Android apps easier and most importantly, faster. Volley Library was announced by Ficus Kirkpatrick at Google I/O '13.
 It was first used by the Play Store team in Play Store Application and then they released it as an open source library.  Although it was originally hosted within the Android Open Source Project (AOSP), Volley now lives as a [standalone library at `google/volley`](https://github.com/google/volley) on GitHub.
 
-> **Current status:** Volley is effectively in maintenance mode — its last release was [1.2.1 on 2021-08-25](https://github.com/google/volley/releases), and the repository has seen only occasional housekeeping commits since. It remains supported for existing apps and the [official training guide](https://developer.android.com/training/volley) is still published, but for new projects most teams use [[OkHttp|Using-OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]], which are actively developed and pair naturally with Kotlin coroutines. Volley's remaining niche is apps that want its built-in request queueing, prioritization, and transparent response caching without adopting a larger networking stack.
+> **Current status:** Volley is effectively in maintenance mode — its last release was [1.2.1 on 2021-08-25](https://github.com/google/volley/releases), and the repository has seen only occasional housekeeping commits since. It remains supported for existing apps and the [official training guide](https://google.github.io/volley/) is still published, but for new projects most teams use [[OkHttp|Using-OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]], which are actively developed and pair naturally with Kotlin coroutines. Volley's remaining niche is apps that want its built-in request queueing, prioritization, and transparent response caching without adopting a larger networking stack.
 
 ## Why Volley?
 
@@ -88,7 +88,7 @@ class MainActivity : Activity() {
 
 ### Creating a Singleton Queue
 
-See [this guide for creating a singleton to use for sending requests](https://developer.android.com/training/volley/requestqueue.html). 
+See [this guide for creating a singleton to use for sending requests](https://google.github.io/volley/requestqueue). 
 
 ### Requesting images
 
@@ -159,7 +159,8 @@ public class MainActivity extends Activity {
 		    }, new Response.ErrorListener() {
 		        @Override
 		        public void onErrorResponse(VolleyError error) {
-		            VolleyLog.e("Error: ", error.getMessage());
+		            // VolleyLog.e takes a String.format pattern, so use %s for the message
+		            VolleyLog.e("Error: %s", error.getMessage());
 		        }
 		});
 
@@ -186,7 +187,8 @@ class MainActivity : Activity() {
                     e.printStackTrace()
                 }
             },
-            { error -> VolleyLog.e("Error: ", error.message) }
+            // VolleyLog.e takes a String.format pattern, so use %s for the message
+            { error -> VolleyLog.e("Error: %s", error.message) }
         )
 
         /* Add your Requests to the RequestQueue to execute */
@@ -195,7 +197,7 @@ class MainActivity : Activity() {
 }
 ```
 
-And that will execute the request to the server and respond back with the result as specified in the `Response.Listener` callback. For a more detailed look at Volley, check out [this volley tutorial](http://arnab.ch/blog/2013/08/asynchronous-http-requests-in-android-using-volley/).
+And that will execute the request to the server and respond back with the result as specified in the `Response.Listener` callback. For a more detailed look at Volley, check out [this volley tutorial](https://arnab.ch/blog/2013/08/asynchronous-http-requests-in-android-using-volley/).
 
 ### Canceling Requests
 
@@ -244,7 +246,7 @@ override fun onStop() {
 
 ### Using with OkHttp
 
-An earlier version of this guide showed a `HurlStack` subclass whose `createConnection(URL url)` override returned `client.open(url)`. That integration no longer compiles: `OkHttpClient.open(URL)` was an OkHttp 1.x API removed in [OkHttp 2.0 (2014-06-21)](https://github.com/square/okhttp/blob/master/docs/changelogs/changelog_2x.md#version-200) in favor of `OkUrlFactory`, and `OkUrlFactory` was itself deleted in [OkHttp 3.14 (2019-03-14)](https://github.com/square/okhttp/blob/master/docs/changelogs/changelog_3x.md#version-3140) — no current OkHttp release exposes an `HttpURLConnection`-compatible surface for a `HurlStack` override to delegate to.
+An earlier version of this guide showed a `HurlStack` subclass whose `createConnection(URL url)` override returned `client.open(url)`. That integration no longer compiles: `OkHttpClient.open(URL)` was an OkHttp 1.x API removed in [OkHttp 2.0 (2014-06-21)](https://github.com/lysine-dev/okhttp/blob/main/docs/changelogs/changelog_2x.md#version-200) in favor of `OkUrlFactory`, and `OkUrlFactory` was itself deleted in [OkHttp 3.14 (2019-03-14)](https://github.com/lysine-dev/okhttp/blob/main/docs/changelogs/changelog_3x.md#version-3140) — no current OkHttp release exposes an `HttpURLConnection`-compatible surface for a `HurlStack` override to delegate to.
 
 Volley's supported extension point for a custom transport is [`BaseHttpStack`](https://github.com/google/volley/blob/master/core/src/main/java/com/android/volley/toolbox/BaseHttpStack.java), passed in via `Volley.newRequestQueue(Context, BaseHttpStack)` (the older `HttpStack` overload is deprecated). The [official Volley documentation](https://google.github.io/volley/) neither ships nor documents an OkHttp-backed stack, so wiring OkHttp underneath Volley today means writing and maintaining your own `BaseHttpStack` implementation. In practice, if you want OkHttp's features (HTTP/2, connection pooling, interceptors), use [[OkHttp|Using-OkHttp]] or [[Retrofit|Consuming-APIs-with-Retrofit]] directly rather than routing them through Volley.
 
@@ -260,11 +262,13 @@ VolleyLog.DEBUG = true;
 VolleyLog.DEBUG = true
 ```
 
-You can also activate verbose logging after an app has already been running by typing this command using the Android Debug Shell (ADB):
+You can also turn on verbose logging without changing code by running this command using the Android Debug Bridge (ADB):
 
 ```bash
 adb shell setprop log.tag.Volley VERBOSE
 ```
+
+Volley reads this property only once, when it initializes `VolleyLog.DEBUG`, so restart the app's process after running the command.
 
 The output will show cache hits, queue additions, and network latency calls:
 
@@ -280,10 +284,10 @@ The output will show cache hits, queue additions, and network latency calls:
 
 ## References
 
-* <https://developer.android.com/training/volley/index.html>
+* <https://google.github.io/volley/>
 * <https://smaspe.github.io/2013/06/03/volley-part1.html>
 * <http://java.dzone.com/articles/android-%E2%80%93-volley-library>
-* <http://arnab.ch/blog/2013/08/asynchronous-http-requests-in-android-using-volley/>
+* <https://arnab.ch/blog/2013/08/asynchronous-http-requests-in-android-using-volley/>
 * <http://files.evancharlton.com/volley-docs/>
-* <https://www.youtube.com/watch?v=yhv8l9F44qo/>
+* <https://www.youtube.com/watch?v=yhv8l9F44qo>
 * <https://commondatastorage.googleapis.com/io-2013/presentations/110%20-%20Volley-%20Easy,%20Fast%20Networking%20for%20Android.pdf>

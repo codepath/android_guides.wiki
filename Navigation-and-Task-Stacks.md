@@ -91,7 +91,7 @@ In order to change this behavior, there are two approaches available:
 
 If you always want an Activity to show a particular kind of behaviour then you will set the property in the `<activity>` element corresponding to that Activity in the manifest.
 
-If you only want to exclude it from recent tasks under certain one-off conditions then you set the flag in the Intent and not the manifest.
+If you only want that behaviour under certain one-off conditions then you set the flag in the Intent and not the manifest.
 
 ### Configuring Activity Properties
 
@@ -199,7 +199,7 @@ The above can be very useful for login activities. The flags launch a new activi
 * `FLAG_ACTIVITY_SINGLE_TOP` - If the activity being started is the same as the current activity, then reuses the existing instance which receives a call to [onNewIntent()](https://developer.android.com/reference/android/app/Activity#onNewIntent\(android.content.Intent\))
 * `FLAG_ACTIVITY_CLEAR_TOP` - If the activity being started is already running in the current task, closes all of the other activities on top of it instead of launching a new instance. The existing instance receives the intent in `onNewIntent()` if its launch mode is anything other than the default `standard` or if `FLAG_ACTIVITY_SINGLE_TOP` is set in the same intent; with the default `standard` launch mode and no `FLAG_ACTIVITY_SINGLE_TOP`, the existing instance is instead finished and re-created with the new intent.
 
-There are almost a dozen other flags you can set as well, for example `FLAG_ACTIVITY_BROUGHT_TO_FRONT`, `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS`, and `FLAG_ACTIVITY_MULTIPLE_TASK`.  For a more comprehensive list, check out [this article](https://blog.akquinet.de/2010/04/15/android-activites-and-tasks-series-intent-flags/). 
+There are nearly twenty other `FLAG_ACTIVITY_*` flags as well, for example `FLAG_ACTIVITY_REORDER_TO_FRONT`, `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS`, and `FLAG_ACTIVITY_MULTIPLE_TASK`. Some, such as `FLAG_ACTIVITY_BROUGHT_TO_FRONT`, are set by the system rather than by application code. For the complete list, see the constants in the [Intent reference](https://developer.android.com/reference/android/content/Intent). 
 
 See the [official guide for stacks](https://developer.android.com/guide/components/activities/tasks-and-back-stack#IntentFlagsForTasks) for a more detailed explanation.
 
